@@ -30,6 +30,9 @@ import { isTypingTarget } from './shortcuts';
 import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
+import { NewProjectDialog } from '../dialogs/NewProjectDialog';
+import { RecentDialog } from '../dialogs/RecentDialog';
+import { RecoveryDialog } from '../dialogs/RecoveryDialog';
 import { useScenePartsSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
@@ -54,6 +57,9 @@ export function Shell() {
       (window as unknown as { __homecadView: unknown }).__homecadView = bridge;
   }, [bridge]);
   useScenePartsSync(app.doc, bridge);
+  const [dialog, setDialog] = useState<'new' | 'recent' | null>(null);
+  const [recoveryDismissed, setRecoveryDismissed] = useState(false);
+  useEffect(() => controller.guardWindowClose(), [controller]);
   const [renameRequest, setRenameRequest] = useState(0);
 
   const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);
@@ -64,6 +70,7 @@ export function Shell() {
       app: controller,
       layout: { update },
       viewport: bridge,
+      showDialog: setDialog,
       focusProjectName: () => setRenameRequest((n) => n + 1),
     }),
     [controller, update, bridge],
@@ -368,6 +375,33 @@ export function Shell() {
         )}
         <span data-testid="file-name">{app.file ? app.file.name : 'Not saved yet'}</span>
       </footer>
+      {dialog === 'new' ? (
+        <NewProjectDialog
+          onClose={() => setDialog(null)}
+          onCreate={(options) => {
+            setDialog(null);
+            void controller.newProject(options);
+          }}
+        />
+      ) : null}
+      {dialog === 'recent' ? (
+        <RecentDialog
+          recents={app.recents}
+          onClose={() => setDialog(null)}
+          onOpen={(ref) => {
+            setDialog(null);
+            void controller.openRecent(ref);
+          }}
+        />
+      ) : null}
+      {dialog === null && !recoveryDismissed && app.recoverable.length > 0 ? (
+        <RecoveryDialog
+          entries={app.recoverable}
+          onClose={() => setRecoveryDismissed(true)}
+          onRecover={(id) => void controller.recover(id)}
+          onDiscard={(id) => void controller.discardRecovery(id)}
+        />
+      ) : null}
     </div>
   );
 }

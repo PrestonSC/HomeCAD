@@ -69,6 +69,12 @@ export interface PlatformAdapter {
   /** The window's title bar (the page title in a browser). */
   setWindowTitle(title: string): Promise<void>;
 
+  /**
+   * Calls `handler` when the user tries to close the window; the window stays open if it resolves to `false`.
+   * Returns a function that removes the handler. Absent where the page itself can warn (browsers use `beforeunload`).
+   */
+  onCloseRequested?(handler: () => Promise<boolean>): () => void;
+
   /** Native confirmation dialog (e.g. "Discard unsaved changes?"). */
   confirm(
     message: string,

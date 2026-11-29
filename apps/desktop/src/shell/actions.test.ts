@@ -22,6 +22,7 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   undoLabel: undefined,
   redoLabel: undefined,
   recents: [],
+  recoverable: [],
   notice: null,
   title: 't',
   ...over,
@@ -72,6 +73,7 @@ function fakeDeps() {
       frame: () => void calls.push('frame'),
       toggleProjection: () => void calls.push('proj'),
     },
+    showDialog: (n) => void calls.push(`dialog:${n}`),
     focusProjectName: () => void calls.push('rename'),
   };
   return { deps, calls, layout: () => layout };
@@ -79,7 +81,8 @@ function fakeDeps() {
 
 describe('running actions', () => {
   it.each([
-    ['file.new', 'new'],
+    ['file.new', 'dialog:new'],
+    ['file.openRecent', 'dialog:recent'],
     ['file.open', 'open'],
     ['file.save', 'save'],
     ['file.saveAs', 'saveAs'],
@@ -155,8 +158,9 @@ describe('menu model', () => {
     expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View']);
     const file = m[0]!.entries;
     expect(file.map((e) => (e.type === 'separator' ? '—' : e.label))).toEqual([
-      'New Project',
+      'New Project…',
       'Open…',
+      'Open Recent…',
       '—',
       'Save',
       'Save As…',

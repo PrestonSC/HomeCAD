@@ -347,3 +347,127 @@ describe('robustness', () => {
     expect(n).toBe(0);
   });
 });
+
+describe('new project wizard options', () => {
+  it('creates from a template with the chosen name and units', async () => {
+    const { app } = setup();
+    await app.newProject({ name: 'Cabin', unitSystem: 'metric', template: 'house' });
+    const s = app.getSnapshot();
+    expect(s.doc.name).toBe('Cabin');
+    expect(s.doc.settings.unitSystem).toBe('metric');
+    expect(Object.values(s.doc.structures)).toHaveLength(1);
+    expect(s.dirty).toBe(false);
+    expect(s.canUndo).toBe(false); // the template is the starting point, not an edit
+  });
+});
+
+describe('autosave and recovery', () => {
+  it('writes a recovery copy only while there is unsaved work', async () => {
+    const { app, appFiles } = setup();
+    await app.autosaveNow();
+    expect(appFiles.size).toBe(0);
+    app.rename('Precious');
+    await app.autosaveNow();
+    expect([...appFiles.keys()].sort()).toHaveLength(2);
+  });
+
+  it('removes it again after a save', async () => {
+    const { app, appFiles, state, ref } = setup();
+    app.rename('Precious');
+    await app.autosaveNow();
+    state.nextSaveAs = ref('p.hcad');
+    await app.save();
+    await tick();
+    expect(appFiles.size).toBe(0);
+  });
+
+  it('removes it when you agree to discard the project', async () => {
+    const { app, appFiles } = setup();
+    app.rename('Precious');
+    await app.autosaveNow();
+    await app.newProject();
+    await tick();
+    expect(appFiles.size).toBe(0);
+  });
+
+  it('a new session offers the unsaved work, and recovering brings it back as unsaved', async () => {
+    const first = setup();
+    first.app.rename('Lake house');
+    await first.app.autosaveNow();
+
+    // "crash": a new app on the same storage
+    const second = new AppController(first.platform);
+    await second.init();
+    clearIntervalSafe(second);
+    const offered = second.getSnapshot().recoverable;
+    expect(offered).toHaveLength(1);
+    expect(offered[0]).toMatchObject({ projectName: 'Lake house' });
+
+    await second.recover(offered[0]!.projectId);
+    const s = second.getSnapshot();
+    expect(s.doc.name).toBe('Lake house');
+    expect(s.dirty).toBe(true);
+    expect(s.recoverable).toEqual([]);
+    expect(s.notice?.text).toContain('Recovered');
+    expect(first.appFiles.size).toBe(2); // still protected until it is saved
+  });
+
+  it('saving a recovered project makes it clean', async () => {
+    const f = setup();
+    f.app.rename('Lake house');
+    await f.app.autosaveNow();
+    const app = new AppController(f.platform);
+    await app.init();
+    clearIntervalSafe(app);
+    await app.recover(app.getSnapshot().recoverable[0]!.projectId);
+    f.state.nextSaveAs = f.ref('lake.hcad');
+    await app.save();
+    expect(app.getSnapshot().dirty).toBe(false);
+  });
+
+  it('discarding removes the copy', async () => {
+    const f = setup();
+    f.app.rename('Gone');
+    await f.app.autosaveNow();
+    const app = new AppController(f.platform);
+    await app.init();
+    clearIntervalSafe(app);
+    await app.discardRecovery(app.getSnapshot().recoverable[0]!.projectId);
+    expect(app.getSnapshot().recoverable).toEqual([]);
+    expect(f.appFiles.size).toBe(0);
+  });
+
+  it('autosaves on a timer after init', async () => {
+    const p = fakePlatform();
+    const app = new AppController(p.platform, { autosaveMs: 5 });
+    await app.init();
+    app.rename('Timed');
+    await new Promise((r) => setTimeout(r, 40));
+    app.dispose();
+    expect(p.appFiles.size).toBe(2);
+  });
+});
+
+function clearIntervalSafe(app: AppController): void {
+  app.dispose();
+}
+
+describe('closing the window', () => {
+  it('closes freely when nothing is unsaved', async () => {
+    const { app, calls } = setup();
+    expect(await app.confirmClose()).toBe(true);
+    expect(calls.filter((c) => c.startsWith('confirm:'))).toEqual([]);
+  });
+  it('asks when there is unsaved work, and stays open if you decline', async () => {
+    const { app, state } = setup();
+    app.rename('X');
+    state.confirmAnswer = false;
+    expect(await app.confirmClose()).toBe(false);
+  });
+  it('leaves a recovery copy when you quit anyway', async () => {
+    const { app, appFiles } = setup();
+    app.rename('X');
+    expect(await app.confirmClose()).toBe(true);
+    expect(appFiles.size).toBe(2);
+  });
+});

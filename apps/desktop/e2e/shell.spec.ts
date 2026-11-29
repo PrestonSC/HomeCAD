@@ -344,6 +344,7 @@ test.describe('keybindings.json', () => {
 test('information messages fade, errors stay until dismissed', async ({ page }) => {
   await open(page, '/');
   await chooseMenu(page, 'File', 'New Project');
+  await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'New project' })).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss message' }).click();
   await expect(page.getByTestId('message')).toHaveCount(0);

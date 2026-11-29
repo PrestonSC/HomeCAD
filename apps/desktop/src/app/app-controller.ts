@@ -12,7 +12,15 @@ import {
   type PlatformAdapter,
   type RecentFile,
 } from '../platform/types';
-import { decodeProject, encodeProject, newProject, nowIso } from './project-session';
+import { createProject, type NewProjectOptions } from './new-project';
+import { appIds, decodeProject, encodeProject, newProject, nowIso } from './project-session';
+import {
+  clearRecovery,
+  listRecoveries,
+  loadRecovery,
+  writeRecovery,
+  type RecoveryEntry,
+} from './recovery';
 
 export interface Notice {
   readonly kind: 'info' | 'error';
@@ -30,6 +38,8 @@ export interface AppSnapshot {
   readonly undoLabel: string | undefined;
   readonly redoLabel: string | undefined;
   readonly recents: readonly RecentFile[];
+  /** Unsaved work found at startup that the user can bring back. */
+  readonly recoverable: readonly RecoveryEntry[];
   readonly notice: Notice | null;
   readonly title: string;
 }
@@ -49,6 +59,10 @@ export class AppController {
 
   private file: FileRef | null = null;
   private recents: readonly RecentFile[] = [];
+  private recoverable: readonly RecoveryEntry[] = [];
+  /** A recovered project counts as unsaved until it is saved, even though its history is empty. */
+  private recovered = false;
+  private autosaveTimer: ReturnType<typeof setInterval> | undefined;
   private notice: Notice | null = null;
   private noticeSeq = 0;
   private busy = false;
@@ -57,7 +71,10 @@ export class AppController {
   private readonly detach: Array<() => void> = [];
   private lastTitle = '';
 
-  constructor(private readonly platform: PlatformAdapter) {
+  constructor(
+    private readonly platform: PlatformAdapter,
+    private readonly options: { readonly autosaveMs?: number } = {},
+  ) {
     this.store = new DocumentStore(newProject());
     this.bus = new CommandBus(this.store).registerAll(builtinCommands);
     this.detach.push(
@@ -79,7 +96,7 @@ export class AppController {
 
   private compute(): AppSnapshot {
     const doc = this.store.getDoc();
-    const dirty = this.bus.isDirty();
+    const dirty = this.bus.isDirty() || this.recovered;
     return {
       doc,
       file: this.file,
@@ -89,6 +106,7 @@ export class AppController {
       undoLabel: this.bus.undoLabel(),
       redoLabel: this.bus.redoLabel(),
       recents: this.recents,
+      recoverable: this.recoverable,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
     };
@@ -135,20 +153,93 @@ export class AppController {
   }
 
   dispose(): void {
+    clearInterval(this.autosaveTimer);
     for (const d of this.detach) d();
     this.listeners.clear();
   }
 
   // ───────────────────────────── startup ─────────────────────────────
 
-  /** Loads what is remembered between sessions (recent files). Safe to call more than once. */
+  /** Loads what is remembered between sessions (recent files, unsaved work) and starts autosave. Safe to call more than once. */
   async init(): Promise<void> {
     try {
       this.recents = await this.platform.getRecents();
     } catch {
       this.recents = [];
     }
+    try {
+      this.recoverable = await listRecoveries(this.platform);
+    } catch {
+      this.recoverable = [];
+    }
     this.refresh();
+    clearInterval(this.autosaveTimer);
+    const ms =
+      this.options.autosaveMs ?? (this.store.getDoc().settings.autosaveSeconds ?? 60) * 1000;
+    if (ms > 0) this.autosaveTimer = setInterval(() => void this.autosaveNow(), ms);
+  }
+
+  // ───────────────────────────── autosave and recovery ─────────────────────────────
+
+  /** Writes a recovery copy if there is unsaved work (and removes it when there is none). Never throws: it must not get in the way. */
+  async autosaveNow(): Promise<void> {
+    const doc = this.store.getDoc();
+    try {
+      if (this.snapshot.dirty) await writeRecovery(this.platform, doc, this.file, nowIso());
+      else await clearRecovery(this.platform, doc.id);
+    } catch {
+      /* a failed autosave is retried on the next tick */
+    }
+  }
+
+  private async forgetRecovery(projectId: string): Promise<void> {
+    try {
+      await clearRecovery(this.platform, projectId);
+    } catch {
+      /* nothing to clean up is fine */
+    }
+    if (this.recoverable.some((e) => e.projectId === projectId)) {
+      this.recoverable = this.recoverable.filter((e) => e.projectId !== projectId);
+      this.refresh();
+    }
+  }
+
+  /** Brings back unsaved work found at startup. The project is shown as unsaved until it is saved. */
+  recover = this.guarded(async (projectId: string) => {
+    if (!(await this.okToReplace())) return;
+    const r = await loadRecovery(this.platform, projectId);
+    const entry = this.recoverable.find((e) => e.projectId === projectId);
+    if (!r.ok) {
+      await this.forgetRecovery(projectId);
+      return this.say('error', `Could not recover: ${r.message}`);
+    }
+    this.replace(r.doc, entry?.file ?? null);
+    this.recovered = true;
+    // no longer offered, but the copy stays on disk until the work is saved: a second crash must not lose it
+    this.recoverable = this.recoverable.filter((e) => e.projectId !== projectId);
+    this.refresh();
+    this.say('info', `Recovered "${r.doc.name}". Save it to keep it.`);
+  });
+
+  discardRecovery = this.guarded(async (projectId: string) => {
+    await this.forgetRecovery(projectId);
+  });
+
+  /** For the window's close button: `true` when the app may close (nothing unsaved, or the user agreed to discard it). */
+  async confirmClose(): Promise<boolean> {
+    if (!this.snapshot.dirty) return true;
+    const ok = await this.platform.confirm(
+      `"${this.store.getDoc().name}" has unsaved changes. Quit without saving?`,
+      { title: 'Unsaved changes', okLabel: 'Quit', cancelLabel: 'Cancel' },
+    );
+    // a recovery copy stays behind on purpose when the user quits with unsaved work after confirming
+    if (ok) await this.autosaveNow();
+    return ok;
+  }
+
+  /** Asks the platform to consult `confirmClose` before the window closes. Returns a function that stops doing so. */
+  guardWindowClose(): () => void {
+    return this.platform.onCloseRequested?.(() => this.confirmClose()) ?? (() => undefined);
   }
 
   // ───────────────────────────── editing ─────────────────────────────
@@ -192,9 +283,9 @@ export class AppController {
     };
   }
 
-  newProject = this.guarded(async () => {
+  newProject = this.guarded(async (options?: NewProjectOptions) => {
     if (!(await this.okToReplace())) return;
-    this.replace(newProject(), null);
+    this.replace(options ? createProject(options, appIds, nowIso()) : newProject(), null);
     this.say('info', 'New project');
   });
 
@@ -214,6 +305,9 @@ export class AppController {
   saveAs = this.guarded(async () => this.write(true));
 
   private replace(doc: ProjectDocument, file: FileRef | null): void {
+    // whatever was open is either saved or being discarded on purpose: its recovery copy is no longer needed
+    void this.forgetRecovery(this.store.getDoc().id);
+    this.recovered = false;
     this.file = file;
     this.bus.load(doc); // clears undo history and counts as saved
     this.selection.clear();
@@ -229,7 +323,7 @@ export class AppController {
         ? ` (${r.value.warnings.length} warning${r.value.warnings.length === 1 ? '' : 's'}: ${r.value.warnings[0]!.message})`
         : '';
     this.say('info', `Opened ${ref.name}${extra}`);
-    await this.remember(ref);
+    void this.remember(ref); // a convenience: it must not keep the app busy (and ignore the next click)
   }
 
   private async write(asNew: boolean): Promise<void> {
@@ -242,10 +336,12 @@ export class AppController {
       : await this.platform.saveProjectAs(enc.bytes, projectFileName(doc.name));
     if (!ref) return; // the user cancelled the dialog
     this.file = ref;
+    this.recovered = false;
     this.bus.markSaved();
+    void this.forgetRecovery(doc.id);
     this.refresh();
     this.say('info', `${this.platform.canSaveInPlace ? 'Saved' : 'Downloaded'} ${ref.name}`);
-    await this.remember(ref);
+    void this.remember(ref);
   }
 
   private async remember(ref: FileRef): Promise<void> {

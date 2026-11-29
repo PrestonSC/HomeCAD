@@ -16,6 +16,7 @@ const app: AppSnapshot = {
   undoLabel: undefined,
   redoLabel: undefined,
   recents: [],
+  recoverable: [],
   notice: null,
   title: 't',
 };

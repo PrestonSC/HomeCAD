@@ -30,6 +30,8 @@ export interface TauriDeps {
   ): Promise<boolean>;
   /** The native window's title bar. */
   setWindowTitle(title: string): Promise<void>;
+  /** Registers a handler for the window's close button; it may veto the close. Returns the unregister function. */
+  onCloseRequested(handler: () => Promise<boolean>): Promise<() => void>;
 }
 
 const RECENTS_FILE = 'recent.json';
@@ -171,6 +173,18 @@ export function createTauriAdapter(deps: TauriDeps): PlatformAdapter {
 
     confirm: (message, options) => deps.confirm(message, options),
     setWindowTitle: (title) => deps.setWindowTitle(title),
+    onCloseRequested(handler) {
+      let off: (() => void) | undefined;
+      let stopped = false;
+      void deps
+        .onCloseRequested(handler)
+        .then((unregister) => (stopped ? unregister() : (off = unregister)))
+        .catch(() => undefined);
+      return () => {
+        stopped = true;
+        off?.();
+      };
+    },
   };
   return adapter;
 }
