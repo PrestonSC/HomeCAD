@@ -348,7 +348,11 @@ describe('prices and totals', () => {
 describe('labels', () => {
   it('short names number each type of assembly in id order', () => {
     const doc = {
-      assemblies: { B: { type: 'wall' }, A: { type: 'wall' }, D: { type: 'deck' } },
+      assemblies: {
+        B: { id: 'B', type: 'wall' },
+        A: { id: 'A', type: 'wall' },
+        D: { id: 'D', type: 'deck' },
+      },
     } as never;
     const m = assemblyShortNames(doc);
     expect([m.get('A'), m.get('B'), m.get('D')]).toEqual(['W1', 'W2', 'D1']);
