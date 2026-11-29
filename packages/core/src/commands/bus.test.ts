@@ -505,3 +505,31 @@ describe('property: undo-all restores the original, redo-all restores the result
     );
   });
 });
+
+describe('history listing', () => {
+  it('lists undo steps oldest first and redo steps next first, and only changes identity when the history does', () => {
+    const h = setup();
+    const empty = h.bus.history();
+    expect(empty).toEqual({ undo: [], redo: [] });
+    expect(h.bus.history()).toBe(empty);
+    h.bus.dispatch({ type: 'project.rename', payload: { name: 'A' } });
+    h.bus.dispatch({ type: 'project.rename', payload: { name: 'B' } });
+    const two = h.bus.history();
+    expect(two.undo).toHaveLength(2);
+    expect(h.bus.history()).toBe(two);
+    h.bus.undo();
+    expect(h.bus.history().undo).toHaveLength(1);
+    expect(h.bus.history().redo).toHaveLength(1);
+  });
+  it('undoSteps and redoSteps stop at the ends', () => {
+    const h = setup();
+    for (const n of ['A', 'B', 'C'])
+      h.bus.dispatch({ type: 'project.rename', payload: { name: n } });
+    expect(h.bus.undoSteps(2)).toBe(2);
+    expect(h.doc().name).toBe('A');
+    expect(h.bus.undoSteps(10)).toBe(1);
+    expect(h.bus.redoSteps(10)).toBe(3);
+    expect(h.doc().name).toBe('C');
+    expect(h.bus.redoSteps(1)).toBe(0);
+  });
+});

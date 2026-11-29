@@ -14,9 +14,11 @@ const app: AppSnapshot = {
   canUndo: false,
   canRedo: false,
   undoLabel: undefined,
+  history: { undo: [], redo: [] },
   redoLabel: undefined,
   recents: [],
   recoverable: [],
+  activeCatalogItemId: null,
   notice: null,
   title: 't',
 };

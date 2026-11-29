@@ -471,3 +471,20 @@ describe('closing the window', () => {
     expect(appFiles.size).toBe(2);
   });
 });
+
+describe('history', () => {
+  it('lists steps and jumps to any of them', () => {
+    const { app } = setup();
+    for (const n of ['A', 'B', 'C']) app.rename(n);
+    expect(app.getSnapshot().history.undo).toHaveLength(3);
+    app.goToHistory(0); // back to just after the first step
+    expect(app.getSnapshot().doc.name).toBe('A');
+    expect(app.getSnapshot().history).toMatchObject({
+      undo: expect.any(Array),
+      redo: expect.any(Array),
+    });
+    expect(app.getSnapshot().history.redo).toHaveLength(2);
+    app.goToHistory(-2); // redo two steps
+    expect(app.getSnapshot().doc.name).toBe('C');
+  });
+});

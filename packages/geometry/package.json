@@ -13,12 +13,16 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@homecad/core": "workspace:*",
     "@homecad/catalog": "workspace:*",
-    "@homecad/units": "workspace:*"
+    "@homecad/core": "workspace:*",
+    "@homecad/units": "workspace:*",
+    "clipper2-js": "1.2.4",
+    "earcut": "3.2.4"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*",
-    "fast-check": "4.11.0"
+    "@types/earcut": "3.2.4",
+    "fast-check": "4.11.0",
+    "manifold-3d": "3.5.5"
   }
 }

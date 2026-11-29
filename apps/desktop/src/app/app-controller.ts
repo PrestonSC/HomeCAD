@@ -36,10 +36,14 @@ export interface AppSnapshot {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly undoLabel: string | undefined;
+  /** Every undo and redo step's label (see `CommandBus.history`). */
+  readonly history: { readonly undo: readonly string[]; readonly redo: readonly string[] };
   readonly redoLabel: string | undefined;
   readonly recents: readonly RecentFile[];
   /** Unsaved work found at startup that the user can bring back. */
   readonly recoverable: readonly RecoveryEntry[];
+  /** The catalog item chosen in the browser: what the Place Part tool will place. */
+  readonly activeCatalogItemId: string | null;
   readonly notice: Notice | null;
   readonly title: string;
 }
@@ -62,6 +66,7 @@ export class AppController {
   private recoverable: readonly RecoveryEntry[] = [];
   /** A recovered project counts as unsaved until it is saved, even though its history is empty. */
   private recovered = false;
+  private activeCatalogItemId: string | null = null;
   private autosaveTimer: ReturnType<typeof setInterval> | undefined;
   private notice: Notice | null = null;
   private noticeSeq = 0;
@@ -104,9 +109,11 @@ export class AppController {
       canUndo: this.bus.canUndo(),
       canRedo: this.bus.canRedo(),
       undoLabel: this.bus.undoLabel(),
+      history: this.bus.history(),
       redoLabel: this.bus.redoLabel(),
       recents: this.recents,
       recoverable: this.recoverable,
+      activeCatalogItemId: this.activeCatalogItemId,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
     };
@@ -244,6 +251,12 @@ export class AppController {
 
   // ───────────────────────────── editing ─────────────────────────────
 
+  setActiveCatalogItem(id: string | null): void {
+    if (id === this.activeCatalogItemId) return;
+    this.activeCatalogItemId = id;
+    this.refresh();
+  }
+
   rename(name: string): void {
     const trimmed = name.trim();
     if (trimmed === '' || trimmed === this.store.getDoc().name) return;
@@ -253,6 +266,12 @@ export class AppController {
 
   undo(): void {
     this.bus.undo();
+  }
+  /** Jumps back or forward through history: `index` is a position in the undo list, or `-1 - i` for the i-th redo step. */
+  goToHistory(position: number): void {
+    const { undo } = this.bus.history();
+    if (position >= 0) this.bus.undoSteps(undo.length - 1 - position);
+    else this.bus.redoSteps(-position);
   }
   redo(): void {
     this.bus.redo();

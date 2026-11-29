@@ -12,6 +12,7 @@ function inProcessFactory(log: { spawned: number; terminated: number }) {
     const api = {
       ...createBasicJobs(),
       manifoldSelfTest: () => Promise.reject(new Error('not in this test')),
+      meshPart: () => Promise.reject(new Error('not in this test')),
     } satisfies GeometryApi;
     Comlink.expose(api, port2 as unknown as Comlink.Endpoint);
     return {

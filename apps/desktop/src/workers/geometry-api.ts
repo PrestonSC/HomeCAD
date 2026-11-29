@@ -1,3 +1,6 @@
+import type { CatalogItem } from '@homecad/core';
+import type { PartGeometryInput, PartMesh } from '@homecad/geometry';
+
 /** What the geometry worker can do. The real geometry jobs (meshes, booleans) are added here by P3. */
 export interface GeometryApi {
   /** Round trip: returns what it was given. */
@@ -6,8 +9,19 @@ export interface GeometryApi {
   sumAndReturn(values: Float64Array): { sum: number; values: Float64Array };
   /** Occupies the worker for this long (for testing queues and cancellation). */
   sleep(ms: number): Promise<void>;
+  /**
+   * Builds a part's mesh, cuts included. `skipped` lists cuts that could not be applied. The mesh buffers are transferred to
+   * the caller (not copied).
+   */
+  meshPart(part: PartGeometryInput, item: CatalogItem | undefined): Promise<MeshPartResult | null>;
   /** Loads manifold-3d (WebAssembly) and checks it with a boolean whose answer is known. */
   manifoldSelfTest(): Promise<ManifoldReport>;
+}
+
+export interface MeshPartResult {
+  readonly mesh: PartMesh;
+  readonly applied: number;
+  readonly skipped: ReadonlyArray<{ readonly reason: string }>;
 }
 
 export interface ManifoldReport {

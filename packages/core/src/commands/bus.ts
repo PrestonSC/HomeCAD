@@ -44,6 +44,15 @@ export class CommandBus {
   /** True when the newest undo entry may absorb the next command that carries the same key. */
   private coalescible = false;
   private busy = false;
+  private historyCache:
+    | {
+        u: number;
+        r: number;
+        top: unknown;
+        next: unknown;
+        value: { undo: readonly string[]; redo: readonly string[] };
+      }
+    | undefined;
   /** The newest undo step at the moment of the last save/load (`undefined` = an empty history). */
   private savedTop: HistoryEntry | undefined = undefined;
   private readonly maxHistory: number;
@@ -190,6 +199,49 @@ export class CommandBus {
   }
   redoLabel(): string | undefined {
     return this.redoStack[this.redoStack.length - 1]?.label;
+  }
+
+  /**
+   * Every step's label: `undo` oldest first (the last one is what Undo would undo), `redo` with the next redo first. The
+   * arrays are only replaced when the history changes, so they are safe to compare by identity.
+   */
+  history(): { readonly undo: readonly string[]; readonly redo: readonly string[] } {
+    const u = this.undoStack;
+    const r = this.redoStack;
+    const c = this.historyCache;
+    if (
+      c &&
+      c.u === u.length &&
+      c.r === r.length &&
+      c.top === u[u.length - 1] &&
+      c.next === r[r.length - 1]
+    )
+      return c.value;
+    const value = {
+      undo: u.map((e) => e.label),
+      redo: [...r].reverse().map((e) => e.label),
+    };
+    this.historyCache = {
+      u: u.length,
+      r: r.length,
+      top: u[u.length - 1],
+      next: r[r.length - 1],
+      value,
+    };
+    return value;
+  }
+
+  /** Undoes up to `steps` steps (stopping early if there are fewer). Returns how many were undone. */
+  undoSteps(steps: number): number {
+    let n = 0;
+    while (n < steps && this.undo()) n++;
+    return n;
+  }
+
+  redoSteps(steps: number): number {
+    let n = 0;
+    while (n < steps && this.redo()) n++;
+    return n;
   }
 
   undo(): boolean {

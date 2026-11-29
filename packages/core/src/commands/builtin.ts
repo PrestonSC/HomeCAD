@@ -5,6 +5,7 @@ import {
   IdSchema,
   Layer,
   Level,
+  Price,
   Part,
   PartDims,
   PartOp,
@@ -397,6 +398,39 @@ export const layerDelete = defineCommand({
   },
 });
 
+// ───────────────────────────── catalog ─────────────────────────────
+
+/** A price for this project only: it overrides the catalog's price without touching the catalog (materials-catalog.md §5). */
+export const catalogSetPrice = defineCommand({
+  type: 'catalog.setPrice',
+  payload: z.strictObject({ catalogItemId: z.string(), variantId: z.string(), price: Price }),
+  label: () => 'Set project price',
+  apply(d, p) {
+    const list = (d.catalog.priceOverrides ??= []);
+    const i = list.findIndex(
+      (o) => o.catalogItemId === p.catalogItemId && o.variantId === p.variantId,
+    );
+    if (i >= 0) list[i] = p;
+    else list.push(p);
+  },
+});
+
+export const catalogClearPrice = defineCommand({
+  type: 'catalog.clearPrice',
+  payload: z.strictObject({ catalogItemId: z.string(), variantId: z.string() }),
+  label: () => 'Use catalog price',
+  apply(d, p) {
+    const list = d.catalog.priceOverrides;
+    if (!list) return;
+    const kept = list.filter(
+      (o) => !(o.catalogItemId === p.catalogItemId && o.variantId === p.variantId),
+    );
+    if (kept.length === list.length) return;
+    if (kept.length === 0) delete d.catalog.priceOverrides;
+    else d.catalog.priceOverrides = kept;
+  },
+});
+
 /** Every command shipped with `@homecad/core`. Register them all with `bus.registerAll(builtinCommands)`. */
 export const builtinCommands = [
   projectRename,
@@ -416,4 +450,6 @@ export const builtinCommands = [
   layerCreate,
   layerUpdate,
   layerDelete,
+  catalogSetPrice,
+  catalogClearPrice,
 ] as const;
