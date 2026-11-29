@@ -7,5 +7,6 @@ export * from './build-part-mesh';
 export * from './part-ops';
 export * from './space';
 export * from './snap';
+export * from './fasteners';
 
 export const PACKAGE_NAME = '@homecad/geometry';

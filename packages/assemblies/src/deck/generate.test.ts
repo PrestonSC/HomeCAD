@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createTerrain } from '@homecad/site';
 import { project } from '../test-fixtures';
 import { deckDefinition } from './generate';
 import { footingDefinition } from '../footing/generate';
@@ -182,5 +183,20 @@ describe('deck: options and checks', () => {
     const b = make({ outline: rect(20 * 12 * IN, 12 * 12 * IN) });
     const ak = new Set(a.roles.filter((k) => k.startsWith('joists/') && k !== 'joists/end'));
     for (const k of ak) expect(b.roles).toContain(k);
+  });
+
+  it('golden: a deck on a sloped plane has posts of different lengths (real terrain)', () => {
+    const terrain = createTerrain({
+      kind: 'plane',
+      origin: { x: 0, y: 0, z: 0 },
+      slopeX: -0.05,
+      slopeY: 0,
+    });
+    const m = make({}, terrain);
+    const len = (k: string) => (m.find(k).dims as { length: number }).length;
+    // the three posts are 2.4 m apart along x... the deck's width runs along -x in its joist frame, so the heights differ by about 5%
+    const lengths = ['posts/0/0', 'posts/0/1', 'posts/0/2'].map(len);
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeGreaterThan(150);
+    for (const l of lengths) expect(l).toBeGreaterThan(300);
   });
 });

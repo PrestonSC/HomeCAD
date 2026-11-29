@@ -243,4 +243,38 @@ test.describe('drawing assemblies', () => {
     await page.keyboard.press('Control+z');
     await expect.poll(() => parts(page)).toBe(before);
   });
+
+  test('fasteners can be drawn on the selection or on everything, and stay out of the way of picking', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await addDeck(page);
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBeGreaterThan(60);
+    const plain = await parts(page);
+    const setMode = (mode: string) =>
+      page.evaluate(
+        (mode) =>
+          (
+            window as unknown as { __homecad: { setFastenerMode(m: string): void } }
+          ).__homecad.setFastenerMode(mode),
+        mode,
+      );
+    // nothing is selected: the "selection" mode draws nothing extra
+    await setMode('selection');
+    await expect.poll(() => parts(page)).toBe(plain);
+    await page.evaluate(() => {
+      const app = (
+        window as unknown as {
+          __homecad: { selection: { select(items: unknown[], mode: string): void } };
+        }
+      ).__homecad;
+      app.selection.select([{ kind: 'assembly', id: '01JE5HC0DEDECK00000000000A' }], 'replace');
+    });
+    await expect.poll(() => parts(page)).toBeGreaterThan(plain + 50);
+    const selected = await parts(page);
+    await setMode('all');
+    await expect.poll(() => parts(page)).toBe(selected);
+    await setMode('off');
+    await expect.poll(() => parts(page)).toBe(plain);
+  });
 });

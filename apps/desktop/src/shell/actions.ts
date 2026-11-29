@@ -81,6 +81,14 @@ const VIEW_ACTIONS: readonly ActionDef[] = [
     shortcuts: ['F'],
   },
   {
+    id: 'view.fasteners',
+    title: (c) =>
+      `Fasteners: ${{ off: 'Off', selection: 'Selected parts', all: 'All' }[c.app.fasteners]} (click to change)`,
+    menu: 'View',
+    group: 4,
+    shortcuts: [],
+  },
+  {
     id: 'view.camera.projection',
     title: t('Toggle Perspective / Orthographic'),
     menu: 'View',
@@ -165,6 +173,7 @@ export interface ActionDeps {
     redo(): void;
     groupSelection(): void;
     ungroupSelection(): void;
+    cycleFasteners(): void;
   };
   readonly layout: { update(fn: (s: LayoutState) => LayoutState): void };
   /** The 3D camera, if a viewport is showing. */
@@ -221,6 +230,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.tools.activate(null), true);
     case 'tool.resetPlane':
       return (deps.tools.resetPlane(), true);
+    case 'view.fasteners':
+      return (deps.app.cycleFasteners(), true);
     case 'view.camera.frame':
       return (deps.viewport.frame(), true);
     case 'view.camera.projection':
