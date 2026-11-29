@@ -260,6 +260,15 @@ describe('parseUserBindings', () => {
   );
 });
 
+describe('isTypingTarget: inputs that take no text', () => {
+  it.each(['checkbox', 'radio', 'button', 'range'])('%s is not typing', (type) =>
+    expect(isTypingTarget({ tagName: 'INPUT', type })).toBe(false),
+  );
+  it.each(['text', 'search', 'number', '', 'email'])('%j is typing', (type) =>
+    expect(isTypingTarget({ tagName: 'INPUT', type })).toBe(true),
+  );
+});
+
 describe('isTypingTarget', () => {
   it.each([['input'], ['TEXTAREA'], ['select']])('%s', (tag) =>
     expect(isTypingTarget({ tagName: tag })).toBe(true),

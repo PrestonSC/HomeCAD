@@ -548,3 +548,61 @@ describe('part commands', () => {
     );
   });
 });
+
+describe('layer commands', () => {
+  const layer = (h: Harness, name = 'Framing') => ({ id: h.ids(), name, visible: true });
+
+  it('creates, edits and deletes layers, and undo restores them', () => {
+    const h = setup();
+    const l = layer(h);
+    unwrapOk(run(h, { type: 'layer.create', payload: { layer: l } }));
+    expect(h.doc().layers[l.id]).toEqual(l);
+    unwrapOk(
+      run(h, {
+        type: 'layer.update',
+        payload: { id: l.id, patch: { visible: false, name: 'Hidden' } },
+      }),
+    );
+    expect(h.doc().layers[l.id]).toMatchObject({ visible: false, name: 'Hidden' });
+    unwrapOk(run(h, { type: 'layer.delete', payload: { id: l.id } }));
+    expect(h.doc().layers[l.id]).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().layers[l.id]).toMatchObject({ visible: false });
+  });
+
+  it('labels a visibility toggle for the Undo menu', () => {
+    const h = setup();
+    const l = layer(h);
+    unwrapOk(run(h, { type: 'layer.create', payload: { layer: l } }));
+    unwrapOk(run(h, { type: 'layer.update', payload: { id: l.id, patch: { visible: false } } }));
+    expect(h.bus.undoLabel()).toBe('Hide layer');
+  });
+
+  it('deleting a layer frees the things on it', () => {
+    const h = setup();
+    const l = layer(h);
+    unwrapOk(run(h, { type: 'layer.create', payload: { layer: l } }));
+    const p = { ...makePart(h), layerId: l.id };
+    unwrapOk(run(h, { type: 'part.create', payload: { part: p } }));
+    unwrapOk(run(h, { type: 'layer.delete', payload: { id: l.id } }));
+    expect(h.doc().parts[p.id]!.layerId).toBeUndefined();
+  });
+
+  it('rejects duplicates, unknown layers and empty names', () => {
+    const h = setup();
+    const l = layer(h);
+    unwrapOk(run(h, { type: 'layer.create', payload: { layer: l } }));
+    fails(h, { type: 'layer.create', payload: { layer: l } }, 'ALREADY_EXISTS');
+    fails(
+      h,
+      { type: 'layer.update', payload: { id: h.ids(), patch: { visible: false } } },
+      'NOT_FOUND',
+    );
+    fails(h, { type: 'layer.delete', payload: { id: h.ids() } }, 'NOT_FOUND');
+    fails(
+      h,
+      { type: 'layer.update', payload: { id: l.id, patch: { name: '' } } },
+      'INVALID_PAYLOAD',
+    );
+  });
+});

@@ -1,5 +1,9 @@
 import { resolverForProject } from '@homecad/catalog';
-import type { ProjectDocument } from '@homecad/core';
+import {
+  contextFromSettings,
+  createVisibilityEvaluator,
+  type ProjectDocument,
+} from '@homecad/core';
 import { PartsDerivation } from '@homecad/geometry';
 import { useEffect, useMemo } from 'react';
 import type { ViewportBridge } from './ViewportPanel';
@@ -17,6 +21,21 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
     [doc.catalog, doc.settings.catalogIds],
   );
   useEffect(() => {
-    bridge.setParts(derivation.resolve(doc, (id) => resolver.get(id)));
-  }, [doc.parts, resolver, derivation, bridge]); // eslint-disable-line react-hooks/exhaustive-deps
+    const resolved = derivation.resolve(doc, (id) => resolver.get(id));
+    // Hidden parts, parts on hidden layers and parts outside the current phase or option are not drawn.
+    const visible = createVisibilityEvaluator(doc, contextFromSettings(doc));
+    bridge.setParts(resolved.filter((p) => visible.entity('part', p.id).visible));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    doc.parts,
+    doc.layers,
+    doc.assemblies,
+    doc.settings,
+    doc.options,
+    doc.optionSets,
+    doc.phases,
+    resolver,
+    derivation,
+    bridge,
+  ]);
 }

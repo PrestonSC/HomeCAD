@@ -1,5 +1,8 @@
 import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
+import { LayersPanel } from '../panels/LayersPanel';
+import { ProjectTree } from '../panels/ProjectTree';
+import { PropertiesPanel } from '../panels/PropertiesPanel';
 import type { TabDef } from './TabStrip';
 
 export const LEFT_TAB_DEFS: readonly TabDef<LeftTab>[] = [
@@ -40,36 +43,30 @@ export function LeftPanel({ tab, app }: { readonly tab: LeftTab; readonly app: A
         <div className="panel-body" data-testid="panel-project">
           <h3>{d.name}</h3>
           <dl className="facts">
-            <dt>Structures</dt>
-            <dd>{count(d.structures)}</dd>
             <dt>Assemblies</dt>
             <dd>{count(d.assemblies)}</dd>
             <dt>Parts</dt>
             <dd>{count(d.parts)}</dd>
-            <dt>Phases</dt>
-            <dd>{d.phases.map((p) => p.name).join(', ')}</dd>
+            <dt>Phase</dt>
+            <dd>
+              {d.phases.find((p) => p.id === d.settings.currentPhaseId)?.name ?? d.phases[0]?.name}
+            </dd>
           </dl>
-          <Soon what="Project tree" task="P2-07" />
+          <ProjectTree />
         </div>
       );
     }
     case 'catalog':
       return <Soon what="Catalog browser" task="P3-06" />;
     case 'layers':
-      return <Soon what="Layers" task="P2-07" />;
+      return <LayersPanel />;
     case 'views':
       return <Soon what="Saved views" task="P2-04" />;
   }
 }
 
-export function RightPanel({ app }: { readonly tab: RightTab; readonly app: AppSnapshot }) {
-  return (
-    <div className="panel-body" data-testid="panel-properties">
-      <p className="muted">Nothing selected.</p>
-      <p className="muted">{app.file ? `File: ${app.file.name}` : 'Not saved yet'}</p>
-      <Soon what="Properties" task="P2-07" />
-    </div>
-  );
+export function RightPanel(_props: { readonly tab: RightTab; readonly app: AppSnapshot }) {
+  return <PropertiesPanel />;
 }
 
 export function BottomPanel({ tab, app }: { readonly tab: BottomTab; readonly app: AppSnapshot }) {

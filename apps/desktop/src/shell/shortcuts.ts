@@ -357,15 +357,33 @@ export function parseUserBindings(text: string | null): {
 }
 
 /** True while the user is typing somewhere: plain-key shortcuts must not fire then. */
+const NON_TEXT_INPUTS = new Set([
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'range',
+  'color',
+  'file',
+]);
+
 export function isTypingTarget(
   el:
-    | { tagName?: string; isContentEditable?: boolean; getAttribute?: (n: string) => string | null }
+    | {
+        tagName?: string;
+        type?: string;
+        isContentEditable?: boolean;
+        getAttribute?: (n: string) => string | null;
+      }
     | null
     | undefined,
 ): boolean {
   if (!el) return false;
   const tag = (el.tagName ?? '').toLowerCase();
-  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+  // checkboxes, radios and buttons take no text, so Ctrl+Z after ticking one must undo the document
+  if (tag === 'input') return !NON_TEXT_INPUTS.has((el.type ?? '').toLowerCase());
+  if (tag === 'textarea' || tag === 'select') return true;
   if (el.isContentEditable) return true;
   return el.getAttribute?.('role') === 'textbox';
 }
