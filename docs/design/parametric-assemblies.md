@@ -1,0 +1,260 @@
+# Parametric assemblies
+
+## 1. Generator framework (`packages/assemblies`)
+
+```ts
+interface AssemblyDefinition<P> {
+  type: AssemblyType;
+  version: number;                                   // current typeVersion
+  paramsSchema: z.ZodType<P>;                        // validates params; provides defaults
+  migrations: ParamMigration[];                      // typeVersion n → n+1
+  defaults(ctx: DefaultsContext): P;                 // from project settings
+  dependencies(a: Assembly, doc: DocView): Id[];     // other assemblies whose output/params this one reads
+  generate(params: P, ctx: GenContext): GenResult;   // PURE + deterministic
+  handles?(params: P): EditHandle[];                 // draggable grips for the UI (endpoints, height, offset)
+  applyHandle?(params: P, handleId: string, to: Vec3): P;
+  footprint?(params: P): Polygon2;                   // for plan view at massing LOD and for clipping
+}
+
+interface GenContext {
+  assemblyId: Id;
+  lod: 'massing' | 'framing' | 'full';
+  catalog: CatalogResolver;                          // resolve items, actual dims, stock lengths
+  deps: Record<Id, { params: unknown; parts: ResolvedPartLite[]; footprint?: Polygon2 }>;
+  site: SiteQuery;                                   // terrain elevation at (x,y), boundary
+  settings: ProjectSettings;
+  mode: 'full' | 'preview';                          // preview may skip fasteners/ops for drag speed
+}
+
+interface GenResult {
+  parts: GeneratedPart[];                            // assembly-local transforms
+  surfaces?: GeneratedSurface[];                     // finish-able faces (wall faces, floor top) for coverage
+  diagnostics: Diagnostic[];
+  annotations?: AutoAnnotation[];                    // auto layout marks (stud layout), optional
+}
+interface GeneratedPart {
+  roleKey: RoleKey; catalogItemId: string; variantId?: string;
+  transform: Transform; dims: PartDims; ops: PartOp[];
+  fastening?: FasteningSpec; finish?: FinishRef[];
+  layer?: string;                                    // e.g. 'framing', 'sheathing', 'finish' — for visibility
+}
+```
+
+**The pipeline per assembly:** migrate params → validate → `generate` → apply `overrides` (suppress, replace, transform, dims,
+ops, finish, phase) → compose with `placement` and host transform → `ResolvedPart[]` → mesh via `geometry`.
+
+**Registration:** `registry.register(definition)`. A new type needs only a new folder under `packages/assemblies/src/<type>/` with
+`definition.ts`, `params.ts`, `generate.ts`, `README.md` (role keys, assumptions), and `generate.test.ts` (golden).
+
+**Shared helpers** (`packages/assemblies/src/lib/`): `layoutOnCenter(length, spacing, {startOffset, endMember})`,
+`placeLinear(start, end, profileRotation)`, `fillSheets(polygon, sheetSize, {stagger, grain, origin})`, `courseLayout(...)`
+for masonry, `spanTable.lookup(species, grade, size, spacing, load)`, `stairCalc(totalRise, maxRiser, minTread)`,
+`patternFill(polygon, pattern)` for pavers, decking, and tile.
+
+## 2. LOD levels
+| LOD | Meaning | Example (wall) |
+|---|---|---|
+| `massing` | One solid per layer, no individual members. Fast. Still produces quantities by area or volume | wall = box with layers; BOM gives an estimated stud count |
+| `framing` | Every structural member and sheet. Fasteners implicit | studs, plates, headers, sheathing sheets, drywall sheets |
+| `full` | framing + trim, finishes as parts, fasteners instanced (optional) | adds baseboard, casing, screws rendered |
+
+## 3. Assembly catalog (v1)
+
+Every type lists: **params** (TS shape; all lengths in mm), **generates** (role key patterns), and **checks** (diagnostics).
+Defaults shown in imperial for readability.
+
+### 3.1 `wall` (stud-framed)
+```ts
+interface WallParams {
+  path: { start: Vec2; end: Vec2; bulge?: number };   // centerline of the framing layer, level-local
+  height: Mm;                                         // plate-to-plate (default 97-1/8")
+  baseOffset: Mm;                                     // from level elevation (default 0)
+  justification: 'center' | 'interior' | 'exterior';
+  framing: {
+    studItem: string;            // 'lumber.spf.2x4' | '...2x6'
+    spacing: Mm;                 // 16" O.C.
+    layoutFrom: 'start' | 'end';
+    plates: { bottom: 1; top: 1 | 2; bottomItem?: string /* PT for slab */; };
+    corners: 'three-stud' | 'california' | 'ladder';
+    blocking?: { rows: number[] /* heights */; item?: string };  // fire/backer blocking
+    fireblockAt?: Mm;
+  };
+  layers: WallLayer[];           // ordered exterior → interior, excluding the framing core
+  openings: Id[];                // hosted opening assemblies (relation 'hosts')
+}
+interface WallLayer { kind: 'sheathing' | 'wrb' | 'siding' | 'drywall' | 'insulation' | 'furring' | 'brickVeneer' | 'paint';
+  catalogItemId: string; side: 'exterior' | 'interior'; orientation?: 'vertical' | 'horizontal'; stagger?: boolean;
+  fastening?: FasteningSpec; finish?: FinishRef[] }
+```
+- **Generates:** `plates/bottom/<i>`, `plates/top/<n>/<i>` (split at max stock length with staggered splices),
+  `studs/field/<grid>`, `studs/corner/<start|end>/<k>`, `studs/intersection/<wallId>/<k>`, `opening:<id>/king/<l|r>`,
+  `opening:<id>/jack/<l|r>/<k>`, `opening:<id>/header/<k>`, `opening:<id>/sill`, `opening:<id>/cripple/<top|bottom>/<grid>`,
+  `blocking/<row>/<bay>`, `layer:<idx>/sheet/<row>/<col>`, `layer:<idx>/course/<n>/<seg>` (siding).
+- **Checks:** opening overlaps, opening beyond wall, header undersized for span (header span table), stud length exceeds stock, wall height vs. level height.
+- **Joins:** corners are resolved from `joins` relations. The wall at the "through" end owns the corner studs.
+
+### 3.2 `opening` (hosted on a wall)
+```ts
+interface OpeningParams { kind: 'door' | 'window' | 'passthrough'; fixtureItemId?: string;
+  offset: Mm /* along wall from start to RO center */; sillHeight: Mm; roughWidth: Mm; roughHeight: Mm;
+  header: { item: string; plies: number; flat?: boolean }; trim?: { casingItem?: string; stoolItem?: string; apronItem?: string };
+  swing?: 'left' | 'right'; side?: 'interior' | 'exterior' }
+```
+- The opening's framing members are emitted **by the host wall's generator** (keys above). The opening itself generates `fixture`
+  (door or window unit), `trim/<side>/casing/<head|left|right>`, `trim/stool`, and `trim/apron`.
+- **Checks:** egress size (bedroom windows), header bearing (jack count).
+
+### 3.3 `floor` (framed)
+```ts
+interface FloorParams { outline: Polygon2; joistItem: string; spacing: Mm; direction: Radians;
+  rim: { item: string }; blocking: 'none' | 'midspan' | 'rows'; blockingRows?: Mm[];
+  beams?: { line: [Vec2, Vec2]; item: string; plies: number }[];
+  subfloor: { item: string; glued: boolean; stagger: boolean }; openings?: Polygon2[] /* stairwells */;
+  bearing: 'sill' | 'ledger' | 'beam'; hangers?: string }
+```
+- **Generates:** `rim/<edge>/<i>`, `joists/<grid>` (split over beams `joists/<grid>/<span>`), `blocking/<row>/<bay>`,
+  `hangers/<grid>/<end>`, `subfloor/sheet/<row>/<col>`, `header/<openingIdx>/<k>`, `trimmer/<openingIdx>/<side>`.
+- **Checks:** joist span vs. span table (species, grade, size, spacing, 40 psf live / 10 psf dead default).
+
+### 3.4 `slab` (concrete on grade)
+```ts
+interface SlabParams { outline: Polygon2; thickness: Mm; thickenedEdge?: { width: Mm; depth: Mm };
+  base: { item: string; thickness: Mm }[];   // gravel, sand
+  vaporBarrier?: string; reinforcement: { kind: 'none' | 'mesh' | 'rebarGrid'; item?: string; spacing?: Mm; chairs?: string };
+  forms?: { item: string; stakeItem: string; stakeSpacing: Mm }; concreteItem: string; finish: 'broom' | 'trowel' | 'exposed' | 'stamped' }
+```
+- **Generates:** `concrete` (bulk, volume computed from the solid), `base/<i>` (bulk), `vapor` (coverage), `rebar/<dir>/<i>`
+  (linear, with lap splices) or `mesh/sheet/<r>/<c>`, `forms/<edge>/<i>`, `stakes/<edge>/<i>`, `chairs` (count).
+
+### 3.5 `roof`
+```ts
+interface RoofParams {
+  form: 'gable' | 'hip' | 'shed' | 'gambrel' | 'custom';
+  footprint: Polygon2;              // wall top-plate outline; first edge is the eave reference
+  pitch: number | number[];         // rise per 12 (e.g. 6) — per-edge for hip/custom
+  overhang: { eave: Mm; rake: Mm };
+  framing: { kind: 'rafters'; rafterItem: string; spacing: Mm; ridgeItem: string; ceilingJoists?: string; collarTies?: boolean }
+         | { kind: 'trusses'; trussItem?: string /* generic */; spacing: Mm; heelHeight: Mm };
+  sheathing: { item: string }; underlayment: { item: string; iceAndWater?: { item: string; width: Mm } };
+  roofing: { item: string /* shingle bundle, metal panel */; exposure?: Mm; starter?: string; ridgeCap?: string };
+  dripEdge?: string; fascia?: { item: string }; soffit?: { item: string; vented: boolean }; ridgeVent?: string;
+}
+```
+- **Generates:** `ridge/<i>`, `rafters/<side>/<grid>` (with `birdsmouth` and plumb cut ops), `hips/<k>`, `jacks/<hip>/<grid>`,
+  `trusses/<grid>`, `ceilingJoists/<grid>`, `sheathing/<plane>/<row>/<col>`, `underlayment/<plane>` (coverage → rolls),
+  `roofing/<plane>` (coverage → bundles/squares, counted not modeled at framing LOD; courses modeled at full LOD),
+  `dripEdge/<edge>/<i>`, `fascia/<edge>/<i>`, `soffit/<edge>/<i>`.
+- **Checks:** rafter span vs. table, low-slope roofing below its minimum pitch.
+
+### 3.6 `stair`
+```ts
+interface StairParams { kind: 'straight' | 'L' | 'U'; start: Vec2; direction: Radians; width: Mm;
+  totalRise: Mm; maxRiser: Mm /* 7-3/4" */; minTread: Mm /* 10" */; nosing: Mm;
+  stringer: { item: string /* 2x12 */; count: number | 'auto' /* max 16" O.C. */ };
+  tread: { item: string }; riser?: { item: string } | null; landing?: { depth: Mm; at: number };
+  railing?: Id /* railing assembly */; bottomCondition: 'slab' | 'grade' | 'landingPad' }
+```
+- Computes riser count = `ceil(totalRise / maxRiser)`, then uniform riser height and run.
+- **Generates:** `stringers/<k>` (sheet-like cut profile from linear stock: the `outline` op on a linear part becomes
+  `dims.kind='sheet'` with the stock reference retained), `treads/<n>/<board>`, `risers/<n>`, `landing/...`, `kicker`.
+- **Checks:** riser/tread code (IRC R311.7 defaults, configurable), headroom, uniformity.
+
+### 3.7 `deck`
+```ts
+interface DeckParams {
+  outline: Polygon2;               // deck surface outline, assembly-local
+  height: Mm;                      // top of decking above grade at attachment
+  attachment: { kind: 'ledger'; hostWallId?: Id; edgeIndex: number; ledgerItem: string; fastener: string; flashing?: string }
+            | { kind: 'freestanding' };
+  joists: { item: string; spacing: Mm; direction: 'perpendicularToLedger' | Radians; cantilever: Mm;
+            hangers: string; blocking: 'midspan' | 'none'; tape?: string };
+  beams: { item: string; plies: number; offsetFromEdge: Mm /* setback for cantilever */; count: number | 'auto' };
+  posts: { item: string /* 6x6 PT */; maxSpacing: Mm; base: string /* post base */; capItem?: string };
+  footings: { kind: 'sonotube' | 'precast' | 'helical'; diameter: Mm; depth: Mm /* frost */; concreteItem: string; gravelBase?: Mm };
+  decking: { item: string; gap: Mm; pattern: 'parallel' | 'diagonal45' | 'pictureFrame' | 'herringbone';
+             boardDirection?: Radians; fastening: { kind: 'screws' | 'hiddenClips'; item: string; perJoistCrossing: number };
+             breakerBoards?: boolean; overhang: Mm };
+  fascia?: { item: string }; skirt?: { item: string } | null;
+  stairs?: Id[]; railings?: Id[];
+}
+```
+- **Generates:** `ledger/<i>`, `ledgerFasteners` (implicit, pattern per IRC table), `footings/<b>/<p>` (bulk concrete + tube),
+  `posts/<b>/<p>` (cut to terrain: length = beamBottom − terrain(z) at post + embed), `postBases/<b>/<p>`, `beams/<b>/ply/<k>/<seg>`,
+  `joists/<grid>`, `rim/<edge>/<i>`, `hangers/<grid>`, `blocking/<grid>`, `decking/<row>/<seg>` (stock-length splices staggered over
+  joists, with end cuts clipped to outline via `cutPlane` ops), `fascia/<edge>/<i>`.
+- **Checks:** joist span and cantilever (≤ ¼ span), beam span per post spacing, post height, footing below frost depth,
+  ledger attached to a wall that has a rim joist (warning only).
+
+### 3.8 `railing`
+```ts
+interface RailingParams { path: Polyline2; height: Mm /* 36" */; postItem: string; postSpacing: Mm /* 6' max */;
+  topRail: string; bottomRail?: string; infill: { kind: 'balusters'; item: string; maxGap: Mm /* 4" sphere rule */ }
+  | { kind: 'cable'; item: string; spacing: Mm } | { kind: 'panel'; item: string }; mount: 'surface' | 'fascia' | 'inline';
+  hostId?: Id /* deck or stair */ }
+```
+
+### 3.9 `patio` (pavers, flagstone, or poured)
+```ts
+interface PatioParams { outline: Polygon2; surface:
+  | { kind: 'pavers'; item: string; pattern: 'runningBond' | 'herringbone45' | 'herringbone90' | 'basketweave' | 'stack' | 'random';
+      jointWidth: Mm; borderCourse?: { item: string; rows: number }; patternAngle: Radians; patternOrigin?: Vec2 }
+  | { kind: 'slab'; slabParams: Omit<SlabParams, 'outline'> }
+  | { kind: 'flagstone'; item: string; jointMaterial: string };
+  base: { item: string; thickness: Mm }[];         // e.g. 4" compacted gravel + 1" bedding sand
+  geotextile?: string; edgeRestraint?: { item: string; spikeItem: string; spikeSpacing: Mm };
+  jointSand?: string; slope: { direction: Radians; percent: number /* 2% */ } }
+```
+- **Generates:** `pavers/<i>` (full units as instanced `unit` parts) and `pavers/cut/<i>` (`cutUnit` with clipped outline),
+  `border/<i>`, `base/<k>` (bulk, volume = area × thickness × compaction factor), `geotextile` (coverage), `edge/<i>`, `spikes`,
+  `jointSand` (bulk from joint volume), plus `excavation` (bulk, reported as removed soil and not purchased).
+
+### 3.10 `masonryWall` (brick, CMU, stone)
+```ts
+interface MasonryWallParams { path: Polyline2; height: Mm; unitItem: string; bond: 'running' | 'stack' | 'flemish' | 'english' | 'commonHeader6';
+  mortarJoint: Mm /* 3/8" */; mortarItem: string; startCourseElevation: Mm;
+  reinforcement?: { verticalItem?: string; verticalSpacing?: Mm; horizontalJointEvery?: number; jointReinforcementItem?: string; groutItem?: string; groutFill: 'none' | 'reinforcedCells' | 'all' };
+  cap?: { item: string; overhang: Mm }; footing?: Id /* footing assembly */; corners: 'interlock' | 'butt' }
+```
+- **Generates:** `course/<n>/unit/<i>` (full units), `course/<n>/cut/<i>` (half or cut units), `course/<n>/bondBeam`, `rebar/<k>`,
+  `jointReinf/<n>`, `mortar` (bulk, computed from joint volume, converted to bags), `grout` (bulk), `cap/<i>`.
+- At `massing` LOD, units are counted by area (units/sq ft) without individual placement.
+
+### 3.11 `retainingWall` (segmental)
+Like `masonryWall`, plus `setbackPerCourse`, `buriedCourses`, `drainage { aggregateItem, width, pipeItem }`, and
+`geogrid { item, everyNCourses, embedLength }`. **Checks:** height above which an engineer is required (default 4 ft, configurable).
+
+### 3.12 `fence`
+```ts
+interface FenceParams { path: Polyline2; height: Mm; style: 'privacy' | 'picket' | 'shadowbox' | 'horizontal' | 'splitRail' | 'panel';
+  postItem: string; postSpacing: Mm; postEmbed: Mm; postSetting: { kind: 'concrete'; item: string; holeDiameter: Mm } | { kind: 'gravel' } | { kind: 'spike' };
+  rails: { item: string; count: number }; pickets?: { item: string; gap: Mm; topProfile: 'flat' | 'dogEar' | 'gothic' };
+  panels?: { item: string }; gates?: { at: Mm; width: Mm; hardwareItems: string[] }[]; followTerrain: 'stepped' | 'racked' }
+```
+
+### 3.13 `foundation` (footing, stem wall, piers)
+`kind: 'stripFooting' | 'stemWall' | 'pier' | 'monolithic'`, with outline/path, dimensions, rebar, forms, anchor bolts (`anchorBolts` with spacing).
+
+### 3.14 `pool` (see `site-and-landscape.md` §6 for the details)
+
+### 3.15 Site/yard assemblies
+`yardZone` (lawn, bed, mulch, gravel), `path` (walkway/driveway: surface + base), `tree`/`plant`, `gradingPad`, `edging`,
+`irrigation` (C). See `site-and-landscape.md`.
+
+### 3.16 Interior and finish assemblies
+- `ceiling` (drywall on joists/furring, with optional texture), `trimRun` (baseboard, crown, chair rail along wall faces, mitered at
+  corners), `flooring` (outline, product, pattern, underlayment, transitions), `tile` (surface ref, tile item, pattern, grout,
+  backer board, thinset), `paint` (surface refs, product, coats → gallons), `cabinetRun` (catalog fixtures in sequence + countertop sheet).
+- Finishes applied directly to a face of a part or a wall layer use `FinishRef` (no assembly needed). Quantity comes from surface area.
+
+## 4. Manual parts tooling
+These are not assemblies, but they share helpers:
+- **Place Part:** choose a catalog item and variant, then click two points (linear) or a polygon (sheet), or click once (unit).
+- **Cut / Op tools:** miter, bevel, notch, hole, trim-to-plane (cut a board against a face), "trim/extend to".
+- **Array:** linear (count/spacing), along a path, polar. "Layout on center" uses the same `layoutOnCenter` helper.
+
+## 5. Adding a new assembly type: checklist
+1. Folder `packages/assemblies/src/<type>/` with params (zod), defaults, generate, README (role keys), tests.
+2. Golden test: canonical params → snapshot of `{roleKey, catalogItemId, dims, rounded transform}` + BOM summary.
+3. Determinism test (run twice, compare deep-equal) and the property "no part has NaN or a zero-length dim".
+4. UI: register a creation tool in `apps/desktop/src/tools/` and a property-panel schema (auto-generated from zod via `zod-to-form` metadata).
+5. Docs: add a section to this file.

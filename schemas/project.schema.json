@@ -1,0 +1,733 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homecad.dev/schemas/project.schema.json",
+  "title": "HomeCAD ProjectDocument v1 (project.json inside a .hcad file)",
+  "description": "Canonical on-disk contract. Mirrors docs/design/domain-model.md. Lengths mm, angles radians, ids ULID. Assembly params are validated per type by the generator's zod schema (docs/design/parametric-assemblies.md), not here.",
+  "type": "object",
+  "required": [
+    "schemaVersion", "id", "name", "createdAt", "updatedAt", "settings", "site", "structures", "levels",
+    "assemblies", "parts", "groups", "annotations", "phases", "optionSets", "options", "layers", "views",
+    "sheets", "catalog", "materialScopes", "sync"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "address": { "type": "string" },
+    "createdAt": { "$ref": "#/$defs/timestamp" },
+    "updatedAt": { "$ref": "#/$defs/timestamp" },
+    "settings": { "$ref": "#/$defs/settings" },
+    "site": { "$ref": "#/$defs/site" },
+    "structures": { "type": "object", "additionalProperties": { "$ref": "#/$defs/structure" } },
+    "levels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/level" } },
+    "assemblies": { "type": "object", "additionalProperties": { "$ref": "#/$defs/assembly" } },
+    "parts": { "type": "object", "additionalProperties": { "$ref": "#/$defs/part" } },
+    "groups": { "type": "object", "additionalProperties": { "$ref": "#/$defs/group" } },
+    "annotations": { "type": "object", "additionalProperties": { "$ref": "#/$defs/annotation" } },
+    "phases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/phase" } },
+    "optionSets": { "type": "object", "additionalProperties": { "$ref": "#/$defs/optionSet" } },
+    "options": { "type": "object", "additionalProperties": { "$ref": "#/$defs/designOption" } },
+    "layers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/layer" } },
+    "views": { "type": "object", "additionalProperties": { "$ref": "#/$defs/savedView" } },
+    "sheets": { "type": "object", "additionalProperties": { "$ref": "#/$defs/drawingSheet" } },
+    "catalog": {
+      "type": "object", "required": ["items"], "additionalProperties": false,
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "catalog.schema.json#/$defs/catalogItem" } },
+        "priceOverrides": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["catalogItemId", "variantId", "price"], "additionalProperties": false,
+            "properties": {
+              "catalogItemId": { "type": "string" },
+              "variantId": { "type": "string" },
+              "price": { "$ref": "catalog.schema.json#/$defs/price" }
+            }
+          }
+        }
+      }
+    },
+    "materialScopes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/materialScope" } },
+    "sync": {
+      "type": "object", "required": ["publishedLists"], "additionalProperties": false,
+      "properties": {
+        "publishedLists": {
+          "type": "object",
+          "description": "Keyed by materialScope id.",
+          "additionalProperties": {
+            "type": "object", "required": ["remoteListId", "revision", "publishedAt"], "additionalProperties": false,
+            "properties": {
+              "remoteListId": { "type": "string", "format": "uuid" },
+              "revision": { "type": "integer", "minimum": 1 },
+              "publishedAt": { "$ref": "#/$defs/timestamp" }
+            }
+          }
+        }
+      }
+    },
+    "meta": { "type": "object" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "roleKey": { "type": "string", "minLength": 1 },
+    "vec2": {
+      "type": "object", "required": ["x", "y"], "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+    },
+    "vec3": {
+      "type": "object", "required": ["x", "y", "z"], "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } }
+    },
+    "quat": {
+      "type": "object", "required": ["x", "y", "z", "w"], "additionalProperties": false,
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" }, "w": { "type": "number" } }
+    },
+    "transform": {
+      "type": "object", "required": ["position", "rotation"], "additionalProperties": false,
+      "properties": { "position": { "$ref": "#/$defs/vec3" }, "rotation": { "$ref": "#/$defs/quat" } }
+    },
+    "polygon2": {
+      "type": "object", "required": ["outer"], "additionalProperties": false,
+      "properties": {
+        "outer": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec2" } },
+        "holes": { "type": "array", "items": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec2" } } }
+      }
+    },
+    "polyline2": {
+      "type": "object", "required": ["points", "closed"], "additionalProperties": false,
+      "properties": {
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vec2" } },
+        "closed": { "type": "boolean" },
+        "bulges": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "entityBase": {
+      "type": "object",
+      "required": ["id", "phaseCreatedId"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "layerId": { "$ref": "#/$defs/id" },
+        "phaseCreatedId": { "$ref": "#/$defs/id" },
+        "phaseDemolishedId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "optionId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "locked": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" },
+        "meta": { "type": "object" }
+      }
+    },
+    "hostRef": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["kind", "levelId"], "additionalProperties": false,
+          "properties": { "kind": { "const": "level" }, "levelId": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "type": "object", "required": ["kind"], "additionalProperties": false,
+          "properties": { "kind": { "const": "site" } }
+        },
+        {
+          "type": "object", "required": ["kind", "assemblyId"], "additionalProperties": false,
+          "properties": { "kind": { "const": "assembly" }, "assemblyId": { "$ref": "#/$defs/id" } }
+        }
+      ]
+    },
+    "settings": {
+      "type": "object",
+      "required": ["unitSystem", "imperialPrecision", "metricPrecision", "currentPhaseId", "activeOptionSelection", "defaults", "wasteFactors", "catalogIds"],
+      "additionalProperties": false,
+      "properties": {
+        "unitSystem": { "enum": ["imperial", "metric"] },
+        "imperialPrecision": { "enum": [16, 32, 64] },
+        "metricPrecision": { "enum": [0, 1] },
+        "currentPhaseId": { "$ref": "#/$defs/id" },
+        "activeOptionSelection": { "type": "object", "additionalProperties": { "$ref": "#/$defs/id" } },
+        "defaults": {
+          "type": "object",
+          "required": ["wallHeight", "studSpacing", "joistSpacing", "lod", "sawKerf"],
+          "additionalProperties": false,
+          "properties": {
+            "wallHeight": { "type": "number", "exclusiveMinimum": 0 },
+            "studSpacing": { "type": "number", "exclusiveMinimum": 0 },
+            "joistSpacing": { "type": "number", "exclusiveMinimum": 0 },
+            "lod": { "enum": ["massing", "framing", "full"] },
+            "sawKerf": { "type": "number", "minimum": 0 },
+            "frostDepth": { "type": "number", "minimum": 0 },
+            "codeEdition": { "type": "string" }
+          }
+        },
+        "wasteFactors": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+        "catalogIds": { "type": "array", "items": { "type": "string" } },
+        "taxRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "autosaveSeconds": { "type": "integer", "minimum": 10 }
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["trueNorthAngle", "terrain", "setbacks", "easements", "underlays"],
+      "additionalProperties": false,
+      "properties": {
+        "trueNorthAngle": { "type": "number" },
+        "location": {
+          "type": "object", "required": ["lat", "lon"], "additionalProperties": false,
+          "properties": {
+            "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+            "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+            "elevationM": { "type": "number" }
+          }
+        },
+        "boundary": { "$ref": "#/$defs/boundary" },
+        "terrain": { "$ref": "#/$defs/terrain" },
+        "setbacks": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["edgeIndex", "distance"], "additionalProperties": false,
+            "properties": {
+              "edgeIndex": { "type": "integer", "minimum": 0 },
+              "distance": { "type": "number", "minimum": 0 },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "easements": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["polygon"], "additionalProperties": false,
+            "properties": { "polygon": { "$ref": "#/$defs/polygon2" }, "label": { "type": "string" } }
+          }
+        },
+        "underlays": { "type": "array", "items": { "$ref": "#/$defs/underlay" } }
+      }
+    },
+    "bearing": {
+      "type": "object", "required": ["ns", "deg", "min", "sec", "ew"], "additionalProperties": false,
+      "properties": {
+        "ns": { "enum": ["N", "S"] },
+        "deg": { "type": "integer", "minimum": 0, "maximum": 90 },
+        "min": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "sec": { "type": "number", "minimum": 0, "exclusiveMaximum": 60 },
+        "ew": { "enum": ["E", "W"] }
+      }
+    },
+    "surveyCall": {
+      "type": "object", "required": ["kind"], "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["line", "curve"] },
+        "bearing": { "$ref": "#/$defs/bearing" },
+        "distance": { "type": "number", "exclusiveMinimum": 0 },
+        "curve": {
+          "type": "object", "required": ["radius", "direction"], "additionalProperties": false,
+          "properties": {
+            "radius": { "type": "number", "exclusiveMinimum": 0 },
+            "arcLength": { "type": "number", "exclusiveMinimum": 0 },
+            "chordBearing": { "$ref": "#/$defs/bearing" },
+            "chordLength": { "type": "number", "exclusiveMinimum": 0 },
+            "direction": { "enum": ["L", "R"] }
+          }
+        }
+      }
+    },
+    "boundary": {
+      "type": "object", "required": ["polygon", "source"], "additionalProperties": false,
+      "properties": {
+        "polygon": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec2" } },
+        "source": { "enum": ["drawn", "metesAndBounds", "geojson"] },
+        "calls": { "type": "array", "items": { "$ref": "#/$defs/surveyCall" } },
+        "pointOfBeginning": { "$ref": "#/$defs/vec2" },
+        "closureError": { "type": "number", "minimum": 0 }
+      }
+    },
+    "terrain": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["kind", "elevation"], "additionalProperties": false,
+          "properties": { "kind": { "const": "flat" }, "elevation": { "type": "number" } }
+        },
+        {
+          "type": "object", "required": ["kind", "origin", "slopeX", "slopeY"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "plane" }, "origin": { "$ref": "#/$defs/vec3" },
+            "slopeX": { "type": "number" }, "slopeY": { "type": "number" }
+          }
+        },
+        {
+          "type": "object", "required": ["kind", "points"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "tin" },
+            "points": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec3" } },
+            "breaklines": { "type": "array", "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vec3" } } },
+            "boundary": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/vec2" } }
+          }
+        }
+      ]
+    },
+    "underlay": {
+      "type": "object", "required": ["id", "kind", "assetPath", "transform", "scale", "opacity", "locked"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["image", "pdf", "dxf"] },
+        "assetPath": { "type": "string", "pattern": "^assets/" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "levelId": { "$ref": "#/$defs/id" },
+        "locked": { "type": "boolean" },
+        "page": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "structure": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["kind", "transform", "levelIds"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "kind": { "enum": ["house", "garage", "shed", "pergola", "other"] },
+        "transform": { "$ref": "#/$defs/transform" },
+        "levelIds": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "level": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["structureId", "elevation", "height"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "structureId": { "$ref": "#/$defs/id" },
+        "elevation": { "type": "number" },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "defaultWallHeight": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "relation": {
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["joins", "hosts", "attachedTo", "bearsOn", "clipsTo"] },
+        "otherId": { "$ref": "#/$defs/id" },
+        "childId": { "$ref": "#/$defs/id" },
+        "atEnd": { "enum": ["start", "end"] },
+        "otherAt": { "enum": ["start", "end", "mid"] },
+        "style": { "enum": ["butt", "lap", "miter", "california", "three-stud"] },
+        "via": { "enum": ["ledger", "bearing", "fastened"] }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "hosts" } } }, "then": { "required": ["childId"] }, "else": { "required": ["otherId"] } }
+      ]
+    },
+    "finishRef": {
+      "type": "object", "required": ["catalogItemId"], "additionalProperties": false,
+      "properties": {
+        "catalogItemId": { "type": "string" },
+        "face": { "enum": ["top", "bottom", "left", "right", "start", "end", "all", "exterior", "interior"] },
+        "coats": { "type": "integer", "minimum": 1 },
+        "color": { "type": "string" },
+        "colorName": { "type": "string" }
+      }
+    },
+    "fasteningSpec": {
+      "type": "object", "required": ["rules"], "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["catalogItemId", "pattern", "value"], "additionalProperties": false,
+            "properties": {
+              "catalogItemId": { "type": "string" },
+              "pattern": { "enum": ["perInch", "perJoint", "perSqFt", "count"] },
+              "value": { "type": "number", "minimum": 0 },
+              "display": { "enum": ["hidden", "instanced"] }
+            }
+          }
+        }
+      }
+    },
+    "partFace": { "enum": ["top", "bottom", "left", "right", "start", "end"] },
+    "partOp": {
+      "type": "object", "required": ["op"],
+      "properties": {
+        "op": { "enum": ["miter", "bevel", "compound", "notch", "dado", "rabbet", "birdsmouth", "hole", "taper", "cutPlane", "subtractSolid"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "op": { "enum": ["miter", "bevel"] } } },
+          "then": {
+            "required": ["end", "angle", "axis"],
+            "properties": {
+              "op": true, "end": { "enum": ["start", "end"] }, "angle": { "type": "number" }, "axis": { "enum": ["width", "thickness"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "compound" } } },
+          "then": {
+            "required": ["end", "miter", "bevel"],
+            "properties": { "op": true, "end": { "enum": ["start", "end"] }, "miter": { "type": "number" }, "bevel": { "type": "number" } },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "enum": ["notch", "dado", "rabbet"] } } },
+          "then": {
+            "required": ["at", "width", "depth", "face"],
+            "properties": {
+              "op": true, "at": { "type": "number" }, "width": { "type": "number", "exclusiveMinimum": 0 },
+              "depth": { "type": "number", "exclusiveMinimum": 0 }, "face": { "$ref": "#/$defs/partFace" },
+              "along": { "enum": ["length", "width"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "birdsmouth" } } },
+          "then": {
+            "required": ["at", "seatDepth", "plumbAngle"],
+            "properties": { "op": true, "at": { "type": "number" }, "seatDepth": { "type": "number", "exclusiveMinimum": 0 }, "plumbAngle": { "type": "number" } },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "hole" } } },
+          "then": {
+            "required": ["center", "face", "diameter"],
+            "properties": {
+              "op": true, "center": { "$ref": "#/$defs/vec2" }, "face": { "$ref": "#/$defs/partFace" },
+              "diameter": { "type": "number", "exclusiveMinimum": 0 }, "depth": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "taper" } } },
+          "then": {
+            "required": ["from", "to", "startWidth", "endWidth"],
+            "properties": {
+              "op": true, "from": { "type": "number" }, "to": { "type": "number" },
+              "startWidth": { "type": "number", "minimum": 0 }, "endWidth": { "type": "number", "minimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "cutPlane" } } },
+          "then": {
+            "required": ["plane"],
+            "properties": {
+              "op": true,
+              "plane": {
+                "type": "object", "required": ["origin", "normal"], "additionalProperties": false,
+                "properties": { "origin": { "$ref": "#/$defs/vec3" }, "normal": { "$ref": "#/$defs/vec3" } }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "subtractSolid" } } },
+          "then": {
+            "required": ["solidRef"],
+            "properties": { "op": true, "solidRef": { "type": "string" } },
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "partDims": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["kind", "length"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "linear" }, "length": { "type": "number", "exclusiveMinimum": 0 },
+            "ripWidth": { "type": "number", "exclusiveMinimum": 0 }, "ripThickness": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        {
+          "type": "object", "required": ["kind", "outline"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "sheet" }, "outline": { "$ref": "#/$defs/polygon2" },
+            "thicknessOverride": { "type": "number", "exclusiveMinimum": 0 }, "grainAngle": { "type": "number" }
+          }
+        },
+        {
+          "type": "object", "required": ["kind"], "additionalProperties": false,
+          "properties": { "kind": { "const": "unit" } }
+        },
+        {
+          "type": "object", "required": ["kind", "outline"], "additionalProperties": false,
+          "properties": { "kind": { "const": "cutUnit" }, "outline": { "$ref": "#/$defs/polygon2" } }
+        },
+        {
+          "type": "object", "required": ["kind", "volume"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "bulk" },
+            "volume": {
+              "oneOf": [
+                {
+                  "type": "object", "required": ["mode", "solidRef"], "additionalProperties": false,
+                  "properties": { "mode": { "const": "solid" }, "solidRef": { "type": "string" } }
+                },
+                {
+                  "type": "object", "required": ["mode", "mm3"], "additionalProperties": false,
+                  "properties": { "mode": { "const": "explicit" }, "mm3": { "type": "number", "minimum": 0 } }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object", "required": ["kind", "area"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "coverage" }, "area": { "type": "number", "minimum": 0 },
+            "surfaceRef": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "partOverride": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "suppress": { "type": "boolean" },
+        "catalogItemId": { "type": "string" },
+        "variantId": { "type": "string" },
+        "transformDelta": { "$ref": "#/$defs/transform" },
+        "dims": { "type": "object" },
+        "extraOps": { "type": "array", "items": { "$ref": "#/$defs/partOp" } },
+        "finish": { "type": "array", "items": { "$ref": "#/$defs/finishRef" } },
+        "phaseCreatedId": { "$ref": "#/$defs/id" },
+        "phaseDemolishedId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "notes": { "type": "string" }
+      }
+    },
+    "assembly": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["type", "typeVersion", "host", "placement", "params", "relations", "overrides"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "wall", "opening", "floor", "slab", "roof", "stair", "deck", "railing", "patio", "masonryWall",
+            "retainingWall", "fence", "foundation", "footing", "pool", "yardZone", "path", "tree", "plant", "gradingPad",
+            "edging", "ceiling", "trimRun", "flooring", "tile", "paint", "cabinetRun"
+          ]
+        },
+        "typeVersion": { "type": "integer", "minimum": 1 },
+        "host": { "$ref": "#/$defs/hostRef" },
+        "placement": { "$ref": "#/$defs/transform" },
+        "params": { "type": "object" },
+        "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
+        "overrides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/partOverride" } },
+        "orphanedOverrides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/partOverride" } },
+        "lod": { "enum": ["massing", "framing", "full"] }
+      }
+    },
+    "part": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["catalogItemId", "transform", "dims", "ops"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "catalogItemId": { "type": "string" },
+        "variantId": { "type": "string" },
+        "ownerAssemblyId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "groupId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "hostRef": { "$ref": "#/$defs/hostRef" },
+        "transform": { "$ref": "#/$defs/transform" },
+        "dims": { "$ref": "#/$defs/partDims" },
+        "ops": { "type": "array", "items": { "$ref": "#/$defs/partOp" } },
+        "finish": { "type": "array", "items": { "$ref": "#/$defs/finishRef" } },
+        "fastening": { "$ref": "#/$defs/fasteningSpec" }
+      }
+    },
+    "group": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["memberIds"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "memberIds": { "type": "array", "items": { "type": "string" } },
+        "componentId": { "type": "string", "description": "When this group is an instance of a user component." },
+        "transform": { "$ref": "#/$defs/transform" }
+      }
+    },
+    "geomRef": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["entityId", "feature"], "additionalProperties": false,
+          "properties": {
+            "entityId": { "type": "string" },
+            "roleKey": { "$ref": "#/$defs/roleKey" },
+            "feature": { "enum": ["start", "end", "mid", "center", "face", "edge"] },
+            "index": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object", "required": ["point"], "additionalProperties": false,
+          "properties": { "point": { "$ref": "#/$defs/vec3" } }
+        }
+      ]
+    },
+    "annotation": {
+      "allOf": [{ "$ref": "#/$defs/entityBase" }],
+      "type": "object",
+      "required": ["kind"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "kind": { "enum": ["dimension", "text", "leader", "tag", "sectionMarker", "elevationMarker", "region"] },
+        "viewId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "levelId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "style": { "enum": ["linear", "aligned", "angular", "radial"] },
+        "refs": { "type": "array", "items": { "$ref": "#/$defs/geomRef" } },
+        "offset": { "type": "number" },
+        "textOverride": { "type": "string" },
+        "position": { "$ref": "#/$defs/vec3" },
+        "direction": { "$ref": "#/$defs/vec3" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/vec3" } },
+        "text": { "type": "string" },
+        "size": { "type": "number", "exclusiveMinimum": 0 },
+        "targetId": { "type": "string" },
+        "template": { "type": "string" },
+        "polygon": { "$ref": "#/$defs/polygon2" },
+        "label": { "type": "string" },
+        "hatch": { "type": "string" }
+      }
+    },
+    "phase": {
+      "type": "object", "required": ["id", "name", "kind", "order"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["existing", "new"] },
+        "order": { "type": "integer", "minimum": 0 },
+        "color": { "type": "string" }
+      }
+    },
+    "optionSet": {
+      "type": "object", "required": ["id", "name", "optionIds", "primaryOptionId"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "optionIds": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id" } },
+        "primaryOptionId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "designOption": {
+      "type": "object", "required": ["id", "setId", "name"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "setId": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "layer": {
+      "type": "object", "required": ["id", "name"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "visible": { "type": "boolean" },
+        "locked": { "type": "boolean" }
+      }
+    },
+    "savedView": {
+      "type": "object", "required": ["id", "name", "kind", "camera", "phaseId", "optionSelection", "style"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["perspective", "ortho3d", "plan", "elevation", "section", "detail"] },
+        "camera": {
+          "type": "object", "required": ["position", "target", "up"], "additionalProperties": false,
+          "properties": {
+            "position": { "$ref": "#/$defs/vec3" }, "target": { "$ref": "#/$defs/vec3" }, "up": { "$ref": "#/$defs/vec3" },
+            "fov": { "type": "number" }, "orthoHeight": { "type": "number" }
+          }
+        },
+        "levelId": { "$ref": "#/$defs/id" },
+        "cutHeight": { "type": "number" },
+        "viewDepth": { "type": "number" },
+        "clip": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "box": {
+              "type": "object", "required": ["min", "max"], "additionalProperties": false,
+              "properties": { "min": { "$ref": "#/$defs/vec3" }, "max": { "$ref": "#/$defs/vec3" } }
+            },
+            "plane": {
+              "type": "object", "required": ["origin", "normal"], "additionalProperties": false,
+              "properties": { "origin": { "$ref": "#/$defs/vec3" }, "normal": { "$ref": "#/$defs/vec3" } }
+            }
+          }
+        },
+        "phaseId": { "$ref": "#/$defs/id" },
+        "phaseFilter": { "enum": ["complete", "existingDemo", "newOnly", "allPhases"] },
+        "optionSelection": { "type": "object", "additionalProperties": { "$ref": "#/$defs/id" } },
+        "style": { "enum": ["shaded", "realistic", "wireframe", "hiddenLine", "xray"] },
+        "colorBy": { "enum": ["material", "phase", "assembly", "layer"] },
+        "hiddenLayerIds": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "hiddenEntityIds": { "type": "array", "items": { "type": "string" } },
+        "scale": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "drawingSheet": {
+      "type": "object", "required": ["id", "name", "size", "orientation", "titleBlock", "viewports"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "number": { "type": "string" },
+        "size": { "enum": ["letter", "tabloid", "arch-a", "arch-b", "arch-c", "arch-d", "a4", "a3", "a2", "a1"] },
+        "orientation": { "enum": ["landscape", "portrait"] },
+        "titleBlock": { "type": "object", "additionalProperties": { "type": "string" } },
+        "viewports": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["viewId", "position", "scale"], "additionalProperties": false,
+            "properties": {
+              "viewId": { "$ref": "#/$defs/id" },
+              "position": { "$ref": "#/$defs/vec2" },
+              "scale": { "type": "number", "exclusiveMinimum": 0 },
+              "crop": { "$ref": "#/$defs/polygon2" }
+            }
+          }
+        }
+      }
+    },
+    "materialScope": {
+      "type": "object", "required": ["id", "name", "include", "phaseFilter", "groupBy", "optimizer"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "include": {
+          "type": "object", "required": ["kind"], "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["all", "phase", "option", "assemblies", "level", "structure", "selection"] },
+            "phaseId": { "$ref": "#/$defs/id" },
+            "optionId": { "$ref": "#/$defs/id" },
+            "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "levelId": { "$ref": "#/$defs/id" },
+            "structureId": { "$ref": "#/$defs/id" },
+            "partIds": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "phaseFilter": { "enum": ["newOnly", "all"] },
+        "optionSelection": { "type": "object", "additionalProperties": { "$ref": "#/$defs/id" } },
+        "groupBy": { "enum": ["category", "department", "assembly", "phase"] },
+        "optimizer": {
+          "type": "object", "required": ["kerf", "minOffcut", "allowMixedLengths"], "additionalProperties": false,
+          "properties": {
+            "kerf": { "type": "number", "minimum": 0 },
+            "minOffcut": { "type": "number", "minimum": 0 },
+            "allowMixedLengths": { "type": "boolean" },
+            "preferVariants": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+          }
+        }
+      }
+    }
+  }
+}

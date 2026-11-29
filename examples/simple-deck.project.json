@@ -1,0 +1,733 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "id": "01JE5HC0DEPR0JECT000000001",
+  "name": "Back Deck Example",
+  "description": "Reference example: existing house (massing only) with a new 12'x16' ledger deck, stairs, railing, paver landing pad, and a mulch bed. Used as a schema fixture now and as the P5-12 reference takeoff later.",
+  "createdAt": "2026-11-29T12:00:00Z",
+  "updatedAt": "2026-11-29T12:00:00Z",
+  "settings": {
+    "unitSystem": "imperial",
+    "imperialPrecision": 16,
+    "metricPrecision": 0,
+    "currentPhaseId": "01JE5HC0DE0000000000000002",
+    "activeOptionSelection": {},
+    "defaults": {
+      "wallHeight": 2466.975,
+      "studSpacing": 406.4,
+      "joistSpacing": 406.4,
+      "lod": "framing",
+      "sawKerf": 3.175,
+      "frostDepth": 914.4,
+      "codeEdition": "IRC 2021"
+    },
+    "wasteFactors": {
+      "lumber": 0.05,
+      "pt-lumber": 0.05,
+      "decking": 0.05,
+      "fastener": 0.1,
+      "concrete": 0.1,
+      "aggregate": 0.1,
+      "masonry": 0.05
+    },
+    "catalogIds": [
+      "seed.us-core@1"
+    ],
+    "autosaveSeconds": 60
+  },
+  "site": {
+    "trueNorthAngle": 0.0,
+    "boundary": {
+      "source": "metesAndBounds",
+      "pointOfBeginning": {
+        "x": 0,
+        "y": 0
+      },
+      "calls": [
+        {
+          "kind": "line",
+          "bearing": {
+            "ns": "N",
+            "deg": 90,
+            "min": 0,
+            "sec": 0,
+            "ew": "E"
+          },
+          "distance": 30480.0
+        },
+        {
+          "kind": "line",
+          "bearing": {
+            "ns": "N",
+            "deg": 0,
+            "min": 0,
+            "sec": 0,
+            "ew": "E"
+          },
+          "distance": 45720.0
+        },
+        {
+          "kind": "line",
+          "bearing": {
+            "ns": "S",
+            "deg": 90,
+            "min": 0,
+            "sec": 0,
+            "ew": "W"
+          },
+          "distance": 30480.0
+        },
+        {
+          "kind": "line",
+          "bearing": {
+            "ns": "S",
+            "deg": 0,
+            "min": 0,
+            "sec": 0,
+            "ew": "W"
+          },
+          "distance": 45720.0
+        }
+      ],
+      "polygon": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 30480.0,
+          "y": 0
+        },
+        {
+          "x": 30480.0,
+          "y": 45720.0
+        },
+        {
+          "x": 0,
+          "y": 45720.0
+        }
+      ],
+      "closureError": 0
+    },
+    "terrain": {
+      "kind": "plane",
+      "origin": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "slopeX": 0.0,
+      "slopeY": -0.02
+    },
+    "setbacks": [
+      {
+        "edgeIndex": 0,
+        "distance": 7620.0,
+        "label": "Front 25'"
+      },
+      {
+        "edgeIndex": 1,
+        "distance": 2438.4,
+        "label": "Side 8'"
+      },
+      {
+        "edgeIndex": 2,
+        "distance": 6096.0,
+        "label": "Rear 20'"
+      },
+      {
+        "edgeIndex": 3,
+        "distance": 2438.4,
+        "label": "Side 8'"
+      }
+    ],
+    "easements": [],
+    "underlays": []
+  },
+  "structures": {
+    "01JE5HC0DE0000000000000003": {
+      "id": "01JE5HC0DE0000000000000003",
+      "name": "House",
+      "kind": "house",
+      "phaseCreatedId": "01JE5HC0DE0000000000000001",
+      "transform": {
+        "position": {
+          "x": 9144.0,
+          "y": 12192.0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "levelIds": [
+        "01JE5HC0DE0000000000000004"
+      ],
+      "notes": "Existing house; walls not yet modeled (massing to be added)."
+    }
+  },
+  "levels": {
+    "01JE5HC0DE0000000000000004": {
+      "id": "01JE5HC0DE0000000000000004",
+      "name": "Main floor",
+      "structureId": "01JE5HC0DE0000000000000003",
+      "phaseCreatedId": "01JE5HC0DE0000000000000001",
+      "elevation": 762.0,
+      "height": 2771.775,
+      "defaultWallHeight": 2466.975
+    }
+  },
+  "assemblies": {
+    "01JE5HC0DE0000000000000005": {
+      "id": "01JE5HC0DE0000000000000005",
+      "name": "Back deck",
+      "type": "deck",
+      "typeVersion": 1,
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "layerId": "01JE5HC0DE000000000000000C",
+      "host": {
+        "kind": "site"
+      },
+      "placement": {
+        "position": {
+          "x": 9753.6,
+          "y": 24384.0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 4876.8,
+              "y": 0
+            },
+            {
+              "x": 4876.8,
+              "y": 3657.6
+            },
+            {
+              "x": 0,
+              "y": 3657.6
+            }
+          ]
+        },
+        "height": 762.0,
+        "attachment": {
+          "kind": "ledger",
+          "edgeIndex": 0,
+          "ledgerItem": "pt-lumber.gc.2x8",
+          "fastener": "fastener.screw.structural-ledger-5in",
+          "flashing": "hardware.flashing.ledger-z"
+        },
+        "joists": {
+          "item": "pt-lumber.gc.2x8",
+          "spacing": 406.4,
+          "direction": "perpendicularToLedger",
+          "cantilever": 457.2,
+          "hangers": "hardware.hanger.2x8",
+          "blocking": "midspan"
+        },
+        "beams": {
+          "item": "pt-lumber.gc.2x10",
+          "plies": 3,
+          "offsetFromEdge": 457.2,
+          "count": 1
+        },
+        "posts": {
+          "item": "pt-lumber.gc.6x6",
+          "maxSpacing": 2438.4,
+          "base": "hardware.postbase.6x6",
+          "capItem": "hardware.postcap.6x6-3ply"
+        },
+        "footings": {
+          "kind": "sonotube",
+          "diameter": 304.8,
+          "depth": 914.4,
+          "concreteItem": "concrete.mix.general",
+          "gravelBase": 101.6
+        },
+        "decking": {
+          "item": "decking.composite.1x6",
+          "gap": 4.7625,
+          "pattern": "parallel",
+          "overhang": 25.4,
+          "fastening": {
+            "kind": "hiddenClips",
+            "item": "fastener.clip.hidden-deck",
+            "perJoistCrossing": 1
+          },
+          "breakerBoards": false
+        },
+        "fascia": {
+          "item": "decking.composite.1x6"
+        },
+        "skirt": null,
+        "stairs": [
+          "01JE5HC0DE0000000000000006"
+        ],
+        "railings": [
+          "01JE5HC0DE0000000000000007"
+        ]
+      },
+      "relations": [
+        {
+          "kind": "attachedTo",
+          "otherId": "01JE5HC0DE0000000000000003",
+          "via": "ledger"
+        }
+      ],
+      "overrides": {
+        "joists/0": {
+          "notes": "Doubled at the stair opening side; see stair."
+        },
+        "decking/row/0/seg/0": {
+          "catalogItemId": "decking.composite.1x6",
+          "notes": "Start board: rip to 4-3/4\" against house"
+        }
+      }
+    },
+    "01JE5HC0DE0000000000000006": {
+      "id": "01JE5HC0DE0000000000000006",
+      "name": "Deck stairs",
+      "type": "stair",
+      "typeVersion": 1,
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "layerId": "01JE5HC0DE000000000000000C",
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01JE5HC0DE0000000000000005"
+      },
+      "placement": {
+        "position": {
+          "x": 3048.0,
+          "y": 3657.6,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "straight",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "direction": 1.5707963268,
+        "width": 1066.8,
+        "totalRise": 762.0,
+        "maxRiser": 196.85,
+        "minTread": 254.0,
+        "nosing": 25.4,
+        "stringer": {
+          "item": "pt-lumber.gc.2x12",
+          "count": "auto"
+        },
+        "tread": {
+          "item": "decking.composite.1x6"
+        },
+        "riser": null,
+        "bottomCondition": "landingPad"
+      },
+      "relations": [
+        {
+          "kind": "bearsOn",
+          "otherId": "01JE5HC0DE0000000000000008"
+        }
+      ],
+      "overrides": {}
+    },
+    "01JE5HC0DE0000000000000007": {
+      "id": "01JE5HC0DE0000000000000007",
+      "name": "Deck railing",
+      "type": "railing",
+      "typeVersion": 1,
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "layerId": "01JE5HC0DE000000000000000C",
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01JE5HC0DE0000000000000005"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "path": {
+          "closed": false,
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": 3657.6
+            },
+            {
+              "x": 3048.0,
+              "y": 3657.6
+            }
+          ]
+        },
+        "height": 914.4,
+        "postItem": "pt-lumber.gc.4x4",
+        "postSpacing": 1828.8,
+        "topRail": "pt-lumber.gc.2x6",
+        "bottomRail": "pt-lumber.gc.2x6",
+        "infill": {
+          "kind": "balusters",
+          "item": "pt-lumber.gc.2x2",
+          "maxGap": 98.425
+        },
+        "mount": "fascia",
+        "hostId": "01JE5HC0DE0000000000000005"
+      },
+      "relations": [
+        {
+          "kind": "attachedTo",
+          "otherId": "01JE5HC0DE0000000000000005",
+          "via": "fastened"
+        }
+      ],
+      "overrides": {}
+    },
+    "01JE5HC0DE0000000000000008": {
+      "id": "01JE5HC0DE0000000000000008",
+      "name": "Stair landing pad",
+      "type": "patio",
+      "typeVersion": 1,
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "layerId": "01JE5HC0DE000000000000000B",
+      "host": {
+        "kind": "site"
+      },
+      "placement": {
+        "position": {
+          "x": 12496.8,
+          "y": 29260.8,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1828.8,
+              "y": 0
+            },
+            {
+              "x": 1828.8,
+              "y": 1219.2
+            },
+            {
+              "x": 0,
+              "y": 1219.2
+            }
+          ]
+        },
+        "surface": {
+          "kind": "pavers",
+          "item": "masonry.paver.holland-4x8",
+          "pattern": "runningBond",
+          "jointWidth": 3.175,
+          "patternAngle": 0
+        },
+        "base": [
+          {
+            "item": "aggregate.base.paver",
+            "thickness": 101.6
+          },
+          {
+            "item": "aggregate.sand.paver",
+            "thickness": 25.4
+          }
+        ],
+        "edgeRestraint": {
+          "item": "hardware.edge-restraint.paver",
+          "spikeItem": "fastener.nail.framing-16d",
+          "spikeSpacing": 304.8
+        },
+        "jointSand": "masonry.sand.polymeric",
+        "slope": {
+          "direction": -1.5707963268,
+          "percent": 2
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01JE5HC0DE0000000000000009": {
+      "id": "01JE5HC0DE0000000000000009",
+      "name": "Bed along deck",
+      "type": "yardZone",
+      "typeVersion": 1,
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "layerId": "01JE5HC0DE000000000000000B",
+      "host": {
+        "kind": "site"
+      },
+      "placement": {
+        "position": {
+          "x": 14935.199999999999,
+          "y": 24384.0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1219.2,
+              "y": 0
+            },
+            {
+              "x": 1219.2,
+              "y": 3657.6
+            },
+            {
+              "x": 0,
+              "y": 3657.6
+            }
+          ]
+        },
+        "kind": "mulch",
+        "surfaceItem": "landscape.mulch.hardwood",
+        "depth": 76.2,
+        "underlay": {
+          "item": "landscape.fabric.weed-barrier"
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    }
+  },
+  "parts": {
+    "01JE5HC0DE000000000000000A": {
+      "id": "01JE5HC0DE000000000000000A",
+      "name": "Hose-reel bench seat (hand-placed)",
+      "phaseCreatedId": "01JE5HC0DE0000000000000002",
+      "catalogItemId": "decking.composite.1x6",
+      "variantId": "12ft",
+      "hostRef": {
+        "kind": "assembly",
+        "assemblyId": "01JE5HC0DE0000000000000005"
+      },
+      "ownerAssemblyId": "01JE5HC0DE0000000000000005",
+      "transform": {
+        "position": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 457.2
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 1219.2
+      },
+      "ops": [
+        {
+          "op": "miter",
+          "end": "start",
+          "angle": 0.7853981634,
+          "axis": "width"
+        },
+        {
+          "op": "miter",
+          "end": "end",
+          "angle": -0.7853981634,
+          "axis": "width"
+        }
+      ],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.composite-2_5in",
+            "pattern": "count",
+            "value": 4,
+            "display": "instanced"
+          }
+        ]
+      }
+    }
+  },
+  "groups": {},
+  "annotations": {},
+  "phases": [
+    {
+      "id": "01JE5HC0DE0000000000000001",
+      "name": "Existing",
+      "kind": "existing",
+      "order": 0,
+      "color": "#9e9e9e"
+    },
+    {
+      "id": "01JE5HC0DE0000000000000002",
+      "name": "New Construction",
+      "kind": "new",
+      "order": 1
+    }
+  ],
+  "optionSets": {},
+  "options": {},
+  "layers": {
+    "01JE5HC0DE000000000000000B": {
+      "id": "01JE5HC0DE000000000000000B",
+      "name": "Site",
+      "visible": true
+    },
+    "01JE5HC0DE000000000000000C": {
+      "id": "01JE5HC0DE000000000000000C",
+      "name": "Deck",
+      "visible": true
+    }
+  },
+  "views": {
+    "01JE5HC0DE000000000000000D": {
+      "id": "01JE5HC0DE000000000000000D",
+      "name": "Deck 3D",
+      "kind": "perspective",
+      "camera": {
+        "position": {
+          "x": 21336.0,
+          "y": 36576.0,
+          "z": 7620.0
+        },
+        "target": {
+          "x": 12192.0,
+          "y": 26212.8,
+          "z": 0
+        },
+        "up": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        },
+        "fov": 45
+      },
+      "phaseId": "01JE5HC0DE0000000000000002",
+      "phaseFilter": "complete",
+      "optionSelection": {},
+      "style": "shaded",
+      "colorBy": "material"
+    },
+    "01JE5HC0DE000000000000000E": {
+      "id": "01JE5HC0DE000000000000000E",
+      "name": "Deck framing plan",
+      "kind": "plan",
+      "camera": {
+        "position": {
+          "x": 12192.0,
+          "y": 26212.8,
+          "z": 15240.0
+        },
+        "target": {
+          "x": 12192.0,
+          "y": 26212.8,
+          "z": 0
+        },
+        "up": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "orthoHeight": 9144.0
+      },
+      "cutHeight": 736.6,
+      "viewDepth": 1524.0,
+      "phaseId": "01JE5HC0DE0000000000000002",
+      "phaseFilter": "newOnly",
+      "optionSelection": {},
+      "style": "hiddenLine",
+      "scale": 0.020833333333333332
+    }
+  },
+  "sheets": {},
+  "catalog": {
+    "items": [],
+    "priceOverrides": [
+      {
+        "catalogItemId": "decking.composite.1x6",
+        "variantId": "16ft",
+        "price": {
+          "amount": 47.98,
+          "currency": "USD",
+          "asOf": "2026-11",
+          "source": "user"
+        }
+      }
+    ]
+  },
+  "materialScopes": {
+    "01JE5HC0DE000000000000000F": {
+      "id": "01JE5HC0DE000000000000000F",
+      "name": "Deck - New Construction",
+      "include": {
+        "kind": "phase",
+        "phaseId": "01JE5HC0DE0000000000000002"
+      },
+      "phaseFilter": "newOnly",
+      "groupBy": "department",
+      "optimizer": {
+        "kerf": 3.175,
+        "minOffcut": 304.8,
+        "allowMixedLengths": true
+      }
+    }
+  },
+  "sync": {
+    "publishedLists": {}
+  }
+}

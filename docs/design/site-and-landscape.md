@@ -1,0 +1,69 @@
+# Site and landscape (`packages/site` + site assemblies)
+
+## 1. Property boundary
+- **Drawn:** a polygon tool on the site plan, snapping to underlay features.
+- **Metes and bounds:** a table editor of survey calls (bearing `N 12°30'15" E`, distance in ft or m, curves with radius/arc/chord).
+  The parser accepts common plat notations (`N12-30-15E 125.40'`, `S 45° W 100.00 ft`).
+  `traverse(calls, pob) → { polygon, closureError, precisionRatio }`. Warn when the precision ratio is worse than 1:5,000.
+- **GeoJSON import:** parcel polygon in WGS84 → local tangent-plane projection (ENU) centered on the first vertex. Sets `site.location`
+  and `trueNorthAngle = 0` (project north = true north) unless the user rotates it.
+- **Setbacks:** per-edge distances, inward offset (Clipper). Assemblies whose footprint crosses the buildable area raise a warning diagnostic.
+
+## 2. Terrain
+- `Terrain.kind = 'tin'`: points plus optional breaklines → constrained Delaunay (cdt2d), clipped to the boundary (or the convex hull + margin).
+- Inputs: survey CSV (`x,y,z` or `northing,easting,elev`), manual spot elevations (click + type), contour polylines
+  (DXF import or drawn; sampled into points with elevations), or a simple plane.
+- **Queries** (`SiteQuery`): `elevationAt(x,y)`, `normalAt`, `slopeAt`, `profileAlong(polyline)`, `contours(interval)`.
+  The `TerrainIndex` uses a grid-bucketed triangle lookup and is shared with generators (deck posts, fence posts, retaining walls).
+- **Grading:** `gradingPad` assemblies (polygon + target elevation or slope + daylight slope, e.g. 3:1) produce a modified surface. The
+  final terrain = original TIN with pads applied (boolean on a 2.5D heightfield). Cut/fill volumes come from the difference of the two
+  surfaces, sampled on a grid (default 0.25 m) and refined along the pad edges.
+- **Excavations** from slabs, footings, pools, and patios subtract from the terrain for display and report removed volume (soil haul-off line).
+
+## 3. Yard zones (`yardZone` assembly)
+```ts
+interface YardZoneParams { outline: Polygon2; kind: 'lawnSod' | 'lawnSeed' | 'bed' | 'mulch' | 'gravel' | 'groundcover';
+  surfaceItem: string; depth?: Mm /* mulch/gravel/soil */; underlay?: { item: string /* landscape fabric */ };
+  soilAmendment?: { item: string; depth: Mm }; edging?: { item: string; stakeItem?: string; stakeSpacing?: Mm };
+  plants?: { item: string; spacing: Mm; pattern: 'grid' | 'triangular' }[] }
+```
+Quantities: sod in pallets/rolls or sq ft, seed in lbs per 1,000 sq ft, mulch/gravel/soil in cu yd **and** bags (both offered),
+edging in linear ft → pieces, and plants by count (from spacing).
+
+## 4. Hardscape
+- `path` (walkways and driveways): a centerline polyline with width, or an outline, using the `patio` surface/base definitions. Curbs and edging are optional.
+- `patio`: see `parametric-assemblies.md` §3.9.
+- Steps in hardscape: `stair` with masonry/paver treads (`tread.item` is a paver or block, `stringer` replaced by a `masonryWall` riser), C priority.
+
+## 5. Trees and plants
+- Library items with parametric display: trunk diameter, height, canopy diameter, shape (round, conical, columnar), species name,
+  and mature size (toggle "now / mature"). Rendered as low-poly instanced meshes or billboards.
+- Existing trees default to the Existing phase. Removal sets `phaseDemolishedId` and adds a "tree removal" line (service, not purchased) if enabled.
+
+## 6. Pools (`pool` assembly)
+```ts
+interface PoolParams {
+  shape: { kind: 'rectangle'; length: Mm; width: Mm; cornerRadius?: Mm } | { kind: 'kidney' | 'L' | 'freeform'; outline: Polyline2 /* with bulges */ };
+  waterlineOffset: Mm;                         // coping top to waterline (default 6")
+  depthProfile: { shallow: Mm; deep: Mm; breakAt: number /* 0..1 along length axis */; transitionLength: Mm; hopper?: { length: Mm } };
+  construction: 'gunite' | 'vinylLiner' | 'fiberglass';
+  shell: { thickness: Mm; rebarItem?: string; rebarSpacing?: Mm; guniteItem?: string };      // gunite
+  liner?: { item: string; wallPanelItem: string; panelHeight: Mm; bottomMix?: string };         // vinyl
+  shellProduct?: { item: string };                                                              // fiberglass (catalog unit)
+  interior: { item: string /* plaster/pebble */; area?: 'auto' } | null;
+  tileLine?: { item: string; height: Mm }; coping: { item: string; width: Mm; overhang: Mm };
+  steps?: { kind: 'corner' | 'wedding' | 'bench'; at: Vec2; width: Mm; riser: Mm; count: number }[];
+  surroundDeckId?: Id;                         // patio/deck assembly hosting the coping edge
+  equipmentPad?: { at: Vec2; size: Vec2; slab: Partial<SlabParams> }; plumbing?: { skimmers: number; returns: number; mainDrains: number };
+  fence?: Id;                                  // barrier fence check (48"+ height)
+}
+```
+- **Generates:** `excavation` (bulk; shell outer volume + over-dig margin), `shell` (bulk gunite, or a fiberglass unit),
+  `rebar/<dir>/<i>` (gunite), `wallPanels/<i>` + `liner` (vinyl), `interior` (coverage → bags or sq ft), `tile/<i>` (coverage → sq ft or pieces),
+  `coping/<i>` (units along the perimeter, with corner miters), `steps/...`, `equipmentPad` (a slab subassembly),
+  `fittings` (skimmer/return/drain unit counts), and a `water` volume (gallons, informational, rendered as a translucent water surface).
+- **Checks:** barrier fence present and ≥ 48", deep-end depth for diving (warning), setback compliance.
+
+## 7. Driveway, utilities, misc
+- Utility lines (water, gas, electric, sewer) as annotated polylines with depth, for "call before you dig" awareness (C).
+- Property features as simple massing assemblies: `shed` (use structure + walls), `playset` (catalog fixture), `hotTub` (catalog fixture + pad).

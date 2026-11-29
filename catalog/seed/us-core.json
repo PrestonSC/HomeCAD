@@ -1,0 +1,3831 @@
+{
+  "$schema": "../../schemas/catalog.schema.json",
+  "catalogId": "seed.us-core",
+  "version": 1,
+  "name": "HomeCAD US core seed catalog (starter subset)",
+  "description": "Starter subset for development and examples. Prices are rough placeholders (source: placeholder), not quotes. Expand per docs/design/materials-catalog.md \u00a75 in task P1-07. Brand-style connector names (e.g. 'LUS28-type') are descriptive only.",
+  "units": "mm",
+  "currency": "USD",
+  "categoryDefaults": {
+    "lumber": {
+      "wasteFactor": 0.05,
+      "department": "Lumber"
+    },
+    "pt-lumber": {
+      "wasteFactor": 0.05
+    },
+    "sheet": {
+      "wasteFactor": 0.05
+    },
+    "decking": {
+      "wasteFactor": 0.05
+    },
+    "masonry": {
+      "wasteFactor": 0.05
+    },
+    "tile": {
+      "wasteFactor": 0.1
+    },
+    "flooring": {
+      "wasteFactor": 0.1
+    },
+    "paint": {
+      "wasteFactor": 0.0
+    },
+    "concrete": {
+      "wasteFactor": 0.1
+    },
+    "aggregate": {
+      "wasteFactor": 0.1
+    },
+    "fastener": {
+      "wasteFactor": 0.1
+    },
+    "landscape": {
+      "wasteFactor": 0.05
+    }
+  },
+  "items": [
+    {
+      "id": "aggregate.base.paver",
+      "name": "Paver base (crushed, compactable)",
+      "category": "aggregate",
+      "kind": "bulk",
+      "bulk": {
+        "density": 1700
+      },
+      "variants": [
+        {
+          "id": "bag-0_5cuft",
+          "label": "0.5 cu ft bag",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 5.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 14158423.296
+          },
+          "default": true
+        },
+        {
+          "id": "cuyd",
+          "label": "bulk per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 48.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#948c80",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Hardscape"
+      },
+      "tags": [
+        "patio",
+        "base"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "aggregate.gravel.clean-3_4",
+      "name": "3/4\" clean crushed stone",
+      "category": "aggregate",
+      "kind": "bulk",
+      "bulk": {
+        "density": 1500
+      },
+      "variants": [
+        {
+          "id": "bag-0_5cuft",
+          "label": "0.5 cu ft bag",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 5.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 14158423.296
+          },
+          "default": true
+        },
+        {
+          "id": "cuyd",
+          "label": "bulk per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#8c8a84",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Landscape"
+      },
+      "tags": [
+        "base",
+        "drainage"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "aggregate.sand.paver",
+      "name": "Paver leveling sand",
+      "category": "aggregate",
+      "kind": "bulk",
+      "bulk": {
+        "density": 1600
+      },
+      "variants": [
+        {
+          "id": "bag-0_5cuft",
+          "label": "0.5 cu ft bag",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 5.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 14158423.296
+          },
+          "default": true
+        },
+        {
+          "id": "cuyd",
+          "label": "bulk per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d6c49a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Hardscape"
+      },
+      "tags": [
+        "patio",
+        "bedding"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "concrete.mix.general",
+      "name": "Concrete mix (4000 psi)",
+      "category": "concrete",
+      "kind": "bulk",
+      "bulk": {
+        "density": 2300
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (0.60 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 6.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 16990107.9552
+          },
+          "default": true
+        },
+        {
+          "id": "bag-60lb",
+          "label": "60 lb bag (0.45 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 4.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 12742580.9664
+          }
+        },
+        {
+          "id": "cuyd",
+          "label": "ready-mix per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 165.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a8a8a4",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "tags": [
+        "concrete",
+        "footing",
+        "slab"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "concrete.rebar.4",
+      "name": "#4 rebar (1/2\")",
+      "category": "concrete",
+      "kind": "linear",
+      "profile": {
+        "type": "round",
+        "diameter": 12.7
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#7a5a44",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "tags": [
+        "rebar"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "concrete.sonotube.10in",
+      "name": "10\" concrete form tube",
+      "category": "concrete",
+      "kind": "linear",
+      "profile": {
+        "type": "round",
+        "diameter": 254.0
+      },
+      "variants": [
+        {
+          "id": "4ft",
+          "label": "4 ft",
+          "length": 1219.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a97a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "tags": [
+        "footing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "concrete.sonotube.12in",
+      "name": "12\" concrete form tube",
+      "category": "concrete",
+      "kind": "linear",
+      "profile": {
+        "type": "round",
+        "diameter": 304.8
+      },
+      "variants": [
+        {
+          "id": "4ft",
+          "label": "4 ft",
+          "length": 1219.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 16.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a97a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "tags": [
+        "footing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "decking.composite.1x6",
+      "name": "Composite deck board 1x6 (grooved)",
+      "category": "decking",
+      "kind": "linear",
+      "nominal": "1x6",
+      "spec": {
+        "brand": "generic",
+        "color": "Walnut"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 23.876
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 50.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 63.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#6b5a4a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Decking"
+      },
+      "tags": [
+        "deck",
+        "decking",
+        "composite"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "decking.pt.5_4x6",
+      "name": "5/4x6 Pressure Treated decking",
+      "category": "decking",
+      "kind": "linear",
+      "nominal": "5/4x6",
+      "spec": {
+        "treatment": "MCA ground contact",
+        "species": "SYP"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 25.4
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Decking"
+      },
+      "tags": [
+        "deck",
+        "decking"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "door.prehung.interior-30x80",
+      "name": "Prehung interior door 30\"x80\" (hollow core)",
+      "category": "door",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 800.1,
+          "y": 115.8875,
+          "z": 2070.1
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "tags": [
+        "door"
+      ],
+      "nominal": "2/6 x 6/8",
+      "source": "seed"
+    },
+    {
+      "id": "drywall.regular.1_2",
+      "name": "1/2\" regular drywall",
+      "category": "drywall",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "spec": {},
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 12.7,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 14.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "4x12",
+          "label": "4'x12'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 21.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "sheetSize": {
+            "width": 1219.2,
+            "length": 3657.6
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Drywall"
+      },
+      "tags": [
+        "drywall"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "drywall.typex.5_8",
+      "name": "5/8\" Type X drywall",
+      "category": "drywall",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "spec": {
+        "rating": "Type X fire-rated"
+      },
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.875,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 17.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "4x12",
+          "label": "4'x12'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 26.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "sheetSize": {
+            "width": 1219.2,
+            "length": 3657.6
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#efefe6",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Drywall"
+      },
+      "tags": [
+        "drywall",
+        "fire"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "engineered.lvl.1_75x9_25",
+      "name": "LVL 1-3/4\" x 9-1/4\"",
+      "category": "engineered",
+      "kind": "linear",
+      "nominal": "LVL 1-3/4x9-1/4",
+      "spec": {
+        "grade": "2.0E"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 234.95,
+        "thickness": 44.45
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 69.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 81.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 92.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 115.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#e0b77c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "beam",
+        "header"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.bolt.carriage-1_2x8",
+      "name": "1/2\" x 8\" galvanized carriage bolt w/ nut & washer",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 12.7,
+          "y": 12.7,
+          "z": 203.2
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "bolt",
+          "length": 203.2,
+          "diameter": 12.7,
+          "head": "carriage"
+        }
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9ea3a8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "deck",
+        "post"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.clip.hidden-deck",
+      "name": "Hidden deck clip (with screws)",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 12.7,
+          "z": 10.16
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-90",
+          "label": "90 ct (~50 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 36.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 90
+          },
+          "default": true
+        },
+        {
+          "id": "bucket-900",
+          "label": "900 ct (~500 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 289.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 900
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Decking"
+      },
+      "tags": [
+        "deck",
+        "composite"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.nail.framing-16d",
+      "name": "16d framing nail 3-1/4\" x .131 (galv.)",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 7.62,
+          "y": 7.62,
+          "z": 82.55
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "nail",
+          "length": 82.55,
+          "diameter": 3.3274,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 60
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 24.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 300
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#9ea3a8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "framing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.nail.hanger-10d",
+      "name": "10d joist hanger nail 1-1/2\" x .148",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 7.62,
+          "y": 7.62,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "nail",
+          "length": 38.1,
+          "diameter": 3.7592,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 7.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 110
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 29.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 550
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#9ea3a8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "hanger",
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.composite-2_5in",
+      "name": "#10 x 2-1/2\" composite deck screw (color-match)",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 8.89,
+          "y": 8.89,
+          "z": 63.5
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 63.5,
+          "diameter": 4.826,
+          "head": "trim"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-350",
+          "label": "350 ct box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 350
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5c4c3e",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "deck",
+        "composite"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.deck-2_5in",
+      "name": "#9 x 2-1/2\" coated deck screw",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 8.89,
+          "y": 8.89,
+          "z": 63.5
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 63.5,
+          "diameter": 4.4958,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 90
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 42.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 450
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#7e6a55",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.drywall-1_25in",
+      "name": "#6 x 1-1/4\" drywall screw (coarse)",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 7.62,
+          "y": 7.62,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 31.75,
+          "diameter": 3.5052,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 8.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 280
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 31.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1400
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#333333",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "drywall"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.structural-ledger-5in",
+      "name": "5\" structural ledger screw (LedgerLOK-type)",
+      "category": "fastener",
+      "kind": "unit",
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 15.24,
+          "y": 15.24,
+          "z": 127.0
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 127.0,
+          "diameter": 5.588,
+          "head": "washer"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "12 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 25.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        },
+        {
+          "id": "box-50",
+          "label": "50 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 89.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 50
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "tags": [
+        "deck",
+        "ledger"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "flooring.lvp.generic",
+      "name": "Luxury vinyl plank 7\"x48\" (click)",
+      "category": "flooring",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "box-23_6sqft",
+          "label": "box (23.6 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 54.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2192511.744
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9b7b58",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "tags": [
+        "floor",
+        "lvp"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.edge-restraint.paver",
+      "name": "Paver edge restraint 8 ft",
+      "category": "hardware",
+      "kind": "linear",
+      "nominal": "edge restraint",
+      "spec": {},
+      "profile": {
+        "type": "rect",
+        "width": 50.8,
+        "thickness": 25.4
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Garden"
+      },
+      "tags": [
+        "patio"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.flashing.ledger-z",
+      "name": "Ledger Z-flashing 10 ft (vinyl)",
+      "category": "hardware",
+      "kind": "linear",
+      "nominal": "Z-flash",
+      "spec": {},
+      "profile": {
+        "type": "rect",
+        "width": 76.2,
+        "thickness": 1.016
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Hardware"
+      },
+      "tags": [
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.hanger.2x10",
+      "name": "Joist hanger, 2x10 single (LUS210-type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 39.624,
+          "y": 76.2,
+          "z": 198.374
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "deck",
+        "joist"
+      ],
+      "nominal": "2x10",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.hanger.2x8",
+      "name": "Joist hanger, 2x8 single (LUS28-type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 39.624,
+          "y": 76.2,
+          "z": 158.75
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "deck",
+        "joist"
+      ],
+      "nominal": "2x8",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.hurricane-tie",
+      "name": "Hurricane tie (H2.5A-type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38.1,
+          "y": 63.5,
+          "z": 127.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-25",
+          "label": "25 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "roof",
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.6x6",
+      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 139.7,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "deck",
+        "post"
+      ],
+      "nominal": "6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postcap.6x6-3ply",
+      "name": "Post cap 6x6 to 3-ply beam (BCS-type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 139.7,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 22.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "deck",
+        "beam"
+      ],
+      "nominal": "6x6",
+      "source": "seed"
+    },
+    {
+      "id": "landscape.fabric.weed-barrier",
+      "name": "Landscape fabric 3' x 50'",
+      "category": "landscape",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "roll-3x50",
+          "label": "roll 3'x50' (150 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 14.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 13935456.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Garden - Landscape"
+      },
+      "tags": [
+        "bed",
+        "fabric"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "landscape.mulch.hardwood",
+      "name": "Shredded hardwood mulch",
+      "category": "landscape",
+      "kind": "bulk",
+      "bulk": {
+        "density": 350
+      },
+      "variants": [
+        {
+          "id": "bag-2cuft",
+          "label": "2 cu ft bag",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 4.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 56633693.184
+          },
+          "default": true
+        },
+        {
+          "id": "cuyd",
+          "label": "bulk per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#5a3b24",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Landscape"
+      },
+      "tags": [
+        "mulch",
+        "bed"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "landscape.sod.fescue",
+      "name": "Tall fescue sod",
+      "category": "landscape",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 0.55,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        },
+        {
+          "id": "pallet-450",
+          "label": "pallet (450 sq ft)",
+          "purchaseUnit": "pallet",
+          "price": {
+            "amount": 235.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 41806368.0
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Garden - Landscape"
+      },
+      "tags": [
+        "lawn"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "landscape.topsoil",
+      "name": "Topsoil (screened)",
+      "category": "landscape",
+      "kind": "bulk",
+      "bulk": {
+        "density": 1300
+      },
+      "variants": [
+        {
+          "id": "bag-0_75cuft",
+          "label": "0.75 cu ft bag",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 21237634.944
+          },
+          "default": true
+        },
+        {
+          "id": "cuyd",
+          "label": "bulk per cu yd",
+          "purchaseUnit": "cuyd",
+          "price": {
+            "amount": 42.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 764554857.984
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#4a3626",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Landscape"
+      },
+      "tags": [
+        "soil"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.df.2x10",
+      "name": "2x10 Douglas Fir #2",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x10",
+      "spec": {
+        "species": "DF-L",
+        "grade": "#2"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 234.95,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 16.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 23.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 26.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d4ab7c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "framing",
+        "joist",
+        "header"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.df.2x12",
+      "name": "2x12 Douglas Fir #2",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x12",
+      "spec": {
+        "species": "DF-L",
+        "grade": "#2"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 21.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 26.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 30.7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 35.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d4ab7c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "framing",
+        "stringer"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.df.2x8",
+      "name": "2x8 Douglas Fir #2",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x8",
+      "spec": {
+        "species": "DF-L",
+        "grade": "#2"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 184.15,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 20.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d4ab7c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "framing",
+        "joist"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.spf.2x4",
+      "name": "2x4 SPF #2 & Btr",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x4",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "stud-92_625in",
+          "label": "92-5/8\" stud",
+          "length": 2352.675,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "stud-104_625in",
+          "label": "104-5/8\" stud",
+          "length": 2657.475,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "framing",
+        "stud"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.spf.2x6",
+      "name": "2x6 SPF #2 & Btr",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x6",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "stud-92_625in",
+          "label": "92-5/8\" stud",
+          "length": 2352.675,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "framing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "masonry.brick.modular",
+      "name": "Modular clay brick (red)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 92.075,
+          "z": 57.15
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "pallet-500",
+          "label": "pallet of 500",
+          "purchaseUnit": "pallet",
+          "price": {
+            "amount": 360.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 500
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a0502d",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "brick"
+      ],
+      "nominal": "4x2-2/3x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.8x8x16",
+      "name": "Concrete block 8x8x16 (stretcher)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 396.875,
+          "y": 193.675,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "pallet-90",
+          "label": "pallet of 90",
+          "purchaseUnit": "pallet",
+          "price": {
+            "amount": 205.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 90
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "8x8x16",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.8x8x8-half",
+      "name": "Concrete block 8x8x8 (half)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 193.675,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "8x8x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.mortar.type-s",
+      "name": "Type S mortar mix",
+      "category": "masonry",
+      "kind": "bulk",
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.67 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18972287.2166
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b5b2a8",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "mortar"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "masonry.paver.holland-4x8",
+      "name": "Holland paver 4x8 (red/charcoal)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100.076,
+          "y": 199.898,
+          "z": 59.944
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "pallet-540",
+          "label": "pallet (~120 sq ft)",
+          "purchaseUnit": "pallet",
+          "price": {
+            "amount": 310.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 540
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#8f6b52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Hardscape"
+      },
+      "tags": [
+        "patio",
+        "paver"
+      ],
+      "nominal": "4x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.retaining-block.12in",
+      "name": "Retaining wall block 12\" (lip-style)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 177.8,
+          "z": 101.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.15,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a857c",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Hardscape"
+      },
+      "tags": [
+        "retaining"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "masonry.sand.polymeric",
+      "name": "Polymeric joint sand",
+      "category": "masonry",
+      "kind": "bulk",
+      "bulk": {
+        "density": 1500
+      },
+      "variants": [
+        {
+          "id": "bag-50lb",
+          "label": "50 lb bag (~0.45 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 29.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 12742580.9664
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9b99a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Garden - Hardscape"
+      },
+      "tags": [
+        "patio",
+        "joint"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "paint.interior.eggshell",
+      "name": "Interior latex paint, eggshell",
+      "category": "paint",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~400 sq ft/coat)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 42.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 37161216.0
+          },
+          "default": true
+        },
+        {
+          "id": "5gal",
+          "label": "5 gallon (~2000 sq ft/coat)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 189.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 185806080.0
+          }
+        },
+        {
+          "id": "quart",
+          "label": "1 quart (~100 sq ft/coat)",
+          "purchaseUnit": "quart",
+          "price": {
+            "amount": 18.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#ece8df",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "tags": [
+        "paint",
+        "interior"
+      ],
+      "coverage": {
+        "coatsDefault": 2
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.primer.interior",
+      "name": "Interior drywall primer",
+      "category": "paint",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~350 sq ft)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 24.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 32516064.0
+          },
+          "default": true
+        },
+        {
+          "id": "5gal",
+          "label": "5 gallon",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 99.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 162580320.0
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#f6f6f2",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "tags": [
+        "primer"
+      ],
+      "coverage": {
+        "coatsDefault": 1
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.stain.deck-semi",
+      "name": "Exterior semi-transparent deck stain",
+      "category": "paint",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~250 sq ft/coat)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 46.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 23225760.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a5a34",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "tags": [
+        "stain",
+        "deck"
+      ],
+      "coverage": {
+        "coatsDefault": 1
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.1x6-fence-picket",
+      "name": "5/8x5-1/2 PT dog-ear fence picket",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "1x6",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 15.875
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "fence",
+        "picket"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.2x10",
+      "name": "2x10 Pressure Treated (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "2x10",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 234.95,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 23.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 27.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 30.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "deck",
+        "beam"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.2x12",
+      "name": "2x12 Pressure Treated (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "2x12",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 24.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 29.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 34.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 39.7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "deck",
+        "stringer"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.2x2",
+      "name": "2x2 Pressure Treated baluster",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "2x2",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA above ground"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 38.1,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "36in",
+          "label": "36\"",
+          "length": 914.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 1.98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "42in",
+          "label": "42\"",
+          "length": 1066.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 2.38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "deck",
+        "baluster"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.2x6",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "2x6",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 18.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.2x8",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "2x8",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 184.15,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 20.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 23.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "deck",
+        "joist"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.4x4",
+      "name": "4x4 Pressure Treated post (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "4x4",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 88.9
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 16.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "post",
+        "fence"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.6x6",
+      "name": "6x6 Pressure Treated post (ground contact)",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "6x6",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 139.7
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 32.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 41.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 49.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "tags": [
+        "post",
+        "deck"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "roofing.drip-edge.aluminum",
+      "name": "Aluminum drip edge 10 ft",
+      "category": "roofing",
+      "kind": "linear",
+      "nominal": "drip edge",
+      "spec": {
+        "color": "white"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 69.85,
+        "thickness": 0.762
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "roofing.shingle.architectural",
+      "name": "Architectural asphalt shingles",
+      "category": "roofing",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (33.3 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 42.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3096768.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3c3c3c",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "tags": [
+        "roof",
+        "shingle"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "roofing.underlayment.synthetic",
+      "name": "Synthetic roof underlayment",
+      "category": "roofing",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "roll-10sq",
+          "label": "roll (10 squares, 1000 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 125.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903040.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a6a8a",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "tags": [
+        "roof"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.cementboard.1_2",
+      "name": "1/2\" cement backer board 3x5",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "spec": {},
+      "sheet": {
+        "width": 914.4,
+        "length": 1524.0,
+        "thickness": 12.7,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "3x5",
+          "label": "3'x5'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 13.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b7ae",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "tags": [
+        "tile",
+        "backer"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.osb.23_32-tg",
+      "name": "23/32\" OSB T&G subfloor",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "23/32\"",
+      "spec": {
+        "rating": "Exposure 1, T&G"
+      },
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 32.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c39d60",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.osb.7_16",
+      "name": "7/16\" OSB sheathing",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "7/16\"",
+      "spec": {
+        "rating": "Exposure 1"
+      },
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.1125,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 15.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.plywood.cdx.1_2",
+      "name": "1/2\" CDX plywood",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "spec": {
+        "grade": "CDX"
+      },
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 29.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8bb86",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "roof"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.plywood.sanded.3_4",
+      "name": "3/4\" sanded plywood (birch)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "spec": {
+        "grade": "B/C",
+        "species": "Birch"
+      },
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 64.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e3c99b",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "furniture"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "siding.housewrap",
+      "name": "House wrap 9' x 100'",
+      "category": "siding",
+      "kind": "coverage",
+      "variants": [
+        {
+          "id": "roll-9x100",
+          "label": "roll 9'x100' (900 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 165.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 83612736.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "tags": [
+        "wrb"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "tile.porcelain.12x24",
+      "name": "Porcelain tile 12\"x24\" (matte)",
+      "category": "tile",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 298.45,
+          "z": 9.525
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-8",
+          "label": "box of 8 (15.5 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 34.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 8
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c4bb",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "tags": [
+        "tile"
+      ],
+      "nominal": "12x24",
+      "source": "seed"
+    },
+    {
+      "id": "trim.baseboard.mdf-3_25",
+      "name": "3-1/4\" MDF baseboard (primed)",
+      "category": "trim",
+      "kind": "linear",
+      "nominal": "3-1/4\" base",
+      "spec": {
+        "rating": "primed"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 82.55,
+        "thickness": 14.2875
+      },
+      "variants": [
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Millwork"
+      },
+      "tags": [
+        "trim",
+        "baseboard"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "window.generic.36x48",
+      "name": "Vinyl single-hung window 36\"x48\" (RO 36-1/2x48-1/2)",
+      "category": "window",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.55,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 265.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#ffffff",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "tags": [
+        "window"
+      ],
+      "nominal": "3040",
+      "source": "seed"
+    }
+  ]
+}
