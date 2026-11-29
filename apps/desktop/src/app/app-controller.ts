@@ -13,6 +13,8 @@ import {
   type RecentFile,
 } from '../platform/types';
 import { createProject, type NewProjectOptions } from './new-project';
+import { BomController, type BomRunner } from './bom-controller';
+import { workerBomRunner } from './bom-runner';
 import { appIds, decodeProject, encodeProject, newProject, nowIso } from './project-session';
 import {
   clearRecovery,
@@ -78,7 +80,11 @@ export class AppController {
 
   constructor(
     private readonly platform: PlatformAdapter,
-    private readonly options: { readonly autosaveMs?: number } = {},
+    private readonly options: {
+      readonly autosaveMs?: number;
+      /** Builds material lists; the app uses a Web Worker, tests pass a plain function. */
+      readonly bomRunner?: BomRunner;
+    } = {},
   ) {
     this.store = new DocumentStore(newProject());
     this.bus = new CommandBus(this.store).registerAll(builtinCommands);
@@ -88,6 +94,33 @@ export class AppController {
     );
     this.snapshot = this.compute();
     void this.syncTitle();
+  }
+
+  private bomController: BomController | undefined;
+
+  /** The material list. Created the first time something asks for it, so the worker only starts when a panel needs it. */
+  get bom(): BomController {
+    return (this.bomController ??= new BomController(
+      this.store,
+      this.selection,
+      this.options.bomRunner ?? workerBomRunner(),
+      nowIso,
+    ));
+  }
+
+  /** Saves a file the user asked for (a CSV, a PDF…) through the platform's save dialog or a download. */
+  async exportFile(bytes: Uint8Array, suggestedName: string, mime: string): Promise<boolean> {
+    try {
+      const saved = await this.platform.exportFile(bytes, suggestedName, mime);
+      if (saved) this.say('info', `Saved ${suggestedName}`);
+      return saved;
+    } catch (e) {
+      this.say(
+        'error',
+        `Could not save ${suggestedName}: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return false;
+    }
   }
 
   // ───────────────────────────── observable state ─────────────────────────────

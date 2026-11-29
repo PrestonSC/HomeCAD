@@ -1,4 +1,5 @@
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import type { BomController, BomState } from './bom-controller';
 import type { SelectionState } from '@homecad/core';
 import type { AppController, AppSnapshot } from './app-controller';
 
@@ -33,4 +34,16 @@ export function useSelectionState(): SelectionState {
   return useSyncExternalStore(app.selection.subscribe.bind(app.selection) as never, () =>
     app.selection.state.getState(),
   );
+}
+
+/** The material list and its controller. Keeps the list current while a panel that shows it is open. */
+export function useBom(): { readonly bom: BomController; readonly state: BomState } {
+  const app = useApp();
+  const bom = app.bom;
+  useEffect(() => {
+    bom.start();
+    return () => bom.stop();
+  }, [bom]);
+  const state = useSyncExternalStore(bom.subscribe, bom.getSnapshot);
+  return { bom, state };
 }

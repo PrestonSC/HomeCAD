@@ -869,3 +869,34 @@ describe('groups and components', () => {
     });
   });
 });
+
+describe('scope commands', () => {
+  const scope = (h: Harness) => ({
+    id: h.ids(),
+    name: 'Deck',
+    include: { kind: 'all' as const },
+    phaseFilter: 'newOnly' as const,
+    groupBy: 'category' as const,
+    optimizer: { kerf: 3.175, minOffcut: 0, allowMixedLengths: true },
+  });
+  it('saves, edits and deletes scopes, and undo restores them', () => {
+    const h = setup();
+    const s = scope(h);
+    unwrapOk(run(h, { type: 'scope.create', payload: { scope: s } }));
+    expect(h.doc().materialScopes[s.id]).toEqual(s);
+    unwrapOk(run(h, { type: 'scope.update', payload: { scope: { ...s, name: 'Deck 2' } } }));
+    expect(h.doc().materialScopes[s.id]!.name).toBe('Deck 2');
+    unwrapOk(run(h, { type: 'scope.delete', payload: { id: s.id } }));
+    expect(h.doc().materialScopes[s.id]).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().materialScopes[s.id]!.name).toBe('Deck 2');
+  });
+  it('refuses a duplicate, an unknown update and an unknown delete', () => {
+    const h = setup();
+    const s = scope(h);
+    unwrapOk(run(h, { type: 'scope.create', payload: { scope: s } }));
+    fails(h, { type: 'scope.create', payload: { scope: s } }, 'ALREADY_EXISTS');
+    fails(h, { type: 'scope.update', payload: { scope: { ...s, id: h.ids() } } }, 'NOT_FOUND');
+    fails(h, { type: 'scope.delete', payload: { id: h.ids() } }, 'NOT_FOUND');
+  });
+});
