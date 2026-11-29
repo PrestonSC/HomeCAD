@@ -10,6 +10,14 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { AppController } from '../app/app-controller';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
 import {
+  addRule,
+  describeRule,
+  parseRuleValue,
+  PATTERNS,
+  removeRule,
+  type FasteningRule,
+} from './fastening';
+import {
   AXES,
   baseFields,
   describeDims,
@@ -261,6 +269,100 @@ function PlacementFields({
   );
 }
 
+/** Fasteners the part is counted with, without drawing each one: "2 screws per joint", "1 nail per inch". */
+function FasteningEditor({
+  part,
+  doc,
+  app,
+}: {
+  readonly part: Part;
+  readonly doc: ProjectDocument;
+  readonly app: AppController;
+}) {
+  const resolver = useMemo(() => resolverForProject(doc), [doc]);
+  const fasteners = useMemo(
+    () => resolver.items({ category: 'fastener' }).filter((i) => i.kind === 'unit'),
+    [resolver],
+  );
+  const [itemId, setItemId] = useState('');
+  const [pattern, setPattern] = useState<FasteningRule['pattern']>('perJoint');
+  const [value, setValue] = useState('2');
+  const [problem, setProblem] = useState<string | null>(null);
+  const rules = part.fastening?.rules ?? [];
+  const save = (fastening: { rules: FasteningRule[] }): void => {
+    app.bus.dispatch({ type: 'part.update', payload: { id: part.id, patch: { fastening } } });
+  };
+  const add = (): void => {
+    const n = parseRuleValue(value);
+    const chosen = itemId || fasteners[0]?.id;
+    if (!chosen) return setProblem('There are no fasteners in the catalog');
+    if (n === null) return setProblem('Enter a number more than zero');
+    setProblem(null);
+    save(addRule(part.fastening, { catalogItemId: chosen, pattern, value: n }));
+  };
+  return (
+    <fieldset className="field-group" data-testid="fastening">
+      <legend>Fasteners</legend>
+      {rules.length === 0 ? <p className="muted">None counted with this part.</p> : null}
+      <ul className="fastening-list">
+        {rules.map((r, i) => (
+          <li key={i}>
+            <span>{describeRule(r, (id) => resolver.get(id)?.name)}</span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Remove rule ${i + 1}`}
+              onClick={() => save(removeRule(part.fastening, i))}
+            >
+              ✕
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="field">
+        <select
+          aria-label="Fastener"
+          value={itemId || fasteners[0]?.id || ''}
+          onChange={(e) => setItemId(e.target.value)}
+        >
+          {fasteners.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+        <div className="fastening-row">
+          <input
+            aria-label="How many"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
+          <select
+            aria-label="Pattern"
+            value={pattern}
+            onChange={(e) => setPattern(e.target.value as FasteningRule['pattern'])}
+          >
+            {PATTERNS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <button type="button" onClick={add}>
+            Add
+          </button>
+        </div>
+        {problem ? (
+          <span className="field-error" role="alert">
+            {problem}
+          </span>
+        ) : null}
+      </div>
+    </fieldset>
+  );
+}
+
 function PartEditor({
   part,
   doc,
@@ -292,6 +394,7 @@ function PartEditor({
         <>
           <CommonFields kind="part" entity={part} app={app} />
           <LayerField kind="part" entity={part} doc={doc} app={app} />
+          <FasteningEditor part={part} doc={doc} app={app} />
           <PlacementFields
             transform={part.transform}
             units={units}

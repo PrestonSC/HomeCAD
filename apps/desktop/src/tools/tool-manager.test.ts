@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+import { AppController } from '../app/app-controller';
+import { fakePlatform } from '../app/test-platform';
+import { PlaceTool } from './place-tool';
+import { ToolManager } from './tool-manager';
+import type { PointerInput } from './tool';
+
+const point = (x: number, y: number, extra: Partial<PointerInput> = {}): PointerInput => ({
+  point: { x, y, z: 0 },
+  snap: null,
+  shift: false,
+  ctrl: false,
+  alt: false,
+  hit: null,
+  ...extra,
+});
+
+function setup() {
+  const app = new AppController(fakePlatform().platform);
+  let n = 0;
+  const mgr = new ToolManager(
+    app,
+    () => new Map(),
+    () => String(++n).padStart(26, '0'),
+  );
+  return { app, mgr };
+}
+const parts = (app: AppController) => Object.values(app.store.getDoc().parts);
+
+describe('ToolManager', () => {
+  it('starts with no tool and the level floor', () => {
+    const { mgr } = setup();
+    expect(mgr.active).toBe(false);
+    expect(mgr.getState()).toMatchObject({ toolId: null, planeLabel: 'Level floor', prompt: '' });
+  });
+
+  it('activating Place tells you what to do, and Escape leaves it', () => {
+    const { mgr } = setup();
+    mgr.activate('place');
+    expect(mgr.getState().prompt).toContain('Catalog');
+    mgr.cancel();
+    expect(mgr.getState().toolId).toBeNull();
+  });
+
+  it('places a brick with a click as one undo step', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('masonry.brick.modular');
+    mgr.activate('place');
+    mgr.click(point(500, 500));
+    expect(parts(app)).toHaveLength(1);
+    expect(app.getSnapshot().undoLabel).toBe('Place masonry.brick.modular');
+    expect(mgr.getState().message).toBe('Place masonry.brick.modular');
+    expect(mgr.active).toBe(true); // still ready for the next one
+    mgr.click(point(900, 500));
+    expect(parts(app)).toHaveLength(2);
+    app.undo();
+    expect(parts(app)).toHaveLength(1);
+  });
+
+  it('typed lengths go through the units of the project', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('lumber.spf.2x4');
+    mgr.activate('place');
+    mgr.click(point(0, 0));
+    mgr.pointer(point(5000, 0));
+    expect(mgr.numeric(`3' 6"`)).toBeNull();
+    const [part] = parts(app);
+    expect(part!.dims.kind === 'linear' && Math.abs(part!.dims.length - 1066.8) < 1e-6).toBe(true);
+  });
+
+  it('a bad entry is reported, not applied', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('lumber.spf.2x4');
+    mgr.activate('place');
+    mgr.click(point(0, 0));
+    expect(mgr.numeric('banana')).toBeTruthy();
+    expect(mgr.getState().error).toBeTruthy();
+    expect(parts(app)).toHaveLength(0);
+    mgr.pointer(point(10, 10)); // the next thing you do clears nothing by itself…
+    mgr.click(point(0, 100));
+    expect(mgr.getState().error).toBeNull(); // …but a good step does
+  });
+
+  it('a tool step that fails validation leaves the document alone and says why', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('masonry.brick.modular');
+    mgr.activate('place');
+    // a part in a phase that does not exist cannot be created: a bus rejection must surface
+    const bad = new ToolManager(
+      app,
+      () => new Map(),
+      () => 'x',
+    ); // an id that is not a ULID
+    bad.activate('place');
+    bad.click(point(0, 0));
+    expect(bad.getState().error).toBeTruthy();
+    expect(parts(app)).toHaveLength(0);
+  });
+
+  it('one-shot tools return to selecting when done', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('masonry.brick.modular');
+    mgr.activate('place');
+    mgr.click(point(0, 0));
+    const id = parts(app)[0]!.id;
+    app.selection.select([{ kind: 'part', id }]);
+    // the manager reads parts from the viewport; give it the resolved part
+    const resolved = new Map([
+      [
+        id,
+        {
+          id,
+          localBounds: { min: { x: -50, y: -50, z: 0 }, max: { x: 50, y: 50, z: 50 } },
+          bbox: { min: { x: -50, y: -50, z: 0 }, max: { x: 50, y: 50, z: 50 } },
+        } as never,
+      ],
+    ]);
+    const mgr2 = new ToolManager(
+      app,
+      () => resolved,
+      () => String(Math.random()).slice(2).padStart(26, '1'),
+    );
+    mgr2.activate('move');
+    mgr2.click(point(0, 0));
+    mgr2.click(point(300, 0));
+    expect(mgr2.getState().toolId).toBeNull();
+    expect(parts(app)[0]!.transform.position.x).toBeCloseTo(300);
+  });
+
+  it('the working plane can be reset, and snaps and grid can be changed', () => {
+    const { mgr } = setup();
+    mgr.setGrid(null);
+    mgr.setSnaps(new Set(['endpoint']));
+    expect(mgr.getState().gridSize).toBeNull();
+    expect([...mgr.getState().snaps]).toEqual(['endpoint']);
+    mgr.resetPlane(2400);
+    expect(mgr.currentPlane.origin.z).toBe(2400);
+    expect(mgr.getState().message).toContain('level floor');
+  });
+
+  it('numbers typed with no tool are refused politely', () => {
+    const { mgr } = setup();
+    expect(mgr.numeric('5')).toContain('No tool');
+  });
+
+  it('notifies subscribers only when something changed', () => {
+    const { mgr } = setup();
+    let n = 0;
+    mgr.subscribe(() => n++);
+    mgr.activate('place');
+    expect(n).toBe(1);
+    mgr.pointer(point(1, 1));
+    expect(n).toBe(1);
+    mgr.setGrid(100); // already 100
+    expect(n).toBe(1);
+  });
+
+  it('exposes the preview of the active tool', () => {
+    const { app, mgr } = setup();
+    app.setActiveCatalogItem('masonry.brick.modular');
+    mgr.activate('place');
+    mgr.pointer(point(10, 10));
+    expect(mgr.preview().boxes).toHaveLength(1);
+    expect(PlaceTool.name).toBe('PlaceTool');
+  });
+});

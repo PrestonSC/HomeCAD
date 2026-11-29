@@ -1,0 +1,271 @@
+import { resolverForProject } from '@homecad/catalog';
+import type { Command } from '@homecad/core';
+import {
+  levelPlane,
+  planeFromFace,
+  type ResolvedPart,
+  type SnapKind,
+  type WorkingPlane,
+  ALL_SNAPS,
+} from '@homecad/geometry';
+import type { AppController } from '../app/app-controller';
+import { appIds } from '../app/project-session';
+import { FastenerTool } from './fastener-tool';
+import { parseEntry, type Expected } from './numeric-entry';
+import { PlaceTool } from './place-tool';
+import {
+  err,
+  NO_PREVIEW,
+  type PointerInput,
+  type Preview,
+  type Tool,
+  type ToolEnv,
+  type ToolStep,
+} from './tool';
+import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
+
+export type ToolId = 'place' | 'fastener' | 'plane' | TransformMode;
+
+export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
+  place: 'Place part',
+  fastener: 'Place fastener',
+  plane: 'Working plane from a face',
+  ...TRANSFORM_NAMES,
+};
+
+export interface ToolState {
+  readonly toolId: ToolId | null;
+  readonly name: string;
+  readonly prompt: string;
+  readonly expects: Expected | null;
+  /// the last problem, until the next action
+  readonly error: string | null;
+  readonly message: string | null;
+  readonly planeLabel: string;
+  readonly snaps: ReadonlySet<SnapKind>;
+  /** Grid spacing in mm; `null` for none. */
+  readonly gridSize: number | null;
+}
+
+export const DEFAULT_GRID_MM = 100;
+
+/** A tool that only reads the click: it picks the plane tools draw on. */
+class PlaneTool implements Tool {
+  readonly id = 'plane';
+  readonly name = TOOL_NAMES.plane;
+  constructor(private readonly pick: (p: WorkingPlane, label: string) => void) {}
+  prompt = (): string => 'Click a face to draw on it';
+  expects = (): null => null;
+  anchor = (): null => null;
+  pointerMove(): void {}
+  click(input: PointerInput): ToolStep {
+    if (!input.hit) return err('Click on a part: the plane comes from one of its faces');
+    this.pick(planeFromFace(input.hit.part, input.hit.face), `${input.hit.face} face`);
+    return { done: true, message: `Working plane: ${input.hit.face} face` };
+  }
+  numeric = (): ToolStep => err('Click on a face');
+  confirm = (): undefined => undefined;
+  cancel = (): boolean => true;
+  preview = (): Preview => NO_PREVIEW;
+}
+
+/**
+ * Owns the active tool and the working plane. The viewport feeds it pointer input; it hands the tool the current document and
+ * selection, runs the commands a finished step returns as one undo step, and publishes what the toolbar shows. The tool itself
+ * never touches the document.
+ */
+export class ToolManager {
+  private tool: Tool | null = null;
+  private toolId: ToolId | null = null;
+  private plane: WorkingPlane = levelPlane(0);
+  private planeLabel = 'Level floor';
+  private error: string | null = null;
+  private message: string | null = null;
+  private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
+  private gridSize: number | null = DEFAULT_GRID_MM;
+  private last: PointerInput | null = null;
+  private snapshot: ToolState;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private readonly app: AppController,
+    private readonly partsById: () => ReadonlyMap<string, ResolvedPart>,
+    private readonly ids: () => string = appIds,
+  ) {
+    this.snapshot = this.compute();
+  }
+
+  // ───────────────────────────── state ─────────────────────────────
+
+  subscribe = (l: () => void): (() => void) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+  getState = (): ToolState => this.snapshot;
+
+  private compute(): ToolState {
+    return {
+      toolId: this.toolId,
+      name: this.tool?.name ?? '',
+      prompt: this.tool?.prompt() ?? '',
+      expects: this.tool?.expects() ?? null,
+      error: this.error,
+      message: this.message,
+      planeLabel: this.planeLabel,
+      snaps: this.snaps,
+      gridSize: this.gridSize,
+    };
+  }
+
+  private publish(): void {
+    const next = this.compute();
+    const prev = this.snapshot;
+    if ((Object.keys(next) as Array<keyof ToolState>).every((k) => next[k] === prev[k])) return;
+    this.snapshot = next;
+    for (const l of [...this.listeners]) l();
+  }
+
+  get active(): boolean {
+    return this.tool !== null;
+  }
+  get currentPlane(): WorkingPlane {
+    return this.plane;
+  }
+  get anchor(): ReturnType<Tool['anchor']> {
+    return this.tool?.anchor() ?? null;
+  }
+  preview(): Preview {
+    return this.tool?.preview() ?? NO_PREVIEW;
+  }
+
+  // ───────────────────────────── environment ─────────────────────────────
+
+  private env(): ToolEnv {
+    const doc = this.app.store.getDoc();
+    return {
+      doc,
+      resolver: resolverForProject(doc),
+      plane: this.plane,
+      ids: this.ids,
+      units: { unitSystem: doc.settings.unitSystem },
+      selection: this.app.selection.selection.items,
+      parts: this.partsById(),
+      activeItemId: this.app.getSnapshot().activeCatalogItemId,
+    };
+  }
+
+  // ───────────────────────────── choosing tools ─────────────────────────────
+
+  activate(id: ToolId | null): void {
+    this.error = this.message = null;
+    this.last = null;
+    this.toolId = id;
+    this.tool = id === null ? null : this.make(id);
+    this.publish();
+  }
+
+  private make(id: ToolId): Tool {
+    const env = this.env();
+    switch (id) {
+      case 'place':
+        return new PlaceTool(env);
+      case 'fastener':
+        return new FastenerTool(env);
+      case 'plane':
+        return new PlaneTool((p, label) => {
+          this.plane = p;
+          this.planeLabel = label;
+        });
+      default:
+        return new TransformTool(env, id);
+    }
+  }
+
+  resetPlane(elevation = 0): void {
+    this.plane = levelPlane(elevation);
+    this.planeLabel = 'Level floor';
+    this.message = 'Working plane: level floor';
+    this.publish();
+  }
+
+  setSnaps(snaps: ReadonlySet<SnapKind>): void {
+    this.snaps = snaps;
+    this.publish();
+  }
+  setGrid(mm: number | null): void {
+    this.gridSize = mm;
+    this.publish();
+  }
+
+  // ───────────────────────────── input ─────────────────────────────
+
+  pointer(input: PointerInput): void {
+    this.last = input;
+    this.tool?.pointerMove(input);
+  }
+
+  click(input: PointerInput): void {
+    if (!this.tool) return;
+    this.last = input;
+    this.finish(this.tool.click(input));
+  }
+
+  /** Text from the command line. Returns the problem to show, or `null`. */
+  numeric(text: string): string | null {
+    if (!this.tool) return 'No tool is active';
+    const expects = this.tool.expects();
+    if (!expects) return this.fail('This tool does not take typed values here');
+    const parsed = parseEntry(text, expects, {
+      unitSystem: this.app.store.getDoc().settings.unitSystem,
+    });
+    if (!parsed.ok) return this.fail(parsed.message);
+    this.finish(this.tool.numeric(parsed.entry, this.last));
+    return this.error;
+  }
+
+  confirm(): void {
+    if (this.tool) this.finish(this.tool.confirm());
+  }
+
+  /** Escape: step back, or leave the tool. */
+  cancel(): void {
+    if (!this.tool) return;
+    this.error = this.message = null;
+    if (this.tool.cancel()) this.activate(null);
+    else this.publish();
+  }
+
+  private fail(message: string): string {
+    this.error = message;
+    this.message = null;
+    this.publish();
+    return message;
+  }
+
+  private finish(step: ToolStep | undefined): void {
+    this.error = this.message = null;
+    if (step?.error) this.error = step.error;
+    else if (step?.commands?.length) {
+      const commands = step.commands as readonly Command[];
+      const r = this.app.bus.transaction(step.label ?? this.tool?.name ?? 'Tool', (tx) => {
+        for (const c of commands) tx.dispatch(c);
+      });
+      if (!r.ok) this.error = r.error.message;
+      else this.message = step.label ?? null;
+    } else if (step?.message) this.message = step.message;
+    if (step?.done && !this.error) {
+      const id = this.toolId;
+      // a finished one-shot tool goes back to selecting; Place and Copy stay for the next one
+      this.activate(null);
+      if (id) this.message = step.message ?? step.label ?? null;
+    } else if (this.toolId === 'place' || this.toolId === 'fastener') {
+      // start a fresh one with the current document, so the next placement sees what was just placed
+      if (step?.commands?.length && !this.error) this.rebuild();
+    }
+    this.publish();
+  }
+
+  private rebuild(): void {
+    if (this.toolId) this.tool = this.make(this.toolId);
+  }
+}

@@ -149,3 +149,26 @@ See `cloud-sync-and-mobile.md` §6.
 - **Undo and redo** buttons sit in the title bar (they name what they would do) next to Edit ▸ Undo/Redo and `Ctrl+Z`. The **History** panel lists every step, oldest first, with the current one marked; click a step to go back or forward to it. Steps you undid stay listed, dimmed, until you make a new change.
 - **Problems** lists what is wrong with the project without stopping you: unknown catalog items (warning), dimensions that do not fit the item's kind, parts or assemblies whose owner, level or host is missing, assemblies that host each other, levels without a structure (errors). Click a problem to select the thing; the tab shows the count (`Problems (3)`).
 - **Catalog** (left, Catalog tab): type to search (every word must match; the best name match first), narrow by category (counts follow your search), tick ★ only for favourites (kept in `favorites.json` in the app data folder). Click an item for its details and variants. Each variant has a **This project** price box: type a price to override the catalog price for this project only (undoable), clear it to go back. **Use for placing** (or double-click) marks the item the Place Part tool (P3-07) will place.
+
+## 13. Tools as built (P3-04, P3-05, P3-07, P3-08, P3-11)
+
+`apps/desktop/src/tools`. A **tool** is a small state machine (`tool.ts`): it gets pointer input and typed values, says what to do next (`prompt()`), draws a ghost (`preview()`), and when a step is complete returns **commands**. It never touches the document. The `ToolManager` runs the commands as one undo step, owns the working plane, and tells the toolbar what to show. Tools are chosen from the toolbar or the **Tools** menu; plain-key shortcuts work like the view keys (and never become native menu accelerators).
+
+| Tool | Key | How |
+|---|---|---|
+| Select | `V` | the default; clicking picks things |
+| Place Part | `P` | whatever the Catalog has chosen (double-click an item, or "Use for placing"): a **board**: click the start, then the end (or type a length, which goes the way the cursor points); a **sheet**: click two corners or type `width,height`; a **unit**: click. The board lies on the working plane with its thickness up; the tool stays ready for the next one. |
+| Place Fastener | | click a face: the chosen screw, nail or bolt is driven in with its head on the surface, square to the face |
+| Move / Copy | `M` / `C` | click a base point, then where it goes (or type a distance, or `@x,y`). Copy keeps going until Escape. |
+| Rotate | `R` | click the centre, a reference direction, then the new direction (snaps to 15°; Alt for free), or type an angle |
+| Mirror | | two points define the mirror line; copies by default, Shift on the second click replaces the original |
+| Array | `A` | base point, second point (the step), then how many in all |
+| Layout on Center | | the line's start and end, then the spacing: `16"` along 8' gives 7 studs, the first on the first mark |
+| Polar array | | the centre, then how many in all |
+| Working plane from face | | click a face; tools then draw on it (a deck surface, a wall). **Floor** returns to the level floor. |
+
+- **Snaps** (toolbar ▸ Snaps): endpoint, midpoint, centre, face, edge, grid (100 mm by default), perpendicular, parallel, extension, axis. A green cross marks the snap and a tooltip names it. Hold **Shift** to lock to an axis from the last point, **Ctrl/Cmd** to ignore snaps.
+- **Command line** (in the toolbar while a tool wants a value): lengths take everything `packages/units` does (`12' 6-1/2"`, `3.2m`, `450mm`, `8' - 3/4"`; a bare number is inches in an imperial project, millimetres in a metric one), points are `x,y` or `@x,y` (relative to the last point). Typing a digit, `'`, `"`, `@`, `-` or `.` with the viewport focused starts it. Enter applies; a bad entry is explained and nothing happens.
+- **What the transform tools act on:** selected *parts* (a click on a part that belongs to an assembly selects the assembly: drill in with Tab first). Assemblies are not moved by these tools yet. Copies are loose parts.
+- **Mirror** places the mirrored copy by flipping the part about the middle of its own box, so a board, sheet or brick comes out exactly; parts with off-centre cuts or an unsymmetrical profile are mirrored as if symmetrical.
+- **Fasteners on a part** (Properties ▸ Fasteners): rules like "2 per joint", "1 per inch", "40 per sq ft", "12 in all", each with a catalog fastener; the material list (P4) counts them with the placed ones.

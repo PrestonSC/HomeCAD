@@ -740,3 +740,91 @@ button {
 .variants input[aria-invalid='true'] {
   outline: 2px solid var(--danger);
 }
+
+/* tools */
+.toolbar {
+  flex: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.toolbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.toolbar-buttons button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 4px;
+}
+.toolbar-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.command-line {
+  min-width: 220px;
+  font: inherit;
+}
+.tool-error {
+  color: var(--danger);
+}
+.snap-menu {
+  margin-left: auto;
+  position: relative;
+}
+.snap-list {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+.snap-tip {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(20 20 20 / 0.85);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.fastening-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.fastening-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.fastening-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.fastening-row input {
+  width: 48px;
+}

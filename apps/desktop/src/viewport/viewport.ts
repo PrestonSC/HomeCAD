@@ -15,8 +15,21 @@ import {
   WebGLRenderer,
 } from 'three';
 import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
+import { startsNumericEntry } from '../tools/numeric-entry';
 import { dragMode, navKey, type DragMode } from './input';
+import {
+  findSnap,
+  PartIndex,
+  rayBox,
+  rayPlane,
+  type Ray,
+  type SnapKind,
+  type SnapResult,
+  type WorkingPlane,
+} from '@homecad/geometry';
+import type { PointerInput, Preview } from '../tools/tool';
 import { Highlights } from './highlights';
+import { PreviewLayer } from './preview-layer';
 import { Picker } from './picker';
 import { SceneBatches } from './scene-batches';
 import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
@@ -43,6 +56,23 @@ import {
   type ViewState,
 } from './view-state';
 
+/** What the viewport needs from the active tool: where to look, what to snap to, and where to send input. */
+export interface ToolHooks {
+  active(): boolean;
+  plane(): WorkingPlane;
+  snaps(): ReadonlySet<SnapKind>;
+  gridSize(): number | null;
+  anchor(): { x: number; y: number; z: number } | null;
+  pointer(input: PointerInput): void;
+  click(input: PointerInput): void;
+  preview(): Preview;
+  cancel(): void;
+  confirm(): void;
+  /** A digit or sign was typed with the viewport focused: start the command line with it. */
+  typed(key: string): void;
+  nameOf(part: { catalogItemId: string }): string;
+}
+
 export interface ViewportOptions {
   readonly container: HTMLElement;
   readonly initial?: ViewState;
@@ -54,6 +84,8 @@ export interface ViewportOptions {
   readonly onViewChange?: (state: ViewState) => void;
   /** `plan` is the 2D tab: always straight down and orthographic, pan and zoom only, no view cube. Default `3d`. */
   readonly mode?: 'plan' | '3d';
+  /** The snap under the cursor, for a tooltip (screen position in the canvas), or `null`. */
+  readonly onSnap?: (snap: { label: string; x: number; y: number } | null) => void;
   /** A click on a part (`id`) or on empty space (`null`); `toggle` when Shift was held. */
   readonly onPick?: (partId: string | null, toggle: boolean) => void;
   /** The part under the cursor changed. */
@@ -91,6 +123,11 @@ export class Viewport3D {
   private readonly batches = new SceneBatches();
   readonly mode: 'plan' | '3d';
   private readonly highlights = new Highlights();
+  private readonly previewLayer = new PreviewLayer();
+  private tools: ToolHooks | null = null;
+  private index = new PartIndex([]);
+  private parts: readonly ResolvedPart[] = [];
+  private lastSnap: SnapResult | null = null;
   private readonly picker = new Picker();
   private hoverId: string | null = null;
   private lastPicked: string | null = null;
@@ -100,7 +137,7 @@ export class Viewport3D {
   private dragged = false;
   private selectedIds: ReadonlySet<string> = new Set();
   private shownHover: ReadonlySet<string> = new Set();
-  private readonly callbacks: Pick<ViewportOptions, 'onPick' | 'onHover' | 'onDrill'>;
+  private readonly callbacks: Pick<ViewportOptions, 'onPick' | 'onHover' | 'onDrill' | 'onSnap'>;
   private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
 
@@ -165,7 +202,7 @@ export class Viewport3D {
     sky.position.set(0, 0, 1);
     const sun = new DirectionalLight(0xffffff, 1.6);
     sun.position.set(-0.5, -0.8, 1.2);
-    this.scene.add(sky, sun, this.batches.group, this.highlights.group);
+    this.scene.add(sky, sun, this.batches.group, this.highlights.group, this.previewLayer.group);
 
     this.cube = new ViewCube(this.dark);
     this.applyTheme();
@@ -191,6 +228,104 @@ export class Viewport3D {
     this.highlights.update(this.batches.table, this.selectedIds, this.shownHover);
     this.container.dataset['outlines'] = String(this.highlights.count);
     this.invalidate();
+  }
+
+  /** Connects (or, with `null`, disconnects) the active tool. */
+  setTools(hooks: ToolHooks | null): void {
+    this.tools = hooks;
+    this.container.style.cursor = hooks?.active() ? 'crosshair' : '';
+    this.refreshPreview();
+  }
+
+  /** Redraws the tool's ghost, the snap marker and the guide. */
+  refreshPreview(): void {
+    const t = this.tools;
+    const marker = Math.max(this.view.distance * 0.008, 5);
+    this.previewLayer.update(
+      t?.active() ? t.preview() : null,
+      t?.active() ? this.lastSnap : null,
+      marker,
+    );
+    this.container.dataset['tool'] = t?.active() ? 'on' : '';
+    this.invalidate();
+  }
+
+  /** A ray through a pixel of the canvas. */
+  rayAt(x: number, y: number): Ray {
+    const cam = this.activeCamera();
+    const near = new Vector3(
+      (x / this.size.width) * 2 - 1,
+      -(y / this.size.height) * 2 + 1,
+      -1,
+    ).unproject(cam);
+    const far = new Vector3(
+      (x / this.size.width) * 2 - 1,
+      -(y / this.size.height) * 2 + 1,
+      1,
+    ).unproject(cam);
+    const d = far.sub(near).normalize();
+    return { origin: { x: near.x, y: near.y, z: near.z }, direction: { x: d.x, y: d.y, z: d.z } };
+  }
+
+  /** The tool's view of a pointer position: the point on its plane, snapped, plus what is under the cursor. */
+  private toolInput(
+    x: number,
+    y: number,
+    e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean },
+    withHit: boolean,
+  ): PointerInput | null {
+    const t = this.tools;
+    if (!t) return null;
+    const plane = t.plane();
+    const ray = this.rayAt(x, y);
+    const onPlane =
+      rayPlane(ray, plane.origin, plane.normal) ??
+      rayPlane(
+        {
+          origin: ray.origin,
+          direction: { x: -ray.direction.x, y: -ray.direction.y, z: -ray.direction.z },
+        },
+        plane.origin,
+        plane.normal,
+      );
+    if (!onPlane) return null;
+    const snapping = !(e.ctrlKey || e.metaKey);
+    const snap = snapping
+      ? findSnap({
+          cursor: { x, y },
+          world: onPlane.point,
+          plane,
+          project: (p) => {
+            const v = new Vector3(p.x, p.y, p.z).project(this.activeCamera());
+            return v.z < -1 || v.z > 1
+              ? null
+              : { x: ((v.x + 1) / 2) * this.size.width, y: ((1 - v.y) / 2) * this.size.height };
+          },
+          index: this.index,
+          worldRadius: Math.max(this.view.distance * 0.05, 200),
+          enabled: t.snaps(),
+          gridSize: t.gridSize(),
+          anchor: t.anchor() ?? undefined,
+          axisLock: e.shiftKey,
+          nameOf: (p) => t.nameOf(p),
+        })
+      : null;
+    this.lastSnap = snap;
+    let hit: PointerInput['hit'] = null;
+    if (withHit) {
+      const id = this.pickAt(x, y);
+      const part = id ? this.parts.find((p) => p.id === id) : undefined;
+      const h = part ? rayBox(ray, part.localBounds, part.worldTransform) : null;
+      if (part && h) hit = { part, point: h.point, normal: h.normal, face: h.face };
+    }
+    return {
+      point: snap?.point ?? onPlane.point,
+      snap,
+      shift: e.shiftKey,
+      ctrl: e.ctrlKey || e.metaKey,
+      alt: e.altKey,
+      hit,
+    };
   }
 
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
@@ -228,6 +363,8 @@ export class Viewport3D {
   setParts(parts: readonly ResolvedPart[]): SyncStats {
     const stats = this.batches.sync(parts);
     this.partsBounds = unionBounds(parts);
+    this.parts = parts;
+    this.index = new PartIndex(parts);
     this.refreshHighlights();
     const c = this.container.dataset;
     c['parts'] = String(this.batches.table.partCount);
@@ -308,6 +445,7 @@ export class Viewport3D {
     this.observer.disconnect();
     for (const c of this.cleanup) c();
     if (this.hoverFrame) cancelAnimationFrame(this.hoverFrame);
+    this.previewLayer.dispose();
     this.picker.dispose();
     this.highlights.dispose();
     this.batches.dispose();
@@ -534,9 +672,21 @@ export class Viewport3D {
       const n = this.cubeNdc(this.local(e));
       const face = n ? this.cube.pick(n, this.view) : null;
       if (this.cube.setHover(face)) this.invalidate();
-      el.style.cursor = face ? 'pointer' : '';
+      el.style.cursor = face ? 'pointer' : this.tools?.active() ? 'crosshair' : '';
       if (face) this.setHover(null);
-      else if (e.buttons === 0) this.scheduleHover(this.local(e));
+      else if (this.tools?.active()) {
+        // a tool is active: pointer input goes to it (with snapping), not to hover-selection
+        if (e.buttons === 0) {
+          const p = this.local(e);
+          const input = this.toolInput(p.x, p.y, e, false);
+          if (input) this.tools.pointer(input);
+          this.setHover(null);
+          this.refreshPreview();
+          this.callbacks.onSnap?.(
+            this.lastSnap ? { label: this.lastSnap.label, x: p.x, y: p.y } : null,
+          );
+        }
+      } else if (e.buttons === 0) this.scheduleHover(this.local(e));
     });
 
     const end = (e: PointerEvent): void => {
@@ -552,6 +702,7 @@ export class Viewport3D {
     this.on(el, 'pointerleave', () => {
       this.hoverAt = null;
       this.setHover(null);
+      this.callbacks.onSnap?.(null);
       if (!this.drag && this.cube.setHover(null)) this.invalidate();
     });
 
@@ -559,6 +710,17 @@ export class Viewport3D {
       const n = this.cubeNdc(this.local(e));
       const face = n ? this.cube.pick(n, this.view) : null;
       if (face) return this.goTo(face);
+      if (this.tools?.active() && e.button === 0 && !e.altKey) {
+        const moved0 = this.downAt
+          ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
+          : 0;
+        if (this.dragged || moved0 > 4) return;
+        const p0 = this.local(e);
+        const input = this.toolInput(p0.x, p0.y, e, true);
+        if (input) this.tools.click(input);
+        this.refreshPreview();
+        return;
+      }
       const moved = this.downAt
         ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
         : 0;
@@ -601,6 +763,25 @@ export class Viewport3D {
         e.preventDefault();
         this.callbacks.onDrill?.(e.shiftKey ? 'out' : 'in', this.hoverId ?? this.lastPicked);
         return;
+      }
+      if (this.tools?.active()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.tools.cancel();
+          this.refreshPreview();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          this.tools.confirm();
+          this.refreshPreview();
+          return;
+        }
+        if (startsNumericEntry(e.key)) {
+          e.preventDefault();
+          this.tools.typed(e.key);
+          return;
+        }
       }
       if (e.key === 'Escape') {
         this.callbacks.onPick?.(null, false);
