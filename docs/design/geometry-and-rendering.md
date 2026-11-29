@@ -1,0 +1,73 @@
+# Geometry and rendering
+
+## 1. `packages/geometry`: part to mesh
+
+```ts
+function buildPartMesh(part: ResolvedPartGeomInput, item: CatalogItem, opts: { chordTol: Mm }): PartMesh
+interface PartMesh { geometryHash: string; mesh: MeshData; featureEdges: Float32Array; bbox: Box3; volume: number; faceAreas: FaceAreaMap }
+interface MeshData { positions: Float32Array; normals: Float32Array; uvs?: Float32Array; indices: Uint32Array; groups?: { start: number; count: number; materialSlot: number }[] }
+```
+
+| Dims kind | Base solid |
+|---|---|
+| `linear` | Extrude the catalog `profile` (rect, round, or polygon for trim/molding/pipe) along local +X by `length`. Rips reduce the profile |
+| `sheet` | Extrude `outline` by the catalog thickness along +Z |
+| `unit` | Catalog `shape`: `box` (brick, block, paver), `cylinder`, `mesh` (GLB asset for fixtures), or `parametric` (screw: shank + head, simplified) |
+| `cutUnit` | Extrude the outline by the unit's height |
+| `bulk` | The referenced solid (a slab volume, footing cylinder, or terrain cut). Rendered semi-transparent or hidden by default |
+| `coverage` | Not meshed. It decorates a surface: the renderer applies the finish material to the face |
+
+**The ops pipeline:** when `ops` is empty, use the analytic fast path (no manifold). Otherwise convert the base to a
+`Manifold` and apply each op as a boolean with a generated tool solid (wedge for a miter, box for a notch, cylinder for a hole).
+Then extract triangles, merge coplanar faces for clean edges, and compute feature edges (dihedral angle > 20°).
+
+**geometryHash** = `xxhash64(stableStringify({ kind, profileId/outline, dims, ops, itemShapeVersion }))`.
+Transforms are not part of the hash, so instancing works naturally.
+
+**Performance targets:** box fast path < 5 µs per part. A part with 2–3 ops < 2 ms. Caching means a wall of 20 studs (two unique
+lengths) builds only two meshes.
+
+## 2. 2D geometry
+- `polygon.ts`: boolean ops, offset, area, centroid, point-in-polygon, clip a line to a polygon (Clipper2, integer-scaled at 1e3 per mm).
+- `pattern.ts`: generate paver, decking, and tile layouts inside a polygon. Returns full and clipped pieces.
+- `arc.ts`: bulge/arc utilities. `polyline.ts`: offsetting a path into a wall band, miter-joining wall bands.
+
+## 3. Viewport (`apps/desktop/src/viewport`)
+
+### 3.1 Scene organization
+- **Batches:** one `InstancedMesh` per `(geometryHash, materialKey)`. The instance matrix is the world transform. The per-instance
+  attribute `instanceId → partId` lookup lives in a side table for picking.
+- **Batch diffing:** when the derived store changes, compute added, removed, and moved parts per batch. Update `instanceMatrix`
+  ranges. When a batch grows past its capacity, reallocate with 1.5× headroom.
+- **Layers:** framing, sheathing, finishes, site, terrain, annotations, fasteners, bulk. Each one toggles by layer and by LOD.
+- **Fasteners:** implicit fasteners are generated as instance transforms only when the "show fasteners" toggle is on, and only
+  for parts within a distance threshold of the camera, or for the selection.
+- **Terrain:** one mesh from the TIN, draped with a ground texture or zone colors. Cut/fill regions come from `site`.
+
+### 3.2 Materials
+- `materialKey` = catalog appearance (`color`, `textureId`, `roughness`, `metalness`) + finish override + view style.
+- Shaded style: `MeshStandardMaterial`. Realistic adds textures (wood grain with box-projected UVs aligned to the length axis),
+  environment lighting, and soft shadows. X-ray: transparent with depth write off.
+- Color-by-phase: Existing = gray, Demolished = red dashed (hidden-line) or translucent red, New = the material's own color.
+
+### 3.3 Interaction
+- **Picking:** GPU ID-buffer picking (render instance IDs to an offscreen RGBA target on demand). Fall back to
+  three-mesh-bvh raycasting for snapping precision.
+- **Selection levels:** click selects the assembly. Double-click or Tab drills into the part (the role key is shown in properties).
+  Alt-click selects the whole structure or level.
+- **Snapping engine** (pure, testable, lives in `packages/geometry/snap`): candidate features (vertices, edge midpoints,
+  face centers, edges, faces, grid, layout marks, extension lines, perpendicular/parallel inference) gathered from a spatial index
+  (a BVH over feature points). Ranked by screen-space distance and priority. Shows a glyph and a tooltip ("Endpoint · Stud").
+- **Gizmos:** translate and rotate (snapped to 15° by default), numeric entry overlay ("type 3' 6" ↵").
+- **Section box and clip planes:** global clipping planes on all materials. Capping uses a stencil fill, so cut members show solid.
+
+### 3.4 Performance budget (NFR-1)
+- Draw calls < 1,500 for a fully framed house (instancing).
+- Frustum culling per batch via a bounding sphere. Per-instance culling is unnecessary at this scale.
+- Optional `performanceMode`: no shadows, no SSAO, and lower DPR while orbiting (render at 0.6 DPR, refine on idle).
+- Keep the R3F component tree shallow. Batches are imperatively managed objects, not one React component per part.
+
+## 4. LOD switching
+The document-level `lod` setting and the per-assembly override decide which generator mode runs. The viewport may additionally
+display **massing proxies** for assemblies far from the camera (computed from the assembly footprint), but the BOM always uses each
+assembly's configured LOD.

@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+.vite/
+playwright-report/
+test-results/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+# HomeCAD working files
+*.hcad.tmp
+*.hcad.bak
+*.hcad.d/
+# Supabase local
+supabase/.branches/
+supabase/.temp/

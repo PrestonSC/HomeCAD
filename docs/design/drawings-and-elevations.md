@@ -1,0 +1,54 @@
+# Drawings: plans, elevations, sections (`packages/drawings`)
+
+All drawing generation is **vector**, runs in the drawings worker, and outputs a neutral `Drawing2D` model:
+```ts
+interface Drawing2D { bounds: Box2; layers: { id: string; items: DrawItem[] }[] }
+type DrawItem =
+  | { t: 'poly'; pts: Vec2[]; closed: boolean; stroke?: StrokeStyle; fill?: FillStyle; hatch?: string; zOrder: number; ref?: string }
+  | { t: 'text'; at: Vec2; text: string; size: Mm; rotation: Radians; anchor: 'start' | 'middle' | 'end' }
+  | { t: 'dim'; /* resolved dimension geometry */ a: Vec2; b: Vec2; offset: Mm; text: string };
+```
+Renderers: SVG (on-screen 2D views, PDF via pdf-lib path ops, DXF writer).
+
+## 1. Plan views (cut plane)
+- For each resolved part in the view volume (level elevation + cut height, default 1219 mm / 4 ft, down to the view depth):
+  - **Cut parts** (intersecting the cut plane): `manifold.slice(z)` → polygons → filled with a poché/hatch by category (framing gets
+    a light hatch or solid at small scales).
+  - **Below the cut, within view depth:** project to the plan as visible outlines. Use the projection algorithm in §2, with the camera looking down.
+  - **Above the cut** (upper cabinets, beams): dashed overhead lines, optional.
+- At small scales (≤ 1/4" = 1'), walls render as **assembly-level bands** (one outline per wall layer) instead of individual studs,
+  with layer patterns. The user can toggle "show framing."
+- Doors render with swing arcs. Windows render with the standard symbol (assemblies provide `planSymbol()`).
+
+## 2. Elevations and 3D projection (hidden line)
+Approach: **painter's algorithm with filled silhouettes**, which is robust and simple.
+1. Choose the view direction (an elevation marker or a cardinal direction of the structure).
+2. For every visible part (or a simplified proxy at low scales), project its mesh to the view plane and compute
+   - its **silhouette outline** (`manifold.project()` → polygons) and
+   - its **visible feature edges** (from `PartMesh.featureEdges`, projected).
+3. Sort parts by depth (the max depth of the bbox along the view direction, from farthest to nearest).
+4. Emit each part as a white-filled silhouette polygon with black stroke, then its interior feature edges clipped to its own silhouette.
+   Nearer parts paint over farther ones, which removes hidden lines in vector output.
+5. Post-process for print: union and simplify the polygons per assembly layer where the materials match (siding, roofing), so files stay small.
+   Line weights come from the distance band (profile lines heavy, interior edges light).
+- Interpenetrating parts can mis-sort under the painter's algorithm. This is acceptable for v1. A per-triangle BSP refinement
+  for parts whose bboxes overlap in depth is a later enhancement (task P9-09, C priority).
+- Elevations clip at the elevation marker's depth and extent. Terrain shows as a profile line (`profileAlong`) with earth hatch below.
+
+## 3. Sections
+Same as a plan cut, but with an arbitrary plane: slice → cut poché; beyond-the-cut parts → elevation projection limited to the view depth.
+
+## 4. Dimensions and annotations
+- Associative: a `GeomRef` resolves against resolved parts and assembly features (wall ends, opening centers, stud layout).
+  Values update on regeneration. A broken reference shows a red "?" dimension.
+- **Auto-dimension** commands: wall-chain dims (overall, openings, intersections) on plans, and level/height dims on elevations.
+- Text formatting uses `packages/units` (for example `12'-3 5/8"` drafting style, configurable).
+
+## 5. Sheets and PDF
+- Sheet sizes ARCH A–D, ANSI A/B, ISO A4–A1. A title block template (project name, address, sheet title, number, date, scale, revision).
+- A viewport places a saved view at a scale (1/8", 1/4", 1/2", 1" = 1'-0", 1:50, 1:100...). The plot line-weight table is per scale.
+- PDF export: vector paths. Fills for poché. Embedded font (Inter or a drafting font such as Osifont; check licenses).
+
+## 6. Performance targets
+- An elevation of a framed 2-story house (40k parts): under 3 s with proxies at ≤ 1/4" scale, and under 15 s at full part detail.
+  Results are cached per view and invalidated by parts in the view volume.

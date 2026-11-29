@@ -1,0 +1,47 @@
+# Render Blueprint — mobile shopping-list PWA (static site).
+# Docs: docs/design/cloud-sync-and-mobile.md §8
+# The build becomes valid once apps/mobile exists (task P8-04).
+services:
+  - type: web
+    name: homecad-lists
+    runtime: static
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @homecad/mobile build
+    staticPublishPath: apps/mobile/dist
+    pullRequestPreviewsEnabled: false
+    buildFilter:
+      paths:
+        - apps/mobile/**
+        - packages/sync/**
+        - packages/ui/**
+        - packages/units/**
+        - pnpm-lock.yaml
+    envVars:
+      # Set values in the Render dashboard (sync: false = prompted on first Blueprint deploy, never stored in git)
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+
