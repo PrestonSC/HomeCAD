@@ -256,14 +256,18 @@ export const assemblyDelete = defineCommand({
     }
     for (const id of doomed) delete d.assemblies[id];
     for (const id of doomedParts) delete d.parts[id];
-    // No dangling references left behind.
+    // No dangling references left behind. Only write what actually changes: a spurious write marks an
+    // unrelated assembly dirty and makes it regenerate.
     for (const a of Object.values(d.assemblies)) {
-      a.relations = a.relations.filter(
+      const kept = a.relations.filter(
         (r) => !(r.otherId && doomed.has(r.otherId)) && !(r.childId && doomed.has(r.childId)),
       );
+      if (kept.length !== a.relations.length) a.relations = kept;
     }
-    for (const g of Object.values(d.groups))
-      g.memberIds = g.memberIds.filter((m) => !doomed.has(m) && !doomedParts.has(m));
+    for (const g of Object.values(d.groups)) {
+      const kept = g.memberIds.filter((m) => !doomed.has(m) && !doomedParts.has(m));
+      if (kept.length !== g.memberIds.length) g.memberIds = kept;
+    }
   },
 });
 
@@ -333,8 +337,10 @@ export const partDelete = defineCommand({
   apply(d, p) {
     for (const id of p.ids) requirePart(d, id);
     for (const id of p.ids) delete d.parts[id];
-    for (const g of Object.values(d.groups))
-      g.memberIds = g.memberIds.filter((m) => !p.ids.includes(m));
+    for (const g of Object.values(d.groups)) {
+      const kept = g.memberIds.filter((m) => !p.ids.includes(m));
+      if (kept.length !== g.memberIds.length) g.memberIds = kept;
+    }
   },
 });
 
