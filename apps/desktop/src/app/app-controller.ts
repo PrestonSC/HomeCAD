@@ -1,3 +1,5 @@
+import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
+import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
   CommandBus,
   DocumentStore,
@@ -94,6 +96,30 @@ export class AppController {
     );
     this.snapshot = this.compute();
     void this.syncTitle();
+  }
+
+  private readonly engine = new AssemblyEngine(createDefaultRegistry());
+  private resolved: { doc: ProjectDocument; result: EngineResult } | undefined;
+  private resolverMemo: { key: readonly unknown[]; resolver: CatalogResolver } | undefined;
+
+  /** The catalog lookup for the open project; rebuilt only when its catalog sections change. */
+  catalog(): CatalogResolver {
+    const doc = this.store.getDoc();
+    const key = [doc.catalog, doc.settings.catalogIds];
+    if (!this.resolverMemo || this.resolverMemo.key.some((k, i) => k !== key[i]))
+      this.resolverMemo = { key, resolver: resolverForProject(doc) };
+    return this.resolverMemo.resolver;
+  }
+
+  /**
+   * Every part of the project, hand-placed and generated, with what the generators had to say. Worked out once per edit and
+   * shared by the viewport and the Problems panel.
+   */
+  parts(): EngineResult {
+    const doc = this.store.getDoc();
+    if (this.resolved?.doc !== doc)
+      this.resolved = { doc, result: this.engine.resolve(doc, this.catalog()) };
+    return this.resolved.result;
   }
 
   private bomController: BomController | undefined;

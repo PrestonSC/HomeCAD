@@ -900,3 +900,41 @@ describe('scope commands', () => {
     fails(h, { type: 'scope.delete', payload: { id: h.ids() } }, 'NOT_FOUND');
   });
 });
+
+describe('assembly override commands', () => {
+  it('re-targets an edit and refuses to overwrite another', () => {
+    const h = setup();
+    const id = h.ids();
+    const phase = h.doc().phases[0]!.id;
+    unwrapOk(
+      run(h, {
+        type: 'assembly.create',
+        payload: {
+          assembly: {
+            id,
+            type: 'fence',
+            typeVersion: 1,
+            phaseCreatedId: phase,
+            host: { kind: 'site' },
+            placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            params: {},
+            relations: [],
+            overrides: { a: { suppress: true }, b: { notes: 'x' } },
+          },
+        },
+      }),
+    );
+    unwrapOk(run(h, { type: 'assembly.retargetOverride', payload: { id, from: 'a', to: 'c' } }));
+    expect(Object.keys(h.doc().assemblies[id]!.overrides).sort()).toEqual(['b', 'c']);
+    fails(
+      h,
+      { type: 'assembly.retargetOverride', payload: { id, from: 'c', to: 'b' } },
+      'ALREADY_EXISTS',
+    );
+    fails(
+      h,
+      { type: 'assembly.retargetOverride', payload: { id, from: 'zz', to: 'q' } },
+      'NOT_FOUND',
+    );
+  });
+});

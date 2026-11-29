@@ -1,0 +1,26 @@
+{
+  "$comment": "Maximum deck joist spans in millimetres, for #2 grade, 40 psf live + 10 psf dead load, no cantilever (IRC 2021 Table R507.6, Deck Joist Spans for Common Lumber Species). The figures were typed in from the published table and have NOT been checked against the adopted code in your area: treat span warnings as a guide and confirm with the local building department.",
+  "source": "ICC, 2021 International Residential Code, Table R507.6",
+  "verified": false,
+  "units": "mm",
+  "groups": {
+    "southern-pine": {
+      "label": "Southern pine",
+      "spans": {
+        "2x6": { "12": 3023, "16": 2743, "24": 2311 },
+        "2x8": { "12": 3988, "16": 3607, "24": 2997 },
+        "2x10": { "12": 4928, "16": 4267, "24": 3734 },
+        "2x12": { "12": 5486, "16": 5029, "24": 4394 }
+      }
+    },
+    "dfl-hem-fir-spf": {
+      "label": "Douglas fir-larch, hem-fir, spruce-pine-fir",
+      "spans": {
+        "2x6": { "12": 2896, "16": 2540, "24": 2083 },
+        "2x8": { "12": 3810, "16": 3378, "24": 2769 },
+        "2x10": { "12": 4775, "16": 4140, "24": 3378 },
+        "2x12": { "12": 5486, "16": 5029, "24": 4140 }
+      }
+    }
+  }
+}

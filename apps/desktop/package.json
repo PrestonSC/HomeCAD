@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@homecad/bom": "workspace:*",
+    "@homecad/assemblies": "workspace:*",
     "@homecad/catalog": "workspace:*",
     "@homecad/core": "workspace:*",
     "@homecad/file-format": "workspace:*",

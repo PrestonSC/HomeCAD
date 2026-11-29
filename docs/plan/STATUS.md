@@ -75,11 +75,11 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P4-09 `examples/workbench.project.json` + `workbench.expected-bom.json`; the reference test asserts the hand takeoff ($78.55)
 
 ## P5: Assembly framework and outdoor builds (→ M2)
-- [ ] P5-01 `assemblies` framework: registry, definition interface, param migration runner…
-- [ ] P5-02 Regeneration scheduler (debounce, preview mode while dragging, worker dispatch…
-- [ ] P5-03 Shared helpers: `layoutOnCenter`, `placeLinear`, `fillSheets`, `patternFill`…
-- [ ] P5-04 `footing` + `slab` generators
-- [ ] P5-05 `deck` generator (ledger/freestanding, joists, beams, posts cut to terrain, footings…
+- [x] P5-01 `assemblies` framework: registry, params migration, engine (dependency order, caching, overrides, orphans, owned add-ons, last good result kept on failure), `assembly.explode`, `assembly.retargetOverride`. Details: `docs/design/parametric-assemblies.md` §6
+- [~] P5-02 Partly: per-assembly caching, last-good result and `preview` mode are in the engine; the viewport and the Problems panel share one resolution per edit. Worker dispatch and edit handles wait for the creation tools (P5-10)
+- [x] P5-03 Helpers: `layoutOnCenter`, `placeLinear`, `boardRuns` (row fill for decking; paver patterns come with P5-09), `fillSheets`, `splitRun`/`splitAtSupports`, `stairCalc`, deck-joist span table (unverified, flagged in the JSON)
+- [x] P5-04 `footing` (pier, strip) and `slab` generators; golden: 10' × 10' × 4" slab holds 1.23 cu yd
+- [x] P5-05 `deck` generator: ledger or freestanding, joists, rim, hangers, blocking, automatic beams, posts cut to terrain, footings, decking (parallel, diagonal, picture frame; splices over joists), fascia, span, cantilever and frost checks; golden 12' × 16' deck (13 joists, 25 boards, 3 posts)
 - [ ] P5-06 `stair` generator (straight + landing), code checks
 - [ ] P5-07 `railing` generator (balusters/cable/panel), 4" sphere rule check, host on deck/stair…
 - [ ] P5-08 `fence` generator (styles, posts in concrete, stepped/racked over terrain, gates)
