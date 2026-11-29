@@ -1,6 +1,6 @@
 # STATUS: implementation progress
 
-Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
+Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`. `[~]` = partly done, with what is missing.
 
 **Current phase:** P2 (P0 and P1 complete)  
 **Last updated:** 2026-11-29 (Phase 1 complete)
@@ -38,7 +38,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P1-10 `core`: selection model (assembly / part role key / multi), visibility evaluation (phase… — phase×filter truth table from the design doc, options (primary fallback), layers, flags, host/owner inheritance, per-part phases for generated parts; `Selection` + `SelectionStore` (prunes after deletes; never an edit)
 
 ## P2: Desktop shell and viewport (→ M0)
-- [ ] P2-01 Spike: render 50k instanced boxes (20 unique geometries) with orbit controls in Tauri on…
+- [~] P2-01 Spike: render 50k instanced boxes (20 unique geometries) with orbit controls in Tauri on… — **tooling and Linux software-GL baseline done; real-hardware numbers needed** (`pnpm bench:tauri`, `pnpm bench:web -- --headed`; see `docs/plan/spikes/P2-01-webview-perf.md`). ADR-0001 stands until then
 - [ ] P2-02 `PlatformAdapter` interface + Tauri impl (open/save dialogs, read/write bytes, app data…
 - [ ] P2-03 App shell layout per `ui-ux.md` §1 (resizable panels, tabs, bottom drawer), menus (native…
 - [ ] P2-04 Viewport: R3F canvas, Z-up camera, orbit/pan/zoom, view cube, grid on the working plane…

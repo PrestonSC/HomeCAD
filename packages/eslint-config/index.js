@@ -100,7 +100,13 @@ const react = [
 
 const nodeFiles = [
   {
-    files: ['**/*.config.{js,ts,cjs,mjs}', '**/*.cjs', 'packages/eslint-config/**', 'scripts/**'],
+    files: [
+      '**/*.config.{js,ts,cjs,mjs}',
+      '**/*.cjs',
+      '**/*.mjs',
+      'packages/eslint-config/**',
+      '**/scripts/**',
+    ],
     languageOptions: { globals: { ...globals.node } },
     rules: { 'no-restricted-syntax': 'off', '@typescript-eslint/no-require-imports': 'off' },
   },
