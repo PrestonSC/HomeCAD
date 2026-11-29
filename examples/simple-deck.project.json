@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "id": "01JE5HC0DEPR0JECT000000001",
   "name": "Back Deck Example",
-  "description": "Reference example: existing house (massing only) with a new 12'x16' ledger deck, stairs, railing, paver landing pad, and a mulch bed. Used as a schema fixture now and as the P5-12 reference takeoff later.",
+  "description": "Reference example: existing house (massing only) with a new 12'x16' ledger deck, stairs, railing, a paver landing pad and a mulch bed. Used as a schema fixture and as the P5-12 reference takeoff (simple-deck.expected-bom.json).",
   "createdAt": "2026-11-29T12:00:00Z",
   "updatedAt": "2026-11-29T12:00:00Z",
   "settings": {
@@ -236,25 +236,22 @@
         "joists": {
           "item": "pt-lumber.gc.2x8",
           "spacing": 406.4,
-          "direction": "perpendicularToLedger",
           "cantilever": 457.2,
-          "hangers": "hardware.hanger.2x8",
+          "hangers": true,
           "blocking": "midspan"
         },
         "beams": {
           "item": "pt-lumber.gc.2x10",
           "plies": 3,
-          "offsetFromEdge": 457.2,
           "count": 1
         },
         "posts": {
           "item": "pt-lumber.gc.6x6",
           "maxSpacing": 2438.4,
-          "base": "hardware.postbase.6x6",
-          "capItem": "hardware.postcap.6x6-3ply"
+          "embed": 0,
+          "base": "hardware.postbase.6x6"
         },
         "footings": {
-          "kind": "sonotube",
           "diameter": 304.8,
           "depth": 914.4,
           "concreteItem": "concrete.mix.general",
@@ -264,24 +261,16 @@
           "item": "decking.composite.1x6",
           "gap": 4.7625,
           "pattern": "parallel",
-          "overhang": 25.4,
           "fastening": {
             "kind": "hiddenClips",
             "item": "fastener.clip.hidden-deck",
             "perJoistCrossing": 1
           },
-          "breakerBoards": false
+          "overhang": 25.4
         },
         "fascia": {
           "item": "decking.composite.1x6"
-        },
-        "skirt": null,
-        "stairs": [
-          "01JE5HC0DE0000000000000006"
-        ],
-        "railings": [
-          "01JE5HC0DE0000000000000007"
-        ]
+        }
       },
       "relations": [
         {
@@ -294,9 +283,9 @@
         "joists/0": {
           "notes": "Doubled at the stair opening side; see stair."
         },
-        "decking/row/0/seg/0": {
+        "decking/0/0": {
           "catalogItemId": "decking.composite.1x6",
-          "notes": "Start board: rip to 4-3/4\" against house"
+          "notes": "Far-edge board: swapped for the matching colour"
         }
       }
     },
@@ -314,23 +303,17 @@
       "placement": {
         "position": {
           "x": 3048.0,
-          "y": 3657.6,
+          "y": 4419.6,
           "z": 0
         },
         "rotation": {
           "x": 0,
           "y": 0,
-          "z": 0,
-          "w": 1
+          "z": -0.7071067811865476,
+          "w": 0.7071067811865476
         }
       },
       "params": {
-        "kind": "straight",
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "direction": 1.5707963268,
         "width": 1066.8,
         "totalRise": 762.0,
         "maxRiser": 196.85,
@@ -341,10 +324,11 @@
           "count": "auto"
         },
         "tread": {
-          "item": "decking.composite.1x6"
+          "item": "decking.composite.1x6",
+          "gap": 4.7625
         },
         "riser": null,
-        "bottomCondition": "landingPad"
+        "kicker": "pt-lumber.gc.2x4"
       },
       "relations": [
         {
@@ -379,23 +363,23 @@
         }
       },
       "params": {
-        "path": {
-          "closed": false,
-          "points": [
-            {
-              "x": 0,
-              "y": 0
-            },
-            {
-              "x": 0,
-              "y": 3657.6
-            },
-            {
-              "x": 3048.0,
-              "y": 3657.6
-            }
-          ]
-        },
+        "path": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 762.0
+          },
+          {
+            "x": 0,
+            "y": 3657.6,
+            "z": 762.0
+          },
+          {
+            "x": 3048.0,
+            "y": 3657.6,
+            "z": 762.0
+          }
+        ],
         "height": 914.4,
         "postItem": "pt-lumber.gc.4x4",
         "postSpacing": 1828.8,
@@ -406,8 +390,7 @@
           "item": "pt-lumber.gc.2x2",
           "maxGap": 98.425
         },
-        "mount": "fascia",
-        "hostId": "01JE5HC0DE0000000000000005"
+        "clearance": 50.8
       },
       "relations": [
         {
@@ -471,41 +454,38 @@
         },
         "base": [
           {
-            "item": "aggregate.base.paver",
-            "thickness": 101.6
-          },
-          {
             "item": "aggregate.sand.paver",
             "thickness": 25.4
+          },
+          {
+            "item": "aggregate.base.paver",
+            "thickness": 101.6
           }
         ],
+        "compaction": 1.2,
+        "geotextile": "aggregate.geotextile.nonwoven",
         "edgeRestraint": {
           "item": "hardware.edge-restraint.paver",
-          "spikeItem": "fastener.nail.framing-16d",
+          "spikeItem": "hardware.paver.edge-spike-10in",
           "spikeSpacing": 304.8
         },
-        "jointSand": "masonry.sand.polymeric",
-        "slope": {
-          "direction": -1.5707963268,
-          "percent": 2
-        }
+        "jointSand": "masonry.sand.polymeric"
       },
       "relations": [],
       "overrides": {}
     },
     "01JE5HC0DE0000000000000009": {
       "id": "01JE5HC0DE0000000000000009",
-      "name": "Bed along deck",
       "type": "yardZone",
+      "name": "Bed along deck",
       "typeVersion": 1,
       "phaseCreatedId": "01JE5HC0DE0000000000000002",
-      "layerId": "01JE5HC0DE000000000000000B",
       "host": {
         "kind": "site"
       },
       "placement": {
         "position": {
-          "x": 14935.199999999999,
+          "x": 14935.2,
           "y": 24384.0,
           "z": 0
         },
@@ -542,7 +522,10 @@
         "depth": 76.2,
         "underlay": {
           "item": "landscape.fabric.weed-barrier"
-        }
+        },
+        "soilAmendment": null,
+        "edging": null,
+        "plants": []
       },
       "relations": [],
       "overrides": {}

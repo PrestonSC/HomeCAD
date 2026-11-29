@@ -24,7 +24,8 @@ import {
   type ToolStep,
 } from './tool';
 
-export type AssemblyKind = 'deck' | 'slab' | 'patio' | 'fence' | 'railing' | 'stair' | 'footing';
+export type AssemblyKind =
+  'deck' | 'slab' | 'patio' | 'fence' | 'railing' | 'stair' | 'footing' | 'yardZone' | 'path';
 
 export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }> = [
   { kind: 'deck', label: 'Deck' },
@@ -34,6 +35,8 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'patio', label: 'Patio' },
   { kind: 'slab', label: 'Slab' },
   { kind: 'footing', label: 'Footing' },
+  { kind: 'yardZone', label: 'Yard zone' },
+  { kind: 'path', label: 'Walkway' },
 ];
 
 export const buildToolId = (k: AssemblyKind) => `build-${k}` as const;
@@ -55,6 +58,8 @@ const MODE: Record<AssemblyKind, Mode> = {
   railing: 'path',
   stair: 'stair',
   footing: 'point',
+  yardZone: 'rect',
+  path: 'path',
 };
 
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
@@ -288,7 +293,7 @@ export class AssemblyTool implements Tool {
         ? { x: q.x - origin.x, y: q.y - origin.y, z: 0 }
         : { x: q.x - origin.x, y: q.y - origin.y },
     );
-    return this.create(origin, { path }, {});
+    return this.create(origin, this.kind === 'path' ? { centerline: path } : { path }, {});
   }
 
   private finishStair(a: Vec3, b: Vec3): ToolStep {

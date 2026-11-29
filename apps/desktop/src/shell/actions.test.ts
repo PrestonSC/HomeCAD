@@ -27,6 +27,7 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   activeCatalogItemId: null,
   notice: null,
   title: 't',
+  fasteners: 'off',
   ...over,
 });
 const ctx = (app: Partial<AppSnapshot> = {}, layout = DEFAULT_LAYOUT): ActionContext => ({
@@ -70,6 +71,7 @@ function fakeDeps() {
       redo: () => void calls.push('redo'),
       groupSelection: () => void calls.push('group'),
       ungroupSelection: () => void calls.push('ungroup'),
+      cycleFasteners: () => void calls.push('fasteners'),
     },
     layout: { update: (fn) => void (layout = fn(layout)) },
     tools: {

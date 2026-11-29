@@ -1,8 +1,10 @@
 import { deckDefinition } from './deck/generate';
 import { fenceDefinition } from './fence/generate';
+import { pathDefinition } from './path/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
 import { stairDefinition } from './stair/generate';
+import { yardZoneDefinition } from './yard-zone/generate';
 import { footingDefinition } from './footing/generate';
 import { AssemblyRegistry } from './registry';
 import { slabDefinition } from './slab/generate';
@@ -16,5 +18,7 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(stairDefinition)
     .register(railingDefinition)
     .register(fenceDefinition)
-    .register(patioDefinition);
+    .register(patioDefinition)
+    .register(yardZoneDefinition)
+    .register(pathDefinition);
 }

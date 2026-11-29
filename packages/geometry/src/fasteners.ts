@@ -1,0 +1,114 @@
+import {
+  mat4TransformDirection,
+  mat4TransformPoint,
+  quatFromBasis,
+  type CatalogItem,
+  type Part,
+  type Vec3,
+} from '@homecad/core';
+import { resolvePart, type ItemLookup, type ResolvedPart } from './resolved-part';
+
+const MM_PER_IN = 25.4;
+const MM2_PER_SQFT = 92_903.04;
+
+/** The suffix that marks a drawn fastener: `<part id>~f<rule>.<n>`. Picking one picks the part it holds. */
+export const FASTENER_MARK = '~f';
+export const baseIdOf = (id: string): string => {
+  const i = id.indexOf(FASTENER_MARK);
+  return i < 0 ? id : id.slice(0, i);
+};
+
+const norm = (v: Vec3): Vec3 => {
+  const l = Math.hypot(v.x, v.y, v.z) || 1;
+  return { x: v.x / l, y: v.y / l, z: v.z / l };
+};
+
+/** How many fasteners a rule puts in a part (the same counting the material list does, for display). */
+function countFor(
+  p: ResolvedPart,
+  rule: { pattern: string; value: number },
+  w: number,
+  h: number,
+): number {
+  switch (rule.pattern) {
+    case 'count':
+      return rule.value;
+    case 'perJoint':
+      return rule.value * (p.dims.kind === 'linear' ? 2 : p.dims.kind === 'sheet' ? 4 : 1);
+    case 'perInch':
+      return (rule.value * (p.dims.kind === 'linear' ? w : 2 * (w + h))) / MM_PER_IN;
+    case 'perSqFt':
+      return (rule.value * w * h) / MM2_PER_SQFT;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * The fasteners a part's rules call for, as drawable units standing on its top face, so a deck can show its screws. For display
+ * only: the material list counts from the rules, not from these. A linear part gets two rows down its length; a sheet or unit a
+ * grid over its face. At most `limit` are made for one part.
+ */
+export function fastenerInstances(
+  part: ResolvedPart,
+  lookup: ItemLookup,
+  limit = 400,
+): ResolvedPart[] {
+  const rules = part.fastening?.rules ?? [];
+  if (rules.length === 0 || !part.drawn) return [];
+  const { min, max } = part.localBounds;
+  const w = max.x - min.x;
+  const h = max.y - min.y;
+  const m = part.worldTransform;
+  const x = norm(mat4TransformDirection(m, { x: 1, y: 0, z: 0 }));
+  const y = norm(mat4TransformDirection(m, { x: 0, y: 1, z: 0 }));
+  const z = norm(mat4TransformDirection(m, { x: 0, y: 0, z: 1 }));
+  const rotation = quatFromBasis(x, y, z);
+  const out: ResolvedPart[] = [];
+  rules.forEach((rule, r) => {
+    const item: CatalogItem | undefined = lookup(rule.catalogItemId);
+    const size = item?.unit?.size;
+    if (!item || !size) return;
+    const n = Math.min(limit, Math.max(0, Math.round(countFor(part, rule, w, h))));
+    const spots: Array<[number, number]> = [];
+    if (part.dims.kind === 'linear') {
+      const cols = Math.ceil(n / 2);
+      for (let i = 0; i < n; i++) {
+        const col = i >> 1;
+        const single = n % 2 === 1 && i === n - 1;
+        spots.push([min.x + ((col + 0.5) / cols) * w, single ? 0 : i % 2 === 0 ? -h / 4 : h / 4]);
+      }
+    } else {
+      const cols = Math.max(1, Math.ceil(Math.sqrt((n * w) / Math.max(h, 1))));
+      const rows = Math.max(1, Math.ceil(n / cols));
+      for (let i = 0; i < n; i++)
+        spots.push([
+          min.x + (((i % cols) + 0.5) / cols) * w,
+          min.y + ((Math.floor(i / cols) + 0.5) / rows) * h,
+        ]);
+    }
+    spots.forEach(([lx, ly], k) => {
+      // the head sits just proud of the face; the rest of the fastener is inside the part
+      const position = mat4TransformPoint(m, { x: lx, y: ly, z: max.z - size.z + 2 });
+      const f = resolvePart(
+        {
+          id: `${part.id}${FASTENER_MARK}${r}.${k}`,
+          phaseCreatedId: part.phaseCreatedId,
+          phaseDemolishedId: part.phaseDemolishedId,
+          catalogItemId: item.id,
+          transform: { position, rotation },
+          dims: { kind: 'unit' },
+          ops: [],
+        } as Part,
+        item,
+      );
+      out.push({
+        ...f,
+        source: 'generated',
+        ...(part.assemblyId ? { assemblyId: part.assemblyId } : {}),
+        optionId: part.optionId,
+      });
+    });
+  });
+  return out;
+}

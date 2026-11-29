@@ -85,18 +85,18 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P5-08 `fence` generator: privacy, picket, shadowbox, panels; posts cut to the terrain in concrete; gates; stepped or racked; golden: a 50' privacy fence = 7 bays, 8 posts
 - [x] P5-09 `patio` generator: paver patterns with cut pavers clipped to the outline, border course, base, fabric, edge restraint, joint sand, or a slab; golden: a 12' × 12' running-bond patio covered to within the joints
 - [x] P5-10 Drawing tools for deck, stairs, railing, fence, patio, slab and footing; a Parameters form built from each generator's schema; hide or re-material a generated part; edit list and Explode. e2e: draw a deck, add stairs and a railing, see the list
-- [ ] P5-11 Implicit fastener instancing toggle in the viewport (near-camera / selection only)
-- [ ] P5-12 Example: `examples/simple-deck.project.json` expanded to the full deck +…
+- [x] P5-11 View ▸ Fasteners: draws fastening rules as instanced units on the selected parts or on all (20,000 at most); display only. Near-camera culling is not done
+- [x] P5-12 `examples/simple-deck.project.json` rewritten to the generators' parameters, with `simple-deck.expected-bom.json`; reference test passes (cost within 2%, no warnings)
 
 ## P6: Site and landscape (→ M3)
-- [ ] P6-01 `site`: survey call parser + traverse (closure error, precision ratio); boundary from…
+- [~] P6-01 `site`: bearing and call parsers and `traverse` with closure error and precision ratio (a clean lot closes under 0.01'); drawn and GeoJSON boundaries are not done
 - [ ] P6-02 Metes & bounds table editor UI + boundary tool + setbacks with violation diagnostics
-- [ ] P6-03 `site`: terrain TIN (points + breaklines, constrained Delaunay), `SiteQuery`…
+- [x] P6-03 `site`: terrain from flat, plane or TIN with `elevationAt`, normals, slope, profiles, contours and mesh; breaklines are sampled, not truly constrained
 - [ ] P6-04 Terrain rendering + spot elevation tool + survey CSV import + contour display
-- [ ] P6-05 Wire `SiteQuery` into GenContext; deck posts and fence posts follow terrain
+- [x] P6-05 Terrain is passed to the generators (viewport, Problems panel and material list); golden: a deck on a sloped plane has posts of different lengths
 - [ ] P6-06 `gradingPad` + cut/fill volumes; excavations from slabs/patios shown as terrain cuts
-- [ ] P6-07 `yardZone` generator + tool (lawn/bed/mulch/gravel, edging, plants by spacing)
-- [ ] P6-08 `path` (walkway/driveway) generator reusing patio surfaces
+- [x] P6-07 `yardZone` generator (lawn, bed, mulch, gravel, edging, plants by spacing) and a drawing tool; golden: a 200 sq ft mulch bed at 3" = 1.85 cu yd
+- [x] P6-08 `path` generator on the patio surfaces, with a Walkway drawing tool; golden: a 3' × 40' walkway
 - [ ] P6-09 Trees/plants library + placement (existing/new, mature-size toggle)
 - [ ] P6-10 Underlays: image/PDF import with 2-point scale calibration and opacity, on site or a level
 - [ ] P6-11 North arrow + location setting; optional sun position (date/time) directional light

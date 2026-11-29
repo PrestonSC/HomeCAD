@@ -1,4 +1,5 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
+import { createTerrain, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
   CommandBus,
@@ -33,6 +34,9 @@ export interface Notice {
   readonly id: number;
 }
 
+/** Whether fasteners are drawn: not at all, only on what is selected, or on everything (capped). */
+export type FastenerMode = 'off' | 'selection' | 'all';
+
 export interface AppSnapshot {
   readonly doc: ProjectDocument;
   readonly file: FileRef | null;
@@ -50,6 +54,7 @@ export interface AppSnapshot {
   readonly activeCatalogItemId: string | null;
   readonly notice: Notice | null;
   readonly title: string;
+  readonly fasteners: FastenerMode;
 }
 
 export const windowTitle = (name: string, dirty: boolean): string =>
@@ -71,6 +76,7 @@ export class AppController {
   /** A recovered project counts as unsaved until it is saved, even though its history is empty. */
   private recovered = false;
   private activeCatalogItemId: string | null = null;
+  private fastenerMode: FastenerMode = 'off';
   private autosaveTimer: ReturnType<typeof setInterval> | undefined;
   private notice: Notice | null = null;
   private noticeSeq = 0;
@@ -100,6 +106,8 @@ export class AppController {
 
   private readonly engine = new AssemblyEngine(createDefaultRegistry());
   private resolved: { doc: ProjectDocument; result: EngineResult } | undefined;
+  private terrainMemo:
+    { terrain: ProjectDocument['site']['terrain']; query: TerrainQuery } | undefined;
   private resolverMemo: { key: readonly unknown[]; resolver: CatalogResolver } | undefined;
 
   /** The catalog lookup for the open project; rebuilt only when its catalog sections change. */
@@ -115,10 +123,21 @@ export class AppController {
    * Every part of the project, hand-placed and generated, with what the generators had to say. Worked out once per edit and
    * shared by the viewport and the Problems panel.
    */
+  /** The ground, rebuilt only when the site's terrain changes. */
+  terrain(): TerrainQuery {
+    const terrain = this.store.getDoc().site.terrain;
+    if (this.terrainMemo?.terrain !== terrain)
+      this.terrainMemo = { terrain, query: createTerrain(terrain) };
+    return this.terrainMemo.query;
+  }
+
   parts(): EngineResult {
     const doc = this.store.getDoc();
     if (this.resolved?.doc !== doc)
-      this.resolved = { doc, result: this.engine.resolve(doc, this.catalog()) };
+      this.resolved = {
+        doc,
+        result: this.engine.resolve(doc, this.catalog(), { site: this.terrain() }),
+      };
     return this.resolved.result;
   }
 
@@ -173,6 +192,7 @@ export class AppController {
       recents: this.recents,
       recoverable: this.recoverable,
       activeCatalogItemId: this.activeCatalogItemId,
+      fasteners: this.fastenerMode,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
     };
@@ -200,6 +220,23 @@ export class AppController {
     } catch {
       /* a title is cosmetic: never let it break an action */
     }
+  }
+
+  /** Draw fasteners on parts that have fastening rules (a view setting, not part of the project). */
+  setFastenerMode(mode: FastenerMode): void {
+    if (mode === this.fastenerMode) return;
+    this.fastenerMode = mode;
+    this.refresh();
+  }
+
+  /** Off, then selection, then all, then off again. */
+  cycleFasteners(): void {
+    const next: Record<FastenerMode, FastenerMode> = {
+      off: 'selection',
+      selection: 'all',
+      all: 'off',
+    };
+    this.setFastenerMode(next[this.fastenerMode]);
   }
 
   /** Shows a message in the status line. */

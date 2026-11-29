@@ -195,18 +195,23 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
         fastening: fasten,
         layer: 'framing',
       });
-      if (p.attachment.kind === 'ledger' && p.attachment.flashing) {
-        const fa = frame.P(u0, v0 + s, zJoistTop + 20);
-        const fb2 = frame.P(u0, v0 + e, zJoistTop + 20);
+    });
+    // flashing along the whole ledger, in its own stock lengths
+    if (p.attachment.flashing) {
+      const fMax = longestStock(item(p.attachment.flashing), 3048);
+      splitRun(W, fMax, 0).forEach(([s, e], i) => {
         parts.push({
           roleKey: `flashing/${i}`,
-          catalogItemId: p.attachment.flashing,
-          transform: placeLinear(fa, fb2).transform,
+          catalogItemId: p.attachment.kind === 'ledger' ? (p.attachment.flashing as string) : '',
+          transform: placeLinear(
+            frame.P(u0, v0 + s, zJoistTop + 20),
+            frame.P(u0, v0 + e, zJoistTop + 20),
+          ).transform,
           dims: { kind: 'linear', length: e - s },
           layer: 'framing',
         });
-      }
-    });
+      });
+    }
   }
 
   // ── joists ──

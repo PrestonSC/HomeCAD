@@ -1,3 +1,4 @@
+import { baseIdOf } from '@homecad/geometry';
 import {
   generatedPartId,
   parseGeneratedPartId,
@@ -15,7 +16,8 @@ export interface PartRef {
 }
 
 /** The assembly a part belongs to: from its generated id (`asm#role`), or its `ownerAssemblyId`. */
-export function owningAssembly(partId: string, doc: Doc): string | undefined {
+export function owningAssembly(rawId: string, doc: Doc): string | undefined {
+  const partId = baseIdOf(rawId);
   const g = parseGeneratedPartId(partId);
   if (g) return doc.assemblies[g.assemblyId] ? g.assemblyId : undefined;
   const owner = doc.parts[partId]?.ownerAssemblyId;
@@ -23,7 +25,8 @@ export function owningAssembly(partId: string, doc: Doc): string | undefined {
 }
 
 /** What a part is as a selection item: a generated part (by role key) or a stored part. */
-export function partItem(partId: string): SelectionItem {
+export function partItem(rawId: string): SelectionItem {
+  const partId = baseIdOf(rawId);
   const g = parseGeneratedPartId(partId);
   return g
     ? { kind: 'generatedPart', assemblyId: g.assemblyId, roleKey: g.roleKey }
@@ -31,14 +34,16 @@ export function partItem(partId: string): SelectionItem {
 }
 
 /** The group a part is in, if it is an ordinary group or a component instance (a component's hidden master copy is not selectable). */
-export function owningGroup(partId: string, doc: Doc): string | undefined {
+export function owningGroup(rawId: string, doc: Doc): string | undefined {
+  const partId = baseIdOf(rawId);
   const gid = doc.parts[partId]?.groupId;
   const g = gid ? doc.groups[gid] : undefined;
   return gid && g && g.meta?.['component'] !== 'definition' ? gid : undefined;
 }
 
 /** Clicking selects the whole assembly a part belongs to; a loose part selects itself (ui-ux.md, geometry-and-rendering.md §3.3). */
-export function clickItem(partId: string, doc: Doc): SelectionItem {
+export function clickItem(rawId: string, doc: Doc): SelectionItem {
+  const partId = baseIdOf(rawId);
   const asm = owningAssembly(partId, doc);
   if (asm) return { kind: 'assembly', id: asm };
   const group = owningGroup(partId, doc);

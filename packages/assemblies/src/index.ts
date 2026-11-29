@@ -21,5 +21,7 @@ export * from './railing/generate';
 export * from './fence/generate';
 export * from './patio/generate';
 export * from './lib/paving';
+export * from './yard-zone/generate';
+export * from './path/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

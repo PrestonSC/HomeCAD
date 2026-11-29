@@ -1,0 +1,320 @@
+{
+  "scope": "Deck - New Construction",
+  "lines": [
+    {
+      "lineKey": "aggregate.gravel.clean-3_4|bag-0_5cuft",
+      "name": "3/4\" clean crushed stone",
+      "variant": "0.5 cu ft bag",
+      "quantity": 2,
+      "net": 1.5707963267948968,
+      "unit": "bag",
+      "extPrice": 10.8
+    },
+    {
+      "lineKey": "aggregate.geotextile.nonwoven|roll-4x100",
+      "name": "Non-woven geotextile fabric 4' x 100'",
+      "variant": "roll 4'x100' (400 sq ft)",
+      "quantity": 1,
+      "net": 0.06,
+      "unit": "roll",
+      "extPrice": 58
+    },
+    {
+      "lineKey": "aggregate.base.paver|cuyd",
+      "name": "Paver base (crushed, compactable)",
+      "variant": "bulk per cu yd",
+      "quantity": 1,
+      "net": 0.3555555555555555,
+      "unit": "cuyd",
+      "extPrice": 48
+    },
+    {
+      "lineKey": "aggregate.sand.paver|bag-0_5cuft",
+      "name": "Paver leveling sand",
+      "variant": "0.5 cu ft bag",
+      "quantity": 6,
+      "net": 4.799999999999999,
+      "unit": "bag",
+      "extPrice": 33
+    },
+    {
+      "lineKey": "concrete.sonotube.12in|4ft",
+      "name": "12\" concrete form tube",
+      "variant": "4 ft",
+      "quantity": 3,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 50.4
+    },
+    {
+      "lineKey": "concrete.mix.general|bag-80lb",
+      "name": "Concrete mix (4000 psi)",
+      "variant": "80 lb bag (0.60 cu ft)",
+      "quantity": 12,
+      "net": 10.471975511965978,
+      "unit": "bag",
+      "extPrice": 73.2
+    },
+    {
+      "lineKey": "decking.composite.1x6|12ft",
+      "name": "Composite deck board 1x6 (grooved)",
+      "variant": "12 ft",
+      "quantity": 2,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 76
+    },
+    {
+      "lineKey": "decking.composite.1x6|16ft",
+      "name": "Composite deck board 1x6 (grooved)",
+      "variant": "16 ft",
+      "quantity": 23,
+      "net": 21,
+      "unit": "piece",
+      "extPrice": 1161.5
+    },
+    {
+      "lineKey": "decking.composite.1x6|20ft",
+      "name": "Composite deck board 1x6 (grooved)",
+      "variant": "20 ft",
+      "quantity": 7,
+      "net": 6,
+      "unit": "piece",
+      "extPrice": 441
+    },
+    {
+      "lineKey": "fastener.screw.composite-2_5in|box-350",
+      "name": "#10 x 2-1/2\" composite deck screw (color-match)",
+      "variant": "350 ct box",
+      "quantity": 1,
+      "net": 0.011428571428571429,
+      "unit": "box",
+      "extPrice": 44
+    },
+    {
+      "lineKey": "fastener.screw.structural-ledger-5in|box-12",
+      "name": "5\" structural ledger screw (LedgerLOK-type)",
+      "variant": "12 ct",
+      "quantity": 3,
+      "net": 2,
+      "unit": "box",
+      "extPrice": 75
+    },
+    {
+      "lineKey": "fastener.clip.hidden-deck|box-90",
+      "name": "Hidden deck clip (with screws)",
+      "variant": "90 ct (~50 sq ft)",
+      "quantity": 4,
+      "net": 3.611111111111111,
+      "unit": "box",
+      "extPrice": 144
+    },
+    {
+      "lineKey": "hardware.postbase.6x6|each",
+      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "variant": "each",
+      "quantity": 3,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 73.5
+    },
+    {
+      "lineKey": "hardware.hanger.2x8|each",
+      "name": "Joist hanger, 2x8 single (LUS28-type)",
+      "variant": "each",
+      "quantity": 13,
+      "net": 13,
+      "unit": "each",
+      "extPrice": 30.55
+    },
+    {
+      "lineKey": "hardware.flashing.ledger-z|10ft",
+      "name": "Ledger Z-flashing 10 ft (vinyl)",
+      "variant": "10 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 16.6
+    },
+    {
+      "lineKey": "hardware.edge-restraint.paver|8ft",
+      "name": "Paver edge restraint 8 ft",
+      "variant": "8 ft",
+      "quantity": 4,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 46
+    },
+    {
+      "lineKey": "hardware.paver.edge-spike-10in|pack-12",
+      "name": "Paver edge restraint spike 10\" (pack 12)",
+      "variant": "12 ct",
+      "quantity": 2,
+      "net": 2,
+      "unit": "bundle",
+      "extPrice": 12
+    },
+    {
+      "lineKey": "landscape.fabric.weed-barrier|roll-3x50",
+      "name": "Landscape fabric 3' x 50'",
+      "variant": "roll 3'x50' (150 sq ft)",
+      "quantity": 1,
+      "net": 0.32,
+      "unit": "roll",
+      "extPrice": 14
+    },
+    {
+      "lineKey": "landscape.mulch.hardwood|bag-2cuft",
+      "name": "Shredded hardwood mulch",
+      "variant": "2 cu ft bag",
+      "quantity": 6,
+      "net": 6.000000000000001,
+      "unit": "bag",
+      "extPrice": 25.5
+    },
+    {
+      "lineKey": "masonry.paver.holland-4x8|each",
+      "name": "Holland paver 4x8 (red/charcoal)",
+      "variant": "each",
+      "quantity": 120,
+      "net": 114,
+      "unit": "each",
+      "extPrice": 74.4
+    },
+    {
+      "lineKey": "masonry.sand.polymeric|bag-50lb",
+      "name": "Polymeric joint sand",
+      "variant": "50 lb bag (~0.45 cu ft)",
+      "quantity": 1,
+      "net": 0.48148515673190945,
+      "unit": "bag",
+      "extPrice": 29
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x10|16ft",
+      "name": "2x10 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 4,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 123.2
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x12|14ft",
+      "name": "2x12 Pressure Treated (ground contact)",
+      "variant": "14 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 34.8
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x2|36in",
+      "name": "2x2 Pressure Treated baluster",
+      "variant": "36\"",
+      "quantity": 46,
+      "net": 46,
+      "unit": "piece",
+      "extPrice": 91.08
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x4|8ft",
+      "name": "2x4 Pressure Treated (ground contact)",
+      "variant": "8 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 5.28
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x6|12ft",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "variant": "12 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 26.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x6|16ft",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 18.3
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x6|8ft",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "variant": "8 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 8.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|12ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "12 ft",
+      "quantity": 14,
+      "net": 13,
+      "unit": "piece",
+      "extPrice": 239.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|16ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 70.2
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|8ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "8 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 22.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.4x4|10ft",
+      "name": "4x4 Pressure Treated post (ground contact)",
+      "variant": "10 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 16.2
+    },
+    {
+      "lineKey": "pt-lumber.gc.4x4|8ft",
+      "name": "4x4 Pressure Treated post (ground contact)",
+      "variant": "8 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 12.5
+    },
+    {
+      "lineKey": "pt-lumber.gc.6x6|8ft",
+      "name": "6x6 Pressure Treated post (ground contact)",
+      "variant": "8 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 32.5
+    }
+  ],
+  "total": 3237.11,
+  "unpricedLines": 0,
+  "assemblies": {
+    "Back deck": 88,
+    "Stair landing pad": 146,
+    "Deck stairs": 11,
+    "Deck railing": 59,
+    "Bed along deck": 2
+  }
+}

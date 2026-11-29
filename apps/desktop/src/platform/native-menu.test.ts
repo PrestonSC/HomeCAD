@@ -21,6 +21,7 @@ const app: AppSnapshot = {
   activeCatalogItemId: null,
   notice: null,
   title: 't',
+  fasteners: 'off',
 };
 const model = (over: Partial<AppSnapshot> = {}, bindings = {}, layout = DEFAULT_LAYOUT) =>
   buildMenuModel(
