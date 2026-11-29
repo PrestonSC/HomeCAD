@@ -35,6 +35,9 @@ export async function createBrowserEnv(options: BrowserEnvOptions = {}): Promise
       : {}),
     kv,
     confirm: (message) => window.confirm(message),
+    setTitle: (title) => {
+      document.title = title;
+    },
     randomId: () => crypto.randomUUID(),
 
     pickFileViaInput: (accept) =>

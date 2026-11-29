@@ -2,83 +2,94 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { chooseMenu, open, rename } from './helpers';
 
 // Native file pickers cannot be scripted, so these run the browser adapter's <input>/download fallback (`?nofsa`).
 // The File System Access path and the Tauri adapter are covered by unit tests with fakes and by the in-app self-test.
 
-test('new → save as → open → recents, through the real UI', async ({ page }) => {
-  await page.goto('/?nofsa');
-  await expect(page.getByTestId('no-recents')).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Save as…' })
-    .isDisabled()
-    .then((d) => expect(d).toBe(true));
+test('rename → save as → new → open, through the menus', async ({ page }) => {
+  await open(page, '/?nofsa');
+  await rename(page, 'Lake house');
+  await expect(page.getByTestId('project-name')).toContainText('Lake house');
+  await expect(page.getByLabel('unsaved changes')).toBeVisible();
 
-  await page.getByRole('button', { name: 'New project' }).click();
-  await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
-
-  // Save as → a download of a valid zip called "<name>.hcad"
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Save as…' }).click(),
+    chooseMenu(page, 'File', 'Save As…'),
   ]);
-  expect(download.suggestedFilename()).toBe('Untitled project.hcad');
-  const downloaded = await download.path();
-  const bytes = readFileSync(downloaded);
-  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK'); // zip magic
-  expect(bytes.length).toBeGreaterThan(500);
-  await expect(page.getByTestId('message')).toHaveText('Saved Untitled project.hcad');
+  expect(download.suggestedFilename()).toBe('Lake house.hcad');
+  const bytes = readFileSync(await download.path());
+  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK'); // a zip
+  await expect(page.getByTestId('message')).toContainText('Downloaded Lake house.hcad');
+  await expect(page.getByLabel('unsaved changes')).toHaveCount(0);
+  await expect(page).toHaveTitle('Lake house — HomeCAD');
+  await expect(page.getByTestId('file-name')).toHaveText('Lake house.hcad');
 
-  // Open it back through the file chooser
+  // a clean project is replaced without a prompt
+  await chooseMenu(page, 'File', 'New Project');
+  await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
+  await expect(page.getByTestId('file-name')).toHaveText('Not saved yet');
+
   const dir = mkdtempSync(join(tmpdir(), 'hcad-e2e-'));
-  const file = join(dir, 'deck.hcad');
+  const file = join(dir, 'lake.hcad');
   writeFileSync(file, bytes);
-  await page.getByRole('button', { name: 'New project' }).click(); // forget the current project first
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: 'Open…' }).click(),
+    chooseMenu(page, 'File', 'Open…'),
   ]);
   await chooser.setFiles(file);
-  await expect(page.getByTestId('message')).toHaveText('Opened deck.hcad');
-  await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
-  await expect(page.getByTestId('warnings')).toHaveText('0 warnings');
-
-  // The fallback cannot reopen files later (no file handle), so it does not pretend to remember them.
-  // Recents with real handles need the File System Access API: covered by browser.test.ts and the Tauri self-test.
-  await expect(page.getByTestId('no-recents')).toBeVisible();
-  await page.reload();
-  await expect(page.getByTestId('no-recents')).toBeVisible();
+  await expect(page.getByTestId('message')).toContainText('Opened lake.hcad');
+  await expect(page.getByTestId('project-name')).toHaveText('Lake house');
+  await expect(page.getByTestId('file-name')).toHaveText('lake.hcad');
 });
 
-test('opening something that is not a project explains why', async ({ page }) => {
-  await page.goto('/?nofsa');
+test('opening something that is not a project explains why and keeps the current one', async ({
+  page,
+}) => {
+  await open(page, '/?nofsa');
+  await rename(page, 'Keep me');
+  page.once('dialog', (d) => void d.accept()); // "discard unsaved changes?"
   const dir = mkdtempSync(join(tmpdir(), 'hcad-e2e-'));
   const file = join(dir, 'notes.hcad');
   writeFileSync(file, 'this is just text');
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: 'Open…' }).click(),
+    chooseMenu(page, 'File', 'Open…'),
   ]);
   await chooser.setFiles(file);
   await expect(page.getByRole('alert')).toContainText('not a HomeCAD project');
-  await expect(page.getByTestId('project')).toHaveCount(0);
-  await expect(page.getByTestId('no-recents')).toBeVisible(); // a failed open is not remembered
+  await expect(page.getByTestId('project-name')).toContainText('Keep me');
 });
 
-test('save on a project that was opened downloads another copy (no in-place save without the File System Access API)', async ({
+test('unsaved changes are never discarded without asking', async ({ page }) => {
+  await open(page, '/?nofsa');
+  await rename(page, 'Precious');
+  let asked = '';
+  page.once('dialog', (d) => {
+    asked = d.message();
+    void d.dismiss(); // decline
+  });
+  await chooseMenu(page, 'File', 'New Project');
+  expect(asked).toContain('"Precious" has unsaved changes');
+  await expect(page.getByTestId('project-name')).toContainText('Precious');
+
+  page.once('dialog', (d) => void d.accept());
+  await chooseMenu(page, 'File', 'New Project');
+  await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
+});
+
+test('Save on a project with no file name asks where; later saves download another copy in the fallback', async ({
   page,
 }) => {
-  await page.goto('/?nofsa');
-  await page.getByRole('button', { name: 'New project' }).click();
+  await open(page, '/?nofsa');
   const [first] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Save as…' }).click(),
+    page.keyboard.press('Control+S'),
   ]);
   expect(first.suggestedFilename()).toBe('Untitled project.hcad');
   const [second] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Save', exact: true }).click(),
+    page.keyboard.press('Control+S'),
   ]);
   expect(second.suggestedFilename()).toBe('Untitled project.hcad');
-  await expect(page.getByTestId('message')).toHaveText('Downloaded Untitled project.hcad');
 });

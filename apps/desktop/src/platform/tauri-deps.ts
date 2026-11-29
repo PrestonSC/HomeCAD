@@ -1,5 +1,6 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
 import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
 import { mkdir, readDir, readFile, remove } from '@tauri-apps/plugin-fs';
 import type { TauriDeps } from './tauri';
@@ -33,6 +34,7 @@ export function createTauriDeps(): TauriDeps {
     mkdirp: (path) => mkdir(path, { recursive: true }),
     readDir: async (path) => (await readDir(path)).filter((e) => e.isFile).map((e) => e.name),
     remove: (path) => remove(path),
+    setWindowTitle: (title) => getCurrentWindow().setTitle(title),
     confirm: (message, options) =>
       ask(message, {
         title: options?.title ?? 'HomeCAD',

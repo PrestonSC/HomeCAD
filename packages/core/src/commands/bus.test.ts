@@ -160,15 +160,77 @@ describe('events and dirty tracking', () => {
     off();
     expect(seen).toEqual(['A']);
   });
-  it('knows when the document is dirty, including after undo back to the saved state', () => {
+  it('knows when the document has unsaved changes, by position in the history', () => {
     const h = setup();
-    expect(h.store.isDirty()).toBe(false);
+    expect(h.bus.isDirty()).toBe(false);
     unwrapOk(h.bus.dispatch(rename('A')));
-    expect(h.store.isDirty()).toBe(true);
-    h.store.markSaved();
+    expect(h.bus.isDirty()).toBe(true);
+    h.bus.markSaved();
+    expect(h.bus.isDirty()).toBe(false);
+    unwrapOk(h.bus.dispatch(rename('B')));
+    expect(h.bus.isDirty()).toBe(true);
+    h.bus.undo(); // back to the saved state: clean again
+    expect(h.bus.isDirty()).toBe(false);
+    h.bus.undo(); // past it: dirty
+    expect(h.bus.isDirty()).toBe(true);
+    h.bus.redo();
+    expect(h.bus.isDirty()).toBe(false);
+    h.bus.redo();
+    expect(h.bus.isDirty()).toBe(true);
+  });
+  it('undoing a first edit back to a freshly loaded document is clean', () => {
+    const h = setup();
+    unwrapOk(h.bus.dispatch(rename('A')));
+    h.bus.undo();
+    expect(h.bus.isDirty()).toBe(false);
+  });
+  it('a new edit after undoing past the saved state keeps it dirty: that state can no longer be reached', () => {
+    const h = setup();
+    unwrapOk(h.bus.dispatch(rename('A')));
+    h.bus.markSaved();
+    h.bus.undo();
+    expect(h.bus.isDirty()).toBe(true);
+    unwrapOk(h.bus.dispatch(rename('Different')));
+    h.bus.undo();
+    expect(h.bus.isDirty()).toBe(true); // the saved "A" is gone from the history
+    expect(h.doc().name).toBe('Test project');
+  });
+  it('editing after a save never folds into the saved step, even for a coalesced drag', () => {
+    const h = setup();
+    const a = makeAssembly(h);
+    unwrapOk(h.bus.dispatch({ type: 'assembly.create', payload: { assembly: a } }));
+    const drag = (x: number): Command => ({
+      type: 'assembly.place',
+      payload: { id: a.id, placement: at(x, 0) },
+      coalesceKey: 'drag',
+    });
+    unwrapOk(h.bus.dispatch(drag(10)));
+    h.bus.markSaved();
+    unwrapOk(h.bus.dispatch(drag(20))); // same coalesce key, but the saved step must stay as it was
+    expect(h.bus.isDirty()).toBe(true);
+    h.bus.undo();
+    expect(h.bus.isDirty()).toBe(false);
+    expect(h.doc().assemblies[a.id]!.placement.position.x).toBe(10);
+  });
+  it('the revision-based store flag still means "anything changed since" (it ignores history position)', () => {
+    const h = setup();
+    unwrapOk(h.bus.dispatch(rename('A')));
+    h.bus.markSaved();
     expect(h.store.isDirty()).toBe(false);
     h.bus.undo();
-    expect(h.store.isDirty()).toBe(true); // differs from the saved revision
+    expect(h.store.isDirty()).toBe(true);
+  });
+  it('loading a document forgets the old saved marker: the new document starts clean', () => {
+    const h = setup();
+    unwrapOk(h.bus.dispatch(rename('A')));
+    h.bus.markSaved();
+    expect(h.bus.isDirty()).toBe(false);
+    h.bus.load(setup().doc());
+    expect(h.bus.isDirty()).toBe(false); // was wrongly dirty: the empty history differed from the old saved step
+    unwrapOk(h.bus.dispatch(rename('B')));
+    expect(h.bus.isDirty()).toBe(true);
+    h.bus.undo();
+    expect(h.bus.isDirty()).toBe(false);
   });
   it('load replaces the document, clears history, and counts as saved', () => {
     const h = setup();

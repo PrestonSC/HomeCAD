@@ -44,6 +44,8 @@ export class CommandBus {
   /** True when the newest undo entry may absorb the next command that carries the same key. */
   private coalescible = false;
   private busy = false;
+  /** The newest undo step at the moment of the last save/load (`undefined` = an empty history). */
+  private savedTop: HistoryEntry | undefined = undefined;
   private readonly maxHistory: number;
   private readonly validate: 'off' | 'full';
 
@@ -157,6 +159,24 @@ export class CommandBus {
     }
   }
 
+  // ───────────────────────────── unsaved changes ─────────────────────────────
+
+  /**
+   * Whether the document differs from what was last saved (or loaded). Unlike "has anything happened since", this is about
+   * the *position in the history*: undoing back to the saved state makes it clean again, redoing away makes it dirty,
+   * and a new edit after undoing past the saved state keeps it dirty for good (that state is no longer reachable).
+   */
+  isDirty(): boolean {
+    return this.undoStack[this.undoStack.length - 1] !== this.savedTop;
+  }
+
+  /** Records the current state as the saved one. Later edits start a new undo step instead of merging into a saved one. */
+  markSaved(): void {
+    this.savedTop = this.undoStack[this.undoStack.length - 1];
+    this.coalescible = false;
+    this.store.markSaved();
+  }
+
   // ───────────────────────────── undo / redo ─────────────────────────────
 
   canUndo(): boolean {
@@ -202,6 +222,7 @@ export class CommandBus {
     this.undoStack = [];
     this.redoStack = [];
     this.coalescible = false;
+    this.savedTop = undefined; // an empty history is the saved state
     this.store.commit(
       doc,
       { cause: 'load', label: 'Load project', patches: [] },

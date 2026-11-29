@@ -77,6 +77,7 @@ function fakeHandle(
 function setup(over: Partial<BrowserEnv> & { fsa?: boolean } = {}) {
   let n = 0;
   const downloads: Array<{ name: string; mime: string; bytes: Uint8Array }> = [];
+  const titles: string[] = [];
   const kv = new MapKv();
   const env: BrowserEnv = {
     ...(over.fsa === false
@@ -93,11 +94,12 @@ function setup(over: Partial<BrowserEnv> & { fsa?: boolean } = {}) {
     download: (b, name, mime) => void downloads.push({ name, mime, bytes: b }),
     kv,
     confirm: (m) => m.includes('yes'),
+    setTitle: (t) => void titles.push(t),
     randomId: () => `id${++n}`,
     ...over,
   };
   delete (env as { fsa?: boolean }).fsa;
-  return { env, kv, downloads, adapter: createBrowserAdapter(env) };
+  return { env, kv, downloads, titles, adapter: createBrowserAdapter(env) };
 }
 
 describe('with the File System Access API', () => {
@@ -311,6 +313,11 @@ describe('app files and recents', () => {
     const { adapter, kv } = setup();
     kv.map.set('app:recent.json', new TextEncoder().encode('not json'));
     expect(await adapter.getRecents()).toEqual([]);
+  });
+  it('sets the window title', async () => {
+    const { adapter, titles } = setup();
+    await adapter.setWindowTitle('● Lake house — HomeCAD');
+    expect(titles).toEqual(['● Lake house — HomeCAD']);
   });
   it('confirms through the page', async () => {
     const { adapter } = setup();

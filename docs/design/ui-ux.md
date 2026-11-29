@@ -63,5 +63,48 @@ its role key, its catalog item, its dims (read-only unless overridden), and the 
 - Templates: `examples/` projects double as templates (deck on a simple house, shed, basement finish).
 - An interactive tutorial (C): "Build your first deck" guided steps.
 
-## 8. Mobile web UI
+## 8. The shell as built (P2-03)
+
+`apps/desktop/src/shell` and `src/app`. The window follows the layout in §1; the contents of each panel arrive in their own tasks (placeholders until then).
+
+- **Panels:** left sidebar (Project, Catalog, Layers, Views), the viewport area (3D and Plan tabs), a properties panel on the right and a bottom drawer (Material List, Cut List, Problems, History) that starts folded. Each can be dragged, resized from the keyboard (arrows, Shift for bigger steps, Home/End, Enter to fold, double-click to reset), folded, and chosen with tabs (arrow keys move between tabs). Sizes have limits, and when the window is small the sidebars shrink before the viewport is squeezed below 360 × 260 px. The saved sizes are never changed by that, so enlarging the window restores the layout.
+- **Layout is remembered:** sizes, folded panels and tabs are saved to `layout.json` in the app data folder (debounced, and flushed when the window is hidden). A missing or damaged file means the default layout.
+- **Menus:** File, Edit and View, defined once as data (`actions.ts`, `menu-model.ts`: titles that follow state, such as "Undo Rename project", enabled states, grouping, shortcuts). The desktop app shows them as the **native menu** (updated in place when labels or enabled states change, rebuilt when shortcuts change), the browser build as an **in-app menu bar** with full keyboard support (arrows, Home/End, Enter, Escape, hover to switch). The native menu includes the standard Cut/Copy/Paste/Select All, which text fields need on macOS, and the application menu on macOS.
+- **Shortcuts:** one engine for everything (`shortcuts.ts`). `Mod` is Cmd on macOS and Ctrl elsewhere. Plain-key shortcuts and undo/redo are ignored while you type in a text field. Where the native menu owns a shortcut, the page does not handle it a second time, but extra bindings (like `Ctrl+Y` for redo) still work.
+- **Unsaved changes:** the title shows `●` and New/Open ask before discarding. "Unsaved" means the history position differs from where it was saved, so undoing back to the saved state makes the project clean again. The browser build warns before the tab is closed with unsaved work.
+- **Everything the UI does to the document goes through the command bus**; selecting and resizing are UI state and never enter undo history.
+
+### `keybindings.json`
+Optional file in the app data folder (the same folder as `layout.json`):
+
+| OS | Folder |
+|---|---|
+| macOS | `~/Library/Application Support/dev.homecad.desktop/` |
+| Windows | `%APPDATA%\dev.homecad.desktop\` |
+| Linux | `~/.local/share/dev.homecad.desktop/` |
+
+```json
+{
+  "view.toggleLeft": "Mod+Alt+L",
+  "edit.redo": ["Mod+Shift+Z", "Mod+Y"],
+  "edit.renameProject": null
+}
+```
+A value replaces *all* default shortcuts of that action: a string, a list of strings, or `null` to remove it. Shortcuts are modifiers joined with `+` (`Mod`, `Ctrl`, `Alt`, `Shift`, `Meta`) and one key (`S`, `F2`, `Escape`, `Up`, `Space`, `/`, …), case-insensitive. Changes apply when the app starts. Mistakes never stop the app: unknown actions, invalid shortcuts and clashes (the shortcut stays with the action that had it first) are listed in the status bar's "keybindings.json problems" notice, and everything else still works.
+
+| Action id | Default | Action id | Default |
+|---|---|---|---|
+| `file.new` | `Mod+N` | `view.toggleLeft` | `Mod+B` |
+| `file.open` | `Mod+O` | `view.toggleRight` | `Mod+Alt+B` |
+| `file.save` | `Mod+S` | `view.toggleBottom` | `Mod+J` |
+| `file.saveAs` | `Mod+Shift+S` | `view.show3d` | `Mod+1` |
+| `edit.undo` | `Mod+Z` | `view.showPlan` | `Mod+2` |
+| `edit.redo` | `Mod+Shift+Z`, `Mod+Y` | `view.resetLayout` | (none) |
+| `edit.renameProject` | `F2` | | |
+
+Tool shortcuts from §5 (`V`, `M`, `W`…) are added to this list when the tools exist.
+
+Known limits: the native menu is only exercised against the real app on Linux in CI (macOS and Windows need a manual look); GTK logs a few harmless "no accelerator installed" warnings once, when the menu library registers shortcuts.
+
+## 9. Mobile web UI
 See `cloud-sync-and-mobile.md` §6.

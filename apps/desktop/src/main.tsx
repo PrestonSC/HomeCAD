@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import './styles.css';
 import { App } from './App';
+import { AppProvider } from './app/app-context';
+import { AppController } from './app/app-controller';
 import { createPlatform } from './platform';
 import { PlatformProvider } from './platform/context';
 
@@ -89,10 +92,15 @@ void (async () => {
     return;
   }
   const platform = await createPlatform();
+  // Created once, outside React, so StrictMode's double-mounting cannot tear it down.
+  const app = new AppController(platform);
+  await app.init();
   root.render(
     <StrictMode>
       <PlatformProvider platform={platform}>
-        <App />
+        <AppProvider app={app}>
+          <App />
+        </AppProvider>
       </PlatformProvider>
     </StrictMode>,
   );

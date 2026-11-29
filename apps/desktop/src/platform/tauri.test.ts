@@ -45,6 +45,7 @@ function fakeDeps(
       if (!files.delete(p)) throw new Error('No such file or directory (os error 2)');
     },
     confirm: async (m) => m.includes('yes'),
+    setWindowTitle: async (t) => void log.push(`title:${t}`),
   };
   return { deps, files, log, dirs };
 }
@@ -266,6 +267,11 @@ describe('misc', () => {
     const a = createTauriAdapter(fakeDeps().deps);
     expect(a.kind).toBe('tauri');
     expect(a.canSaveInPlace).toBe(true);
+  });
+  it('sets the native window title', async () => {
+    const { deps, log } = fakeDeps();
+    await createTauriAdapter(deps).setWindowTitle('Lake house — HomeCAD');
+    expect(log).toContain('title:Lake house — HomeCAD');
   });
   it('delegates confirm to the native dialog', async () => {
     const a = createTauriAdapter(fakeDeps().deps);
