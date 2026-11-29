@@ -4,6 +4,10 @@ This is the canonical description of the document. `packages/core` implements it
 inferred from them (`z.infer`). `schemas/project.schema.json` is the on-disk contract for v1 and must stay in sync.
 A test in `packages/file-format` validates `examples/*.project.json` against **both** the zod schema and the JSON Schema.
 
+**Code:** `packages/core/src/schema/*` (zod), `packages/core/src/math/*` (vectors, quaternions, matrices, transforms), `packages/core/src/ids.ts`.
+Shared primitive schemas carry a `Schema` suffix (`Vec3Schema`, `IdSchema`, `TransformSchema`) so the plain names stay the TypeScript types.
+The `CatalogItem` schema also lives in `core`, because project files embed catalog snapshots and `catalog` depends on `core`.
+
 Conventions: lengths in **mm**, angles in **radians**, IDs are **ULIDs** (26 characters, Crockford base32), timestamps are ISO-8601 UTC strings.
 
 ## 1. Hierarchy

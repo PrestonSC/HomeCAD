@@ -3,7 +3,7 @@
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
 
 **Current phase:** P1 (P0 complete)  
-**Last updated:** 2026-11-29 (P1-01, P1-02 complete)
+**Last updated:** 2026-11-29 (P1-01…P1-05 complete)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
@@ -28,9 +28,9 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 ## P1: Domain core (pure TS)
 - [x] P1-01 `units`: parse lengths (ft-in-fractions, decimal in/ft, mm/cm/m, arithmetic `+ - * /`… — 259 tests incl. fast-check round trips; 98.6% line coverage; rules in `packages/units/README.md`
 - [x] P1-02 `units`: angle parse/format (deg, deg-min-sec, roof pitch `6/12`, percent slope)… — pitch accepts `6/12`, `6:12`, `50%`, angles; areas/volumes incl. US gallons and acres
-- [ ] P1-03 `core`: primitives (Vec2/3, Quat, Transform, Matrix4 helpers with float64) and ULID ids
-- [ ] P1-04 `core`: zod schemas for the whole `ProjectDocument` per `design/domain-model.md`…
-- [ ] P1-05 `core`: DocumentStore (Zustand vanilla + Immer patches), CommandBus…
+- [x] P1-03 `core`: primitives (Vec2/3, Quat, Transform, Matrix4 helpers with float64) and ULID ids — vec/quat/mat4/transform (column-major float64, right-handed Z-up) + monotonic ULIDs with injected clock/RNG; property-tested
+- [x] P1-04 `core`: zod schemas for the whole `ProjectDocument` per `design/domain-model.md`… — zod schemas for the whole document in `core/src/schema`; `createEmptyProject`. Instead of diffing generated JSON Schema (brittle), `tools/schema-tests` runs 74 mutated documents through BOTH validators and requires identical verdicts, plus equal top-level keys and assembly types
+- [x] P1-05 `core`: DocumentStore (Zustand vanilla + Immer patches), CommandBus… — `DocumentStore` (zustand vanilla + Immer patches), `CommandBus` (validate, transactions, coalescing, undo/redo, events, optional full validation), 14 v1 commands; `src/commands/README.md`; randomized undo-all/redo-all property test
 - [ ] P1-06 `catalog`: types/zod per `design/materials-catalog.md`, loader for seed + user + project…
 - [ ] P1-07 Expand the seed catalog to the full v1 list in `materials-catalog.md` §5 (US imperial)…
 - [ ] P1-08 `file-format`: `.hcad` zip read/write (fflate), manifest + checksums, stable JSON…
