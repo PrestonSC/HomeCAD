@@ -1,0 +1,7 @@
+{
+  "$comment": "Maximum header spans in millimetres for a header of two plies on edge, carrying a roof and ceiling only, in an exterior bearing wall (the shape of IRC 2021 Table R602.7(1)). The figures were typed in without access to the code book and have NOT been checked: they depend on snow load, building width and species, so treat the warning as a guide and confirm with the local building department.",
+  "source": "ICC, 2021 International Residential Code, Table R602.7(1) (approximate)",
+  "verified": false,
+  "units": "mm",
+  "twoPly": { "2x4": 1067, "2x6": 1651, "2x8": 2083, "2x10": 2565, "2x12": 2972 }
+}

@@ -1,0 +1,337 @@
+import { describe, expect, it } from 'vitest';
+import { joinWalls } from '../lib/wall-joins';
+import { openingDefinition } from '../opening/generate';
+import { project } from '../test-fixtures';
+import { wallDefinition } from './generate';
+
+const IN = 25.4;
+const FT = 304.8;
+
+const make = (
+  params: Record<string, unknown> = {},
+  openings: Array<Record<string, unknown>> = [],
+) => {
+  const p = project([wallDefinition as never, openingDefinition as never]);
+  const id = p.addAssembly('wall', { length: 12 * FT, ...params });
+  const oids = openings.map((o) =>
+    p.addAssembly('opening', o, { host: { kind: 'assembly', assemblyId: id } }),
+  );
+  const r = p.resolve();
+  const roles = r.parts.map((x) => x.id.slice(id.length + 1));
+  return {
+    p,
+    id,
+    oids,
+    r,
+    roles,
+    count: (pre: string) => roles.filter((k) => k.startsWith(pre)).length,
+    find: (k: string) => r.parts.find((x) => x.id === `${id}#${k}`)!,
+  };
+};
+
+describe('wall: a plain 12 ft wall', () => {
+  const w = make();
+  it('golden: 3 plates and 10 studs at 16" on center, all 92-5/8" long', () => {
+    expect(w.r.diagnostics).toEqual([]);
+    expect(w.count('plates/bottom/')).toBe(1);
+    expect(w.count('plates/top/')).toBe(2);
+    expect(w.count('studs/')).toBe(10); // 0, 16 … 144 inches
+    const len = (w.find('studs/field/3').dims as { length: number }).length;
+    expect(len).toBeCloseTo(92.625 * IN, 3);
+    expect(w.find('studs/field/3').bbox.min.z).toBeCloseTo(1.5 * IN, 3);
+    expect(w.find('plates/top/1/0').bbox.max.z).toBeCloseTo(97.125 * IN, 3);
+  });
+  it('studs stand on the grid from the start, keyed by their grid number', () => {
+    expect(w.find('studs/field/3').bbox.min.x + 19.05).toBeCloseTo(48 * IN, 3);
+    expect(w.roles).toContain('studs/end/start');
+    expect(w.roles).toContain('studs/end/end');
+    expect(w.roles).not.toContain('studs/field/0'); // the end stud stands there
+  });
+  it('lengthening the wall keeps the keys it had', () => {
+    const longer = make({ length: 16 * FT });
+    for (const k of w.roles.filter((r) => r.startsWith('studs/field/')))
+      expect(longer.roles).toContain(k);
+  });
+  it('counting from the end puts the grid at the other end', () => {
+    const e = make({ length: 100 * IN, layoutFrom: 'end' });
+    expect(e.roles.some((k) => k.startsWith('studs/field/e'))).toBe(true);
+  });
+  it('splices plates longer than the stock over a stud, staggered between the two top plates', () => {
+    const long = make({ length: 30 * FT });
+    expect(long.count('plates/top/0/')).toBeGreaterThan(1);
+    const first = (n: number) => (long.find(`plates/top/${n}/0`).dims as { length: number }).length;
+    expect(first(0)).not.toBe(first(1));
+    expect(long.r.diagnostics.some((d) => d.code === 'PLATE_SPLICE_OFF_STUD')).toBe(false);
+  });
+  it('a single top plate', () => {
+    expect(make({ plates: { top: 1 } }).count('plates/top/')).toBe(1);
+  });
+  it('is deterministic with no NaN', () => {
+    expect(JSON.stringify(w.p.resolve().parts)).toBe(JSON.stringify(w.r.parts));
+    for (const x of w.r.parts) expect(x.worldTransform.every(Number.isFinite)).toBe(true);
+  });
+});
+
+describe('wall: layers', () => {
+  const layers = [
+    { kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' },
+    { kind: 'insulation', item: 'insulation.batt.r13', side: 'interior' },
+    { kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' },
+  ];
+  it('sheathing and drywall are sheets laid on the framing, one each side', () => {
+    const w = make({ layers });
+    const sheathing = w.r.parts.filter((x) => x.id.includes('#layer:0/sheet/'));
+    const drywall = w.r.parts.filter((x) => x.id.includes('#layer:2/sheet/'));
+    // 12' of wall: three 4' sheets across, an 8' sheet for the 97-1/8" wall plus a strip above
+    expect(sheathing.length).toBeGreaterThanOrEqual(6);
+    expect(drywall.length).toBe(sheathing.length);
+    expect(Math.max(...sheathing.map((x) => x.bbox.max.y))).toBeLessThan(-44.45 + 1e-6 + 1);
+    expect(Math.min(...drywall.map((x) => x.bbox.min.y))).toBeGreaterThan(44.45 - 1);
+    expect(sheathing[0]!.dims.kind).toBe('sheet');
+    expect(w.find('layer:1/area').dims).toMatchObject({ kind: 'coverage' });
+  });
+  it('the sheets cover the wall face exactly (the pieces add up to the area)', () => {
+    const w = make({ layers: [layers[0]] });
+    const area = w.r.parts
+      .filter((x) => x.id.includes('#layer:0/sheet/'))
+      .reduce((s, x) => s + (x.bbox.max.x - x.bbox.min.x) * (x.bbox.max.z - x.bbox.min.z), 0);
+    expect(area).toBeCloseTo(12 * FT * 97.125 * IN, -1);
+  });
+});
+
+describe('wall: openings', () => {
+  const door = { kind: 'door', offset: 6 * FT, roughWidth: 38 * IN, roughHeight: 82 * IN };
+  const window = {
+    kind: 'window',
+    offset: 9 * FT,
+    sillHeight: 36 * IN,
+    roughWidth: 36 * IN,
+    roughHeight: 36 * IN,
+  };
+
+  it('golden: a 36" door in a 12 ft wall: kings, jacks, a 2-ply header and no plate across it', () => {
+    const w = make({}, [door]);
+    const id = w.oids[0]!;
+    expect(w.r.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
+    for (const k of ['king/l', 'king/r', 'jack/l', 'jack/r', 'header/0', 'header/1'])
+      expect(w.roles).toContain(`opening:${id}/${k}`);
+    expect(w.count(`opening:${id}/sill`)).toBe(0);
+    // the header sits on the jacks, 82" up
+    expect(w.find(`opening:${id}/header/0`).bbox.min.z).toBeCloseTo(82 * IN, 3);
+    expect((w.find(`opening:${id}/header/0`).dims as { length: number }).length).toBeCloseTo(
+      38 * IN + 2 * 38.1,
+      3,
+    );
+    // the bottom plate is cut at the door
+    expect(w.count('plates/bottom/')).toBe(2);
+    // cripples above the header, none below
+    expect(w.roles.some((k) => k.startsWith(`opening:${id}/cripple/top/`))).toBe(true);
+    expect(w.roles.some((k) => k.startsWith(`opening:${id}/cripple/bottom/`))).toBe(false);
+    // no field stud stands in the opening
+    const xs = w.r.parts
+      .filter((x) => x.id.includes('#studs/field/'))
+      .map((x) => x.bbox.min.x + 19.05);
+    expect(xs.every((x) => x < 6 * FT - 19 * IN - 38.1 || x > 6 * FT + 19 * IN + 38.1)).toBe(true);
+  });
+
+  it('a window has a sill, cripples below it, and a header', () => {
+    const w = make({}, [window]);
+    const id = w.oids[0]!;
+    expect(w.roles).toContain(`opening:${id}/sill`);
+    expect(w.roles.some((k) => k.startsWith(`opening:${id}/cripple/bottom/`))).toBe(true);
+    expect(w.count('plates/bottom/')).toBe(1);
+    expect(w.find(`opening:${id}/sill`).bbox.max.z).toBeCloseTo(36 * IN, 3);
+  });
+
+  it('moving the opening keeps an edit made to its king stud', () => {
+    const w = make({}, [door]);
+    const id = w.oids[0]!;
+    w.p.run({
+      type: 'assembly.setOverride',
+      payload: { id: w.id, roleKey: `opening:${id}/king/l`, override: { suppress: true } },
+    });
+    expect(w.p.resolve().parts.some((x) => x.id.endsWith(`opening:${id}/king/l`))).toBe(false);
+    w.p.run({ type: 'assembly.updateParams', payload: { id, patch: { offset: 8 * FT } } });
+    const r = w.p.resolve();
+    expect(r.parts.some((x) => x.id.endsWith(`opening:${id}/king/l`))).toBe(false);
+    expect(r.parts.some((x) => x.id.endsWith(`opening:${id}/king/r`))).toBe(true);
+    expect(r.diagnostics.some((d) => d.code === 'ORPHANED_OVERRIDE')).toBe(false);
+  });
+
+  it('sheets are cut round a window and round a door', () => {
+    const layers = [{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }];
+    const w = make({ layers }, [window, { ...door, offset: 3 * FT }]);
+    const area = w.r.parts
+      .filter((x) => x.id.includes('#layer:0/sheet/') && x.dims.kind === 'sheet')
+      .reduce(
+        (s, x) =>
+          s +
+          (x.dims.kind === 'sheet'
+            ? Math.abs(shoelace(x.dims.outline.outer)) -
+              (x.dims.outline.holes ?? []).reduce((h, r) => h + Math.abs(shoelace(r)), 0)
+            : 0),
+        0,
+      );
+    const full = 12 * FT * 97.125 * IN;
+    const holes = 36 * IN * 36 * IN + 38 * IN * 82 * IN;
+    expect(area).toBeCloseTo(full - holes, -1);
+  });
+
+  it('refuses an opening off the end of the wall, overlaps, and too tall', () => {
+    expect(
+      make({}, [{ ...door, offset: 11.9 * FT }]).r.diagnostics.some(
+        (d) => d.code === 'OPENING_OUTSIDE_WALL',
+      ),
+    ).toBe(true);
+    expect(
+      make({}, [door, { ...door, offset: 6.5 * FT }]).r.diagnostics.some(
+        (d) => d.code === 'OPENING_OVERLAP',
+      ),
+    ).toBe(true);
+    expect(
+      make({}, [{ ...door, roughHeight: 95 * IN }]).r.diagnostics.some(
+        (d) => d.code === 'OPENING_TOO_TALL',
+      ),
+    ).toBe(true);
+  });
+
+  it('warns about a header too small for the span, and gives the opening a fixture and trim', () => {
+    const wide = make({}, [
+      {
+        kind: 'window',
+        offset: 6 * FT,
+        sillHeight: 30 * IN,
+        roughWidth: 96 * IN,
+        roughHeight: 48 * IN,
+        header: { item: 'lumber.spf.2x6', plies: 2 },
+      },
+    ]);
+    expect(wide.r.diagnostics.some((d) => d.code === 'HEADER_UNDERSIZED')).toBe(true);
+    const id = wide.oids[0]!;
+    const open = wide.r.parts.filter((x) => x.id.startsWith(id));
+    expect(open.some((x) => x.id.endsWith('#fixture'))).toBe(true);
+    expect(open.filter((x) => x.id.includes('#trim/interior/casing/')).length).toBe(3);
+  });
+});
+
+function shoelace(r: ReadonlyArray<{ x: number; y: number }>): number {
+  return r.reduce(
+    (s, a, i) => s + (a.x * r[(i + 1) % r.length]!.y - r[(i + 1) % r.length]!.x * a.y) / 2,
+    0,
+  );
+}
+
+describe('wall corners and joins', () => {
+  const rect = [
+    { id: 'w1', start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } },
+    { id: 'w2', start: { x: 5000, y: 0 }, end: { x: 5000, y: 4000 } },
+    { id: 'w3', start: { x: 5000, y: 4000 }, end: { x: 0, y: 4000 } },
+    { id: 'w4', start: { x: 0, y: 4000 }, end: { x: 0, y: 0 } },
+  ];
+  it('a four-wall room: at every corner one wall runs through and one butts', () => {
+    const j = joinWalls(rect);
+    let through = 0;
+    let butt = 0;
+    for (const w of j.values())
+      for (const e of [w.ends.start, w.ends.end]) {
+        if (e.kind === 'through') through++;
+        if (e.kind === 'butt') butt++;
+      }
+    expect([through, butt]).toEqual([4, 4]);
+    expect(j.get('w1')!.relations.filter((r) => r.kind === 'joins')).toHaveLength(2);
+    expect(j.get('w1')!.ends.start.kind).toBe('through');
+  });
+  it('a wall ending on the side of another butts and gives it studs to nail to', () => {
+    const j = joinWalls([
+      { id: 'a', start: { x: 0, y: 0 }, end: { x: 6000, y: 0 } },
+      { id: 'b', start: { x: 2000, y: 0 }, end: { x: 2000, y: 3000 } },
+    ]);
+    expect(j.get('b')!.ends.start.kind).toBe('butt');
+    expect(j.get('a')!.tees).toEqual([{ at: 2000 }]);
+    expect(j.get('a')!.ends.start.kind).toBe('free');
+  });
+  it('walls that do not touch stay free', () => {
+    const j = joinWalls([
+      { id: 'a', start: { x: 0, y: 0 }, end: { x: 1000, y: 0 } },
+      { id: 'b', start: { x: 5000, y: 0 }, end: { x: 6000, y: 0 } },
+    ]);
+    expect(j.get('a')!.ends.end.kind).toBe('free');
+  });
+
+  it('three-stud corner is three studs in all; golden room framed with keys that survive a change of length', () => {
+    const p = project([wallDefinition as never]);
+    const j = joinWalls(rect);
+    const ids = new Map<string, string>();
+    for (const w of rect) {
+      const wj = j.get(w.id)!;
+      ids.set(
+        w.id,
+        p.addAssembly('wall', {
+          length: Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y),
+          ends: wj.ends,
+          tees: wj.tees,
+        }),
+      );
+    }
+    const studsAt = (wallId: string, end: string) =>
+      p
+        .resolve()
+        .parts.filter(
+          (x) => x.id.startsWith(ids.get(wallId)!) && x.id.includes(`studs/corner/${end}/`),
+        ).length;
+    // corner w1-start/w4-end: w1 through (1 stud), w4 butt (2 studs): three in all
+    expect(studsAt('w1', 'start') + studsAt('w4', 'end')).toBe(3);
+    const before = p
+      .resolve()
+      .parts.filter((x) => x.id.startsWith(ids.get('w1')!))
+      .map((x) => x.id.slice(ids.get('w1')!.length))
+      .filter((k) => k.includes('corner') || k.includes('end'));
+    p.run({
+      type: 'assembly.updateParams',
+      payload: { id: ids.get('w1')!, patch: { length: 6000 } },
+    });
+    const after = p
+      .resolve()
+      .parts.filter((x) => x.id.startsWith(ids.get('w1')!))
+      .map((x) => x.id.slice(ids.get('w1')!.length));
+    for (const k of before) expect(after).toContain(k);
+  });
+
+  it('through walls cover the corner; butt walls stop at its face', () => {
+    const p = project([wallDefinition as never]);
+    const through = p.addAssembly('wall', {
+      length: 3000,
+      ends: { start: { kind: 'through' }, end: { kind: 'free' } },
+    });
+    const butt = p.addAssembly('wall', {
+      length: 3000,
+      ends: { start: { kind: 'butt' }, end: { kind: 'free' } },
+    });
+    const r = p.resolve();
+    const minX = (id: string) =>
+      Math.min(
+        ...r.parts
+          .filter((x) => x.id.startsWith(id) && x.id.includes('plates/bottom'))
+          .map((x) => x.bbox.min.x),
+      );
+    expect(minX(through)).toBeCloseTo(-44.45, 3);
+    expect(minX(butt)).toBeCloseTo(44.45, 3);
+  });
+
+  it('california and ladder corners', () => {
+    const p = project([wallDefinition as never]);
+    const cal = p.addAssembly('wall', {
+      length: 3000,
+      ends: { start: { kind: 'through', style: 'california' }, end: { kind: 'free' } },
+    });
+    const lad = p.addAssembly('wall', {
+      length: 3000,
+      ends: { start: { kind: 'butt', style: 'ladder' }, end: { kind: 'free' } },
+    });
+    const roles = p.resolve().parts.map((x) => x.id);
+    expect(roles.filter((k) => k.startsWith(cal) && k.includes('studs/corner/start/')).length).toBe(
+      2,
+    );
+    expect(roles.some((k) => k.startsWith(lad) && k.includes('blocking/ladder/'))).toBe(true);
+  });
+});
