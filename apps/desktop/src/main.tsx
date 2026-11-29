@@ -95,6 +95,9 @@ void (async () => {
   // Created once, outside React, so StrictMode's double-mounting cannot tear it down.
   const app = new AppController(platform);
   await app.init();
+  // End-to-end tests drive the real app through its command bus; this is off unless `?testhooks` is in the URL.
+  if (new URLSearchParams(window.location.search).has('testhooks'))
+    (window as unknown as { __homecad: unknown }).__homecad = app;
   root.render(
     <StrictMode>
       <PlatformProvider platform={platform}>

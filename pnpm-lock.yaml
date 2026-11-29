@@ -65,6 +65,9 @@ importers:
       '@homecad/file-format':
         specifier: workspace:*
         version: link:../../packages/file-format
+      '@homecad/geometry':
+        specifier: workspace:*
+        version: link:../../packages/geometry
       '@homecad/units':
         specifier: workspace:*
         version: link:../../packages/units
@@ -307,6 +310,9 @@ importers:
       '@homecad/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
 
   packages/site:
     dependencies:

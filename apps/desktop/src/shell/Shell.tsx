@@ -30,6 +30,7 @@ import { isTypingTarget } from './shortcuts';
 import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
+import { useScenePartsSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
 import { useLayout } from './use-layout';
@@ -47,6 +48,7 @@ export function Shell() {
 
   const [workspaceRef, size] = useElementSize();
   const bridge = useMemo(() => new ViewportBridge(), []);
+  useScenePartsSync(app.doc, bridge);
   const [renameRequest, setRenameRequest] = useState(0);
 
   const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);

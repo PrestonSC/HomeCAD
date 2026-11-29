@@ -44,6 +44,12 @@ lengths) builds only two meshes.
   for parts within a distance threshold of the camera, or for the selection.
 - **Terrain:** one mesh from the TIN, draped with a ground texture or zone colors. Cut/fill regions come from `site`.
 
+### 3.4 As built (P2-05)
+- `packages/geometry`: `resolvePart` / `PartsDerivation` turn explicit parts into `ResolvedPart`s. A part's shape is a **box** (`localBounds`, from the catalog profile, sheet or unit size) until P3-01 supplies real meshes; bulk and coverage parts are not drawn. `PartsDerivation` caches per part *object*, so after an edit only the changed parts are re-resolved.
+- `BatchTable` (pure, no three.js) groups parts by `geometryHash|materialKey`. `sync(parts)` diffs against what it holds: same object ⇒ skipped, same shape and new position ⇒ one matrix written, new ⇒ appended, removed ⇒ the last instance fills the hole (highest slots go first, so removing the tail copies nothing), full ⇒ the buffer grows 1.5×. It returns `SyncStats`, which the e2e tests use to prove an edit costs what it should.
+- The viewport mirrors the stats into `data-parts`, `data-batches`, `data-last-added`, `data-last-removed`, `data-last-written`. `?testhooks` in the URL exposes the app controller as `window.__homecad` for tests.
+- Not yet: frustum culling per batch, LOD, phase and visibility filtering, selection highlight (P2-06).
+
 ### 3.2 Materials
 - `materialKey` = catalog appearance (`color`, `textureId`, `roughness`, `metalness`) + finish override + view style.
 - Shaded style: `MeshStandardMaterial`. Realistic adds textures (wood grain with box-projected UVs aligned to the length axis),

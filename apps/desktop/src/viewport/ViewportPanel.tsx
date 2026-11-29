@@ -1,13 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { Viewport3D } from './viewport';
+import type { ResolvedPart } from '@homecad/geometry';
 import type { StandardView, ViewState } from './view-state';
 
 /** Lets actions (menu, keys) drive whichever viewport is currently mounted, and keeps the camera when the tab is switched away and back. */
 export class ViewportBridge {
   private current: Viewport3D | null = null;
   private saved: ViewState | undefined;
+  private parts: readonly ResolvedPart[] = [];
   attach(v: Viewport3D): void {
     this.current = v;
+    v.setParts(this.parts);
+  }
+  /** Remembered, so a viewport mounted later (after a tab switch) starts with the current parts. */
+  setParts(parts: readonly ResolvedPart[]): void {
+    this.parts = parts;
+    this.current?.setParts(parts);
   }
   detach(): void {
     this.saved = this.current?.dispose() ?? this.saved;
