@@ -1,0 +1,22 @@
+{
+  "name": "@homecad/sync",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@homecad/core": "workspace:*",
+    "@homecad/units": "workspace:*"
+  },
+  "devDependencies": {
+    "@homecad/tsconfig": "workspace:*"
+  }
+}
