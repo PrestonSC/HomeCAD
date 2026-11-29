@@ -387,7 +387,8 @@ button {
 }
 
 /* 3D viewport */
-.center-content:has(> .viewport) {
+.center-content:has(> .viewport),
+.center-content:has(> .plan-panel) {
   display: block;
   overflow: hidden;
   background: none;
@@ -418,4 +419,193 @@ button {
 }
 .viewport[data-dragging='pan'] {
   cursor: move;
+}
+
+/* tree, layers, properties */
+.tree {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding-right: 6px;
+  border-radius: 4px;
+  cursor: default;
+  white-space: nowrap;
+}
+.tree-row:hover {
+  background: var(--surface-2);
+}
+.tree-row[data-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.tree-row[data-hidden='true'] .tree-label {
+  opacity: 0.55;
+  font-style: italic;
+}
+.tree-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.tree-twisty {
+  width: 14px;
+  text-align: center;
+  flex: none;
+}
+.tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-badge {
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.layer-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.layer-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layer-add {
+  display: flex;
+  gap: 6px;
+}
+.layer-add input {
+  flex: 1;
+  min-width: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0;
+}
+.field label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  outline: 2px solid var(--danger);
+}
+.field-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+.field-group {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 2px 8px 6px;
+}
+.field-group legend {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* dialogs */
+.dialog {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 18px 20px;
+  width: min(480px, calc(100vw - 32px));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.dialog-form .field {
+  margin-top: 0;
+}
+.dialog-form .field input[type='text'],
+.dialog-form .field input:not([type]) {
+  font: inherit;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dialog-actions .primary,
+.recovery-row .primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.template {
+  align-items: flex-start;
+}
+.recent-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recent-list button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.recovery-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recovery-row > span {
+  flex: 1;
+}
+
+.plan-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.plan-panel .viewport {
+  flex: 1;
+  height: auto;
+}
+.plan-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+  font-size: 12px;
 }

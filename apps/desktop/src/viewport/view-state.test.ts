@@ -17,6 +17,7 @@ import {
   orbit,
   pan,
   pixelToNdc,
+  planView,
   sameView,
   standardView,
   toggleProjection,
@@ -365,5 +366,28 @@ describe('animation helpers', () => {
     expect(wrapAngle(3 * Math.PI)).toBeCloseTo(Math.PI, 12);
     expect(wrapAngle(-Math.PI)).toBeCloseTo(Math.PI, 12);
     expect(wrapAngle(0.5)).toBe(0.5);
+  });
+});
+
+describe('planView', () => {
+  it('looks straight down, north up, orthographic, keeping the target and distance', () => {
+    const p = planView({
+      ...defaultView(),
+      yaw: 1.2,
+      pitch: 0.3,
+      target: { x: 5, y: 6, z: 7 },
+      distance: 1234,
+    });
+    expect(p).toMatchObject({
+      yaw: 0,
+      pitch: Math.PI / 2,
+      projection: 'orthographic',
+      distance: 1234,
+      target: { x: 5, y: 6, z: 7 },
+    });
+  });
+  it('is idempotent', () => {
+    const p = planView(defaultView());
+    expect(planView(p)).toEqual(p);
   });
 });

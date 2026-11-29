@@ -9,6 +9,8 @@ import {
 } from 'three';
 
 interface Entry {
+  /** Small number the picker writes into the id buffer to say which batch this is. */
+  number: number;
   mesh: InstancedMesh;
   generation: number;
   geometry: BufferGeometry;
@@ -23,6 +25,9 @@ export class SceneBatches {
   readonly group = new Group();
   readonly table = new BatchTable();
   private readonly entries = new Map<string, Entry>();
+  private readonly numbers = new Map<number, string>();
+  private readonly freeNumbers: number[] = [];
+  private nextNumber = 0;
   private readonly geometries = new Map<string, { geometry: BufferGeometry; users: number }>();
   private readonly materials = new Map<string, { material: MeshStandardMaterial; users: number }>();
 
@@ -40,6 +45,8 @@ export class SceneBatches {
       entry.mesh.dispose();
       this.release(key, entry);
       this.entries.delete(key);
+      this.numbers.delete(entry.number);
+      this.freeNumbers.push(entry.number);
     }
 
     for (const batch of this.table.batches.values()) {
@@ -54,10 +61,18 @@ export class SceneBatches {
     return stats;
   }
 
-  /** The part under an instance, for picking (P2-06). */
-  partAt(mesh: InstancedMesh, instance: number): string | undefined {
-    const key = (mesh.userData as { batchKey?: string }).batchKey;
-    return key === undefined ? undefined : this.table.batches.get(key)?.ids[instance];
+  /** The part in a picked instance, from the numbers the picker read back. */
+  partIdAt(batchNumber: number, instance: number): string | null {
+    const key = this.numbers.get(batchNumber);
+    return (key !== undefined && this.table.batches.get(key)?.ids[instance]) || null;
+  }
+
+  forEachMesh(fn: (mesh: InstancedMesh, batchNumber: number) => void): void {
+    for (const e of this.entries.values()) fn(e.mesh, e.number);
+  }
+
+  get maxBatchNumber(): number {
+    return this.nextNumber;
   }
 
   get drawCalls(): number {
@@ -83,7 +98,9 @@ export class SceneBatches {
     mesh.frustumCulled = false; // bounds of thousands of moving instances are not worth tracking yet
     mesh.instanceMatrix = this.attribute(batch);
     mesh.count = batch.count;
-    return { mesh, generation: batch.generation, geometry, material };
+    const number = this.freeNumbers.pop() ?? this.nextNumber++;
+    this.numbers.set(number, batch.key);
+    return { number, mesh, generation: batch.generation, geometry, material };
   }
 
   private attribute(batch: Batch): InstancedBufferAttribute {

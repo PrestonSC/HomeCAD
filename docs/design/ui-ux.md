@@ -122,11 +122,24 @@ Known limits: the native menu is only exercised against the real app on Linux in
 | `F` | Frame all (frame selection once selection exists) |
 | `O` | Toggle perspective / orthographic |
 | Click a face of the view cube | Look from that side |
+| Click a part | Select it, or the **assembly** it belongs to; Shift-click adds or removes; click empty space (or Escape) clears |
+| Tab / Shift+Tab (viewport focused) | From a selected assembly, select the part under the cursor / go back up to its assembly |
+| Hover | Amber outline on what a click would select |
 
 - The grid lies on the working plane, shows metric or imperial steps, and picks a spacing so lines stay 8–40 px apart as you zoom; the X and Y axes are coloured. It fades with distance.
+- **Picking** is done on the GPU: parts are drawn in id colours (12 bits batch, 20 bits instance) into a 5×5 pixel target around the cursor, which is read back and decoded, so thin boards can be hit a pixel or two off. The cost does not grow with the number of parts beyond drawing them once, and hover picks at most once per frame. The selection outline (blue) and hover outline (amber) are drawn over everything; beyond 4,000 outlined parts the rest are selected but not outlined.
 - Rendering happens only when something changed. The camera is kept when you switch to the Plan tab and back.
 - **Plain keys and the native menu:** shortcuts without Cmd/Ctrl/Alt (`1`, `F`, `O`) are shown in the menu but are *not* native accelerators, because a native accelerator would eat the key while a text field has focus. The page handles them, and ignores them while you type.
 - Tests: pure camera maths and grid spacing are unit and property tested; Playwright drives the real canvas (SwiftShader) and reads the camera from `data-view`, `data-projection`, `data-yaw`, `data-pitch`, `data-distance` and `data-target` on the viewport element.
 
 ## 9. Mobile web UI
 See `cloud-sync-and-mobile.md` §6.
+
+## 11. Panels, files and the plan as built (P2-07 to P2-09)
+
+- **Project tree** (left, Project tab): Site, then each structure's levels; assemblies sit under the level or site they are built on, with the assemblies they host and the parts they own; loose parts sit under their level or the site; Groups are listed last. A node shows at most 300 children and then "… N more". Arrow keys move, Right and Left expand and collapse, Enter or Space selects (Shift/Ctrl adds). Selecting in the viewport opens the tree to that item.
+- **Layers** (left, Layers tab): visibility and lock checkboxes, a count per layer, add and delete. They are commands (`layer.create`, `layer.update`, `layer.delete`), so they are undoable. What is hidden, on a hidden layer, or outside the current phase or option is not drawn or picked.
+- **Properties** (right): for one selected part or assembly: name, notes, hidden, locked (built from the schema's field list with UI metadata: a new boolean or string field is one table row), layer, position and rotation (lengths accept `8' 6"`, `3m`, `450mm`, arithmetic, in the project's units), and a part's length. Enter commits and hands the keyboard back, so Ctrl+Z then undoes the document; Escape reverts; bad text is explained and nothing is dispatched.
+- **New project** (File ▸ New Project…, `Ctrl+N`): name, units, and a start: Blank, House with one level, Shed. A template is the same commands you would run by hand, applied before the project opens, so it starts clean.
+- **Open Recent…** lists recent files. **Recovery:** while there are unsaved changes the app writes a recovery copy every 60 s (`autosaveSeconds` in settings) to the app data folder and keeps it until the work is saved or discarded. After a crash the next start offers *Recover* or *Discard*; recovered work is shown as unsaved. Quitting the desktop app with unsaved changes asks first, and leaves a recovery copy if you quit anyway.
+- **Plan tab:** the same viewport in `plan` mode: straight down, orthographic, north up. Drag (middle, or Alt + left) pans, the wheel zooms, nothing orbits and the view keys do nothing. The level picker chooses the floor; everything above 1.2 m over it is cut away (and cannot be picked). The 3D and plan tabs each remember their camera, and share the selection.

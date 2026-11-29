@@ -1,4 +1,5 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import type { SelectionState } from '@homecad/core';
 import type { AppController, AppSnapshot } from './app-controller';
 
 const AppContext = createContext<AppController | null>(null);
@@ -24,4 +25,12 @@ export function useApp(): AppController {
 export function useAppState(): AppSnapshot {
   const app = useApp();
   return useSyncExternalStore(app.subscribe, app.getSnapshot);
+}
+
+/** What is selected and hovered; re-renders when either changes. */
+export function useSelectionState(): SelectionState {
+  const app = useApp();
+  return useSyncExternalStore(app.selection.subscribe.bind(app.selection) as never, () =>
+    app.selection.state.getState(),
+  );
 }

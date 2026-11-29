@@ -117,7 +117,7 @@ test.describe('shortcuts, undo and redo', () => {
     await expect(page.getByTestId('drawer')).toHaveAttribute('data-collapsed', 'false');
     await page.keyboard.press('Control+2');
     await expect(page.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('viewport-placeholder')).toContainText('Plan view');
+    await expect(page.getByTestId('viewport-plan')).toBeVisible();
     await page.keyboard.press('Control+1');
     await expect(page.getByTestId('viewport-3d')).toBeVisible();
   });
@@ -344,6 +344,7 @@ test.describe('keybindings.json', () => {
 test('information messages fade, errors stay until dismissed', async ({ page }) => {
   await open(page, '/');
   await chooseMenu(page, 'File', 'New Project');
+  await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'New project' })).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss message' }).click();
   await expect(page.getByTestId('message')).toHaveCount(0);

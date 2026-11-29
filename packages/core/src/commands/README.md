@@ -16,8 +16,9 @@ Failures come back as `{ ok: false, error: CommandError }`; the document is neve
 export const assemblyPlace = defineCommand({
   type: 'assembly.place',
   payload: z.strictObject({ id: IdSchema, placement: TransformSchema }),
-  label: () => 'Move assembly',          // shown in the Undo menu
-  apply(draft, p) {                      // mutate the draft; throw CommandError to reject
+  label: () => 'Move assembly', // shown in the Undo menu
+  apply(draft, p) {
+    // mutate the draft; throw CommandError to reject
     requireAssembly(draft, p.id).placement = p.placement;
   },
 });
@@ -34,34 +35,34 @@ Rules:
 
 ## Bus features
 
-| Feature | How |
-| --- | --- |
-| Atomic multi-command change | `bus.transaction('Label', (tx) => { tx.dispatch(a); tx.dispatch(b); })`: one undo step, all-or-nothing |
-| Drag coalescing | same `coalesceKey` on consecutive commands merges them; `bus.breakCoalescing()` on pointer-up |
-| Undo / redo | `bus.undo()`, `bus.redo()`, `canUndo()`, `undoLabel()`; history labels also live in `store.getState()` |
-| Change events | `store.onChange(change => …)` gives `cause`, `patches`, `affectedIds`, `sections`, `revision` |
-| Dirty tracking | `store.isDirty()`, `store.markSaved()` |
-| Safety net | `new CommandBus(store, { validate: 'full' })` re-validates the document after every command (tests, dev builds) |
-| Open / recover | `bus.load(doc)` replaces the document, clears history, counts as saved |
+| Feature                     | How                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Atomic multi-command change | `bus.transaction('Label', (tx) => { tx.dispatch(a); tx.dispatch(b); })`: one undo step, all-or-nothing          |
+| Drag coalescing             | same `coalesceKey` on consecutive commands merges them; `bus.breakCoalescing()` on pointer-up                   |
+| Undo / redo                 | `bus.undo()`, `bus.redo()`, `canUndo()`, `undoLabel()`; history labels also live in `store.getState()`          |
+| Change events               | `store.onChange(change => …)` gives `cause`, `patches`, `affectedIds`, `sections`, `revision`                   |
+| Dirty tracking              | `store.isDirty()`, `store.markSaved()`                                                                          |
+| Safety net                  | `new CommandBus(store, { validate: 'full' })` re-validates the document after every command (tests, dev builds) |
+| Open / recover              | `bus.load(doc)` replaces the document, clears history, counts as saved                                          |
 
 ## v1 commands
 
-| Type | Payload | Notes |
-| --- | --- | --- |
-| `project.rename` | `{ name }` | |
-| `settings.update` | `{ patch }` | `defaults` and `wasteFactors` merge; `currentPhaseId` must exist |
-| `structure.create` | `{ structure }` | referenced levels must exist |
-| `level.create` | `{ level }` | appends to the structure's `levelIds`, kept sorted by elevation |
-| `assembly.create` | `{ assembly }` | checks phase, layer, option, host and relation targets |
-| `assembly.updateParams` | `{ id, patch, unset? }` | shallow merge into `params`; generators validate param contents |
-| `assembly.place` | `{ id, placement }` | |
-| `assembly.update` | `{ id, patch }` | name, notes, hidden, locked, layer, lod, tags |
-| `assembly.setOverride` | `{ id, roleKey, override \| null }` | `null` resets (also clears an orphaned override) |
-| `assembly.delete` | `{ id }` | cascades to hosted assemblies, owned/hosted parts, relations, group membership |
-| `part.create` | `{ part }` | checks phase, host, owner assembly, group |
-| `part.place` | `{ id, transform }` | |
-| `part.update` | `{ id, patch }` | catalog item, variant, dims, ops, finish, fastening, metadata |
-| `part.delete` | `{ ids }` | all-or-nothing; cleans group membership |
+| Type                    | Payload                             | Notes                                                                          |
+| ----------------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| `project.rename`        | `{ name }`                          |                                                                                |
+| `settings.update`       | `{ patch }`                         | `defaults` and `wasteFactors` merge; `currentPhaseId` must exist               |
+| `structure.create`      | `{ structure }`                     | referenced levels must exist                                                   |
+| `level.create`          | `{ level }`                         | appends to the structure's `levelIds`, kept sorted by elevation                |
+| `assembly.create`       | `{ assembly }`                      | checks phase, layer, option, host and relation targets                         |
+| `assembly.updateParams` | `{ id, patch, unset? }`             | shallow merge into `params`; generators validate param contents                |
+| `assembly.place`        | `{ id, placement }`                 |                                                                                |
+| `assembly.update`       | `{ id, patch }`                     | name, notes, hidden, locked, layer, lod, tags                                  |
+| `assembly.setOverride`  | `{ id, roleKey, override \| null }` | `null` resets (also clears an orphaned override)                               |
+| `assembly.delete`       | `{ id }`                            | cascades to hosted assemblies, owned/hosted parts, relations, group membership |
+| `part.create`           | `{ part }`                          | checks phase, host, owner assembly, group                                      |
+| `part.place`            | `{ id, transform }`                 |                                                                                |
+| `part.update`           | `{ id, patch }`                     | catalog item, variant, dims, ops, finish, fastening, metadata                  |
+| `part.delete`           | `{ ids }`                           | all-or-nothing; cleans group membership                                        |
 
 ## Planned (added with the feature that needs them)
 

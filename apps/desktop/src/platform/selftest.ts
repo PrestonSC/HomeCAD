@@ -221,6 +221,20 @@ export async function runPlatformSelfTest(
     return `${actions.length} actions, ${model.length} menus`;
   });
 
+  await step('web workers run jobs, and manifold-3d (WebAssembly) loads in one', async () => {
+    const { createGeometryPool } = await import('../workers/geometry-pool');
+    const pool = createGeometryPool(1);
+    try {
+      const echoed = await pool.run((api) => api.echo('hello'), { timeoutMs: 20_000 });
+      expect(echoed === 'hello', 'the worker did not answer');
+      const report = await pool.run((api) => api.manifoldSelfTest(), { timeoutMs: 30_000 });
+      expect(report.ok, `manifold-3d failed: ${report.detail}`);
+      return `manifold-3d loaded in ${report.loadMs} ms`;
+    } finally {
+      pool.dispose();
+    }
+  });
+
   // tidy up what the earlier steps created
   for (const f of [projectPath, `${projectPath}.bak`]) await deps.remove(f).catch(() => undefined);
 

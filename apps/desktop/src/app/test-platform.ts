@@ -10,6 +10,7 @@ import { addRecent, removeRecent } from '../platform/recents';
 /** An in-memory `PlatformAdapter` for tests: scripted dialogs, recorded calls. */
 export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
   const files = new Map<string, Uint8Array>();
+  const appFiles = new Map<string, Uint8Array>();
   const calls: string[] = [];
   const state = {
     nextOpen: null as OpenedFile | null,
@@ -49,13 +50,17 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
     async exportFile() {
       return true;
     },
-    async readAppFile() {
-      return null;
+    async readAppFile(name) {
+      return appFiles.get(name) ?? null;
     },
-    async writeAppFile() {},
-    async removeAppFile() {},
-    async listAppFiles() {
-      return [];
+    async writeAppFile(name, bytes) {
+      appFiles.set(name, bytes);
+    },
+    async removeAppFile(name) {
+      appFiles.delete(name);
+    },
+    async listAppFiles(prefix = '') {
+      return [...appFiles.keys()].filter((n) => n.startsWith(prefix)).sort();
     },
     async getRecents() {
       return state.recents;
@@ -80,6 +85,7 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
   return {
     platform,
     files,
+    appFiles,
     calls,
     state,
     ref: (name: string): FileRef => ({ id: `id${++id}`, name }),

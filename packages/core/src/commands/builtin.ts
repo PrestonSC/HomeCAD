@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   Assembly,
   IdSchema,
+  Layer,
   Level,
   Part,
   PartDims,
@@ -344,6 +345,58 @@ export const partDelete = defineCommand({
   },
 });
 
+// ───────────────────────────── layers ─────────────────────────────
+
+export const layerCreate = defineCommand({
+  type: 'layer.create',
+  payload: z.strictObject({ layer: Layer }),
+  label: (p) => `Add layer ${quote(p.layer.name, '')}`.trim(),
+  apply(d, { layer }) {
+    requireNew(d.layers[layer.id] !== undefined, 'Layer', layer.id);
+    d.layers[layer.id] = layer;
+  },
+});
+
+export const layerUpdate = defineCommand({
+  type: 'layer.update',
+  payload: z.strictObject({
+    id: IdSchema,
+    patch: z.strictObject({
+      name: z.string().min(1).optional(),
+      color: z.string().optional(),
+      visible: z.boolean().optional(),
+      locked: z.boolean().optional(),
+    }),
+  }),
+  label: (p) =>
+    p.patch.visible !== undefined && Object.keys(p.patch).length === 1
+      ? p.patch.visible
+        ? 'Show layer'
+        : 'Hide layer'
+      : 'Edit layer',
+  apply(d, p) {
+    const layer = d.layers[p.id];
+    if (!layer) throw new CommandError('NOT_FOUND', `Layer ${p.id} does not exist`);
+    for (const [k, v] of Object.entries(p.patch))
+      if (v !== undefined) (layer as Record<string, unknown>)[k] = v;
+  },
+});
+
+/** Deleting a layer moves what was on it back to "no layer". */
+export const layerDelete = defineCommand({
+  type: 'layer.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete layer',
+  apply(d, p) {
+    if (!d.layers[p.id]) throw new CommandError('NOT_FOUND', `Layer ${p.id} does not exist`);
+    delete d.layers[p.id];
+    for (const section of [d.assemblies, d.parts, d.structures, d.levels, d.groups, d.annotations])
+      for (const e of Object.values(section))
+        if ((e as { layerId?: string }).layerId === p.id)
+          delete (e as { layerId?: string }).layerId;
+  },
+});
+
 /** Every command shipped with `@homecad/core`. Register them all with `bus.registerAll(builtinCommands)`. */
 export const builtinCommands = [
   projectRename,
@@ -360,4 +413,7 @@ export const builtinCommands = [
   partPlace,
   partUpdate,
   partDelete,
+  layerCreate,
+  layerUpdate,
+  layerDelete,
 ] as const;

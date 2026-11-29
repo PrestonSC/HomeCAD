@@ -77,3 +77,10 @@ lengths) builds only two meshes.
 The document-level `lod` setting and the per-assembly override decide which generator mode runs. The viewport may additionally
 display **massing proxies** for assemblies far from the camera (computed from the assembly footprint), but the BOM always uses each
 assembly's configured LOD.
+
+## 4. Workers (P2-10)
+- `WorkerPool<Api>` (`apps/desktop/src/workers/pool.ts`) runs jobs on up to N workers (default `min(4, cores − 1)`) that expose one Comlink API. Workers start on first use. Jobs queue by priority, then submission order.
+- **Cancellation:** pass an `AbortSignal`. A queued job is simply dropped. A running job is cancelled by **terminating its worker** and starting a fresh one when next needed, because a running WebAssembly call cannot be interrupted politely. `timeoutMs` does the same and rejects with `JobTimedOut`.
+- **Transferables:** wrap large arrays with `Comlink.transfer(value, [value.buffer])`; they move without copying (and are detached on the sender).
+- `geometry.worker.ts` loads manifold-3d (the `.wasm` is bundled by Vite as an asset) and is checked by `manifoldSelfTest`: a boolean with a known volume. The same check runs in Node (unit tests), in Chromium against the production build (e2e) and inside the Tauri window (`HOMECAD_SELFTEST`).
+- Real geometry jobs (P3) add methods to `GeometryApi`; the pool does not change.

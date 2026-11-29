@@ -27,6 +27,7 @@ test('rename → save as → new → open, through the menus', async ({ page }) 
 
   // a clean project is replaced without a prompt
   await chooseMenu(page, 'File', 'New Project');
+  await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
   await expect(page.getByTestId('file-name')).toHaveText('Not saved yet');
 
@@ -70,11 +71,13 @@ test('unsaved changes are never discarded without asking', async ({ page }) => {
     void d.dismiss(); // decline
   });
   await chooseMenu(page, 'File', 'New Project');
+  await page.getByRole('button', { name: 'Create' }).click();
   expect(asked).toContain('"Precious" has unsaved changes');
   await expect(page.getByTestId('project-name')).toContainText('Precious');
 
   page.once('dialog', (d) => void d.accept());
   await chooseMenu(page, 'File', 'New Project');
+  await page.getByRole('button', { name: 'Create' }).click();
   await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
 });
 

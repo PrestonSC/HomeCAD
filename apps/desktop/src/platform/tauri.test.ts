@@ -13,6 +13,7 @@ function fakeDeps(
   const files = new Map<string, Uint8Array>();
   const dirs = new Set<string>(['/data']);
   const log: string[] = [];
+  const closeHandlers = new Set<() => Promise<boolean>>();
   const deps: TauriDeps = {
     pickOpen: async () => (opts.openPath === undefined ? '/home/me/deck.hcad' : opts.openPath),
     pickSave: async (name) => {
@@ -46,8 +47,12 @@ function fakeDeps(
     },
     confirm: async (m) => m.includes('yes'),
     setWindowTitle: async (t) => void log.push(`title:${t}`),
+    onCloseRequested: async (handler) => {
+      closeHandlers.add(handler);
+      return () => void closeHandlers.delete(handler);
+    },
   };
-  return { deps, files, log, dirs };
+  return { deps, files, log, dirs, closeHandlers };
 }
 const bytes = (...n: number[]) => new Uint8Array(n);
 
@@ -277,5 +282,26 @@ describe('misc', () => {
     const a = createTauriAdapter(fakeDeps().deps);
     expect(await a.confirm('yes please')).toBe(true);
     expect(await a.confirm('nope')).toBe(false);
+  });
+});
+
+describe('close guard', () => {
+  it('registers a handler that can veto, and unregisters', async () => {
+    const t = fakeDeps();
+    const adapter = createTauriAdapter(t.deps);
+    const off = adapter.onCloseRequested!(async () => false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(t.closeHandlers.size).toBe(1);
+    expect(await [...t.closeHandlers][0]!()).toBe(false);
+    off();
+    expect(t.closeHandlers.size).toBe(0);
+  });
+  it('unregistering before registration finished still unregisters', async () => {
+    const t = fakeDeps();
+    const adapter = createTauriAdapter(t.deps);
+    adapter.onCloseRequested!(async () => true)();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(t.closeHandlers.size).toBe(0);
   });
 });

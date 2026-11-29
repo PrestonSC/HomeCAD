@@ -98,6 +98,15 @@ void (async () => {
   // End-to-end tests drive the real app through its command bus; this is off unless `?testhooks` is in the URL.
   if (new URLSearchParams(window.location.search).has('testhooks'))
     (window as unknown as { __homecad: unknown }).__homecad = app;
+  // Lets end-to-end tests run jobs in the real web workers (and check that WebAssembly loads in the built bundle).
+  if (new URLSearchParams(window.location.search).has('testhooks'))
+    (window as unknown as { __homecadWorkers: unknown }).__homecadWorkers = async () => {
+      const [{ createGeometryPool }, { transfer }] = await Promise.all([
+        import('./workers/geometry-pool'),
+        import('comlink'),
+      ]);
+      return Object.assign(createGeometryPool(2), { transfer });
+    };
   root.render(
     <StrictMode>
       <PlatformProvider platform={platform}>

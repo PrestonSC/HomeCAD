@@ -35,6 +35,12 @@ export function createTauriDeps(): TauriDeps {
     readDir: async (path) => (await readDir(path)).filter((e) => e.isFile).map((e) => e.name),
     remove: (path) => remove(path),
     setWindowTitle: (title) => getCurrentWindow().setTitle(title),
+    onCloseRequested: (handler) =>
+      getCurrentWindow().onCloseRequested(async (event) => {
+        // the handler decides; a failure while asking must never trap the user in an unclosable window
+        const allow = await handler().catch(() => true);
+        if (!allow) event.preventDefault();
+      }),
     confirm: (message, options) =>
       ask(message, {
         title: options?.title ?? 'HomeCAD',
