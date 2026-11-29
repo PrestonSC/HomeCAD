@@ -66,6 +66,9 @@ export interface PlatformAdapter {
   removeRecent(id: string): Promise<void>;
   clearRecents(): Promise<void>;
 
+  /** The window's title bar (the page title in a browser). */
+  setWindowTitle(title: string): Promise<void>;
+
   /** Native confirmation dialog (e.g. "Discard unsaved changes?"). */
   confirm(
     message: string,

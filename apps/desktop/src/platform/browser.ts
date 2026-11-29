@@ -45,6 +45,7 @@ export interface BrowserEnv {
   download(bytes: Uint8Array, name: string, mime: string): void;
   kv: KvStore;
   confirm(message: string): boolean;
+  setTitle(title: string): void;
   randomId(): string;
 }
 
@@ -231,6 +232,10 @@ export function createBrowserAdapter(env: BrowserEnv): PlatformAdapter {
 
     async confirm(message) {
       return env.confirm(message);
+    },
+
+    async setWindowTitle(title) {
+      env.setTitle(title);
     },
   };
   return adapter;

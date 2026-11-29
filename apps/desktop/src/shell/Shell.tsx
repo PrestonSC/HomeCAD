@@ -1,0 +1,361 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useApp, useAppState } from '../app/app-context';
+import { usePlatform } from '../platform/context';
+import { installNativeMenu, type NativeMenuHandle } from '../platform/native-menu';
+import { ACTIONS, isEnabled, runAction, type ActionContext, type ActionDeps } from './actions';
+import { IS_MAC } from './env';
+import {
+  DEFAULT_LAYOUT,
+  LIMITS,
+  fitLayout,
+  resizePanel,
+  setCenterTab,
+  setPanelTab,
+  togglePanel,
+} from './layout';
+import { MenuBar } from './MenuBar';
+import { buildMenuModel } from './menu-model';
+import {
+  BOTTOM_TAB_DEFS,
+  BottomPanel,
+  CENTER_TAB_DEFS,
+  Center,
+  LEFT_TAB_DEFS,
+  LeftPanel,
+  RIGHT_TAB_DEFS,
+  RightPanel,
+} from './panels';
+import { ProjectName } from './ProjectName';
+import { isTypingTarget } from './shortcuts';
+import { Splitter } from './Splitter';
+import { TabStrip } from './TabStrip';
+import { useElementSize } from './use-element-size';
+import { useKeymap } from './use-keymap';
+import { useLayout } from './use-layout';
+
+const DRAWER_TABS_HEIGHT = 32;
+const SPLITTER = 6;
+
+/** The application window: menus, panels you can resize and collapse, tabs, and the status bar. */
+export function Shell() {
+  const platform = usePlatform();
+  const controller = useApp();
+  const app = useAppState();
+  const { layout, update, ready } = useLayout(platform);
+  const { keymap, warnings } = useKeymap(platform);
+
+  const [workspaceRef, size] = useElementSize();
+  const [renameRequest, setRenameRequest] = useState(0);
+
+  const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);
+  const menuModel = useMemo(() => buildMenuModel(ctx, keymap, IS_MAC), [ctx, keymap]);
+
+  const deps: ActionDeps = useMemo(
+    () => ({
+      app: controller,
+      layout: { update },
+      focusProjectName: () => setRenameRequest((n) => n + 1),
+    }),
+    [controller, update],
+  );
+  const depsRef = useRef(deps);
+  const ctxRef = useRef(ctx);
+  useEffect(() => {
+    depsRef.current = deps;
+    ctxRef.current = ctx;
+  });
+  const run = useCallback((id: string) => void runAction(id, depsRef.current), []);
+
+  // ── native menu (Tauri) ──
+  const nativeMenu = useRef<Promise<NativeMenuHandle | null> | null>(null);
+  const [nativeActive, setNativeActive] = useState(false);
+  useEffect(() => {
+    if (platform.kind !== 'tauri') return;
+    const next = nativeMenu.current
+      ? nativeMenu.current.then(async (h) => {
+          if (!h) return null;
+          try {
+            await h.update(menuModel);
+            return h;
+          } catch {
+            return null;
+          }
+        })
+      : installNativeMenu(menuModel, run, IS_MAC);
+    nativeMenu.current = next;
+    void next.then((h) => setNativeActive(h !== null));
+  }, [platform.kind, menuModel, run]);
+
+  /** Shortcuts the native menu already handles: handling them here too would run them twice. */
+  const nativeOwned = useMemo(() => {
+    const owned = new Set<string>();
+    if (!nativeActive) return owned;
+    for (const m of menuModel)
+      for (const e of m.entries)
+        if (e.type === 'action' && e.accelerator) {
+          const first = keymap.byAction.get(e.id)?.[0];
+          if (first) owned.add(first);
+        }
+    return owned;
+  }, [nativeActive, menuModel, keymap]);
+
+  // ── keyboard shortcuts ──
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented || e.isComposing) return;
+      const hit = keymap.bindingFor(e, IS_MAC);
+      if (!hit || nativeOwned.has(hit.shortcut)) return;
+      const typing = isTypingTarget(e.target as Element | null);
+      // While typing, plain keys belong to the text field, and undo/redo to its own text history.
+      if (
+        typing &&
+        (!(e.ctrlKey || e.metaKey) || hit.action === 'edit.undo' || hit.action === 'edit.redo')
+      )
+        return;
+      e.preventDefault();
+      const def = ACTIONS.find((a) => a.id === hit.action);
+      if (def && !isEnabled(def, ctxRef.current)) return;
+      runAction(hit.action, depsRef.current);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [keymap, nativeOwned]);
+
+  // ── warn before closing the tab with unsaved work (the desktop app asks in its own dialog, P2-08) ──
+  useEffect(() => {
+    if (platform.kind !== 'browser' || !app.dirty) return;
+    const warn = (e: BeforeUnloadEvent): void => {
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [platform.kind, app.dirty]);
+
+  // ── information messages fade away; errors stay until dismissed ──
+  const noticeId = app.notice?.id;
+  const noticeKind = app.notice?.kind;
+  useEffect(() => {
+    if (noticeId === undefined || noticeKind !== 'info') return;
+    const t = setTimeout(() => controller.dismissNotice(), 6000);
+    return () => clearTimeout(t);
+  }, [noticeId, noticeKind, controller]);
+
+  if (!ready) return <div className="shell shell-loading" aria-busy="true" />;
+
+  // the two vertical handles and the drawer's tab bar take space too
+  const fit = fitLayout(layout, {
+    width: size.width - 2 * SPLITTER,
+    height: size.height - DRAWER_TABS_HEIGHT - SPLITTER,
+  });
+  const style = {
+    '--left': `${fit.left}px`,
+    '--right': `${fit.right}px`,
+    '--bottom': `${fit.bottom}px`,
+  } as CSSProperties;
+  const reset = (panel: 'left' | 'right' | 'bottom') => () =>
+    update((s) => resizePanel(s, panel, LIMITS[panel].default));
+
+  return (
+    <div className="shell" data-testid="shell">
+      <header className="topbar">
+        {!nativeActive && <MenuBar menus={menuModel} onRun={run} />}
+        <ProjectName
+          name={app.doc.name}
+          dirty={app.dirty}
+          editRequest={renameRequest}
+          onRename={(n) => controller.rename(n)}
+        />
+        <span className="spacer" />
+        <span className="runtime" data-testid="runtime">
+          {platform.kind === 'tauri' ? 'desktop (Tauri)' : 'web'}
+        </span>
+      </header>
+
+      <div className="workspace" ref={workspaceRef} style={style}>
+        <div className="main-row">
+          <aside
+            className="panel panel-left"
+            aria-label="Left sidebar"
+            data-collapsed={layout.left.collapsed}
+            data-testid="panel-left"
+          >
+            <TabStrip
+              label="Left sidebar"
+              idPrefix="left"
+              tabs={LEFT_TAB_DEFS}
+              value={layout.left.tab}
+              onSelect={(t) => update((s) => setPanelTab(s, 'left', t))}
+            />
+            <div
+              role="tabpanel"
+              id="left-panel"
+              aria-labelledby={`left-tab-${layout.left.tab}`}
+              className="panel-content"
+            >
+              <LeftPanel tab={layout.left.tab} app={app} />
+            </div>
+          </aside>
+          <Splitter
+            orientation="vertical"
+            label="Resize left sidebar"
+            testId="splitter-left"
+            size={layout.left.size}
+            min={LIMITS.left.min}
+            max={LIMITS.left.max}
+            grow={1}
+            collapsed={layout.left.collapsed}
+            onResize={(n) => update((s) => resizePanel(s, 'left', n))}
+            onToggle={() => update((s) => togglePanel(s, 'left'))}
+            onReset={reset('left')}
+          />
+
+          <main className="center" aria-label="Workspace">
+            <TabStrip
+              label="Views"
+              idPrefix="center"
+              tabs={CENTER_TAB_DEFS}
+              value={layout.centerTab}
+              onSelect={(t) => update((s) => setCenterTab(s, t))}
+            />
+            <div
+              role="tabpanel"
+              id="center-panel"
+              aria-labelledby={`center-tab-${layout.centerTab}`}
+              className="center-content"
+            >
+              <Center tab={layout.centerTab} />
+            </div>
+          </main>
+
+          <Splitter
+            orientation="vertical"
+            label="Resize properties panel"
+            testId="splitter-right"
+            size={layout.right.size}
+            min={LIMITS.right.min}
+            max={LIMITS.right.max}
+            grow={-1}
+            collapsed={layout.right.collapsed}
+            onResize={(n) => update((s) => resizePanel(s, 'right', n))}
+            onToggle={() => update((s) => togglePanel(s, 'right'))}
+            onReset={reset('right')}
+          />
+          <aside
+            className="panel panel-right"
+            aria-label="Properties"
+            data-collapsed={layout.right.collapsed}
+            data-testid="panel-right"
+          >
+            <TabStrip
+              label="Properties"
+              idPrefix="right"
+              tabs={RIGHT_TAB_DEFS}
+              value={layout.right.tab}
+              onSelect={(t) => update((s) => setPanelTab(s, 'right', t))}
+            />
+            <div
+              role="tabpanel"
+              id="right-panel"
+              aria-labelledby={`right-tab-${layout.right.tab}`}
+              className="panel-content"
+            >
+              <RightPanel tab={layout.right.tab} app={app} />
+            </div>
+          </aside>
+        </div>
+
+        <section
+          className="drawer"
+          aria-label="Bottom drawer"
+          data-collapsed={layout.bottom.collapsed}
+          data-testid="drawer"
+        >
+          {!layout.bottom.collapsed && (
+            <Splitter
+              orientation="horizontal"
+              label="Resize bottom drawer"
+              testId="splitter-bottom"
+              size={layout.bottom.size}
+              min={LIMITS.bottom.min}
+              max={LIMITS.bottom.max}
+              grow={-1}
+              collapsed={false}
+              onResize={(n) => update((s) => resizePanel(s, 'bottom', n))}
+              onToggle={() => update((s) => togglePanel(s, 'bottom'))}
+              onReset={reset('bottom')}
+            />
+          )}
+          <div className="drawer-bar">
+            <TabStrip
+              label="Bottom drawer"
+              idPrefix="bottom"
+              tabs={BOTTOM_TAB_DEFS}
+              value={layout.bottom.tab}
+              open={!layout.bottom.collapsed}
+              onSelect={(t) =>
+                update((s) =>
+                  s.bottom.tab === t && !s.bottom.collapsed
+                    ? togglePanel(s, 'bottom', true)
+                    : setPanelTab(s, 'bottom', t),
+                )
+              }
+            />
+            <button
+              className="icon-btn"
+              aria-label={layout.bottom.collapsed ? 'Show bottom drawer' : 'Hide bottom drawer'}
+              aria-expanded={!layout.bottom.collapsed}
+              onClick={() => update((s) => togglePanel(s, 'bottom'))}
+            >
+              {layout.bottom.collapsed ? '▴' : '▾'}
+            </button>
+          </div>
+          {!layout.bottom.collapsed && (
+            <div
+              role="tabpanel"
+              id="bottom-panel"
+              aria-labelledby={`bottom-tab-${layout.bottom.tab}`}
+              className="drawer-content"
+            >
+              <BottomPanel tab={layout.bottom.tab} app={app} />
+            </div>
+          )}
+        </section>
+      </div>
+
+      <footer className="statusbar">
+        {app.notice ? (
+          <span
+            key={app.notice.id}
+            role={app.notice.kind === 'error' ? 'alert' : 'status'}
+            data-testid="message"
+            className={`notice notice-${app.notice.kind}`}
+          >
+            {app.notice.text}
+            <button
+              className="icon-btn"
+              aria-label="Dismiss message"
+              onClick={() => controller.dismissNotice()}
+            >
+              ×
+            </button>
+          </span>
+        ) : (
+          <span className="muted" role="status" />
+        )}
+        <span className="spacer" />
+        {warnings.length > 0 && (
+          <span
+            className="warn"
+            data-testid="keybinding-warnings"
+            title={warnings.map((w) => w.message).join('\n')}
+          >
+            ⚠ {warnings.length} keybindings.json problem{warnings.length === 1 ? '' : 's'}
+          </span>
+        )}
+        <span data-testid="file-name">{app.file ? app.file.name : 'Not saved yet'}</span>
+      </footer>
+    </div>
+  );
+}
+
+export { DEFAULT_LAYOUT };

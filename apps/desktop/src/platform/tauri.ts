@@ -28,6 +28,8 @@ export interface TauriDeps {
     message: string,
     options?: { title?: string; okLabel?: string; cancelLabel?: string },
   ): Promise<boolean>;
+  /** The native window's title bar. */
+  setWindowTitle(title: string): Promise<void>;
 }
 
 const RECENTS_FILE = 'recent.json';
@@ -168,6 +170,7 @@ export function createTauriAdapter(deps: TauriDeps): PlatformAdapter {
     },
 
     confirm: (message, options) => deps.confirm(message, options),
+    setWindowTitle: (title) => deps.setWindowTitle(title),
   };
   return adapter;
 }

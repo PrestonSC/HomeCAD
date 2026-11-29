@@ -1,5 +1,11 @@
 import { readHcad } from '@homecad/file-format';
+import { AppController } from '../app/app-controller';
 import { encodeProject, newProject } from '../app/project-session';
+import { DEFAULT_SHORTCUTS } from '../shell/actions';
+import { DEFAULT_LAYOUT } from '../shell/layout';
+import { buildMenuModel } from '../shell/menu-model';
+import { buildKeymap } from '../shell/shortcuts';
+import { installNativeMenu } from './native-menu';
 import { createTauriAdapter, type TauriDeps } from './tauri';
 import type { PlatformAdapter } from './types';
 
@@ -179,6 +185,38 @@ export async function runPlatformSelfTest(
       adapter.saveProject(text('x'), { id: sneaky, name: 'escape.hcad', path: sneaky }),
       'PERMISSION_DENIED',
     );
+  });
+
+  await step('the window title can be set (capability granted)', async () => {
+    await adapter.setWindowTitle('● HomeCAD self-test');
+    await adapter.setWindowTitle('HomeCAD');
+  });
+
+  await step('the native application menu installs, updates and keeps its shortcuts', async () => {
+    const snapshot = new AppController(adapter).getSnapshot();
+    const keymap = buildKeymap(DEFAULT_SHORTCUTS);
+    const model = buildMenuModel({ app: snapshot, layout: DEFAULT_LAYOUT }, keymap, false);
+    const actions = model.flatMap((m) => m.entries).filter((e) => e.type === 'action');
+    expect(actions.length >= 12, `expected at least 12 menu actions, got ${actions.length}`);
+    expect(
+      actions.every(
+        (e) =>
+          e.type === 'action' &&
+          (e.accelerator !== undefined || DEFAULT_SHORTCUTS[e.id]!.length === 0),
+      ),
+      'a bound action has no native accelerator',
+    );
+    const handle = await installNativeMenu(model, () => undefined, false);
+    expect(handle !== null, 'the platform refused to install the menu');
+    // a state change (undo becomes available) must rebuild it without error
+    const withUndo = buildMenuModel(
+      { app: { ...snapshot, canUndo: true, undoLabel: 'Rename project' }, layout: DEFAULT_LAYOUT },
+      keymap,
+      false,
+    );
+    await handle!.update(withUndo);
+    await handle!.update(withUndo); // unchanged: a no-op
+    return `${actions.length} actions, ${model.length} menus`;
   });
 
   // tidy up what the earlier steps created

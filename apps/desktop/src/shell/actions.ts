@@ -1,0 +1,137 @@
+import type { AppSnapshot } from '../app/app-controller';
+import { setCenterTab, resetLayout, togglePanel, type LayoutState } from './layout';
+
+/** What an action needs to know to label itself and decide whether it is available. */
+export interface ActionContext {
+  readonly app: AppSnapshot;
+  readonly layout: LayoutState;
+}
+
+export type MenuName = 'File' | 'Edit' | 'View';
+
+export interface ActionDef {
+  /** Stable id: what `keybindings.json` refers to. Never rename one. */
+  readonly id: string;
+  /** Menu text; may depend on state ("Undo Rename project"). */
+  readonly title: (ctx: ActionContext) => string;
+  readonly menu: MenuName;
+  /** Items in the same group sit together; groups are separated by a line. */
+  readonly group: number;
+  readonly shortcuts: readonly string[];
+  readonly enabled?: (ctx: ActionContext) => boolean;
+}
+
+const t = (s: string) => () => s;
+
+export const ACTIONS: readonly ActionDef[] = [
+  { id: 'file.new', title: t('New Project'), menu: 'File', group: 0, shortcuts: ['Mod+N'] },
+  { id: 'file.open', title: t('Open…'), menu: 'File', group: 0, shortcuts: ['Mod+O'] },
+  { id: 'file.save', title: t('Save'), menu: 'File', group: 1, shortcuts: ['Mod+S'] },
+  { id: 'file.saveAs', title: t('Save As…'), menu: 'File', group: 1, shortcuts: ['Mod+Shift+S'] },
+
+  {
+    id: 'edit.undo',
+    title: (c) => (c.app.undoLabel ? `Undo ${c.app.undoLabel}` : 'Undo'),
+    menu: 'Edit',
+    group: 0,
+    shortcuts: ['Mod+Z'],
+    enabled: (c) => c.app.canUndo,
+  },
+  {
+    id: 'edit.redo',
+    title: (c) => (c.app.redoLabel ? `Redo ${c.app.redoLabel}` : 'Redo'),
+    menu: 'Edit',
+    group: 0,
+    shortcuts: ['Mod+Shift+Z', 'Mod+Y'],
+    enabled: (c) => c.app.canRedo,
+  },
+  {
+    id: 'edit.renameProject',
+    title: t('Rename Project…'),
+    menu: 'Edit',
+    group: 1,
+    shortcuts: ['F2'],
+  },
+
+  {
+    id: 'view.toggleLeft',
+    title: (c) => (c.layout.left.collapsed ? 'Show Left Sidebar' : 'Hide Left Sidebar'),
+    menu: 'View',
+    group: 0,
+    shortcuts: ['Mod+B'],
+  },
+  {
+    id: 'view.toggleRight',
+    title: (c) => (c.layout.right.collapsed ? 'Show Properties' : 'Hide Properties'),
+    menu: 'View',
+    group: 0,
+    shortcuts: ['Mod+Alt+B'],
+  },
+  {
+    id: 'view.toggleBottom',
+    title: (c) => (c.layout.bottom.collapsed ? 'Show Bottom Drawer' : 'Hide Bottom Drawer'),
+    menu: 'View',
+    group: 0,
+    shortcuts: ['Mod+J'],
+  },
+  { id: 'view.show3d', title: t('3D View'), menu: 'View', group: 1, shortcuts: ['Mod+1'] },
+  { id: 'view.showPlan', title: t('Plan View'), menu: 'View', group: 1, shortcuts: ['Mod+2'] },
+  { id: 'view.resetLayout', title: t('Reset Layout'), menu: 'View', group: 2, shortcuts: [] },
+];
+
+export const DEFAULT_SHORTCUTS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  ACTIONS.map((a) => [a.id, a.shortcuts]),
+);
+
+export interface ActionDeps {
+  readonly app: {
+    newProject(): Promise<void>;
+    openFile(): Promise<void>;
+    save(): Promise<void>;
+    saveAs(): Promise<void>;
+    undo(): void;
+    redo(): void;
+  };
+  readonly layout: { update(fn: (s: LayoutState) => LayoutState): void };
+  /** Puts the project name field into edit mode. */
+  readonly focusProjectName: () => void;
+}
+
+/** Runs an action by id. Unknown ids do nothing (a stale shortcut must not throw). Returns whether it ran. */
+export function runAction(id: string, deps: ActionDeps): boolean {
+  const layout = deps.layout.update;
+  switch (id) {
+    case 'file.new':
+      return (void deps.app.newProject(), true);
+    case 'file.open':
+      return (void deps.app.openFile(), true);
+    case 'file.save':
+      return (void deps.app.save(), true);
+    case 'file.saveAs':
+      return (void deps.app.saveAs(), true);
+    case 'edit.undo':
+      return (deps.app.undo(), true);
+    case 'edit.redo':
+      return (deps.app.redo(), true);
+    case 'edit.renameProject':
+      return (deps.focusProjectName(), true);
+    case 'view.toggleLeft':
+      return (layout((s) => togglePanel(s, 'left')), true);
+    case 'view.toggleRight':
+      return (layout((s) => togglePanel(s, 'right')), true);
+    case 'view.toggleBottom':
+      return (layout((s) => togglePanel(s, 'bottom')), true);
+    case 'view.show3d':
+      return (layout((s) => setCenterTab(s, '3d')), true);
+    case 'view.showPlan':
+      return (layout((s) => setCenterTab(s, 'plan')), true);
+    case 'view.resetLayout':
+      return (layout(() => resetLayout()), true);
+    default:
+      return false;
+  }
+}
+
+export function isEnabled(def: ActionDef, ctx: ActionContext): boolean {
+  return def.enabled ? def.enabled(ctx) : true;
+}
