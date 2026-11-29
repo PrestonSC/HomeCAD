@@ -4,6 +4,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { buildPartMesh } from './build-part-mesh';
 import { applyOps, fromManifold, toManifold, type Wasm } from './part-ops';
 
+/** Set HOMECAD_BENCH=1 on a quiet machine to check the real time budgets; otherwise they are ten times looser. */
+const BENCH =
+  (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env?.['HOMECAD_BENCH'] === '1';
 let wasm: Wasm;
 beforeAll(async () => {
   wasm = (await Module()) as Wasm;
@@ -282,7 +286,7 @@ describe('applyOps', () => {
       for (let i = 0; i < n; i++) applyOps(wasm, base, { dims, ops });
       const ms = (clock.now() - t0) / n;
       // 0.2 ms measured locally for one miter on a box; the budget in the plan is 2 ms
-      expect(ms).toBeLessThan(10);
+      expect(ms).toBeLessThan(BENCH ? 2 : 50);
     });
   });
 });

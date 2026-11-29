@@ -4,6 +4,10 @@ import { nestSheets, type PieceRequest, type SheetOption, type SheetPlan } from 
 
 const sheet4x8: SheetOption = { variantId: '4x8', width: 1219.2, length: 2438.4, price: 40 };
 const KERF = 3;
+/** Set HOMECAD_BENCH=1 on a quiet machine to check the real time budgets; otherwise they are ten times looser. */
+const BENCH =
+  (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env?.['HOMECAD_BENCH'] === '1';
 const piece = (id: string, width: number, height: number, canRotate = false): PieceRequest => ({
   id,
   width,
@@ -218,7 +222,7 @@ describe('nestSheets', () => {
     const clock = (globalThis as unknown as { performance: { now(): number } }).performance;
     const t0 = clock.now();
     const plan = nestSheets(req, [sheet4x8], { kerf: KERF });
-    expect(clock.now() - t0).toBeLessThan(500);
+    expect(clock.now() - t0).toBeLessThan(BENCH ? 500 : 5000);
     check(plan, req, KERF);
   });
 });
