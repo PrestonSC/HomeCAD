@@ -36,6 +36,8 @@ export interface AppSnapshot {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly undoLabel: string | undefined;
+  /** Every undo and redo step's label (see `CommandBus.history`). */
+  readonly history: { readonly undo: readonly string[]; readonly redo: readonly string[] };
   readonly redoLabel: string | undefined;
   readonly recents: readonly RecentFile[];
   /** Unsaved work found at startup that the user can bring back. */
@@ -104,6 +106,7 @@ export class AppController {
       canUndo: this.bus.canUndo(),
       canRedo: this.bus.canRedo(),
       undoLabel: this.bus.undoLabel(),
+      history: this.bus.history(),
       redoLabel: this.bus.redoLabel(),
       recents: this.recents,
       recoverable: this.recoverable,
@@ -253,6 +256,12 @@ export class AppController {
 
   undo(): void {
     this.bus.undo();
+  }
+  /** Jumps back or forward through history: `index` is a position in the undo list, or `-1 - i` for the i-th redo step. */
+  goToHistory(position: number): void {
+    const { undo } = this.bus.history();
+    if (position >= 0) this.bus.undoSteps(undo.length - 1 - position);
+    else this.bus.redoSteps(-position);
   }
   redo(): void {
     this.bus.redo();

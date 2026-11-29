@@ -1,5 +1,7 @@
 import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
+import { HistoryPanel } from '../panels/HistoryPanel';
+import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
 import { ProjectTree } from '../panels/ProjectTree';
 import { PropertiesPanel } from '../panels/PropertiesPanel';
@@ -69,25 +71,15 @@ export function RightPanel(_props: { readonly tab: RightTab; readonly app: AppSn
   return <PropertiesPanel />;
 }
 
-export function BottomPanel({ tab, app }: { readonly tab: BottomTab; readonly app: AppSnapshot }) {
+export function BottomPanel({ tab }: { readonly tab: BottomTab; readonly app: AppSnapshot }) {
   switch (tab) {
     case 'materials':
       return <Soon what="Material list" task="P4-05" />;
     case 'cutlist':
       return <Soon what="Cut list" task="P4-06" />;
     case 'problems':
-      return <Soon what="Problems" task="P2-11" />;
+      return <ProblemsPanel />;
     case 'history':
-      return (
-        <div className="panel-body" data-testid="panel-history">
-          <p className="muted">
-            {app.undoLabel ? `Next undo: ${app.undoLabel}` : 'Nothing to undo.'}
-          </p>
-          <p className="muted">
-            {app.redoLabel ? `Next redo: ${app.redoLabel}` : 'Nothing to redo.'}
-          </p>
-          <Soon what="History list" task="P2-11" />
-        </div>
-      );
+      return <HistoryPanel />;
   }
 }

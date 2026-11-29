@@ -609,3 +609,52 @@ button {
   flex: none;
   font-size: 12px;
 }
+
+.undo-redo {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 8px;
+}
+.undo-redo .icon-btn:disabled {
+  opacity: 0.35;
+}
+.history-list,
+.problem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.history-step,
+.problem {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+}
+.history-step:hover,
+.problem:not(:disabled):hover {
+  background: var(--surface-2);
+}
+.history-step[data-state='current'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.history-step[data-state='undone'] {
+  opacity: 0.5;
+}
+.history-mark {
+  width: 12px;
+  flex: none;
+}
+.problem[data-severity='error'] span:first-child {
+  color: var(--danger);
+}
+.problem:disabled {
+  cursor: default;
+}

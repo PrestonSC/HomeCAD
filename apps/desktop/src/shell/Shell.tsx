@@ -32,6 +32,7 @@ import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
 import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
+import { useDiagnostics } from '../panels/use-diagnostics';
 import { PlanPanel } from '../panels/PlanPanel';
 import { useScenePartsSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
@@ -57,6 +58,16 @@ export function Shell() {
       (window as unknown as { __homecadView: unknown }).__homecadView = bridge;
   }, [bridge]);
   useScenePartsSync(app.doc, bridge);
+  const problems = useDiagnostics();
+  const bottomTabs = useMemo(
+    () =>
+      BOTTOM_TAB_DEFS.map((t) =>
+        t.id === 'problems' && problems.length > 0
+          ? { ...t, label: `Problems (${problems.length})` }
+          : t,
+      ),
+    [problems.length],
+  );
   const [dialog, setDialog] = useState<'new' | 'recent' | null>(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
@@ -182,6 +193,30 @@ export function Shell() {
           editRequest={renameRequest}
           onRename={(n) => controller.rename(n)}
         />
+        <span className="undo-redo" role="group" aria-label="Undo and redo">
+          <button
+            type="button"
+            className="icon-btn"
+            data-testid="undo-button"
+            disabled={!app.canUndo}
+            title={app.undoLabel ? `Undo ${app.undoLabel}` : 'Undo'}
+            aria-label={app.undoLabel ? `Undo ${app.undoLabel}` : 'Undo'}
+            onClick={() => controller.undo()}
+          >
+            ↶
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            data-testid="redo-button"
+            disabled={!app.canRedo}
+            title={app.redoLabel ? `Redo ${app.redoLabel}` : 'Redo'}
+            aria-label={app.redoLabel ? `Redo ${app.redoLabel}` : 'Redo'}
+            onClick={() => controller.redo()}
+          >
+            ↷
+          </button>
+        </span>
         <span className="spacer" />
         <span className="runtime" data-testid="runtime">
           {platform.kind === 'tauri' ? 'desktop (Tauri)' : 'web'}
@@ -310,7 +345,7 @@ export function Shell() {
             <TabStrip
               label="Bottom drawer"
               idPrefix="bottom"
-              tabs={BOTTOM_TAB_DEFS}
+              tabs={bottomTabs}
               value={layout.bottom.tab}
               open={!layout.bottom.collapsed}
               onSelect={(t) =>

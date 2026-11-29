@@ -14,6 +14,7 @@ const app: AppSnapshot = {
   canUndo: false,
   canRedo: false,
   undoLabel: undefined,
+  history: { undo: [], redo: [] },
   redoLabel: undefined,
   recents: [],
   recoverable: [],
