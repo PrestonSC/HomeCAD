@@ -51,7 +51,6 @@ const VIEW_ACTIONS: readonly ActionDef[] = [
     menu: 'View',
     group: 4,
     shortcuts: ['F'],
-    enabled: in3d,
   },
   {
     id: 'view.camera.projection',

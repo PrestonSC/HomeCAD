@@ -191,6 +191,14 @@ export function frameBounds(s: ViewState, b: Bounds, margin = 1.15): ViewState {
   return { ...s, target, distance };
 }
 
+/** The plan view: straight down, north up, no perspective. Anything else the camera was doing is forced into this. */
+export const planView = (s: ViewState): ViewState => ({
+  ...s,
+  yaw: 0,
+  pitch: HALF_PI,
+  projection: 'orthographic',
+});
+
 export const toggleProjection = (s: ViewState): ViewState => ({
   ...s,
   projection: s.projection === 'perspective' ? 'orthographic' : 'perspective',

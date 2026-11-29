@@ -19,7 +19,6 @@ import {
   BOTTOM_TAB_DEFS,
   BottomPanel,
   CENTER_TAB_DEFS,
-  Center,
   LEFT_TAB_DEFS,
   LeftPanel,
   RIGHT_TAB_DEFS,
@@ -33,6 +32,7 @@ import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
 import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
+import { PlanPanel } from '../panels/PlanPanel';
 import { useScenePartsSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
@@ -243,7 +243,7 @@ export function Shell() {
               {layout.centerTab === '3d' ? (
                 <ViewportPanel bridge={bridge} />
               ) : (
-                <Center tab={layout.centerTab} />
+                <PlanPanel bridge={bridge} />
               )}
             </div>
           </main>

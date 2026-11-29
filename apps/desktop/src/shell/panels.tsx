@@ -91,12 +91,3 @@ export function BottomPanel({ tab, app }: { readonly tab: BottomTab; readonly ap
       );
   }
 }
-
-export function Center({ tab }: { readonly tab: CenterTab }) {
-  return (
-    <div className="viewport-placeholder" data-testid="viewport-placeholder">
-      <strong>{tab === '3d' ? '3D viewport' : 'Plan view'}</strong>
-      <span>Coming in {tab === '3d' ? 'P2-04' : 'P2-09'}</span>
-    </div>
-  );
-}

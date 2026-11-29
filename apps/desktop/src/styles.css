@@ -387,7 +387,8 @@ button {
 }
 
 /* 3D viewport */
-.center-content:has(> .viewport) {
+.center-content:has(> .viewport),
+.center-content:has(> .plan-panel) {
   display: block;
   overflow: hidden;
   background: none;
@@ -585,4 +586,26 @@ button {
 }
 .recovery-row > span {
   flex: 1;
+}
+
+.plan-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.plan-panel .viewport {
+  flex: 1;
+  height: auto;
+}
+.plan-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+  font-size: 12px;
 }

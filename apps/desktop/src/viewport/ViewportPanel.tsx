@@ -10,9 +10,13 @@ import { Viewport3D } from './viewport';
  * Lets actions (menu, keys) drive whichever viewport is currently mounted, keeps the camera and parts when the tab is
  * switched away and back, and turns clicks, hovers and Tab in the viewport into selection changes (and selection back into outlines).
  */
+type Mode = '3d' | 'plan';
+
 export class ViewportBridge {
   private current: Viewport3D | null = null;
-  private saved: ViewState | undefined;
+  private readonly saved: Partial<Record<Mode, ViewState>> = {};
+  private mode: Mode = '3d';
+  private cut: { elevation: number; height: number } | null = null;
   private parts: readonly ResolvedPart[] = [];
   private readonly unsubscribe: () => void;
 
@@ -22,6 +26,8 @@ export class ViewportBridge {
 
   attach(v: Viewport3D): void {
     this.current = v;
+    this.mode = v.mode;
+    if (v.mode === 'plan') v.setCutPlane(this.cut);
     v.setParts(this.parts);
     this.syncHighlights();
   }
@@ -31,15 +37,21 @@ export class ViewportBridge {
     this.current?.setParts(parts);
     this.syncHighlights();
   }
+  /** The plan's cut: set by the plan panel, applied to whichever plan viewport is showing (and the next one). */
+  setCut(cut: { elevation: number; height: number } | null): void {
+    this.cut = cut;
+    if (this.current?.mode === 'plan') this.current.setCutPlane(cut);
+  }
   detach(): void {
-    this.saved = this.current?.dispose() ?? this.saved;
+    if (this.current) this.saved[this.mode] = this.current.dispose();
     this.current = null;
   }
   dispose(): void {
     this.unsubscribe();
   }
-  get lastState(): ViewState | undefined {
-    return this.current?.state ?? this.saved;
+  /** Each tab remembers its own camera. */
+  lastState(mode: Mode): ViewState | undefined {
+    return this.current && this.current.mode === mode ? this.current.state : this.saved[mode];
   }
   /** For tests and tools: the live viewport, if one is showing. */
   get viewport(): Viewport3D | null {
@@ -91,14 +103,21 @@ export class ViewportBridge {
 const prefersDark = (): boolean =>
   typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
 
-export function ViewportPanel({ bridge }: { readonly bridge: ViewportBridge }) {
+export function ViewportPanel({
+  bridge,
+  mode = '3d',
+}: {
+  readonly bridge: ViewportBridge;
+  readonly mode?: Mode;
+}) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const initial = bridge.lastState;
+    const initial = bridge.lastState(mode);
     const v = new Viewport3D({
       container: el,
+      mode,
       dark: prefersDark(),
       onPick: bridge.onPick,
       onHover: bridge.onHover,
@@ -114,12 +133,12 @@ export function ViewportPanel({ bridge }: { readonly bridge: ViewportBridge }) {
       mq.removeEventListener('change', onTheme);
       bridge.detach();
     };
-  }, [bridge]);
+  }, [bridge, mode]);
   return (
     <div
       ref={host}
       className="viewport"
-      data-testid="viewport-3d"
+      data-testid={mode === 'plan' ? 'viewport-plan' : 'viewport-3d'}
       role="application"
       aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom. Click to select, Tab to select inside an assembly."
     />

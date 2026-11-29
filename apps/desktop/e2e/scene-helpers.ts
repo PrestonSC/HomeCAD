@@ -9,9 +9,10 @@ export async function loadGrid(
   count: number,
   cols: number,
   assemblyOf: (i: number) => number | null = () => null,
+  zOf: (i: number) => number = () => 0,
 ) {
   await page.evaluate(
-    ({ count, cols, assemblyOf }) => {
+    ({ count, cols, assemblyOf, zOf }) => {
       type Doc = {
         phases: Array<{ id: string }>;
         parts: Record<string, unknown>;
@@ -27,6 +28,7 @@ export async function loadGrid(
       const pad = (n: number): string => String(n).padStart(26, '0');
       const assemblies: Record<string, unknown> = {};
       const owner = new Function('i', `return (${assemblyOf})(i)`) as (i: number) => number | null;
+      const height = new Function('i', `return (${zOf})(i)`) as (i: number) => number;
       const parts: Record<string, unknown> = {};
       for (let i = 0; i < count; i++) {
         const a = owner(i);
@@ -50,7 +52,7 @@ export async function loadGrid(
           catalogItemId: 'masonry.brick.modular',
           ...(a !== null ? { ownerAssemblyId: pad(900000 + a) } : {}),
           transform: {
-            position: { x: (i % cols) * 300, y: Math.floor(i / cols) * 300, z: 0 },
+            position: { x: (i % cols) * 300, y: Math.floor(i / cols) * 300, z: height(i) },
             rotation: { x: 0, y: 0, z: 0, w: 1 },
           },
           dims: { kind: 'unit' },
@@ -59,7 +61,7 @@ export async function loadGrid(
       }
       app.bus.load({ ...doc, parts, assemblies });
     },
-    { count, cols, assemblyOf: assemblyOf.toString() },
+    { count, cols, assemblyOf: assemblyOf.toString(), zOf: zOf.toString() },
   );
 }
 

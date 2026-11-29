@@ -6,6 +6,7 @@ import {
   Mesh,
   OrthographicCamera,
   PerspectiveCamera,
+  Plane,
   PlaneGeometry,
   Scene,
   ShaderMaterial,
@@ -29,6 +30,7 @@ import {
   halfHeightAtTarget,
   lerpView,
   orbit,
+  planView,
   pan,
   pixelToNdc,
   sameView,
@@ -50,6 +52,8 @@ export interface ViewportOptions {
   readonly reducedMotion?: boolean;
   /** Called after every change to the camera. */
   readonly onViewChange?: (state: ViewState) => void;
+  /** `plan` is the 2D tab: always straight down and orthographic, pan and zoom only, no view cube. Default `3d`. */
+  readonly mode?: 'plan' | '3d';
   /** A click on a part (`id`) or on empty space (`null`); `toggle` when Shift was held. */
   readonly onPick?: (partId: string | null, toggle: boolean) => void;
   /** The part under the cursor changed. */
@@ -85,6 +89,7 @@ export class Viewport3D {
   private readonly grid: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly cube: ViewCube;
   private readonly batches = new SceneBatches();
+  readonly mode: 'plan' | '3d';
   private readonly highlights = new Highlights();
   private readonly picker = new Picker();
   private hoverId: string | null = null;
@@ -115,7 +120,8 @@ export class Viewport3D {
 
   constructor(options: ViewportOptions) {
     this.container = options.container;
-    this.view = options.initial ?? defaultView();
+    this.mode = options.mode ?? '3d';
+    this.view = this.constrain(options.initial ?? defaultView());
     this.dark = options.dark ?? false;
     this.gridSystem = options.gridSystem ?? 'imperial';
     this.reduced =
@@ -241,6 +247,7 @@ export class Viewport3D {
   setState(next: ViewState, animate = false): void {
     if (this.disposed) return;
     this.anim = null;
+    next = this.constrain(next);
     if (animate && !this.reduced && !sameView(this.view, next, 1e-6)) {
       this.anim = { from: this.view, to: next, start: performance.now(), ms: ANIMATION_MS };
       this.invalidate();
@@ -250,6 +257,7 @@ export class Viewport3D {
   }
 
   goTo(name: StandardView, animate = true): void {
+    if (this.mode === 'plan') return;
     this.setState(standardView(this.view, name), animate);
   }
 
@@ -264,6 +272,7 @@ export class Viewport3D {
   }
 
   toggleProjection(): void {
+    if (this.mode === 'plan') return;
     this.setState(toggleProjection(this.view), false);
   }
 
@@ -342,14 +351,33 @@ export class Viewport3D {
     if (this.anim) this.invalidate();
   }
 
+  /** What the camera is allowed to be in this mode. */
+  private constrain(s: ViewState): ViewState {
+    return this.mode === 'plan' ? planView(s) : s;
+  }
+
+  /**
+   * Cuts the model off at a height so the plan shows what is below it: everything above `elevation + height` is not drawn
+   * (or picked), and the grid sits on the floor. `null` turns the cut off.
+   */
+  setCutPlane(cut: { elevation: number; height: number } | null): void {
+    this.renderer.clippingPlanes = cut
+      ? [new Plane(new Vector3(0, 0, -1), cut.elevation + cut.height)]
+      : [];
+    this.gridZ = cut ? cut.elevation : 0;
+    this.container.dataset['cut'] = cut ? String(Math.round(cut.elevation + cut.height)) : '';
+    this.invalidate();
+  }
+
   private apply(next: ViewState, notify = true): void {
-    this.view = next;
+    this.view = this.constrain(next);
     this.invalidate();
     if (notify) this.publish();
     else this.publishAttributes();
   }
 
   private publishAttributes(): void {
+    this.container.dataset['mode'] = this.mode;
     const s = this.view;
     const c = this.container;
     c.dataset['view'] = currentStandardView(s) ?? 'custom';
@@ -411,13 +439,14 @@ export class Viewport3D {
     this.grid.position.set(s.target.x, s.target.y, this.gridZ);
 
     this.renderer.render(this.scene, cam);
-    this.cube.render(
-      this.renderer,
-      s,
-      this.size.width - CUBE_SIZE_PX - CUBE_MARGIN_PX,
-      this.size.height - CUBE_SIZE_PX - CUBE_MARGIN_PX,
-      CUBE_SIZE_PX,
-    );
+    if (this.mode === '3d')
+      this.cube.render(
+        this.renderer,
+        s,
+        this.size.width - CUBE_SIZE_PX - CUBE_MARGIN_PX,
+        this.size.height - CUBE_SIZE_PX - CUBE_MARGIN_PX,
+        CUBE_SIZE_PX,
+      );
   }
 
   // ───────────────────────────── input ─────────────────────────────
@@ -439,6 +468,7 @@ export class Viewport3D {
 
   /** The pointer's position within the view cube's square as −1…1, or `null` if it is outside it. */
   private cubeNdc(p: { x: number; y: number }): { x: number; y: number } | null {
+    if (this.mode === 'plan') return null;
     const left = this.size.width - CUBE_SIZE_PX - CUBE_MARGIN_PX;
     const top = CUBE_MARGIN_PX;
     if (p.x < left || p.x > left + CUBE_SIZE_PX || p.y < top || p.y > top + CUBE_SIZE_PX)
@@ -469,8 +499,9 @@ export class Viewport3D {
     const el = this.container;
 
     this.on(el, 'pointerdown', (e) => {
-      const mode = dragMode(e);
+      let mode = dragMode(e);
       if (!mode) return;
+      if (this.mode === 'plan') mode = 'pan'; // there is nothing to orbit in a plan
       e.preventDefault();
       el.focus({ preventScroll: true });
       el.setPointerCapture(e.pointerId);
@@ -580,7 +611,9 @@ export class Viewport3D {
       e.preventDefault();
       this.anim = null;
       const aspect = this.size.width / this.size.height;
-      if (k.kind === 'orbit') this.apply(orbit(this.view, k.dx, k.dy));
+      if (k.kind === 'orbit' && this.mode === 'plan')
+        this.apply(pan(this.view, k.dx * 3, k.dy * 3, this.size.height));
+      else if (k.kind === 'orbit') this.apply(orbit(this.view, k.dx, k.dy));
       else if (k.kind === 'pan') this.apply(pan(this.view, k.dx, k.dy, this.size.height));
       else this.apply(zoomAt(this.view, k.factor, { x: 0, y: 0 }, aspect));
     });

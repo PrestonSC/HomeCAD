@@ -117,7 +117,7 @@ test.describe('shortcuts, undo and redo', () => {
     await expect(page.getByTestId('drawer')).toHaveAttribute('data-collapsed', 'false');
     await page.keyboard.press('Control+2');
     await expect(page.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('viewport-placeholder')).toContainText('Plan view');
+    await expect(page.getByTestId('viewport-plan')).toBeVisible();
     await page.keyboard.press('Control+1');
     await expect(page.getByTestId('viewport-3d')).toBeVisible();
   });
