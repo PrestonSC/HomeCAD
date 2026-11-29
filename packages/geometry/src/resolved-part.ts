@@ -24,6 +24,8 @@ export interface ResolvedPart {
   /** Explicit parts: the part's id. Generated parts (P5): `${assemblyId}#${roleKey}`. */
   readonly id: string;
   readonly source: 'explicit' | 'generated';
+  /** The assembly this part belongs to (generated parts, or hand-placed add-ons owned by one). */
+  readonly assemblyId?: string;
   readonly catalogItemId: string;
   readonly variantId?: string;
   /** Part frame → world, column-major, millimetres. */
@@ -137,6 +139,7 @@ export function resolvePart(part: Part, item: CatalogItem | undefined): Resolved
   return {
     id: part.id,
     source: 'explicit',
+    ...(part.ownerAssemblyId ? { assemblyId: part.ownerAssemblyId } : {}),
     catalogItemId: part.catalogItemId,
     ...(part.variantId !== undefined ? { variantId: part.variantId } : {}),
     worldTransform,

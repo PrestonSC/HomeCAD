@@ -15,6 +15,8 @@ import {
 } from 'three';
 import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
 import { dragMode, navKey, type DragMode } from './input';
+import { Highlights } from './highlights';
+import { Picker } from './picker';
 import { SceneBatches } from './scene-batches';
 import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
 import {
@@ -48,6 +50,12 @@ export interface ViewportOptions {
   readonly reducedMotion?: boolean;
   /** Called after every change to the camera. */
   readonly onViewChange?: (state: ViewState) => void;
+  /** A click on a part (`id`) or on empty space (`null`); `toggle` when Shift was held. */
+  readonly onPick?: (partId: string | null, toggle: boolean) => void;
+  /** The part under the cursor changed. */
+  readonly onHover?: (partId: string | null) => void;
+  /** Tab (`in`) or Shift+Tab (`out`), with the part under the cursor if there is one. */
+  readonly onDrill?: (direction: 'in' | 'out', partId: string | null) => void;
 }
 
 /** A box that is framed when there is nothing to look at: a 30 m square lot. */
@@ -77,6 +85,17 @@ export class Viewport3D {
   private readonly grid: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly cube: ViewCube;
   private readonly batches = new SceneBatches();
+  private readonly highlights = new Highlights();
+  private readonly picker = new Picker();
+  private hoverId: string | null = null;
+  private lastPicked: string | null = null;
+  private hoverFrame = 0;
+  private hoverAt: { x: number; y: number } | null = null;
+  private downAt: { x: number; y: number } | null = null;
+  private dragged = false;
+  private selectedIds: ReadonlySet<string> = new Set();
+  private shownHover: ReadonlySet<string> = new Set();
+  private readonly callbacks: Pick<ViewportOptions, 'onPick' | 'onHover' | 'onDrill'>;
   private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
 
@@ -103,6 +122,7 @@ export class Viewport3D {
       options.reducedMotion ??
       (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.onViewChange = options.onViewChange;
+    this.callbacks = options;
 
     this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -139,7 +159,7 @@ export class Viewport3D {
     sky.position.set(0, 0, 1);
     const sun = new DirectionalLight(0xffffff, 1.6);
     sun.position.set(-0.5, -0.8, 1.2);
-    this.scene.add(sky, sun, this.batches.group);
+    this.scene.add(sky, sun, this.batches.group, this.highlights.group);
 
     this.cube = new ViewCube(this.dark);
     this.applyTheme();
@@ -154,10 +174,55 @@ export class Viewport3D {
 
   // ───────────────────────────── public API ─────────────────────────────
 
+  /** Outlines the selected parts and the hovered one. Ids that are not drawn are ignored. */
+  setHighlight(selected: ReadonlySet<string>, hover: ReadonlySet<string>): void {
+    this.selectedIds = selected;
+    this.shownHover = hover;
+    this.refreshHighlights();
+  }
+
+  private refreshHighlights(): void {
+    this.highlights.update(this.batches.table, this.selectedIds, this.shownHover);
+    this.container.dataset['outlines'] = String(this.highlights.count);
+    this.invalidate();
+  }
+
+  /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
+  pickAt(x: number, y: number): string | null {
+    const cam = this.activeCamera();
+    return this.picker.pick(
+      this.renderer,
+      cam,
+      this.batches,
+      x,
+      y,
+      this.size.width,
+      this.size.height,
+    );
+  }
+
+  /** Where a world point appears on screen, in page (client) coordinates, or `null` if it is behind the camera. */
+  screenPointOf(world: { x: number; y: number; z: number }): { x: number; y: number } | null {
+    const cam = this.activeCamera();
+    const v = new Vector3(world.x, world.y, world.z).project(cam);
+    if (v.z < -1 || v.z > 1) return null;
+    const r = this.canvas.getBoundingClientRect();
+    return {
+      x: r.left + ((v.x + 1) / 2) * this.size.width,
+      y: r.top + ((1 - v.y) / 2) * this.size.height,
+    };
+  }
+
+  /** Centres on a point at a given distance, keeping the camera's direction. */
+  focusOn(target: { x: number; y: number; z: number }, distance: number): void {
+    this.setState({ ...this.view, target, distance }, false);
+  }
+
   /** Shows these parts. Only what changed since the last call is touched; returns how much that was. */
   setParts(parts: readonly ResolvedPart[]): SyncStats {
     const stats = this.batches.sync(parts);
     this.partsBounds = unionBounds(parts);
+    this.refreshHighlights();
     const c = this.container.dataset;
     c['parts'] = String(this.batches.table.partCount);
     c['batches'] = String(this.batches.drawCalls);
@@ -233,6 +298,9 @@ export class Viewport3D {
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
     for (const c of this.cleanup) c();
+    if (this.hoverFrame) cancelAnimationFrame(this.hoverFrame);
+    this.picker.dispose();
+    this.highlights.dispose();
     this.batches.dispose();
     this.cube.dispose();
     this.grid.geometry.dispose();
@@ -378,6 +446,25 @@ export class Viewport3D {
     return { x: ((p.x - left) / CUBE_SIZE_PX) * 2 - 1, y: 1 - ((p.y - top) / CUBE_SIZE_PX) * 2 };
   }
 
+  private setHover(id: string | null): void {
+    if (id === this.hoverId) return;
+    this.hoverId = id;
+    this.container.dataset['hover'] = id ?? '';
+    this.callbacks.onHover?.(id);
+  }
+
+  /** Picks at most once per frame, so moving the mouse over a big scene does not queue a pick per event. */
+  private scheduleHover(p: { x: number; y: number }): void {
+    this.hoverAt = p;
+    if (this.hoverFrame) return;
+    this.hoverFrame = requestAnimationFrame(() => {
+      this.hoverFrame = 0;
+      const at = this.hoverAt;
+      if (!at || this.disposed || this.drag) return;
+      this.setHover(this.pickAt(at.x, at.y));
+    });
+  }
+
   private listen(): void {
     const el = this.container;
 
@@ -388,13 +475,22 @@ export class Viewport3D {
       el.focus({ preventScroll: true });
       el.setPointerCapture(e.pointerId);
       this.anim = null;
+      this.dragged = false;
       this.drag = { mode, x: e.clientX, y: e.clientY, id: e.pointerId };
       el.dataset['dragging'] = mode;
+    });
+
+    this.on(el, 'pointerdown', (e) => {
+      if (e.button === 0) {
+        this.downAt = { x: e.clientX, y: e.clientY };
+        this.dragged = false;
+      }
     });
 
     this.on(el, 'pointermove', (e) => {
       const d = this.drag;
       if (d && e.pointerId === d.id) {
+        this.dragged = true;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
         d.x = e.clientX;
@@ -408,6 +504,8 @@ export class Viewport3D {
       const face = n ? this.cube.pick(n, this.view) : null;
       if (this.cube.setHover(face)) this.invalidate();
       el.style.cursor = face ? 'pointer' : '';
+      if (face) this.setHover(null);
+      else if (e.buttons === 0) this.scheduleHover(this.local(e));
     });
 
     const end = (e: PointerEvent): void => {
@@ -421,13 +519,23 @@ export class Viewport3D {
     this.on(el, 'pointercancel', end);
 
     this.on(el, 'pointerleave', () => {
+      this.hoverAt = null;
+      this.setHover(null);
       if (!this.drag && this.cube.setHover(null)) this.invalidate();
     });
 
     this.on(el, 'click', (e) => {
       const n = this.cubeNdc(this.local(e));
       const face = n ? this.cube.pick(n, this.view) : null;
-      if (face) this.goTo(face);
+      if (face) return this.goTo(face);
+      const moved = this.downAt
+        ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
+        : 0;
+      if (e.button !== 0 || e.altKey || this.dragged || moved > 4) return;
+      const p = this.local(e);
+      const id = this.pickAt(p.x, p.y);
+      this.lastPicked = id;
+      this.callbacks.onPick?.(id, e.shiftKey);
     });
 
     this.on(el, 'dblclick', (e) => {
@@ -458,6 +566,15 @@ export class Viewport3D {
 
     this.on(el, 'keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        this.callbacks.onDrill?.(e.shiftKey ? 'out' : 'in', this.hoverId ?? this.lastPicked);
+        return;
+      }
+      if (e.key === 'Escape') {
+        this.callbacks.onPick?.(null, false);
+        return;
+      }
       const k = navKey(e.key, e.shiftKey);
       if (!k) return;
       e.preventDefault();

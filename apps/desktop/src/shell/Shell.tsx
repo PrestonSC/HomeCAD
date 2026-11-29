@@ -47,7 +47,12 @@ export function Shell() {
   const { keymap, warnings } = useKeymap(platform);
 
   const [workspaceRef, size] = useElementSize();
-  const bridge = useMemo(() => new ViewportBridge(), []);
+  const bridge = useMemo(() => new ViewportBridge(controller), [controller]);
+  useEffect(() => () => bridge.dispose(), [bridge]);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('testhooks'))
+      (window as unknown as { __homecadView: unknown }).__homecadView = bridge;
+  }, [bridge]);
   useScenePartsSync(app.doc, bridge);
   const [renameRequest, setRenameRequest] = useState(0);
 

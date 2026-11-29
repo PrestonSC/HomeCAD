@@ -122,8 +122,12 @@ Known limits: the native menu is only exercised against the real app on Linux in
 | `F` | Frame all (frame selection once selection exists) |
 | `O` | Toggle perspective / orthographic |
 | Click a face of the view cube | Look from that side |
+| Click a part | Select it, or the **assembly** it belongs to; Shift-click adds or removes; click empty space (or Escape) clears |
+| Tab / Shift+Tab (viewport focused) | From a selected assembly, select the part under the cursor / go back up to its assembly |
+| Hover | Amber outline on what a click would select |
 
 - The grid lies on the working plane, shows metric or imperial steps, and picks a spacing so lines stay 8–40 px apart as you zoom; the X and Y axes are coloured. It fades with distance.
+- **Picking** is done on the GPU: parts are drawn in id colours (12 bits batch, 20 bits instance) into a 5×5 pixel target around the cursor, which is read back and decoded, so thin boards can be hit a pixel or two off. The cost does not grow with the number of parts beyond drawing them once, and hover picks at most once per frame. The selection outline (blue) and hover outline (amber) are drawn over everything; beyond 4,000 outlined parts the rest are selected but not outlined.
 - Rendering happens only when something changed. The camera is kept when you switch to the Plan tab and back.
 - **Plain keys and the native menu:** shortcuts without Cmd/Ctrl/Alt (`1`, `F`, `O`) are shown in the menu but are *not* native accelerators, because a native accelerator would eat the key while a text field has focus. The page handles them, and ignores them while you type.
 - Tests: pure camera maths and grid spacing are unit and property tested; Playwright drives the real canvas (SwiftShader) and reads the camera from `data-view`, `data-projection`, `data-yaw`, `data-pitch`, `data-distance` and `data-target` on the viewport element.

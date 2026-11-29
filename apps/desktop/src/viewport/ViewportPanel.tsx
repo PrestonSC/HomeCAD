@@ -1,32 +1,91 @@
-import { useEffect, useRef } from 'react';
-import { Viewport3D } from './viewport';
+import type { SelectionItem } from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
+import { useEffect, useRef } from 'react';
+import type { AppController } from '../app/app-controller';
+import { clickItem, drillIn, drillOut, highlightedParts } from './selection-rules';
 import type { StandardView, ViewState } from './view-state';
+import { Viewport3D } from './viewport';
 
-/** Lets actions (menu, keys) drive whichever viewport is currently mounted, and keeps the camera when the tab is switched away and back. */
+/**
+ * Lets actions (menu, keys) drive whichever viewport is currently mounted, keeps the camera and parts when the tab is
+ * switched away and back, and turns clicks, hovers and Tab in the viewport into selection changes (and selection back into outlines).
+ */
 export class ViewportBridge {
   private current: Viewport3D | null = null;
   private saved: ViewState | undefined;
   private parts: readonly ResolvedPart[] = [];
+  private readonly unsubscribe: () => void;
+
+  constructor(private readonly app: AppController) {
+    this.unsubscribe = app.selection.subscribe(() => this.syncHighlights());
+  }
+
   attach(v: Viewport3D): void {
     this.current = v;
     v.setParts(this.parts);
+    this.syncHighlights();
   }
   /** Remembered, so a viewport mounted later (after a tab switch) starts with the current parts. */
   setParts(parts: readonly ResolvedPart[]): void {
     this.parts = parts;
     this.current?.setParts(parts);
+    this.syncHighlights();
   }
   detach(): void {
     this.saved = this.current?.dispose() ?? this.saved;
     this.current = null;
   }
+  dispose(): void {
+    this.unsubscribe();
+  }
   get lastState(): ViewState | undefined {
     return this.current?.state ?? this.saved;
+  }
+  /** For tests and tools: the live viewport, if one is showing. */
+  get viewport(): Viewport3D | null {
+    return this.current;
   }
   goTo = (view: StandardView): void => this.current?.goTo(view);
   frame = (): void => this.current?.fit();
   toggleProjection = (): void => this.current?.toggleProjection();
+
+  // ── selection ──
+
+  readonly onPick = (partId: string | null, toggle: boolean): void => {
+    const sel = this.app.selection;
+    if (partId === null) {
+      if (!toggle) sel.clear();
+      return;
+    }
+    sel.select([clickItem(partId, this.app.store.getDoc())], toggle ? 'toggle' : 'replace');
+  };
+
+  readonly onHover = (partId: string | null): void => {
+    this.app.selection.hover(
+      partId === null ? undefined : clickItem(partId, this.app.store.getDoc()),
+    );
+  };
+
+  readonly onDrill = (direction: 'in' | 'out', partId: string | null): void => {
+    const doc = this.app.store.getDoc();
+    const sel = this.app.selection;
+    const next: SelectionItem | null =
+      direction === 'in'
+        ? drillIn(sel.selection, partId, this.parts, doc)
+        : drillOut(sel.selection, doc);
+    if (next) sel.select([next], 'replace');
+  };
+
+  private syncHighlights(): void {
+    const v = this.current;
+    if (!v) return;
+    const doc = this.app.store.getDoc();
+    const { selection, hovered } = this.app.selection.state.getState();
+    v.setHighlight(
+      highlightedParts(selection.items, this.parts, doc),
+      hovered ? highlightedParts([hovered], this.parts, doc) : new Set(),
+    );
+  }
 }
 
 const prefersDark = (): boolean =>
@@ -41,6 +100,9 @@ export function ViewportPanel({ bridge }: { readonly bridge: ViewportBridge }) {
     const v = new Viewport3D({
       container: el,
       dark: prefersDark(),
+      onPick: bridge.onPick,
+      onHover: bridge.onHover,
+      onDrill: bridge.onDrill,
       ...(initial ? { initial } : {}),
     });
     if (!initial) v.home(false);
@@ -59,7 +121,7 @@ export function ViewportPanel({ bridge }: { readonly bridge: ViewportBridge }) {
       className="viewport"
       data-testid="viewport-3d"
       role="application"
-      aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom."
+      aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom. Click to select, Tab to select inside an assembly."
     />
   );
 }
