@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "id": "01KAV9FT00TG7VC43JMPJFQXD2",
+  "name": "T",
+  "createdAt": "2026-11-29T12:00:00Z",
+  "updatedAt": "2026-11-29T12:00:00Z",
+  "settings": {
+    "unitSystem": "imperial",
+    "imperialPrecision": 16,
+    "metricPrecision": 0,
+    "currentPhaseId": "01KAV9FT00TG7VC43JMPJFQXD1",
+    "activeOptionSelection": {},
+    "defaults": {
+      "wallHeight": 2466.975,
+      "studSpacing": 406.4,
+      "joistSpacing": 406.4,
+      "lod": "framing",
+      "sawKerf": 3.175,
+      "frostDepth": 914.4,
+      "codeEdition": "IRC 2021"
+    },
+    "wasteFactors": {
+      "lumber": 0.05,
+      "pt-lumber": 0.05,
+      "sheet": 0.05,
+      "decking": 0.05,
+      "masonry": 0.05,
+      "tile": 0.1,
+      "flooring": 0.1,
+      "paint": 0,
+      "concrete": 0.1,
+      "aggregate": 0.1,
+      "fastener": 0.1
+    },
+    "catalogIds": [
+      "seed.us-core@1"
+    ],
+    "autosaveSeconds": 60
+  },
+  "site": {
+    "trueNorthAngle": 0,
+    "terrain": {
+      "kind": "flat",
+      "elevation": 0
+    },
+    "setbacks": [],
+    "easements": [],
+    "underlays": []
+  },
+  "structures": {},
+  "levels": {},
+  "assemblies": {},
+  "parts": {
+    "01KAV9FT00TG7VC43JMPJFQXD3": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD3",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": -0.7071067811865476,
+          "z": 0,
+          "w": 0.7071067811865476
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 860
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD4": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD4",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 1450,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": -0.7071067811865476,
+          "z": 0,
+          "w": 0.7071067811865476
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 860
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD5": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD5",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 510,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": -0.7071067811865476,
+          "z": 0,
+          "w": 0.7071067811865476
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 860
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD6": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD6",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 1450,
+          "y": 510,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": -0.7071067811865476,
+          "z": 0,
+          "w": 0.7071067811865476
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 860
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD7": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD7",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 771
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 1500
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD8": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD8",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 510,
+          "z": 771
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 1500
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXD9": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD9",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 733
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 560
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXDA": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXDA",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "lumber.spf.2x4",
+      "transform": {
+        "position": {
+          "x": 1450,
+          "y": 0,
+          "z": 733
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "linear",
+        "length": 560
+      },
+      "ops": [],
+      "fastening": {
+        "rules": [
+          {
+            "catalogItemId": "fastener.screw.wood-8-2_0in",
+            "pattern": "count",
+            "value": 9
+          }
+        ]
+      }
+    },
+    "01KAV9FT00TG7VC43JMPJFQXDB": {
+      "id": "01KAV9FT00TG7VC43JMPJFQXDB",
+      "phaseCreatedId": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "catalogItemId": "sheet.plywood.cdx.3_4",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 860
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "dims": {
+        "kind": "sheet",
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1219,
+              "y": 0
+            },
+            {
+              "x": 1219,
+              "y": 610
+            },
+            {
+              "x": 0,
+              "y": 610
+            }
+          ]
+        }
+      },
+      "ops": []
+    }
+  },
+  "groups": {},
+  "annotations": {},
+  "phases": [
+    {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD0",
+      "name": "Existing",
+      "kind": "existing",
+      "order": 0,
+      "color": "#9e9e9e"
+    },
+    {
+      "id": "01KAV9FT00TG7VC43JMPJFQXD1",
+      "name": "New Construction",
+      "kind": "new",
+      "order": 1
+    }
+  ],
+  "optionSets": {},
+  "options": {},
+  "layers": {},
+  "views": {},
+  "sheets": {},
+  "catalog": {
+    "items": []
+  },
+  "materialScopes": {},
+  "sync": {
+    "publishedLists": {}
+  }
+}
