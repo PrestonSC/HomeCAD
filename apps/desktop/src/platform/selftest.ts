@@ -4,7 +4,7 @@ import { encodeProject, newProject } from '../app/project-session';
 import { DEFAULT_SHORTCUTS } from '../shell/actions';
 import { DEFAULT_LAYOUT } from '../shell/layout';
 import { buildMenuModel } from '../shell/menu-model';
-import { buildKeymap } from '../shell/shortcuts';
+import { buildKeymap, nativeAccelerator } from '../shell/shortcuts';
 import { installNativeMenu } from './native-menu';
 import { createTauriAdapter, type TauriDeps } from './tauri';
 import type { PlatformAdapter } from './types';
@@ -202,9 +202,11 @@ export async function runPlatformSelfTest(
       actions.every(
         (e) =>
           e.type === 'action' &&
-          (e.accelerator !== undefined || DEFAULT_SHORTCUTS[e.id]!.length === 0),
+          // bare keys (1, F, O) stay with the page on purpose: a native accelerator would swallow them while typing
+          (e.accelerator !== undefined) ===
+            (nativeAccelerator(DEFAULT_SHORTCUTS[e.id]![0] ?? '') !== null),
       ),
-      'a bound action has no native accelerator',
+      'a bound action has no native accelerator, or a plain-key shortcut has one',
     );
     const handle = await installNativeMenu(model, () => undefined, false);
     expect(handle !== null, 'the platform refused to install the menu');
