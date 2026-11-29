@@ -13,6 +13,7 @@ import {
   quatApproxEqual,
   quatConjugate,
   quatFromAxisAngle,
+  quatFromBasis,
   quatMultiply,
   quatNormalize,
   quatRotate,
@@ -268,5 +269,45 @@ describe('Transform', () => {
     const parent = transform(vec3(100, 0, 0), QUAT_IDENTITY);
     const child = transform(vec3(0, 5, 0), quatRotationZ(Math.PI / 2));
     close3(transformPoint(composeTransforms(parent, child), vec3(1, 0, 0)), vec3(100, 6, 0), 1e-12);
+  });
+});
+
+describe('quatFromBasis', () => {
+  const near = (a: Vec3, b: Vec3): void => {
+    expect(a.x).toBeCloseTo(b.x, 9);
+    expect(a.y).toBeCloseTo(b.y, 9);
+    expect(a.z).toBeCloseTo(b.z, 9);
+  };
+  it('the identity frame is the identity rotation', () => {
+    const q = quatFromBasis({ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 });
+    expect(quatApproxEqual(q, QUAT_IDENTITY)).toBe(true);
+  });
+  it('a quarter turn about Z', () => {
+    const q = quatFromBasis({ x: 0, y: 1, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
+    expect(quatApproxEqual(q, quatRotationZ(Math.PI / 2))).toBe(true);
+  });
+  it('rotating the axes lands on the frame, for frames in every branch of the algorithm', () => {
+    fc.assert(
+      fc.property(
+        fc.record({
+          x: fc.double({ min: -1, max: 1, noNaN: true }),
+          y: fc.double({ min: -1, max: 1, noNaN: true }),
+          z: fc.double({ min: -1, max: 1, noNaN: true }),
+        }),
+        fc.double({ min: -Math.PI, max: Math.PI, noNaN: true }),
+        (axis, angle) => {
+          if (Math.hypot(axis.x, axis.y, axis.z) < 1e-3) return;
+          const q = quatFromAxisAngle(axis, angle);
+          const x = quatRotate(q, { x: 1, y: 0, z: 0 });
+          const y = quatRotate(q, { x: 0, y: 1, z: 0 });
+          const z = quatRotate(q, { x: 0, y: 0, z: 1 });
+          const back = quatFromBasis(x, y, z);
+          near(quatRotate(back, { x: 1, y: 0, z: 0 }), x);
+          near(quatRotate(back, { x: 0, y: 1, z: 0 }), y);
+          near(quatRotate(back, { x: 0, y: 0, z: 1 }), z);
+        },
+      ),
+      { numRuns: 300 },
+    );
   });
 });
