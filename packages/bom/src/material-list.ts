@@ -338,7 +338,10 @@ export function buildMaterialList(
   }
 
   function purchaseMeasured(item: CatalogItem, d: QuantityDemand, field: 'volume' | 'area'): void {
-    const vs = choose(item, (v) => (v.yield?.[field] ?? 0) > 0);
+    // coverage sold by length (starter strip, ridge cap) is asked for as a length in mm written as an area of that many mm²
+    const perOf = (v: Variant): number =>
+      v.yield?.[field] ?? (field === 'area' ? (v.yield?.length ?? 0) : 0);
+    const vs = choose(item, (v) => perOf(v) > 0);
     if (vs.length === 0) {
       warnings.push({
         severity: 'warning',
@@ -349,8 +352,8 @@ export function buildMaterialList(
       return;
     }
     const w0 = wasteFor(doc, item, `${item.id}|`, options.wasteOverrides);
-    const v = cheapestPack(item, vs, d.quantity * (1 + w0), (x) => x.yield![field]!);
-    const per = v.yield![field]!;
+    const v = cheapestPack(item, vs, d.quantity * (1 + w0), perOf);
+    const per = perOf(v);
     const waste = wasteFor(doc, item, `${item.id}|${v.id}`, options.wasteOverrides);
     addLine(
       item,

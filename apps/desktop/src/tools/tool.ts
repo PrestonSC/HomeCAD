@@ -15,6 +15,8 @@ export interface ToolEnv {
   readonly parts: ReadonlyMap<string, ResolvedPart>;
   /** The catalog item chosen in the browser. */
   readonly activeItemId: string | null;
+  /** The level being drawn on: new walls, floors and the like are built on it. */
+  readonly activeLevelId: string | null;
 }
 
 export interface PointerInput {

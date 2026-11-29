@@ -106,6 +106,9 @@ function wallLine(a: Assembly): WallLine {
   };
 }
 
+/** What belongs to a floor of a building rather than to the site. */
+const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set(['wall', 'floor', 'foundation']);
+
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 
 /**
@@ -391,7 +394,14 @@ export class AssemblyTool implements Tool {
     const stretches = pts.slice(0, -1).map((a, i) => [a, pts[i + 1]!] as const);
     if (closed) stretches.push([pts[pts.length - 1]!, pts[0]!]);
     const lines: WallLine[] = [];
-    const existing = Object.values(env.doc.assemblies).filter((a) => a.type === 'wall');
+    // only walls on the same level can join (the floors above and below stand over the same ground)
+    const levelId =
+      env.activeLevelId && env.doc.levels[env.activeLevelId] ? env.activeLevelId : null;
+    const sameLevel = (a: Assembly): boolean =>
+      levelId ? a.host.kind === 'level' && a.host.levelId === levelId : a.host.kind === 'site';
+    const existing = Object.values(env.doc.assemblies).filter(
+      (a) => a.type === 'wall' && sameLevel(a),
+    );
     for (const a of existing) lines.push(wallLine(a));
     const made = stretches
       .filter(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y) >= MIN)
@@ -447,6 +457,9 @@ export class AssemblyTool implements Tool {
     }
     this.points = [];
     if (made.length === 0) return err('Too short: draw each wall at least a foot long');
+    for (const c of commands)
+      if (c.type === 'assembly.create')
+        this.putOnLevel((c.payload as { assembly: Assembly }).assembly);
     return {
       commands,
       label: made.length === 1 ? 'Add wall' : `Add ${made.length} walls`,
@@ -503,6 +516,21 @@ export class AssemblyTool implements Tool {
     };
   }
 
+  /** With a level chosen, a structure's assembly is built on that level: its height above the floor is then the level's. */
+  private putOnLevel(a: Assembly): void {
+    const id = this.env.activeLevelId;
+    const level = id ? this.env.doc.levels[id] : undefined;
+    if (!level || a.host.kind !== 'site' || !LEVEL_KINDS.has(this.kind)) return;
+    const mutable = a as { host: Assembly['host']; placement: Transform };
+    mutable.host = { kind: 'level', levelId: level.id };
+    mutable.placement = {
+      ...a.placement,
+      position: { ...a.placement.position, z: a.placement.position.z - level.elevation },
+    };
+    if (level.defaultWallHeight && this.kind === 'wall')
+      (a.params as Record<string, unknown>)['height'] = level.defaultWallHeight;
+  }
+
   private create(
     position: Vec3,
     patch: Record<string, unknown>,
@@ -532,6 +560,7 @@ export class AssemblyTool implements Tool {
       overrides: {},
     } as Assembly;
     this.points = [];
+    this.putOnLevel(assembly);
     return {
       commands: [{ type: 'assembly.create', payload: { assembly } }],
       label: `Add ${this.kind}`,

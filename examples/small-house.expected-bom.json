@@ -1,0 +1,582 @@
+{
+  "lines": [
+    {
+      "lineKey": "aggregate.gravel.clean-3_4|bag-0_5cuft",
+      "name": "3/4\" clean crushed stone",
+      "variant": "0.5 cu ft bag",
+      "quantity": 2,
+      "net": 1.5707963267948968,
+      "unit": "bag",
+      "extPrice": 10.8
+    },
+    {
+      "lineKey": "concrete.rebar.4|20ft",
+      "name": "#4 rebar (1/2\")",
+      "variant": "20 ft",
+      "quantity": 26,
+      "net": 24,
+      "unit": "piece",
+      "extPrice": 413.4
+    },
+    {
+      "lineKey": "concrete.sonotube.12in|4ft",
+      "name": "12\" concrete form tube",
+      "variant": "4 ft",
+      "quantity": 3,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 50.4
+    },
+    {
+      "lineKey": "concrete.mix.general|cuyd",
+      "name": "Concrete mix (4000 psi)",
+      "variant": "ready-mix per cu yd",
+      "quantity": 19,
+      "net": 17.121599455821467,
+      "unit": "cuyd",
+      "extPrice": 3135
+    },
+    {
+      "lineKey": "decking.composite.1x6|16ft",
+      "name": "Composite deck board 1x6 (grooved)",
+      "variant": "16 ft",
+      "quantity": 27,
+      "net": 25,
+      "unit": "piece",
+      "extPrice": 1363.5
+    },
+    {
+      "lineKey": "door.prehung.exterior-36x80-fiberglass|each",
+      "name": "Prehung exterior fiberglass door 36\"x80\" (half-lite)",
+      "variant": "each",
+      "quantity": 1,
+      "net": 1,
+      "unit": "each",
+      "extPrice": 520
+    },
+    {
+      "lineKey": "door.prehung.exterior-36x80-steel|each",
+      "name": "Prehung exterior steel door 36\"x80\"",
+      "variant": "each",
+      "quantity": 1,
+      "net": 1,
+      "unit": "each",
+      "extPrice": 340
+    },
+    {
+      "lineKey": "drywall.regular.1_2|4x8",
+      "name": "1/2\" regular drywall",
+      "variant": "4'x8'",
+      "quantity": 28,
+      "net": 28,
+      "unit": "sheet",
+      "extPrice": 406
+    },
+    {
+      "lineKey": "drywall.regular.5_8|4x8",
+      "name": "5/8\" regular drywall",
+      "variant": "4' x 8'",
+      "quantity": 23,
+      "net": 23,
+      "unit": "sheet",
+      "extPrice": 368
+    },
+    {
+      "lineKey": "drywall.compound.all-purpose|bucket",
+      "name": "All-purpose joint compound 4.5 gal",
+      "variant": "4.5 gal bucket (~1000 sq ft)",
+      "quantity": 1,
+      "net": 0.6888402777777778,
+      "unit": "each",
+      "extPrice": 18
+    },
+    {
+      "lineKey": "drywall.tape.paper-250|roll",
+      "name": "Paper drywall tape 250 ft",
+      "variant": "roll 250 ft (~1000 sq ft)",
+      "quantity": 1,
+      "net": 0.6888402777777778,
+      "unit": "roll",
+      "extPrice": 5
+    },
+    {
+      "lineKey": "fastener.screw.drywall-1_25in|box-5lb",
+      "name": "#6 x 1-1/4\" drywall screw (coarse)",
+      "variant": "5 lb box",
+      "quantity": 1,
+      "net": 0.625,
+      "unit": "box",
+      "extPrice": 31
+    },
+    {
+      "lineKey": "fastener.screw.drywall-1_625in|box-5lb",
+      "name": "#6 x 1.625\" drywall screw (coarse)",
+      "variant": "5 lb box",
+      "quantity": 1,
+      "net": 0.6451063829787234,
+      "unit": "box",
+      "extPrice": 31
+    },
+    {
+      "lineKey": "fastener.screw.wood-8-2_0in|box-5lb",
+      "name": "#8 x 2.0\" wood screw (zinc)",
+      "variant": "5 lb box",
+      "quantity": 3,
+      "net": 2.16,
+      "unit": "box",
+      "extPrice": 93
+    },
+    {
+      "lineKey": "fastener.screw.structural-ledger-5in|box-12",
+      "name": "5\" structural ledger screw (LedgerLOK-type)",
+      "variant": "12 ct",
+      "quantity": 3,
+      "net": 2,
+      "unit": "box",
+      "extPrice": 75
+    },
+    {
+      "lineKey": "fastener.nail.common-8d|box-5lb",
+      "name": "8d common nail 2.5\" (bright)",
+      "variant": "5 lb box",
+      "quantity": 13,
+      "net": 11.342857142857143,
+      "unit": "box",
+      "extPrice": 286
+    },
+    {
+      "lineKey": "fastener.anchor.foundation-bolt-1_2x10|each",
+      "name": "Anchor bolt (J-bolt) 1/2 x 10\"",
+      "variant": "each",
+      "quantity": 25,
+      "net": 22,
+      "unit": "each",
+      "extPrice": 90
+    },
+    {
+      "lineKey": "fastener.clip.hidden-deck|box-90",
+      "name": "Hidden deck clip (with screws)",
+      "variant": "90 ct (~50 sq ft)",
+      "quantity": 4,
+      "net": 3.611111111111111,
+      "unit": "box",
+      "extPrice": 144
+    },
+    {
+      "lineKey": "hardware.postbase.6x6|each",
+      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "variant": "each",
+      "quantity": 3,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 73.5
+    },
+    {
+      "lineKey": "hardware.hanger.2x8|each",
+      "name": "Joist hanger, 2x8 single (LUS28-type)",
+      "variant": "each",
+      "quantity": 13,
+      "net": 13,
+      "unit": "each",
+      "extPrice": 30.55
+    },
+    {
+      "lineKey": "hardware.flashing.ledger-z|10ft",
+      "name": "Ledger Z-flashing 10 ft (vinyl)",
+      "variant": "10 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 16.6
+    },
+    {
+      "lineKey": "insulation.batt.r13|bag",
+      "name": "Fiberglass batt R-13",
+      "variant": "bundle (~40 sq ft)",
+      "quantity": 20,
+      "net": 19.56788194444444,
+      "unit": "bundle",
+      "extPrice": 624
+    },
+    {
+      "lineKey": "lumber.spf.2x10|10ft",
+      "name": "2x10 SPF #2 & Btr",
+      "variant": "10 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 36.63
+    },
+    {
+      "lineKey": "lumber.spf.2x10|12ft",
+      "name": "2x10 SPF #2 & Btr",
+      "variant": "12 ft",
+      "quantity": 49,
+      "net": 47,
+      "unit": "piece",
+      "extPrice": 717.85
+    },
+    {
+      "lineKey": "lumber.spf.2x10|16ft",
+      "name": "2x10 SPF #2 & Btr",
+      "variant": "16 ft",
+      "quantity": 2,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 39.06
+    },
+    {
+      "lineKey": "lumber.spf.2x10|18ft",
+      "name": "2x10 SPF #2 & Btr",
+      "variant": "18 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 21.97
+    },
+    {
+      "lineKey": "lumber.spf.2x10|20ft",
+      "name": "2x10 SPF #2 & Btr",
+      "variant": "20 ft",
+      "quantity": 6,
+      "net": 5,
+      "unit": "piece",
+      "extPrice": 146.46
+    },
+    {
+      "lineKey": "lumber.spf.2x12|14ft",
+      "name": "2x12 SPF #2 & Btr",
+      "variant": "14 ft",
+      "quantity": 4,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 80.96
+    },
+    {
+      "lineKey": "lumber.spf.2x12|16ft",
+      "name": "2x12 SPF #2 & Btr",
+      "variant": "16 ft",
+      "quantity": 4,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 92.52
+    },
+    {
+      "lineKey": "lumber.spf.2x4|10ft",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "10 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 18.3
+    },
+    {
+      "lineKey": "lumber.spf.2x4|12ft",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "12 ft",
+      "quantity": 4,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 29.6
+    },
+    {
+      "lineKey": "lumber.spf.2x4|14ft",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "14 ft",
+      "quantity": 5,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 44.5
+    },
+    {
+      "lineKey": "lumber.spf.2x4|16ft",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "16 ft",
+      "quantity": 14,
+      "net": 13,
+      "unit": "piece",
+      "extPrice": 147
+    },
+    {
+      "lineKey": "lumber.spf.2x4|8ft",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "8 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 12.75
+    },
+    {
+      "lineKey": "lumber.spf.2x4|stud-92_625in",
+      "name": "2x4 SPF #2 & Btr",
+      "variant": "92-5/8\" stud",
+      "quantity": 103,
+      "net": 99,
+      "unit": "piece",
+      "extPrice": 406.85
+    },
+    {
+      "lineKey": "lumber.spf.2x6|10ft",
+      "name": "2x6 SPF #2 & Btr",
+      "variant": "10 ft",
+      "quantity": 26,
+      "net": 24,
+      "unit": "piece",
+      "extPrice": 231.4
+    },
+    {
+      "lineKey": "lumber.spf.2x6|16ft",
+      "name": "2x6 SPF #2 & Btr",
+      "variant": "16 ft",
+      "quantity": 26,
+      "net": 24,
+      "unit": "piece",
+      "extPrice": 395.2
+    },
+    {
+      "lineKey": "lumber.spf.2x8|16ft",
+      "name": "2x8 SPF #2 & Btr",
+      "variant": "16 ft",
+      "quantity": 36,
+      "net": 36,
+      "unit": "piece",
+      "extPrice": 573.48
+    },
+    {
+      "lineKey": "lumber.spf.2x8|18ft",
+      "name": "2x8 SPF #2 & Btr",
+      "variant": "18 ft",
+      "quantity": 11,
+      "net": 10,
+      "unit": "piece",
+      "extPrice": 197.12
+    },
+    {
+      "lineKey": "lumber.spf.2x8|20ft",
+      "name": "2x8 SPF #2 & Btr",
+      "variant": "20 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 59.73
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x10|16ft",
+      "name": "2x10 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 92.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x2|36in",
+      "name": "2x2 Pressure Treated baluster",
+      "variant": "36\"",
+      "quantity": 81,
+      "net": 81,
+      "unit": "piece",
+      "extPrice": 160.38
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x6|12ft",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "variant": "12 ft",
+      "quantity": 4,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 52.8
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x6|16ft",
+      "name": "2x6 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 36.6
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|12ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "12 ft",
+      "quantity": 14,
+      "net": 13,
+      "unit": "piece",
+      "extPrice": 239.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|16ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "16 ft",
+      "quantity": 3,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 70.2
+    },
+    {
+      "lineKey": "pt-lumber.gc.2x8|8ft",
+      "name": "2x8 Pressure Treated (ground contact)",
+      "variant": "8 ft",
+      "quantity": 2,
+      "net": 2,
+      "unit": "piece",
+      "extPrice": 22.4
+    },
+    {
+      "lineKey": "pt-lumber.gc.4x4|8ft",
+      "name": "4x4 Pressure Treated post (ground contact)",
+      "variant": "8 ft",
+      "quantity": 4,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 50
+    },
+    {
+      "lineKey": "pt-lumber.gc.6x6|8ft",
+      "name": "6x6 Pressure Treated post (ground contact)",
+      "variant": "8 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 32.5
+    },
+    {
+      "lineKey": "roofing.felt.15lb|roll-400",
+      "name": "15 lb felt underlayment (4 sq roll)",
+      "variant": "roll (400 sq ft)",
+      "quantity": 3,
+      "net": 2.3255106965997814,
+      "unit": "roll",
+      "extPrice": 78
+    },
+    {
+      "lineKey": "roofing.drip-edge.aluminum|10ft",
+      "name": "Aluminum drip edge 10 ft",
+      "variant": "10 ft",
+      "quantity": 13,
+      "net": 13,
+      "unit": "piece",
+      "extPrice": 119.6
+    },
+    {
+      "lineKey": "roofing.shingle.architectural|bundle",
+      "name": "Architectural asphalt shingles",
+      "variant": "bundle (33.3 sq ft)",
+      "quantity": 28,
+      "net": 27.90612835919738,
+      "unit": "bundle",
+      "extPrice": 1176
+    },
+    {
+      "lineKey": "roofing.shingle.ridge-cap|bundle",
+      "name": "Ridge cap shingles (bundle 33 lin ft)",
+      "variant": "bundle (~33 lin ft)",
+      "quantity": 1,
+      "net": 0.9696969696969697,
+      "unit": "bundle",
+      "extPrice": 52
+    },
+    {
+      "lineKey": "roofing.shingle.starter|bundle",
+      "name": "Shingle starter strip (bundle 105 ft)",
+      "variant": "bundle (~105 lin ft)",
+      "quantity": 1,
+      "net": 0.6095238095238095,
+      "unit": "bundle",
+      "extPrice": 34
+    },
+    {
+      "lineKey": "sheet.osb.23_32-tg|4x8",
+      "name": "23/32\" OSB T&G subfloor",
+      "variant": "4'x8'",
+      "quantity": 26,
+      "net": 26,
+      "unit": "sheet",
+      "extPrice": 845
+    },
+    {
+      "lineKey": "sheet.osb.7_16|4x8",
+      "name": "7/16\" OSB sheathing",
+      "variant": "4'x8'",
+      "quantity": 64,
+      "net": 64,
+      "unit": "sheet",
+      "extPrice": 1011.2
+    },
+    {
+      "lineKey": "siding.housewrap|roll-9x100",
+      "name": "House wrap 9' x 100'",
+      "variant": "roll 9'x100' (900 sq ft)",
+      "quantity": 1,
+      "net": 0.8696836419753086,
+      "unit": "roll",
+      "extPrice": 165
+    },
+    {
+      "lineKey": "siding.lap.vinyl|square",
+      "name": "Vinyl lap siding (square, 100 sq ft)",
+      "variant": "square (100 sq ft)",
+      "quantity": 8,
+      "net": 7.827152777777777,
+      "unit": "square",
+      "extPrice": 736
+    },
+    {
+      "lineKey": "trim.casing-2_25|7ft",
+      "name": "MDF door casing 2-1/4\" (primed)",
+      "variant": "7 ft",
+      "quantity": 13,
+      "net": 13,
+      "unit": "piece",
+      "extPrice": 123.5
+    },
+    {
+      "lineKey": "trim.fascia.composite-1x8|16ft",
+      "name": "PVC fascia board 1x8",
+      "variant": "16 ft",
+      "quantity": 4,
+      "net": 4,
+      "unit": "piece",
+      "extPrice": 224
+    },
+    {
+      "lineKey": "window.vinyl.36x36|each",
+      "name": "Vinyl window 36x36 (RO ~36\"x36\")",
+      "variant": "each",
+      "quantity": 3,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 645
+    },
+    {
+      "lineKey": "window.vinyl.60x48-slider|each",
+      "name": "Vinyl window 60x48 slider (RO ~60\"x48\")",
+      "variant": "each",
+      "quantity": 1,
+      "net": 1,
+      "unit": "each",
+      "extPrice": 390
+    }
+  ],
+  "total": 17732.11,
+  "unpricedLines": 0,
+  "assemblies": {
+    "Foundation": 62,
+    "Floor": 88,
+    "South wall": 82,
+    "East wall": 66,
+    "North wall": 83,
+    "West wall": 64,
+    "Front door": 4,
+    "Front window": 4,
+    "East window": 4,
+    "Back door": 4,
+    "Back window": 4,
+    "West window": 4,
+    "Ceiling": 26,
+    "Roof": 158,
+    "Back deck": 84,
+    "Deck railing": 103
+  }
+}

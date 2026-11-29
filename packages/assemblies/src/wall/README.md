@@ -4,17 +4,17 @@ A stud-framed wall along +x from x = 0 (its centre line), `length` long; the int
 (`baseOffset` lifts it). Place it with the assembly's placement. Height is floor to the top of the top plate; studs are
 `height - (1 + top plates) × 1½"` (a 97-1/8" wall takes 92-5/8" studs).
 
-| Role key | What |
-|---|---|
-| `plates/bottom/<i>`, `plates/top/<n>/<i>` | plates; spliced at the stock length over a stud, the second top plate staggered; the bottom plate is cut at a door |
-| `studs/field/<n>` (`e<n>` counting from the end) | field studs at `n × spacing` from the start; left out where an opening or another stud stands |
-| `studs/end/<start\|end>` | the end stud of a free end |
-| `studs/corner/<start\|end>/<k>` | corner studs: a through wall has 1 (three-stud and ladder) or 2 (california); a butt wall 2 (three-stud) or 1 |
-| `blocking/ladder/<end>/<k>` | ladder-corner blocking every 24" |
-| `studs/tee/<n>/<k>` | two studs either side of where another wall ends on this one |
-| `opening:<id>/king/<l\|r>`, `jack/<l\|r>`, `header/<k>`, `sill`, `cripple/<top\|bottom>/<n>` | framing round each hosted opening (an opening's id is its assembly id) |
-| `layer:<i>/sheet/<row>/<col>` | sheathing or drywall sheets, cut round the openings (the sheet may have holes) |
-| `layer:<i>/area` | insulation, housewrap or siding as coverage |
+| Role key                                                                                     | What                                                                                                               |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `plates/bottom/<i>`, `plates/top/<n>/<i>`                                                    | plates; spliced at the stock length over a stud, the second top plate staggered; the bottom plate is cut at a door |
+| `studs/field/<n>` (`e<n>` counting from the end)                                             | field studs at `n × spacing` from the start; left out where an opening or another stud stands                      |
+| `studs/end/<start\|end>`                                                                     | the end stud of a free end                                                                                         |
+| `studs/corner/<start\|end>/<k>`                                                              | corner studs: a through wall has 1 (three-stud and ladder) or 2 (california); a butt wall 2 (three-stud) or 1      |
+| `blocking/ladder/<end>/<k>`                                                                  | ladder-corner blocking every 24"                                                                                   |
+| `studs/tee/<n>/<k>`                                                                          | two studs either side of where another wall ends on this one                                                       |
+| `opening:<id>/king/<l\|r>`, `jack/<l\|r>`, `header/<k>`, `sill`, `cripple/<top\|bottom>/<n>` | framing round each hosted opening (an opening's id is its assembly id)                                             |
+| `layer:<i>/sheet/<row>/<col>`                                                                | sheathing or drywall sheets, cut round the openings (the sheet may have holes)                                     |
+| `layer:<i>/area`                                                                             | insulation, housewrap or siding as coverage                                                                        |
 
 `ends.<start|end>`: `free`, `through` (runs past the corner by half the wall's thickness to cover it) or `butt` (stops at the face of the through
 wall), with a corner `style`. `joinWalls` (`lib/wall-joins.ts`) works these out for a set of wall lines: at a corner the wall with the lower id runs

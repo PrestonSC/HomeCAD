@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { project } from '../test-fixtures';
+import { roofDefinition } from './generate';
+
+const FT = 304.8;
+const IN = 25.4;
+const SQFT = 92_903.04;
+const make = (params: Record<string, unknown> = {}) => {
+  const p = project([roofDefinition as never]);
+  const id = p.addAssembly('roof', { width: 30 * FT, depth: 24 * FT, ...params });
+  const r = p.resolve();
+  const roles = r.parts.map((x) => x.id.slice(id.length + 1));
+  return {
+    p,
+    id,
+    r,
+    roles,
+    count: (pre: string) => roles.filter((k) => k.startsWith(pre)).length,
+    find: (k: string) => r.parts.find((x) => x.id === `${id}#${k}`)!,
+  };
+};
+const area = (r: ReturnType<typeof make>, role: string): number =>
+  (r.find(role).dims as { area: number }).area;
+
+describe("roof: a 24' × 30' 6/12 gable", () => {
+  const g = make();
+  const cos = Math.cos(Math.atan(0.5));
+
+  it('golden: 24 rafters a side, a ridge, and rafters of the right length', () => {
+    expect(
+      g.r.diagnostics.filter((d) => d.severity === 'error' || d.severity === 'warning'),
+    ).toEqual([]);
+    expect(g.count('rafters/south/')).toBe(24); // 0, 16 … 352 and the end at 360"
+    expect(g.count('rafters/north/')).toBe(24);
+    expect(
+      g.roles.filter((k) => k === 'ridge' || k.startsWith('ridge/')).length,
+    ).toBeGreaterThanOrEqual(1);
+    // 12' to the ridge plus the 1' overhang, over the cosine of the pitch
+    const len = (g.find('rafters/south/0').dims as { length: number }).length;
+    expect(len).toBeCloseTo((13 * FT) / cos, 1);
+  });
+
+  it('golden: the roof is 930 sq ft; the shingles, underlayment and sheathing all cover it', () => {
+    const sq = (13 * FT * 2 * (32 * FT)) / cos / SQFT;
+    expect(area(g, 'roofing') / SQFT).toBeCloseTo(sq, 1);
+    expect(area(g, 'roofing') / SQFT).toBeCloseTo(930, -1);
+    expect(area(g, 'underlayment')).toBe(area(g, 'roofing'));
+    const sheathed = g.r.parts
+      .filter((x) => x.id.includes('#sheathing/'))
+      .reduce((s, x) => s + (x.dims.kind === 'sheet' ? polyArea(x.dims.outline.outer) : 0), 0);
+    expect(sheathed / SQFT).toBeCloseTo(sq, 1);
+  });
+
+  it('starter along both eaves and ridge cap along the ridge (as lengths)', () => {
+    expect(area(g, 'starter')).toBeCloseTo(2 * 32 * FT, 0);
+    expect(area(g, 'ridgeCap')).toBeCloseTo(32 * FT, 0);
+  });
+
+  it('rafters stand on the plates: the low end is at the plate line, the ridge is highest, planes meet at the ridge', () => {
+    const r = g.find('rafters/south/3');
+    expect(r.bbox.max.z).toBeGreaterThan(12 * FT * 0.5);
+    expect(r.bbox.max.z).toBeCloseTo(g.find('rafters/north/3').bbox.max.z, 1);
+    expect(r.bbox.min.y).toBeCloseTo(-FT, -2); // the board is a few cm wide
+    // the ridge board's top is at the roof plane at the ridge
+    expect(g.find('ridge/0').bbox.max.z).toBeGreaterThan(r.bbox.max.z - 5);
+  });
+
+  it('drip edge and fascia along the eaves, drip edge up the rakes', () => {
+    expect(g.count('dripEdge/')).toBeGreaterThan(8);
+    expect(g.count('fascia/')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is deterministic with no NaN', () => {
+    expect(JSON.stringify(g.p.resolve().parts)).toBe(JSON.stringify(g.r.parts));
+    for (const x of g.r.parts) expect(x.worldTransform.every(Number.isFinite)).toBe(true);
+  });
+});
+
+function polyArea(r: ReadonlyArray<{ x: number; y: number }>): number {
+  return Math.abs(
+    r.reduce(
+      (s, a, i) => s + (a.x * r[(i + 1) % r.length]!.y - r[(i + 1) % r.length]!.x * a.y) / 2,
+      0,
+    ),
+  );
+}
+
+describe('roof: shed and hip', () => {
+  it('a shed roof has one plane running up the whole depth', () => {
+    const s = make({ form: 'shed', depth: 12 * FT });
+    expect(s.roles.some((k) => k.startsWith('rafters/main/'))).toBe(true);
+    expect(s.count('rafters/south/')).toBe(0);
+    expect(s.roles.filter((k) => k === 'ridge' || k.startsWith('ridge/'))).toEqual([]);
+    const cos = Math.cos(Math.atan(0.5));
+    expect(area(s, 'roofing') / SQFT).toBeCloseTo(
+      ((12 * FT + FT) * (30 * FT + 2 * FT)) / cos / SQFT,
+      1,
+    );
+  });
+
+  it('a hip roof has four planes, four hips, a shorter ridge, and jack rafters that get shorter toward the corners', () => {
+    const h = make({ form: 'hip' });
+    expect(h.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(h.count('hips/')).toBe(4);
+    for (const side of ['south', 'north', 'east', 'west'])
+      expect(h.count(`rafters/${side}/`)).toBeGreaterThan(5);
+    expect((h.find('ridge').dims as { length: number }).length).toBeCloseTo(6 * FT, 0); // 30' - 24'
+    const lens = [1, 2, 3, 4, 5, 6].map(
+      (n) => (h.find(`rafters/south/${n}`).dims as { length: number }).length,
+    );
+    expect(lens[0]!).toBeLessThan(lens[3]!);
+    // the surface covers about the plan area of the eaves, over the cosine
+    const plan = (30 * FT + 2 * FT) * (24 * FT + 2 * FT);
+    const cos = Math.cos(Math.atan(0.5));
+    expect(area(h, 'roofing') / (plan / cos)).toBeGreaterThan(0.97);
+    expect(area(h, 'roofing') / (plan / cos)).toBeLessThan(1.03);
+  });
+
+  it('a hip roof over a building longer across than along is refused', () => {
+    expect(
+      make({ form: 'hip', width: 20 * FT, depth: 30 * FT }).r.diagnostics.some(
+        (d) => d.code === 'ROOF_HIP_NEEDS_LENGTH',
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('roof: options and checks', () => {
+  it('ceiling joists across the plates and collar ties', () => {
+    const r = make({ framing: { ceilingJoists: 'lumber.spf.2x6', collarTies: true } });
+    expect(
+      new Set(r.roles.filter((k) => k.startsWith('ceilingJoists/')).map((k) => k.split('/')[1]))
+        .size,
+    ).toBe(24);
+    expect(r.count('ceilingJoists/')).toBe(48); // 24' of joist is longer than the lumber: two lapped pieces each
+    expect(r.count('collars/')).toBe(12);
+  });
+  it('flags a low slope, and notes underlayment under 4:12', () => {
+    expect(make({ pitch: 1.5 }).r.diagnostics.some((d) => d.code === 'ROOF_LOW_SLOPE')).toBe(true);
+    expect(make({ pitch: 3 }).r.diagnostics.some((d) => d.code === 'ROOF_LOW_SLOPE_UNDERLAY')).toBe(
+      true,
+    );
+  });
+  it('says when a rafter is longer than the lumber', () => {
+    expect(
+      make({ depth: 60 * FT }).r.diagnostics.some((d) => d.code === 'ROOF_RAFTER_TOO_LONG'),
+    ).toBe(true);
+  });
+  it('a steeper pitch gives longer rafters; massing leaves out sheets and trim', () => {
+    const flat = (make({ pitch: 4 }).find('rafters/south/0').dims as { length: number }).length;
+    const steep = (make({ pitch: 12 }).find('rafters/south/0').dims as { length: number }).length;
+    expect(steep).toBeGreaterThan(flat);
+    const p = make();
+    const roles = p.p.resolve({ lod: 'massing' }).parts.map((x) => x.id);
+    expect(roles.some((k) => k.includes('#sheathing/') || k.includes('#fascia/'))).toBe(false);
+    expect(IN).toBeGreaterThan(0);
+  });
+});

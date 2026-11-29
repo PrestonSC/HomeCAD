@@ -1,3 +1,4 @@
+import { ceilingDefinition } from './ceiling/generate';
 import { deckDefinition } from './deck/generate';
 import { floorDefinition } from './floor/generate';
 import { foundationDefinition } from './foundation/generate';
@@ -7,6 +8,7 @@ import { pathDefinition } from './path/generate';
 import { openingDefinition } from './opening/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
+import { roofDefinition } from './roof/generate';
 import { stairDefinition } from './stair/generate';
 import { wallDefinition } from './wall/generate';
 import { yardZoneDefinition } from './yard-zone/generate';
@@ -30,5 +32,7 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(wallDefinition)
     .register(openingDefinition)
     .register(floorDefinition)
-    .register(foundationDefinition);
+    .register(foundationDefinition)
+    .register(roofDefinition)
+    .register(ceilingDefinition);
 }
