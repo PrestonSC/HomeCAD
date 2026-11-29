@@ -12,6 +12,7 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
   const files = new Map<string, Uint8Array>();
   const appFiles = new Map<string, Uint8Array>();
   const calls: string[] = [];
+  const exported = new Map<string, Uint8Array>();
   const state = {
     nextOpen: null as OpenedFile | null,
     nextSaveAs: 'cancel' as 'cancel' | FileRef,
@@ -47,7 +48,9 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
       files.set(state.nextSaveAs.id, bytes);
       return state.nextSaveAs;
     },
-    async exportFile() {
+    async exportFile(bytes, name) {
+      calls.push(`exportFile:${name}`);
+      exported.set(name, bytes);
       return true;
     },
     async readAppFile(name) {
@@ -86,6 +89,7 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
     platform,
     files,
     appFiles,
+    exported,
     calls,
     state,
     ref: (name: string): FileRef => ({ id: `id${++id}`, name }),

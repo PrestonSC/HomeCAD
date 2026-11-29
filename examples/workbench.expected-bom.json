@@ -1,0 +1,133 @@
+{
+  "list": {
+    "scopeId": "all",
+    "generatedAt": "2026-11-29T12:00:00Z",
+    "projectId": "01KAV9FT00TG7VC43JMPJFQXD2",
+    "projectName": "T",
+    "currency": "USD",
+    "lines": [
+      {
+        "lineKey": "fastener.screw.wood-8-2_0in|box-1lb",
+        "catalogItemId": "fastener.screw.wood-8-2_0in",
+        "variantId": "box-1lb",
+        "name": "#8 x 2.0\" wood screw (zinc)",
+        "variantLabel": "1 lb box",
+        "category": "fastener",
+        "department": "Hardware - Fasteners",
+        "quantity": 1,
+        "purchaseUnit": "box",
+        "netQuantity": 0.72,
+        "waste": 0.1,
+        "unitPrice": 8.5,
+        "extPrice": 8.5,
+        "usage": [
+          {
+            "count": 72
+          }
+        ],
+        "partIds": []
+      },
+      {
+        "lineKey": "lumber.spf.2x4|10ft",
+        "catalogItemId": "lumber.spf.2x4",
+        "variantId": "10ft",
+        "name": "2x4 SPF #2 & Btr",
+        "variantLabel": "10 ft",
+        "category": "lumber",
+        "department": "Lumber",
+        "quantity": 2,
+        "purchaseUnit": "piece",
+        "netQuantity": 1,
+        "waste": 0.05,
+        "unitPrice": 6.1,
+        "extPrice": 12.2,
+        "usage": [
+          {
+            "count": 2
+          }
+        ],
+        "partIds": [
+          "01KAV9FT00TG7VC43JMPJFQXD7",
+          "01KAV9FT00TG7VC43JMPJFQXD8"
+        ]
+      },
+      {
+        "lineKey": "lumber.spf.2x4|stud-92_625in",
+        "catalogItemId": "lumber.spf.2x4",
+        "variantId": "stud-92_625in",
+        "name": "2x4 SPF #2 & Btr",
+        "variantLabel": "92-5/8\" stud",
+        "category": "lumber",
+        "department": "Lumber",
+        "quantity": 3,
+        "purchaseUnit": "piece",
+        "netQuantity": 2,
+        "waste": 0.05,
+        "unitPrice": 3.95,
+        "extPrice": 11.85,
+        "usage": [
+          {
+            "count": 6
+          }
+        ],
+        "partIds": [
+          "01KAV9FT00TG7VC43JMPJFQXD3",
+          "01KAV9FT00TG7VC43JMPJFQXD4",
+          "01KAV9FT00TG7VC43JMPJFQXD5",
+          "01KAV9FT00TG7VC43JMPJFQXD6",
+          "01KAV9FT00TG7VC43JMPJFQXD9",
+          "01KAV9FT00TG7VC43JMPJFQXDA"
+        ]
+      },
+      {
+        "lineKey": "sheet.plywood.cdx.3_4|4x8",
+        "catalogItemId": "sheet.plywood.cdx.3_4",
+        "variantId": "4x8",
+        "name": "3/4\" CDX plywood",
+        "variantLabel": "4' x 8'",
+        "category": "sheet",
+        "department": "Lumber - Panels",
+        "quantity": 1,
+        "purchaseUnit": "sheet",
+        "netQuantity": 1,
+        "waste": 0.05,
+        "unitPrice": 46,
+        "extPrice": 46,
+        "usage": [
+          {
+            "count": 1
+          }
+        ],
+        "partIds": [
+          "01KAV9FT00TG7VC43JMPJFQXDB"
+        ]
+      }
+    ],
+    "subtotals": {
+      "fastener": 8.5,
+      "lumber": 24.05,
+      "sheet": 46
+    },
+    "total": 78.55,
+    "unpricedLines": 0,
+    "warnings": []
+  },
+  "cuts": [
+    [
+      [
+        1500,
+        1500
+      ],
+      [
+        860,
+        860,
+        560
+      ],
+      [
+        860,
+        860,
+        560
+      ]
+    ]
+  ]
+}

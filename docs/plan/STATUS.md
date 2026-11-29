@@ -63,16 +63,16 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P3-10 Groups (Ctrl+G / Ctrl+Shift+G; clicking a grouped part selects the group) and reusable components: save a selection, insert it again and again, edit the master, and every instance follows (`component.*` commands, Components list in the Project tab). Details: §14
 - [x] P3-11 Place Fastener tool (drives the chosen screw into the clicked face, head flush, square to the face) and a Fasteners editor on parts for implicit rules (per inch, per joint, per sq ft, fixed). P4 will count both. Details: §13
 
-## P4: Material lists and cut lists (→ M1)
+## P4: Material lists and cut lists (→ M1) — done
 - [x] P4-01 `packages/bom`: scope selection (project, phase, option, assemblies, level, structure, selection; new work vs existing; demolition listed apart; component masters never bought) and takeoff per kind (cuts, sheet pieces, units, bulk, coverage) plus fasteners from fastening rules. Details: `docs/design/material-lists-and-cutlists.md` §10
 - [x] P4-02 `optimizeCuts`: first-fit decreasing, empty-the-emptiest and merge passes, per-piece downsizing, price or length objective, kerf, deterministic; property tests; 500 cuts in about 25 ms. Details: §10
 - [x] P4-03 `nestSheets`: guillotine best-short-side-fit nesting with kerf and grain, whole sheets set aside, property tests (no overlaps, inside the sheet, grain respected). Details: §10
-- [ ] P4-04 `bom`: waste factors, packaging (packs/bags/gallons), pricing, subtotals, `MaterialList`…
-- [ ] P4-05 BOM worker + Material List panel (TanStack Table: group/sort/filter, waste override, pin…
-- [ ] P4-06 Cut List panel + SVG cut diagrams (linear bars, sheet layouts) + label scheme (`<assembly…
-- [ ] P4-07 Exports: CSV (material/cut list), JSON (MaterialList), PDF (material list + cut list +…
-- [ ] P4-08 Saved scopes (`materialScopes`) UI: all / selection / assemblies / level
-- [ ] P4-09 Example + reference takeoff: `examples/workbench.project.json` (hand-built from parts) +…
+- [x] P4-04 `buildMaterialList`: stock variants and packs, waste (override → item → project; offcuts and sheet gaps cover it first), prices, tax, subtotals, stable `lineKey`s, part labels. Details: `docs/design/material-lists-and-cutlists.md` §10
+- [x] P4-05 BOM worker and Material List panel: group, sort, filter, waste override, pin variant, usage drill-down selecting parts; 5 000 parts build in about 250 ms (a plain table, not TanStack: the list is short and grouped). Details: §10
+- [x] P4-06 Cut List panel with to-scale SVG bars and sheet layouts from the same `Diagram` data as the PDF; labels `<assembly short>-<nn>`
+- [x] P4-07 Exports: CSV (material and cut list), JSON, PDF via pdf-lib; e2e download test
+- [x] P4-08 Saved scopes: `scope.create/update/delete` commands and the scope bar; the scope persists in the file
+- [x] P4-09 `examples/workbench.project.json` + `workbench.expected-bom.json`; the reference test asserts the hand takeoff ($78.55)
 
 ## P5: Assembly framework and outdoor builds (→ M2)
 - [ ] P5-01 `assemblies` framework: registry, definition interface, param migration runner…

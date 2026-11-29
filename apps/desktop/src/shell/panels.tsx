@@ -2,6 +2,8 @@ import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
 import { ComponentsPanel } from '../panels/ComponentsPanel';
 import type { ToolManager } from '../tools/tool-manager';
+import { CutListPanel } from '../panels/CutListPanel';
+import { MaterialListPanel } from '../panels/MaterialListPanel';
 import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
@@ -86,9 +88,9 @@ export function RightPanel(_props: { readonly tab: RightTab; readonly app: AppSn
 export function BottomPanel({ tab }: { readonly tab: BottomTab; readonly app: AppSnapshot }) {
   switch (tab) {
     case 'materials':
-      return <Soon what="Material list" task="P4-05" />;
+      return <MaterialListPanel />;
     case 'cutlist':
-      return <Soon what="Cut list" task="P4-06" />;
+      return <CutListPanel />;
     case 'problems':
       return <ProblemsPanel />;
     case 'history':

@@ -6,6 +6,7 @@ import {
   Group,
   Layer,
   Level,
+  MaterialScope,
   Price,
   Part,
   PartDims,
@@ -400,6 +401,41 @@ export const layerDelete = defineCommand({
   },
 });
 
+// ───────────────────────────── saved material scopes ─────────────────────────────
+
+export const scopeCreate = defineCommand({
+  type: 'scope.create',
+  payload: z.strictObject({ scope: MaterialScope }),
+  label: (p) => `Save scope ${quote(p.scope.name, '')}`.trim(),
+  apply(d, { scope }) {
+    requireNew(d.materialScopes[scope.id] !== undefined, 'Scope', scope.id);
+    d.materialScopes[scope.id] = scope;
+  },
+});
+
+/** Replaces a saved scope with an edited copy. */
+export const scopeUpdate = defineCommand({
+  type: 'scope.update',
+  payload: z.strictObject({ scope: MaterialScope }),
+  label: (p) => `Edit scope ${quote(p.scope.name, '')}`.trim(),
+  apply(d, { scope }) {
+    if (!d.materialScopes[scope.id])
+      throw new CommandError('NOT_FOUND', `Scope ${scope.id} does not exist`);
+    d.materialScopes[scope.id] = scope;
+  },
+});
+
+export const scopeDelete = defineCommand({
+  type: 'scope.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete scope',
+  apply(d, p) {
+    if (!d.materialScopes[p.id])
+      throw new CommandError('NOT_FOUND', `Scope ${p.id} does not exist`);
+    delete d.materialScopes[p.id];
+  },
+});
+
 // ───────────────────────────── groups and components ─────────────────────────────
 
 const isDefinition = (g: { meta?: Record<string, unknown> | undefined }): boolean =>
@@ -689,6 +725,9 @@ export const builtinCommands = [
   layerCreate,
   layerUpdate,
   layerDelete,
+  scopeCreate,
+  scopeUpdate,
+  scopeDelete,
   catalogSetPrice,
   catalogClearPrice,
   groupCreate,

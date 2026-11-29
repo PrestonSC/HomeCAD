@@ -860,3 +860,93 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* material list and cut list */
+.bom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.bom-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.bom-bar .spacer {
+  flex: 1;
+}
+.bom-name {
+  display: flex;
+  gap: 6px;
+}
+.bom-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.bom-table th,
+.bom-table td {
+  text-align: left;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.bom-table .bom-group th,
+.bom-table .bom-group td {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.bom-table .num {
+  width: 4.5em;
+}
+.bom-table input[data-overridden='true'] {
+  outline: 2px solid var(--accent);
+}
+.bom-usage td {
+  background: var(--surface-2);
+}
+.bom-foot {
+  margin: 8px 0 0;
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+.bom figure {
+  margin: 0 0 10px;
+}
+.bom figcaption {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.bom h4 {
+  margin: 12px 0 6px;
+}
+.cut-diagram {
+  display: block;
+}
+.cd-stock {
+  fill: var(--surface-2);
+  stroke: var(--border);
+}
+.cd-waste {
+  fill: repeating-linear-gradient(45deg, var(--border), var(--border));
+  opacity: 0.35;
+}
+.cd-piece {
+  fill: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  stroke: var(--accent);
+}
+.cd-label {
+  fill: var(--text);
+  font-size: 11px;
+}

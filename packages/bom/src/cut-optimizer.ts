@@ -164,31 +164,40 @@ export function optimizeCuts(
   for (let pass = 0; pass < 20; pass++) {
     let improved = false;
     const order = [...bins].sort((a, b) => a.used - b.used);
+    // the most room any piece has for one more cut: a victim whose longest cut is longer than that cannot move anywhere
+    let maxRoom = 0;
+    for (const b of bins)
+      maxRoom = Math.max(maxRoom, b.option.length - b.used - (b.cuts.length > 0 ? kerf : 0));
     for (const victim of order) {
-      const others = bins.filter((b) => b !== victim);
-      // try to place every cut of the victim elsewhere, on a scratch copy
-      const scratch = new Map(others.map((b) => [b, b.used + 0] as const));
-      const counts = new Map(others.map((b) => [b, b.cuts.length] as const));
+      if (victim.cuts.some((c) => c.length > maxRoom + EPS)) continue;
+      // try to place every cut of the victim elsewhere. Only the bins that receive a cut are tracked, so a failed attempt (the
+      // usual case: the longest cut fits nowhere) costs one scan and no copying
+      const usedNow = new Map<Bin, number>();
+      const countNow = new Map<Bin, number>();
       const moves: Array<[CutRequest, Bin]> = [];
       let ok = true;
       for (const c of [...victim.cuts].sort(
         (a, b) => b.length - a.length || a.id.localeCompare(b.id),
       )) {
         let t: Bin | undefined;
-        for (const b of others) {
-          const extra = (counts.get(b)! > 0 ? kerf : 0) + c.length;
-          if (
-            scratch.get(b)! + extra <= b.option.length + EPS &&
-            (!t || b.option.length - scratch.get(b)! < t.option.length - scratch.get(t)!)
-          )
+        let tRoom = 0;
+        for (const b of bins) {
+          if (b === victim) continue;
+          const used = usedNow.get(b) ?? b.used;
+          const extra = ((countNow.get(b) ?? b.cuts.length) > 0 ? kerf : 0) + c.length;
+          const room = b.option.length - used;
+          if (used + extra <= b.option.length + EPS && (!t || room < tRoom)) {
             t = b;
+            tRoom = room;
+          }
         }
         if (!t) {
           ok = false;
           break;
         }
-        scratch.set(t, scratch.get(t)! + (counts.get(t)! > 0 ? kerf : 0) + c.length);
-        counts.set(t, counts.get(t)! + 1);
+        const n = countNow.get(t) ?? t.cuts.length;
+        usedNow.set(t, (usedNow.get(t) ?? t.used) + (n > 0 ? kerf : 0) + c.length);
+        countNow.set(t, n + 1);
         moves.push([c, t]);
       }
       if (ok && victim.cuts.length > 0) {
@@ -224,17 +233,13 @@ export function optimizeCuts(
       for (let j = i + 1; j < bins.length; j++) {
         const a = bins[i]!;
         const b = bins[j]!;
-        // quick reject: both pieces' cuts together cannot fit the longest stock
-        if (a.used + b.used + kerf > longest + EPS) continue;
-        const all = [...a.cuts, ...b.cuts];
-        const req = needed(
-          all.map((c) => c.length),
-          kerf,
-        );
+        // both pieces' cuts together need this much (a piece's `used` already counts the kerfs between its cuts); nothing is
+        // copied until a merge is certain, because this runs for every pair of pieces
+        const req = a.used + b.used + (a.cuts.length > 0 && b.cuts.length > 0 ? kerf : 0);
         if (req > longest + EPS) continue;
         const best = smallestFitting(stocks, req, cheaper);
         if (best && cost(best) < cost(a.option) + cost(b.option) - 1e-12) {
-          bins[i] = { option: best, cuts: all, used: req };
+          bins[i] = { option: best, cuts: [...a.cuts, ...b.cuts], used: req };
           bins.splice(j, 1);
           j--;
           merged = true;
