@@ -1,7 +1,7 @@
 import { resolverForProject } from '@homecad/catalog';
 import { describe, expect, it } from 'vitest';
 import { assemblyShortNames, partLabels } from './labels';
-import { buildMaterialList, wasteFor } from './material-list';
+import { buildMaterialList, extraPieces, wasteFor } from './material-list';
 import { ALL_NEW_WORK } from './scope';
 import { board, project, rect } from './test-fixtures';
 
@@ -109,7 +109,17 @@ describe('boards', () => {
     const bought = b.list.lines
       .filter((l) => l.catalogItemId === id)
       .reduce((s, l) => s + l.quantity, 0);
-    expect(bought).toBe(Math.ceil(10 * 1.05)); // 11
+    expect(bought).toBe(10); // the offcuts (10 × 138 mm) already cover the 5% allowance (1150 mm)
+  });
+  it('buys an extra piece when the offcuts do not cover the allowance', () => {
+    const p = project();
+    const id = stud(p);
+    for (let i = 0; i < 10; i++) p.add(id, board(2430)); // 8 mm spare per stud: 80 mm against 1215 mm wanted
+    const b = build(p);
+    const bought = b.list.lines
+      .filter((l) => l.catalogItemId === id)
+      .reduce((s, l) => s + l.quantity, 0);
+    expect(bought).toBe(11);
   });
   it('short cuts share a piece: kerf counted', () => {
     const p = project();
@@ -370,4 +380,14 @@ describe('labels', () => {
 
 describe('inches', () => {
   it('sanity: 96 inches is a stud length bucket', () => expect(96 * IN).toBeCloseTo(2438.4));
+});
+
+describe('waste is covered by what is left over first', () => {
+  it('extraPieces buys only what the offcuts do not cover', () => {
+    expect(extraPieces(900, 1000, 1, 0.05)).toBe(0);
+    expect(extraPieces(990, 1000, 1, 0.05)).toBe(1);
+    expect(extraPieces(1000, 1000, 8, 0.05)).toBe(1);
+    expect(extraPieces(0, 0, 0, 0.5)).toBe(0);
+    expect(extraPieces(500, 1000, 1, 0)).toBe(0);
+  });
 });

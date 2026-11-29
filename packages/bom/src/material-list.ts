@@ -231,7 +231,13 @@ export function buildMaterialList(
         item,
         v,
         pieces.length,
-        ceil(pieces.length * (1 + waste)),
+        pieces.length +
+          extraPieces(
+            pieces.reduce((t, st) => t + st.cuts.reduce((x, c) => x + c.length, 0), 0),
+            pieces.reduce((t, st) => t + st.length, 0),
+            pieces.length,
+            waste,
+          ),
         waste,
         usage,
         pieces.flatMap((s) => s.cuts.map((c) => c.id)),
@@ -279,7 +285,16 @@ export function buildMaterialList(
         item,
         v,
         planned.length,
-        ceil(planned.length * (1 + waste)),
+        planned.length +
+          extraPieces(
+            planned.reduce(
+              (t, sh) => t + sh.placements.reduce((x, p) => x + p.width * p.height, 0),
+              0,
+            ),
+            planned.reduce((t, sh) => t + sh.width * sh.length, 0),
+            planned.length,
+            waste,
+          ),
         waste,
         usage,
         planned.flatMap((s) => s.placements.map((p) => p.id)),
@@ -433,6 +448,18 @@ export function buildMaterialList(
 }
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/**
+ * How many more pieces to buy to cover waste (damage, bad boards, mistakes). The allowance is a share of what is *used*;
+ * the unused ends of stock and gaps on sheets already cover it, so extra pieces are bought only for what they do not.
+ * `used` and `capacity` share a unit (mm of board, mm² of sheet); `count` is the number of pieces planned.
+ */
+export function extraPieces(used: number, capacity: number, count: number, waste: number): number {
+  if (count === 0 || waste <= 0) return 0;
+  const allowance = used * waste;
+  const slack = capacity - used;
+  return slack >= allowance - EPS ? 0 : ceil((allowance - slack) / (capacity / count));
+}
 
 function tally(ids: ReadonlyArray<string | undefined>): Usage[] {
   const m = new Map<string | undefined, number>();
