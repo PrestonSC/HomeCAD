@@ -16,6 +16,7 @@
 | [design/drawings-and-elevations.md](design/drawings-and-elevations.md) | Plans, elevations, sections, dimensions, sheets, PDF |
 | [design/remodel-phasing-and-options.md](design/remodel-phasing-and-options.md) | Existing/demo/new phases, design options |
 | [design/ui-ux.md](design/ui-ux.md) | Desktop layout, tools, snapping, input, shortcuts |
+| [design/platform.md](design/platform.md) | `PlatformAdapter`: files, dialogs, recents, crash-safe saves, scopes, self-test |
 | [design/cloud-sync-and-mobile.md](design/cloud-sync-and-mobile.md) | Supabase schema, publish/merge, auth, the mobile PWA, Render |
 | [engineering/conventions.md](engineering/conventions.md) | Code style, package rules, commits, error handling |
 | [engineering/testing-strategy.md](engineering/testing-strategy.md) | Unit, golden, property, e2e, and performance tests |

@@ -44,6 +44,7 @@ pnpm dev:desktop   # desktop UI in the Tauri window
 pnpm dev:mobile    # mobile PWA
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm e2e           # Playwright; set PW_CHROMIUM_PATH to use an existing Chromium
+HOMECAD_SELFTEST=1 <path to built app>   # platform self-test against the real Tauri plugins (CI runs it)
 pnpm bench:tauri   # rendering benchmark in the native window (P2-01); also `pnpm bench:web -- --headed`
 ```
 

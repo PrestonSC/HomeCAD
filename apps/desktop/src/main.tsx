@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { createPlatform } from './platform';
+import { PlatformProvider } from './platform/context';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Missing #root element');
@@ -47,15 +49,51 @@ async function benchConfig(): Promise<{
   return null;
 }
 
-void benchConfig().then(async (bench) => {
+/** `HOMECAD_SELFTEST=1` (Tauri only) runs the platform self-test against the real plugins, writes a report and exits. */
+async function runSelfTestIfRequested(): Promise<boolean> {
+  if (!('__TAURI_INTERNALS__' in window)) return false;
+  const { invoke } = await import('@tauri-apps/api/core');
+  if (!(await invoke<boolean>('selftest_mode'))) return false;
+  const { runPlatformSelfTest } = await import('./platform/selftest');
+  const { createTauriDeps } = await import('./platform/tauri-deps');
+  let report;
+  try {
+    report = await runPlatformSelfTest(createTauriDeps());
+  } catch (e) {
+    report = {
+      passed: false,
+      steps: [
+        {
+          name: 'self-test crashed',
+          ok: false,
+          detail: e instanceof Error ? e.message : String(e),
+          ms: 0,
+        },
+      ],
+      appDataDir: '',
+    };
+  }
+  await invoke('selftest_report', {
+    report: JSON.stringify(report, null, 2),
+    passed: report.passed,
+  });
+  return true;
+}
+
+void (async () => {
+  if (await runSelfTestIfRequested()) return; // the Rust side exits the app once the report is written
+  const bench = await benchConfig();
   if (bench) {
     const { BenchPage } = await import('./bench/BenchPage'); // keeps three.js out of the normal bundle
     root.render(<BenchPage {...bench} />);
-  } else {
-    root.render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    );
+    return;
   }
-});
+  const platform = await createPlatform();
+  root.render(
+    <StrictMode>
+      <PlatformProvider platform={platform}>
+        <App />
+      </PlatformProvider>
+    </StrictMode>,
+  );
+})();

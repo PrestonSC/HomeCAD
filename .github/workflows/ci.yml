@@ -75,6 +75,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build debug binary (no bundle)
         run: pnpm --filter @homecad/desktop exec tauri build --debug --no-bundle
+      - name: Rust unit tests (atomic file writes)
+        run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Platform self-test (real plugins, scopes and Rust command, inside the app)
+        run: |
+          HOMECAD_SELFTEST=1 HOMECAD_SELFTEST_OUT="$RUNNER_TEMP/selftest.json" \
+            xvfb-run -a apps/desktop/src-tauri/target/debug/homecad-desktop
+          cat "$RUNNER_TEMP/selftest.json"
       - name: Launch smoke (xvfb) — window must stay up for 10 s
         run: |
           xvfb-run -a bash -c '
