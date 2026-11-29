@@ -16,6 +16,15 @@ const BUTTONS: ReadonlyArray<{ id: ToolId | null; label: string; key?: string }>
   { id: 'polar', label: 'Polar' },
 ];
 
+const CUTS: ReadonlyArray<{ id: ToolId; label: string }> = [
+  { id: 'miter', label: 'Miter' },
+  { id: 'bevel', label: 'Bevel' },
+  { id: 'hole', label: 'Hole' },
+  { id: 'notch', label: 'Notch' },
+  { id: 'trim', label: 'Trim to face' },
+  { id: 'extend', label: 'Extend to face' },
+];
+
 const HINT: Record<string, string> = {
   length: 'Length, like 3\' 6" or 2.4m',
   angle: 'Angle in degrees',
@@ -68,6 +77,19 @@ export function ToolBar({
             onClick={() => tools.activate(b.id)}
           >
             {b.label}
+          </button>
+        ))}
+        <span className="toolbar-sep" aria-hidden="true" />
+        {CUTS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={s.toolId === c.id}
+            data-testid={`tool-${c.id}`}
+            title={TOOL_NAMES[c.id]}
+            onClick={() => tools.activate(c.id)}
+          >
+            {c.label}
           </button>
         ))}
         <span className="toolbar-sep" aria-hidden="true" />
@@ -150,11 +172,11 @@ export function ToolBar({
             </span>
           ) : null}
         </div>
-      ) : s.message ? (
+      ) : (
         <div className="toolbar-prompt" data-testid="tool-message">
-          <span className="muted">{s.message}</span>
+          <span className="muted">{s.message ?? 'Select something, or choose a tool.'}</span>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

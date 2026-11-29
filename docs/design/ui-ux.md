@@ -172,3 +172,20 @@ See `cloud-sync-and-mobile.md` §6.
 - **What the transform tools act on:** selected *parts* (a click on a part that belongs to an assembly selects the assembly: drill in with Tab first). Assemblies are not moved by these tools yet. Copies are loose parts.
 - **Mirror** places the mirrored copy by flipping the part about the middle of its own box, so a board, sheet or brick comes out exactly; parts with off-centre cuts or an unsymmetrical profile are mirrored as if symmetrical.
 - **Fasteners on a part** (Properties ▸ Fasteners): rules like "2 per joint", "1 per inch", "40 per sq ft", "12 in all", each with a catalog fastener; the material list (P4) counts them with the placed ones.
+
+## 14. Cuts, groups and components as built (P3-09, P3-10)
+
+- **Cut tools** (toolbar and Tools menu), each a click on a part then a typed value:
+
+| Tool | Click | Type |
+|---|---|---|
+| Miter / Bevel | a board near the end to cut | the angle in degrees (under 90) |
+| Hole | a face, where the centre goes | the diameter |
+| Notch | a face, where the middle of the notch goes | width and depth, like `1.5",0.75"` |
+| Trim to face | the board to shorten, then the face of another part | (none) |
+| Extend to face | the board to lengthen (near the end to extend), then a face | (none) |
+
+  A cut is an op on the part (`ops`), so it is edited and undone like anything else. Trim adds a cut plane through the clicked face (facing into the other part); Extend sets the length so the board's end meets the face exactly. To click the side of another board, orbit to see it. The viewport draws the exact shape: the uncut part appears at once and is replaced by the cut one when the geometry worker has built it.
+- **Groups:** `Ctrl+G` groups the selected parts, `Ctrl+Shift+G` breaks a group up. Clicking a grouped part selects the group (Tab goes into it, Shift+Tab back out); move, copy, rotate and the other transform tools act on all its parts.
+- **Components** (Project tab, under the tree): select parts, type a name, **Save**. The selection becomes the first instance, and a hidden master copy is kept (it is never bought: material lists skip it). **Insert** places another instance wherever you click. **Edit** shows the master; change it with any tool and press **Done**: every instance is rebuilt from it, as one undo step. A component can be deleted once no instance is left (ungroup or delete them first).
+- The tool bar's prompt row is always there, so choosing a tool never moves the viewport under the cursor.

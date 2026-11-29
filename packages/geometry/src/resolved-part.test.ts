@@ -66,16 +66,18 @@ describe('resolvePart', () => {
     expect(p.worldTransform[12]).toBe(5000);
   });
 
-  it('bulk and coverage are not drawn', () => {
-    expect(
-      resolvePart(
-        mk('b', first('bulk'), { kind: 'bulk', volume: { mode: 'explicit', mm3: 1 } }),
-        first('bulk'),
-      ),
-    ).toBeNull();
-    expect(
-      resolvePart(mk('c', first('coverage'), { kind: 'coverage', area: 1 }), first('coverage')),
-    ).toBeNull();
+  it('bulk and coverage are measured, not drawn: they resolve, but with nothing to show', () => {
+    const bulk = resolvePart(
+      mk('b', first('bulk'), { kind: 'bulk', volume: { mode: 'explicit', mm3: 1 } }),
+      first('bulk'),
+    );
+    const cover = resolvePart(
+      mk('c', first('coverage'), { kind: 'coverage', area: 1 }),
+      first('coverage'),
+    );
+    expect(bulk.drawn).toBe(false);
+    expect(cover.drawn).toBe(false);
+    expect(resolvePart(mk('u', first('unit'), { kind: 'unit' }), first('unit')).drawn).toBe(true);
   });
 
   it('an unknown catalog item still shows as a placeholder box', () => {

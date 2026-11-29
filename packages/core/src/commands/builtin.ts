@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   Assembly,
   IdSchema,
+  Group,
   Layer,
   Level,
   Price,
@@ -18,6 +19,7 @@ import {
   FinishRef,
   type ProjectDocument,
 } from '../schema';
+import { composeTransforms, invertTransform } from '../math/transform';
 import { CommandError, defineCommand } from './types';
 
 type Doc = Draft<ProjectDocument>;
@@ -398,6 +400,243 @@ export const layerDelete = defineCommand({
   },
 });
 
+// ───────────────────────────── groups and components ─────────────────────────────
+
+const isDefinition = (g: { meta?: Record<string, unknown> | undefined }): boolean =>
+  g.meta?.['component'] === 'definition';
+
+function requireUngrouped(d: Doc, ids: readonly string[]): void {
+  for (const id of ids) {
+    const p = requirePart(d, id);
+    if (p.groupId) throw new CommandError('INVALID_STATE', `Part ${id} is already in a group`);
+  }
+}
+
+export const groupCreate = defineCommand({
+  type: 'group.create',
+  payload: z.strictObject({
+    group: Group.refine((g) => g.memberIds.length > 0, 'a group needs members'),
+  }),
+  label: (p) => `Group ${p.group.memberIds.length} parts`,
+  apply(d, { group }) {
+    requireNew(d.groups[group.id] !== undefined, 'Group', group.id);
+    checkBase(d, group);
+    requireUngrouped(d, group.memberIds);
+    for (const id of group.memberIds) d.parts[id]!.groupId = group.id;
+    d.groups[group.id] = group;
+  },
+});
+
+export const groupUngroup = defineCommand({
+  type: 'group.ungroup',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Ungroup',
+  apply(d, { id }) {
+    const g = d.groups[id];
+    if (!g) throw new CommandError('NOT_FOUND', `Group ${id} does not exist`);
+    if (isDefinition(g))
+      throw new CommandError(
+        'INVALID_STATE',
+        'A component definition cannot be ungrouped; delete the component instead',
+      );
+    for (const m of g.memberIds) if (d.parts[m]?.groupId === id) delete d.parts[m]!.groupId;
+    delete d.groups[id];
+  },
+});
+
+/** Makes parts that already exist into the first instance of a new component, keeping a hidden master copy of them as its definition. */
+export const componentCreate = defineCommand({
+  type: 'component.create',
+  payload: z.strictObject({
+    definitionId: IdSchema,
+    instanceId: IdSchema,
+    name: z.string().min(1),
+    phaseCreatedId: IdSchema,
+    partIds: z.array(IdSchema).min(1),
+    /** Ids for the master copies, in the same order as `partIds`. */
+    definitionPartIds: z.array(IdSchema).min(1),
+    /** Where the component's own frame is in the project: the master copies are stored relative to it. */
+    origin: TransformSchema,
+  }),
+  label: (p) => `Make component "${p.name}"`,
+  apply(d, p) {
+    if (p.partIds.length !== p.definitionPartIds.length)
+      throw new CommandError('INVALID_PAYLOAD', 'One master copy is needed for each part');
+    requireNew(d.groups[p.definitionId] !== undefined, 'Group', p.definitionId);
+    requireNew(d.groups[p.instanceId] !== undefined, 'Group', p.instanceId);
+    requirePhase(d, p.phaseCreatedId);
+    requireUngrouped(d, p.partIds);
+    const toLocal = invertTransform(p.origin);
+    p.partIds.forEach((id, i) => {
+      const src = requirePart(d, id);
+      const copyId = p.definitionPartIds[i]!;
+      requireNew(d.parts[copyId] !== undefined, 'Part', copyId);
+      const {
+        ownerAssemblyId: _o,
+        groupId: _g,
+        hostRef: _h,
+        ...rest
+      } = JSON.parse(JSON.stringify(src)) as typeof src;
+      d.parts[copyId] = {
+        ...rest,
+        id: copyId,
+        transform: composeTransforms(toLocal, src.transform),
+        hidden: true,
+        groupId: p.definitionId,
+      };
+      src.groupId = p.instanceId;
+    });
+    d.groups[p.definitionId] = {
+      id: p.definitionId,
+      name: p.name,
+      phaseCreatedId: p.phaseCreatedId,
+      memberIds: [...p.definitionPartIds],
+      componentId: p.definitionId,
+      meta: { component: 'definition' },
+    };
+    d.groups[p.instanceId] = {
+      id: p.instanceId,
+      name: p.name,
+      phaseCreatedId: p.phaseCreatedId,
+      memberIds: [...p.partIds],
+      componentId: p.definitionId,
+      transform: p.origin,
+    };
+  },
+});
+
+function definitionOf(d: Doc, id: string) {
+  const g = d.groups[id];
+  if (!g || !isDefinition(g)) throw new CommandError('NOT_FOUND', `Component ${id} does not exist`);
+  return g;
+}
+
+/** Writes the definition's parts into the project as an instance at `transform`. */
+function instantiate(
+  d: Doc,
+  def: ReturnType<typeof definitionOf>,
+  instanceId: string,
+  partIds: readonly string[],
+  transform: z.infer<typeof TransformSchema>,
+  phaseCreatedId: string,
+): void {
+  if (partIds.length !== def.memberIds.length)
+    throw new CommandError(
+      'INVALID_PAYLOAD',
+      'One new part id is needed for each part of the component',
+    );
+  def.memberIds.forEach((memberId, i) => {
+    const master = requirePart(d, memberId);
+    const id = partIds[i]!;
+    requireNew(d.parts[id] !== undefined, 'Part', id);
+    const {
+      hidden: _hidden,
+      ownerAssemblyId: _o,
+      groupId: _g,
+      hostRef: _h,
+      ...rest
+    } = JSON.parse(JSON.stringify(master)) as typeof master;
+    d.parts[id] = {
+      ...rest,
+      id,
+      phaseCreatedId,
+      transform: composeTransforms(transform, master.transform),
+      groupId: instanceId,
+    };
+  });
+}
+
+export const componentInsert = defineCommand({
+  type: 'component.insert',
+  payload: z.strictObject({
+    definitionId: IdSchema,
+    instanceId: IdSchema,
+    partIds: z.array(IdSchema).min(1),
+    transform: TransformSchema,
+    phaseCreatedId: IdSchema,
+  }),
+  label: () => 'Insert component',
+  apply(d, p) {
+    const def = definitionOf(d, p.definitionId);
+    requireNew(d.groups[p.instanceId] !== undefined, 'Group', p.instanceId);
+    requirePhase(d, p.phaseCreatedId);
+    instantiate(d, def, p.instanceId, p.partIds, p.transform, p.phaseCreatedId);
+    d.groups[p.instanceId] = {
+      id: p.instanceId,
+      name: def.name,
+      phaseCreatedId: p.phaseCreatedId,
+      memberIds: [...p.partIds],
+      componentId: p.definitionId,
+      transform: p.transform,
+    };
+  },
+});
+
+/** After the definition was edited: every instance is rebuilt from it, where it stands. */
+export const componentSync = defineCommand({
+  type: 'component.sync',
+  payload: z.strictObject({
+    definitionId: IdSchema,
+    /** For each instance, ids for its new parts (one per part of the definition). */
+    newIds: z.record(IdSchema, z.array(IdSchema)),
+  }),
+  label: () => 'Update component instances',
+  apply(d, p) {
+    const def = definitionOf(d, p.definitionId);
+    const instances = Object.values(d.groups).filter(
+      (g) => g.componentId === p.definitionId && !isDefinition(g),
+    );
+    for (const g of instances) {
+      const ids = p.newIds[g.id];
+      if (!ids)
+        throw new CommandError('INVALID_PAYLOAD', `New part ids for instance ${g.id} are missing`);
+      const phase = g.phaseCreatedId;
+      const at = g.transform ?? {
+        position: { x: 0, y: 0, z: 0 },
+        rotation: { x: 0, y: 0, z: 0, w: 1 },
+      };
+      for (const old of g.memberIds) delete d.parts[old];
+      instantiate(d, def, g.id, ids, at, phase);
+      g.memberIds = [...ids];
+    }
+  },
+});
+
+/** Shows the master copies of a component so they can be edited, or hides them again. */
+export const componentSetEditing = defineCommand({
+  type: 'component.setEditing',
+  payload: z.strictObject({ definitionId: IdSchema, editing: z.boolean() }),
+  label: (p) => (p.editing ? 'Edit component' : 'Finish editing component'),
+  apply(d, p) {
+    const def = definitionOf(d, p.definitionId);
+    for (const id of def.memberIds) {
+      const part = d.parts[id];
+      if (!part) continue;
+      if (p.editing) delete part.hidden;
+      else part.hidden = true;
+    }
+  },
+});
+
+export const componentDelete = defineCommand({
+  type: 'component.delete',
+  payload: z.strictObject({ definitionId: IdSchema }),
+  label: () => 'Delete component',
+  apply(d, p) {
+    const def = definitionOf(d, p.definitionId);
+    const used = Object.values(d.groups).some(
+      (g) => g.componentId === p.definitionId && !isDefinition(g),
+    );
+    if (used)
+      throw new CommandError(
+        'INVALID_STATE',
+        'This component is still used: ungroup or delete its instances first',
+      );
+    for (const id of def.memberIds) delete d.parts[id];
+    delete d.groups[p.definitionId];
+  },
+});
+
 // ───────────────────────────── catalog ─────────────────────────────
 
 /** A price for this project only: it overrides the catalog's price without touching the catalog (materials-catalog.md §5). */
@@ -452,4 +691,11 @@ export const builtinCommands = [
   layerDelete,
   catalogSetPrice,
   catalogClearPrice,
+  groupCreate,
+  groupUngroup,
+  componentCreate,
+  componentInsert,
+  componentSync,
+  componentSetEditing,
+  componentDelete,
 ] as const;

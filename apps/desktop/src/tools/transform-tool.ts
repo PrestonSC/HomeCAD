@@ -64,10 +64,17 @@ export class TransformTool implements Tool {
     this.id = mode;
     this.name = TRANSFORM_NAMES[mode];
     this.targets = [];
-    for (const item of env.selection) {
-      if (item.kind !== 'part') continue;
-      const part = env.doc.parts[item.id];
-      const resolved = env.parts.get(item.id);
+    // a selected group stands for its parts
+    const ids = env.selection.flatMap((item) =>
+      item.kind === 'part'
+        ? [item.id]
+        : item.kind === 'group'
+          ? (env.doc.groups[item.id]?.memberIds ?? [])
+          : [],
+    );
+    for (const id of new Set(ids)) {
+      const part = env.doc.parts[id];
+      const resolved = env.parts.get(id);
       if (part && resolved) this.targets.push({ part, resolved });
     }
   }

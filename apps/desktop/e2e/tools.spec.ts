@@ -311,3 +311,147 @@ test('the Tools menu lists the tools with their keys', async ({ page }) => {
   await menu.getByRole('menuitem', { name: /^Move/ }).click();
   await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
 });
+
+test.describe('cuts on parts', () => {
+  async function exact(page: Page): Promise<void> {
+    await page.evaluate(() => {
+      const t = (
+        window as unknown as {
+          __homecadTools: { setSnaps(s: Set<string>): void; setGrid(n: null): void };
+        }
+      ).__homecadTools;
+      t.setSnaps(new Set());
+      t.setGrid(null);
+    });
+  }
+  async function twoCrossing(page: Page): Promise<void> {
+    await chooseItem(page, '2x4');
+    await page.keyboard.press('p');
+    await lookDown(page, 1000, 0, 6000);
+    await exact(page);
+    await click(page, 0, 0);
+    await click(page, 2000, 0);
+    await click(page, 800, -800);
+    await click(page, 1400, 800);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  }
+
+  test('miter an end: click near it, type the angle', async ({ page }) => {
+    await open(page, '/?testhooks');
+    await chooseItem(page, '2x4');
+    await page.keyboard.press('p');
+    await lookDown(page, 600, 0, 4000);
+    await exact(page);
+    await click(page, 0, 0);
+    await click(page, 1200, 0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('tool-miter').click();
+    await click(page, 1100, 0, 38);
+    await expect(page.getByTestId('tool-prompt')).toContainText('angle');
+    await commandLine(page).fill('45');
+    await commandLine(page).press('Enter');
+    const [board] = (await parts(page)) as unknown as Array<{
+      ops: Array<{ op: string; end?: string; angle?: number }>;
+    }>;
+    expect(board!.ops[0]).toMatchObject({ op: 'miter', end: 'end' });
+    expect(board!.ops[0]!.angle).toBeCloseTo(Math.PI / 4, 6);
+    await page.keyboard.press('Control+z');
+    expect(((await parts(page)) as unknown as Array<{ ops: unknown[] }>)[0]!.ops).toHaveLength(0);
+  });
+
+  test('AC: trim a board against an angled board gives a cut plane, and undo takes it back', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await twoCrossing(page);
+    const all = (await parts(page)) as unknown as Array<{
+      id: string;
+      dims: { length: number };
+      transform: {
+        position: { x: number; y: number; z: number };
+        rotation: { x: number; y: number; z: number; w: number };
+      };
+    }>;
+    const [a, b] = [...all].sort((p, q) => q.dims.length - p.dims.length) as [
+      (typeof all)[number],
+      (typeof all)[number],
+    ];
+    await page.getByTestId('tool-trim').click();
+    await click(page, 1800, 0, 38); // the long board, near its far end
+    await expect(page.getByTestId('tool-prompt')).toContainText('face of the other part');
+
+    // the angled board's side that looks back toward the long board's start. From above you cannot click a side, so give the
+    // tool the hit a click there would have made (the side face's middle and its outward normal)
+    const q = b.transform.rotation;
+    const yaw = Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
+    const along = { x: Math.cos(yaw), y: Math.sin(yaw) };
+    const left = { x: Math.sin(yaw), y: -Math.cos(yaw) }; // local −Y in the plan
+    const half = 44.45;
+    const mid = {
+      x: b.transform.position.x + (along.x * b.dims.length) / 2,
+      y: b.transform.position.y + (along.y * b.dims.length) / 2,
+    };
+    // whichever side faces the start of the long board
+    const sign = left.x < 0 ? 1 : -1;
+    const point = { x: mid.x + sign * left.x * half, y: mid.y + sign * left.y * half, z: 19.05 };
+    const normal = { x: sign * left.x, y: sign * left.y, z: 0 };
+    await page.evaluate(
+      ({ id, point, normal, face }) => {
+        const w = window as unknown as {
+          __homecadTools: { click(i: unknown): void };
+          __homecadView: { partsById(): Map<string, unknown> };
+        };
+        w.__homecadTools.click({
+          point,
+          snap: null,
+          shift: false,
+          ctrl: false,
+          alt: false,
+          hit: { part: w.__homecadView.partsById().get(id), point, normal, face },
+        });
+      },
+      { id: b.id, point, normal, face: sign > 0 ? 'left' : 'right' },
+    );
+    const ops = async () =>
+      ((await parts(page)) as unknown as Array<{ id: string; ops: Array<{ op: string }> }>)
+        .find((p) => p.id === a.id)!
+        .ops.map((o) => o.op);
+    expect(await ops()).toEqual(['cutPlane']);
+    await page.keyboard.press('Control+z');
+    expect(await ops()).toEqual([]);
+  });
+});
+
+test('a part with a cut is drawn with the cut: the exact shape arrives from the worker', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  await chooseItem(page, '2x4');
+  await page.keyboard.press('p');
+  await lookDown(page, 600, 0, 4000);
+  await page.evaluate(() => {
+    const t = (
+      window as unknown as {
+        __homecadTools: { setSnaps(s: Set<string>): void; setGrid(n: null): void };
+      }
+    ).__homecadTools;
+    t.setSnaps(new Set());
+    t.setGrid(null);
+  });
+  await click(page, 0, 0);
+  await click(page, 1200, 0);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0');
+  await page.getByTestId('tool-miter').click();
+  await click(page, 1100, 0, 38);
+  await commandLine(page).fill('45');
+  await commandLine(page).press('Enter');
+  // the cut part shows its uncut shape at once, then the exact one: no stand-in is left over
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0', {
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-parts', '1');
+});

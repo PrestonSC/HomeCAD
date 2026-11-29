@@ -11,6 +11,7 @@ type Doc = Pick<ProjectDocument, 'parts' | 'assemblies' | 'groups'>;
 export interface PartRef {
   readonly id: string;
   readonly assemblyId?: string | undefined;
+  readonly groupId?: string | undefined;
 }
 
 /** The assembly a part belongs to: from its generated id (`asm#role`), or its `ownerAssemblyId`. */
@@ -29,10 +30,19 @@ export function partItem(partId: string): SelectionItem {
     : { kind: 'part', id: partId };
 }
 
+/** The group a part is in, if it is an ordinary group or a component instance (a component's hidden master copy is not selectable). */
+export function owningGroup(partId: string, doc: Doc): string | undefined {
+  const gid = doc.parts[partId]?.groupId;
+  const g = gid ? doc.groups[gid] : undefined;
+  return gid && g && g.meta?.['component'] !== 'definition' ? gid : undefined;
+}
+
 /** Clicking selects the whole assembly a part belongs to; a loose part selects itself (ui-ux.md, geometry-and-rendering.md §3.3). */
 export function clickItem(partId: string, doc: Doc): SelectionItem {
   const asm = owningAssembly(partId, doc);
-  return asm ? { kind: 'assembly', id: asm } : partItem(partId);
+  if (asm) return { kind: 'assembly', id: asm };
+  const group = owningGroup(partId, doc);
+  return group ? { kind: 'group', id: group } : partItem(partId);
 }
 
 /**
@@ -46,10 +56,17 @@ export function drillIn(
   doc: Doc,
 ): SelectionItem | null {
   const assemblies = new Set(sel.items.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
-  if (assemblies.size === 0) return null;
-  if (pickedPartId && assemblies.has(owningAssembly(pickedPartId, doc) ?? ''))
-    return partItem(pickedPartId);
-  const first = parts.find((p) => p.assemblyId !== undefined && assemblies.has(p.assemblyId));
+  const groups = new Set(sel.items.flatMap((i) => (i.kind === 'group' ? [i.id] : [])));
+  if (assemblies.size === 0 && groups.size === 0) return null;
+  if (pickedPartId) {
+    if (assemblies.has(owningAssembly(pickedPartId, doc) ?? '')) return partItem(pickedPartId);
+    if (groups.has(owningGroup(pickedPartId, doc) ?? '')) return partItem(pickedPartId);
+  }
+  const first = parts.find(
+    (p) =>
+      (p.assemblyId !== undefined && assemblies.has(p.assemblyId)) ||
+      (p.groupId !== undefined && groups.has(p.groupId)),
+  );
   return first ? partItem(first.id) : null;
 }
 
@@ -64,7 +81,9 @@ export function drillOut(sel: Selection, doc: Doc): SelectionItem | null {
         ? only.id
         : null;
   const asm = id ? owningAssembly(id, doc) : undefined;
-  return asm ? { kind: 'assembly', id: asm } : null;
+  if (asm) return { kind: 'assembly', id: asm };
+  const group = id ? owningGroup(id, doc) : undefined;
+  return group ? { kind: 'group', id: group } : null;
 }
 
 /** Every drawn part that a selection covers: assemblies and groups expand to their parts. */

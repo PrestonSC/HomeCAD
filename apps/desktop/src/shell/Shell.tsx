@@ -266,7 +266,7 @@ export function Shell() {
               aria-labelledby={`left-tab-${layout.left.tab}`}
               className="panel-content"
             >
-              <LeftPanel tab={layout.left.tab} app={app} />
+              <LeftPanel tab={layout.left.tab} app={app} tools={tools} />
             </div>
           </aside>
           <Splitter

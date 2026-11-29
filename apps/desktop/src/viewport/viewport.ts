@@ -28,6 +28,10 @@ import {
   type WorkingPlane,
 } from '@homecad/geometry';
 import type { PointerInput, Preview } from '../tools/tool';
+import type { CatalogItem } from '@homecad/core';
+import type { GeometryApi } from '../workers/geometry-api';
+import type { WorkerPool } from '../workers/pool';
+import { GeometryCache } from './geometry-cache';
 import { Highlights } from './highlights';
 import { PreviewLayer } from './preview-layer';
 import { Picker } from './picker';
@@ -73,7 +77,14 @@ export interface ToolHooks {
   nameOf(part: { catalogItemId: string }): string;
 }
 
+/** How the viewport finds the exact shape of parts: the catalog, and a pool of geometry workers for parts with cuts. */
+export interface GeometrySource {
+  readonly lookup: (catalogItemId: string) => CatalogItem | undefined;
+  readonly pool: () => WorkerPool<GeometryApi> | null;
+}
+
 export interface ViewportOptions {
+  readonly geometry?: GeometrySource;
   readonly container: HTMLElement;
   readonly initial?: ViewState;
   readonly dark?: boolean;
@@ -120,7 +131,8 @@ export class Viewport3D {
   private readonly orthographic = new OrthographicCamera(-1, 1, 1, -1, 1, 1000);
   private readonly grid: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly cube: ViewCube;
-  private readonly batches = new SceneBatches();
+  private readonly batches: SceneBatches;
+  private readonly shapes: GeometryCache;
   readonly mode: 'plan' | '3d';
   private readonly highlights = new Highlights();
   private readonly previewLayer = new PreviewLayer();
@@ -128,6 +140,7 @@ export class Viewport3D {
   private index = new PartIndex([]);
   private parts: readonly ResolvedPart[] = [];
   private lastSnap: SnapResult | null = null;
+  private pickWarm = false;
   private readonly picker = new Picker();
   private hoverId: string | null = null;
   private lastPicked: string | null = null;
@@ -158,6 +171,16 @@ export class Viewport3D {
   constructor(options: ViewportOptions) {
     this.container = options.container;
     this.mode = options.mode ?? '3d';
+    this.shapes = new GeometryCache(
+      options.geometry?.lookup ?? (() => undefined),
+      options.geometry?.pool ?? (() => null),
+      (hash) => {
+        this.batches.refreshShape(hash);
+        this.container.dataset['pendingShapes'] = String(this.batches.pendingShapes);
+        this.invalidate();
+      },
+    );
+    this.batches = new SceneBatches(this.shapes);
     this.view = this.constrain(options.initial ?? defaultView());
     this.dark = options.dark ?? false;
     this.gridSystem = options.gridSystem ?? 'imperial';
@@ -331,15 +354,17 @@ export class Viewport3D {
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
   pickAt(x: number, y: number): string | null {
     const cam = this.activeCamera();
-    return this.picker.pick(
-      this.renderer,
-      cam,
-      this.batches,
-      x,
-      y,
-      this.size.width,
-      this.size.height,
-    );
+    const once = (): string | null =>
+      this.picker.pick(this.renderer, cam, this.batches, x, y, this.size.width, this.size.height);
+    const id = once();
+    // The very first pick compiles the id shader, and a driver that compiles in the background can leave the first read empty:
+    // ask once more so the first click on something is not lost.
+    if (id === null && !this.pickWarm) {
+      this.pickWarm = true;
+      return once();
+    }
+    this.pickWarm = true;
+    return id;
   }
 
   /** Where a world point appears on screen, in page (client) coordinates, or `null` if it is behind the camera. */
@@ -369,6 +394,7 @@ export class Viewport3D {
     const c = this.container.dataset;
     c['parts'] = String(this.batches.table.partCount);
     c['batches'] = String(this.batches.drawCalls);
+    c['pendingShapes'] = String(this.batches.pendingShapes);
     c['lastAdded'] = String(stats.added);
     c['lastRemoved'] = String(stats.removed);
     c['lastWritten'] = String(stats.matricesWritten);
@@ -449,6 +475,7 @@ export class Viewport3D {
     this.picker.dispose();
     this.highlights.dispose();
     this.batches.dispose();
+    this.shapes.dispose();
     this.cube.dispose();
     this.grid.geometry.dispose();
     this.grid.material.dispose();

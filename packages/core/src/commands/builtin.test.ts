@@ -667,3 +667,205 @@ describe('project price commands', () => {
     );
   });
 });
+
+describe('groups and components', () => {
+  function threeParts(h: Harness) {
+    const ps = [makePart(h), makePart(h), makePart(h)].map((p, i) => ({
+      ...p,
+      transform: at(1000 * i, 500),
+    }));
+    for (const part of ps) unwrapOk(run(h, { type: 'part.create', payload: { part } }));
+    return ps;
+  }
+  const group = (h: Harness, ids: string[]) => ({
+    id: h.ids(),
+    phaseCreatedId: h.newPhaseId,
+    memberIds: ids,
+  });
+
+  it('groups parts, ungroups them, and undo restores the group', () => {
+    const h = setup();
+    const ps = threeParts(h);
+    const g = group(h, [ps[0]!.id, ps[1]!.id]);
+    unwrapOk(run(h, { type: 'group.create', payload: { group: g } }));
+    expect(h.doc().parts[ps[0]!.id]!.groupId).toBe(g.id);
+    unwrapOk(run(h, { type: 'group.ungroup', payload: { id: g.id } }));
+    expect(h.doc().groups[g.id]).toBeUndefined();
+    expect(h.doc().parts[ps[0]!.id]!.groupId).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().parts[ps[0]!.id]!.groupId).toBe(g.id);
+  });
+  it('a part can only be in one group, and a group needs real parts', () => {
+    const h = setup();
+    const ps = threeParts(h);
+    unwrapOk(run(h, { type: 'group.create', payload: { group: group(h, [ps[0]!.id]) } }));
+    fails(h, { type: 'group.create', payload: { group: group(h, [ps[0]!.id]) } }, 'INVALID_STATE');
+    fails(h, { type: 'group.create', payload: { group: group(h, [h.ids()]) } }, 'NOT_FOUND');
+    fails(h, { type: 'group.create', payload: { group: group(h, []) } }, 'INVALID_PAYLOAD');
+  });
+
+  describe('components', () => {
+    function make(h: Harness) {
+      const ps = threeParts(h);
+      const def = h.ids();
+      const inst = h.ids();
+      const defParts = ps.map(() => h.ids());
+      unwrapOk(
+        run(h, {
+          type: 'component.create',
+          payload: {
+            definitionId: def,
+            instanceId: inst,
+            name: 'Sawhorse',
+            phaseCreatedId: h.newPhaseId,
+            partIds: ps.map((p) => p.id),
+            definitionPartIds: defParts,
+            origin: at(1000, 500),
+          },
+        }),
+      );
+      return { ps, def, inst, defParts };
+    }
+    const insert = (h: Harness, def: string, x: number) => {
+      const inst = h.ids();
+      const ids = h.doc().groups[def]!.memberIds.map(() => h.ids());
+      unwrapOk(
+        run(h, {
+          type: 'component.insert',
+          payload: {
+            definitionId: def,
+            instanceId: inst,
+            partIds: ids,
+            transform: at(x, 0),
+            phaseCreatedId: h.newPhaseId,
+          },
+        }),
+      );
+      return { inst, ids };
+    };
+
+    it('makes the selection the first instance and keeps a hidden master copy relative to the origin', () => {
+      const h = setup();
+      const { ps, def, inst, defParts } = make(h);
+      const d = h.doc();
+      expect(d.groups[def]).toMatchObject({ componentId: def, meta: { component: 'definition' } });
+      expect(d.groups[inst]).toMatchObject({ componentId: def, memberIds: ps.map((p) => p.id) });
+      expect(d.parts[defParts[0]!]).toMatchObject({ hidden: true, groupId: def });
+      // the master copies are stored relative to the origin at x = 1000
+      expect(defParts.map((id) => d.parts[id]!.transform.position.x)).toEqual([-1000, 0, 1000]);
+      expect(d.parts[ps[1]!.id]!.groupId).toBe(inst);
+      expect(d.parts[ps[1]!.id]!.hidden).toBeUndefined();
+    });
+    it('inserts instances where asked, as ordinary visible parts in a group', () => {
+      const h = setup();
+      const { def } = make(h);
+      const { inst, ids } = insert(h, def, 5000);
+      const d = h.doc();
+      expect(d.groups[inst]!.memberIds).toEqual(ids);
+      expect(ids.map((id) => d.parts[id]!.transform.position.x)).toEqual([4000, 5000, 6000]);
+      expect(ids.every((id) => !d.parts[id]!.hidden && d.parts[id]!.groupId === inst)).toBe(true);
+    });
+    it('AC: insert twice, edit the definition, and both instances follow', () => {
+      const h = setup();
+      const { def, defParts } = make(h);
+      const a = insert(h, def, 5000);
+      const b = insert(h, def, 9000);
+      unwrapOk(
+        run(h, { type: 'component.setEditing', payload: { definitionId: def, editing: true } }),
+      );
+      expect(h.doc().parts[defParts[0]!]!.hidden).toBeUndefined();
+      // lengthen the first master part
+      unwrapOk(
+        run(h, {
+          type: 'part.update',
+          payload: { id: defParts[0]!, patch: { dims: { kind: 'linear', length: 1234 } } },
+        }),
+      );
+      unwrapOk(
+        run(h, { type: 'component.setEditing', payload: { definitionId: def, editing: false } }),
+      );
+      const instances = Object.values(h.doc().groups).filter(
+        (g) => g.componentId === def && g.meta?.['component'] !== 'definition',
+      );
+      expect(instances).toHaveLength(3);
+      const newIds = Object.fromEntries(
+        instances.map((g) => [g.id, g.memberIds.map(() => h.ids())]),
+      );
+      unwrapOk(run(h, { type: 'component.sync', payload: { definitionId: def, newIds } }));
+      const d = h.doc();
+      for (const g of instances) {
+        const members = d.groups[g.id]!.memberIds.map((id) => d.parts[id]!);
+        expect(members).toHaveLength(3);
+        expect(members[0]!.dims).toMatchObject({ length: 1234 });
+        expect(members.every((m) => m.groupId === g.id)).toBe(true);
+      }
+      expect(d.parts[d.groups[a.inst]!.memberIds[1]!]!.transform.position.x).toBe(5000);
+      expect(d.parts[d.groups[b.inst]!.memberIds[1]!]!.transform.position.x).toBe(9000);
+      // the old parts are gone, so nothing is counted twice
+      expect(a.ids.every((id) => d.parts[id] === undefined)).toBe(true);
+      expect(h.bus.undoLabel()).toBe('Update component instances');
+    });
+    it('sync needs new ids for every instance', () => {
+      const h = setup();
+      const { def } = make(h);
+      fails(
+        h,
+        { type: 'component.sync', payload: { definitionId: def, newIds: {} } },
+        'INVALID_PAYLOAD',
+      );
+    });
+    it('cannot be deleted while it is used, then can', () => {
+      const h = setup();
+      const { def, inst, defParts } = make(h);
+      fails(h, { type: 'component.delete', payload: { definitionId: def } }, 'INVALID_STATE');
+      unwrapOk(run(h, { type: 'group.ungroup', payload: { id: inst } }));
+      unwrapOk(run(h, { type: 'component.delete', payload: { definitionId: def } }));
+      expect(h.doc().groups[def]).toBeUndefined();
+      expect(defParts.every((id) => h.doc().parts[id] === undefined)).toBe(true);
+    });
+    it('the definition itself cannot be ungrouped, and unknown components are rejected', () => {
+      const h = setup();
+      const { def } = make(h);
+      fails(h, { type: 'group.ungroup', payload: { id: def } }, 'INVALID_STATE');
+      fails(
+        h,
+        {
+          type: 'component.insert',
+          payload: {
+            definitionId: h.ids(),
+            instanceId: h.ids(),
+            partIds: [h.ids()],
+            transform: at(0, 0),
+            phaseCreatedId: h.newPhaseId,
+          },
+        },
+        'NOT_FOUND',
+      );
+    });
+    it('insert needs one id per part', () => {
+      const h = setup();
+      const { def } = make(h);
+      fails(
+        h,
+        {
+          type: 'component.insert',
+          payload: {
+            definitionId: def,
+            instanceId: h.ids(),
+            partIds: [h.ids()],
+            transform: at(0, 0),
+            phaseCreatedId: h.newPhaseId,
+          },
+        },
+        'INVALID_PAYLOAD',
+      );
+    });
+    it('undo of making a component restores the original parts', () => {
+      const h = setup();
+      const { ps, def } = make(h);
+      h.bus.undo();
+      expect(h.doc().groups[def]).toBeUndefined();
+      expect(h.doc().parts[ps[0]!.id]!.groupId).toBeUndefined();
+    });
+  });
+});

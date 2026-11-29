@@ -136,6 +136,7 @@ test.describe('panels', () => {
   });
 
   test('the right panel and the bottom drawer grow in the other direction', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 }); // room for the drawer to grow beside the tool bar
     await open(page, '/');
     const right = await width(page, 'panel-right');
     await drag(page, 'splitter-right', -60);

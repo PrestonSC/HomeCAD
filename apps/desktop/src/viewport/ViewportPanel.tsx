@@ -5,7 +5,11 @@ import type { AppController } from '../app/app-controller';
 import type { ToolManager } from '../tools/tool-manager';
 import { clickItem, drillIn, drillOut, highlightedParts } from './selection-rules';
 import type { StandardView, ViewState } from './view-state';
-import { Viewport3D, type ToolHooks } from './viewport';
+import { createGeometryPool } from '../workers/geometry-pool';
+import type { WorkerPool } from '../workers/pool';
+import type { GeometryApi } from '../workers/geometry-api';
+import { resolverForProject } from '@homecad/catalog';
+import { Viewport3D, type GeometrySource, type ToolHooks } from './viewport';
 
 /**
  * Lets actions (menu, keys) drive whichever viewport is currently mounted, keeps the camera and parts when the tab is
@@ -21,6 +25,9 @@ export class ViewportBridge {
   private parts: readonly ResolvedPart[] = [];
   private readonly unsubscribe: () => void;
   private tools: ToolManager | null = null;
+  private pool: WorkerPool<GeometryApi> | null = null;
+  private resolver: { key: unknown; get: ReturnType<typeof resolverForProject>['get'] } | null =
+    null;
   private unsubscribeTools: (() => void) | null = null;
 
   constructor(private readonly app: AppController) {
@@ -85,7 +92,28 @@ export class ViewportBridge {
   /** Set by the toolbar: focuses the command line and starts it with the typed key. */
   onTyped: ((key: string) => void) | null = null;
 
+  /** Where viewports get exact shapes: the project's catalog, and one worker for parts with cuts (started the first time it is needed). */
+  readonly geometry: GeometrySource = {
+    lookup: (id) => {
+      const doc = this.app.store.getDoc();
+      if (!this.resolver || this.resolver.key !== doc.catalog) {
+        const r = resolverForProject(doc);
+        this.resolver = { key: doc.catalog, get: r.get.bind(r) };
+      }
+      return this.resolver.get(id);
+    },
+    pool: () => {
+      try {
+        return (this.pool ??= createGeometryPool(1));
+      } catch {
+        return null; // no workers here (a test, an old webview): cuts then stay undrawn
+      }
+    },
+  };
+
   dispose(): void {
+    this.pool?.dispose();
+    this.pool = null;
     this.unsubscribeTools?.();
     this.unsubscribe();
   }
@@ -158,6 +186,7 @@ export function ViewportPanel({
     const initial = bridge.lastState(mode);
     const v = new Viewport3D({
       container: el,
+      geometry: bridge.geometry,
       mode,
       dark: prefersDark(),
       onPick: bridge.onPick,
