@@ -54,7 +54,7 @@ See the monorepo layout in `docs/architecture/overview.md` §3. Quick reference:
 | Concern | Package |
 |---|---|
 | Length parsing/formatting, fractions | `packages/units` |
-| Entity types, zod schemas, document store, command bus, undo | `packages/core` |
+| Entity types, zod schemas, math primitives, ids, document store, command bus, undo | `packages/core` |
 | Catalog types, loading, seed data import | `packages/catalog` |
 | Meshes, CSG, profiles, 2D polygon ops | `packages/geometry` |
 | Parametric generators (wall, deck, roof...) | `packages/assemblies` |

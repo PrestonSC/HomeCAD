@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*"
+  },
+  "dependencies": {
+    "@homecad/core": "workspace:*"
   }
 }
