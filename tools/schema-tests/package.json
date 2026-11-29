@@ -1,0 +1,13 @@
+{
+  "name": "@homecad/schema-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@homecad/tsconfig": "workspace:*"
+  }
+}

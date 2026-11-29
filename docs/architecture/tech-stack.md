@@ -5,7 +5,7 @@ Pin exact versions in Phase 0 using the latest stable releases at that time. The
 ## Languages and tooling
 | Tool | Use |
 |---|---|
-| TypeScript 5.x (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | All app and domain code |
+| TypeScript **5.9.x** (pinned: typescript-eslint requires TS < 6.1; revisit when it supports 6/7) (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) | All app and domain code |
 | Rust (stable) | Tauri shell only |
 | pnpm 10 workspaces + Turborepo | Monorepo, task caching |
 | Vite 6+ | Bundling for desktop UI and mobile PWA |

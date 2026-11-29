@@ -2,8 +2,8 @@
 
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
 
-**Current phase:** P0 (not started)  
-**Last updated:** 2026-11-29 (planning complete)
+**Current phase:** P1 (P0 complete)  
+**Last updated:** 2026-11-29 (P0 complete)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
@@ -15,15 +15,15 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 
 ## P0: Foundations
-- [ ] P0-01 Monorepo scaffold: pnpm workspaces, Turborepo, root `package.json` scripts…
-- [ ] P0-02 Shared configs: `packages/tsconfig` (base/lib/react), `packages/eslint-config` (flat…
-- [ ] P0-03 Create empty packages listed in `architecture/overview.md` §3, each with `src/index.ts`…
-- [ ] P0-04 Layering enforcement with dependency-cruiser (rules from overview §3), including "no…
-- [ ] P0-05 `apps/desktop`: Tauri 2 + React + Vite hello world. `pnpm dev:web` serves the same UI in…
-- [ ] P0-06 `apps/mobile`: Vite + React + vite-plugin-pwa hello world
-- [ ] P0-07 GitHub Actions CI: install (with cache), lint, typecheck, test, build; Playwright…
-- [ ] P0-08 Dependabot/Renovate config, CODEOWNERS (optional), PR template already in `.github/`
-- [ ] P0-09 Schema tooling: ajv validation of `examples/*.json` and `catalog/seed/*.json` against…
+- [x] P0-01 Monorepo scaffold: pnpm workspaces, Turborepo, root `package.json` scripts… — pnpm 10 + Turborepo; `pnpm install && pnpm build` verified from a clean clone
+- [x] P0-02 Shared configs: `packages/tsconfig` (base/lib/react), `packages/eslint-config` (flat… — `@homecad/tsconfig` (base/lib/react), `@homecad/eslint-config` (flat; bans default exports, DOM globals/react/three/tauri in domain pkgs, `Math.random`/`Date.now`), Prettier
+- [x] P0-03 Create empty packages listed in `architecture/overview.md` §3, each with `src/index.ts`… — 11 packages with placeholder src + test + README; internal deps mirror the layering graph
+- [x] P0-04 Layering enforcement with dependency-cruiser (rules from overview §3), including "no… — `.dependency-cruiser.cjs` (per-package allowed deps, mobile limited to sync/ui/units, no cycles); violation caught then removed
+- [x] P0-05 `apps/desktop`: Tauri 2 + React + Vite hello world. `pnpm dev:web` serves the same UI in… — Vite 8 + React 19 + Tauri 2. Verified on Linux: `cargo check`, debug binary launches and stays up under xvfb, web build + Playwright smoke. macOS/Windows not yet exercised (CI only builds Linux)
+- [x] P0-06 `apps/mobile`: Vite + React + vite-plugin-pwa hello world — PWA with Workbox; verified in Chromium: manifest + icons load, SW activates, page reloads with the server down. Lighthouse not run (no network)
+- [x] P0-07 GitHub Actions CI: install (with cache), lint, typecheck, test, build; Playwright… — `.github/workflows/ci.yml`: checks, e2e, tauri (Rust build + xvfb launch), supabase-sql. First real run happens on this PR
+- [x] P0-08 Dependabot/Renovate config, CODEOWNERS (optional), PR template already in `.github/` — Dependabot (npm, cargo, actions). CODEOWNERS skipped (optional, single owner)
+- [x] P0-09 Schema tooling: ajv validation of `examples/*.json` and `catalog/seed/*.json` against… — `tools/schema-tests` (ajv 2020): examples + seed validate, bad data rejected, example→catalog refs resolve
 
 ## P1: Domain core (pure TS)
 - [ ] P1-01 `units`: parse lengths (ft-in-fractions, decimal in/ft, mm/cm/m, arithmetic `+ - * /`…

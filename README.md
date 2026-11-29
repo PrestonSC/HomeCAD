@@ -4,7 +4,7 @@ An all-inclusive, desktop-first CAD tool for homeowners and DIY builders. Model 
 from the lot lines, terrain, and yard down to every stud, sheet of plywood, brick, block, and screw, so you
 can design upgrades and remodels and get an exact shopping list **before** you start building.
 
-> **Status:** Design and planning phase. There is no application code yet. The implementation plan in
+> **Status:** Phase 0 (foundations) is complete: the monorepo, CI, and hello-world desktop and mobile apps exist. Domain code starts in Phase 1. The implementation plan in
 > [`docs/plan/implementation-plan.md`](docs/plan/implementation-plan.md) is written so an engineer or
 > coding agent can pick it up and start building. Begin with [`AGENTS.md`](AGENTS.md).
 
@@ -32,6 +32,20 @@ can design upgrades and remodels and get an exact shopping list **before** you s
 
 Design files **never** leave the machine unless you copy them. Only published material lists are synced.
 
+## Development
+
+Requires Node 22 (`.nvmrc`), pnpm 10, and Rust stable (desktop shell only). On Linux, install the Tauri libraries first:
+`libwebkit2gtk-4.1-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev patchelf`.
+
+```bash
+pnpm install
+pnpm dev:web       # desktop UI in a browser (fastest loop)
+pnpm dev:desktop   # desktop UI in the Tauri window
+pnpm dev:mobile    # mobile PWA
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm e2e           # Playwright; set PW_CHROMIUM_PATH to use an existing Chromium
+```
+
 ## Repository map
 
 ```
@@ -46,6 +60,9 @@ docs/
 schemas/                  JSON Schemas: project file (v1), material catalog
 examples/                 Example project document conforming to the schema
 catalog/seed/             Seed material catalog (US imperial stock items)
-supabase/                 Database migrations for material-list sync
+supabase/                 Database migrations and scenario tests for material-list sync
+apps/desktop, apps/mobile  The two apps (Tauri + React; React PWA)
+packages/                 Domain and shared packages (see docs/architecture/overview.md)
+tools/schema-tests        Validates examples and seed data against the JSON Schemas
 render.yaml               Render blueprint for the mobile PWA
 ```

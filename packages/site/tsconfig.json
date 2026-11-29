@@ -1,0 +1,4 @@
+{
+  "extends": "@homecad/tsconfig/lib.json",
+  "include": ["src"]
+}
