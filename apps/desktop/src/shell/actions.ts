@@ -1,4 +1,5 @@
 import type { AppSnapshot } from '../app/app-controller';
+import { STANDARD_VIEWS, type StandardView } from '../viewport/view-state';
 import { setCenterTab, resetLayout, togglePanel, type LayoutState } from './layout';
 
 /** What an action needs to know to label itself and decide whether it is available. */
@@ -22,6 +23,45 @@ export interface ActionDef {
 }
 
 const t = (s: string) => () => s;
+
+const in3d = (c: ActionContext): boolean => c.layout.centerTab === '3d';
+const VIEW_ORDER: readonly StandardView[] = [
+  'top',
+  'front',
+  'right',
+  'back',
+  'left',
+  'bottom',
+  'iso',
+];
+
+/** Camera actions: plain keys, only meaningful while the 3D tab is showing. */
+const VIEW_ACTIONS: readonly ActionDef[] = [
+  ...VIEW_ORDER.map((v): ActionDef => ({
+    id: `view.camera.${v}`,
+    title: t(`${STANDARD_VIEWS[v].label} View`),
+    menu: 'View',
+    group: 3,
+    shortcuts: [STANDARD_VIEWS[v].key],
+    enabled: in3d,
+  })),
+  {
+    id: 'view.camera.frame',
+    title: t('Frame All'),
+    menu: 'View',
+    group: 4,
+    shortcuts: ['F'],
+    enabled: in3d,
+  },
+  {
+    id: 'view.camera.projection',
+    title: t('Toggle Perspective / Orthographic'),
+    menu: 'View',
+    group: 4,
+    shortcuts: ['O'],
+    enabled: in3d,
+  },
+];
 
 export const ACTIONS: readonly ActionDef[] = [
   { id: 'file.new', title: t('New Project'), menu: 'File', group: 0, shortcuts: ['Mod+N'] },
@@ -76,6 +116,7 @@ export const ACTIONS: readonly ActionDef[] = [
   },
   { id: 'view.show3d', title: t('3D View'), menu: 'View', group: 1, shortcuts: ['Mod+1'] },
   { id: 'view.showPlan', title: t('Plan View'), menu: 'View', group: 1, shortcuts: ['Mod+2'] },
+  ...VIEW_ACTIONS,
   { id: 'view.resetLayout', title: t('Reset Layout'), menu: 'View', group: 2, shortcuts: [] },
 ];
 
@@ -93,6 +134,12 @@ export interface ActionDeps {
     redo(): void;
   };
   readonly layout: { update(fn: (s: LayoutState) => LayoutState): void };
+  /** The 3D camera, if a viewport is showing. */
+  readonly viewport: {
+    goTo(view: StandardView): void;
+    frame(): void;
+    toggleProjection(): void;
+  };
   /** Puts the project name field into edit mode. */
   readonly focusProjectName: () => void;
 }
@@ -127,8 +174,16 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (layout((s) => setCenterTab(s, 'plan')), true);
     case 'view.resetLayout':
       return (layout(() => resetLayout()), true);
-    default:
-      return false;
+    case 'view.camera.frame':
+      return (deps.viewport.frame(), true);
+    case 'view.camera.projection':
+      return (deps.viewport.toggleProjection(), true);
+    default: {
+      const m = /^view\.camera\.(top|front|right|back|left|bottom|iso)$/.exec(id);
+      if (!m) return false;
+      deps.viewport.goTo(m[1] as StandardView);
+      return true;
+    }
   }
 }
 

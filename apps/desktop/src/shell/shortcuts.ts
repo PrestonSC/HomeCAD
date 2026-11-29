@@ -150,6 +150,18 @@ export function formatShortcut(text: string, isMac: boolean): string {
     .join('+');
 }
 
+/**
+ * Like `toAccelerator`, but `null` for shortcuts a native menu must not own: bare keys (`1`, `F`, `Shift+D`). A native accelerator
+ * without Cmd/Ctrl/Alt is swallowed by the menu even while a text field has focus, so you could not type the letter "f".
+ * Function keys are the exception, since they type nothing.
+ */
+export function nativeAccelerator(text: string): string | null {
+  const c = parseShortcut(text);
+  if (!c) return null;
+  const safe = c.mod || c.ctrl || c.alt || c.meta || /^f\d{1,2}$/.test(c.key);
+  return safe ? toAccelerator(text) : null;
+}
+
 /** Tauri/Electron accelerator syntax. */
 export function toAccelerator(text: string): string | null {
   const c = parseShortcut(text);

@@ -385,3 +385,37 @@ button {
   color: var(--warn);
   cursor: help;
 }
+
+/* 3D viewport */
+.center-content:has(> .viewport) {
+  display: block;
+  overflow: hidden;
+  background: none;
+}
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+.viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.viewport-canvas {
+  /* out of flow: the canvas must never influence the size of its container, or resizing would feed back into itself */
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.viewport[data-dragging='orbit'] {
+  cursor: grabbing;
+}
+.viewport[data-dragging='pan'] {
+  cursor: move;
+}

@@ -8,6 +8,7 @@ import {
   matches,
   parseShortcut,
   parseUserBindings,
+  nativeAccelerator,
   toAccelerator,
   type KeyLike,
 } from './shortcuts';
@@ -275,4 +276,15 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(null)).toBe(false);
     expect(isTypingTarget(undefined)).toBe(false);
   });
+});
+
+describe('nativeAccelerator', () => {
+  it.each([
+    ['Mod+S', 'CmdOrCtrl+S'],
+    ['Alt+L', 'Alt+L'],
+    ['F2', 'F2'],
+  ])('%s is native-safe', (text, accel) => expect(nativeAccelerator(text)).toBe(accel));
+  it.each(['1', 'F', 'O', 'Shift+D', 'Escape', 'Tab'])('%s stays with the page', (text) =>
+    expect(nativeAccelerator(text)).toBeNull(),
+  );
 });

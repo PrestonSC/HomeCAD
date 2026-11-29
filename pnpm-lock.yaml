@@ -111,6 +111,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.3.0
         version: 6.3.0(vite@8.4.0(@types/node@22.20.7)(terser@5.51.4))
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
       vite:
         specifier: 8.4.0
         version: 8.4.0(@types/node@22.20.7)(terser@5.51.4)

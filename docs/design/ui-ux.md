@@ -51,7 +51,7 @@ Tools never mutate the document. They emit commands on commit and render preview
 ## 5. Keyboard shortcuts (defaults; remappable)
 `V` select · `M` move · `R` rotate · `C` copy · `W` wall · `D` door · `N` window · `K` deck · `P` place part · `T` text ·
 `Shift+D` dimension · `Del` delete · `Tab` drill in/out · `Esc` cancel · `Ctrl/Cmd+Z / Shift+Z` undo/redo · `Ctrl/Cmd+S` save ·
-`1–6` standard views · `F` frame selection · `H` hide · `Alt+H` unhide all · `X` section box · `L` toggle layers panel.
+`1–6` standard views (`1` Top, `2` Front, `3` Right, `4` Back, `5` Left, `6` Bottom, `0` Isometric) · `F` frame selection · `H` hide · `Alt+H` unhide all · `X` section box · `L` toggle layers panel.
 
 ## 6. Properties panel
 Generated from the assembly's zod param schema plus UI metadata (`.describe()` + `meta({ ui: { widget: 'length' | 'catalogPicker' | 'angle' | ... } })`).
@@ -100,11 +100,33 @@ A value replaces *all* default shortcuts of that action: a string, a list of str
 | `file.saveAs` | `Mod+Shift+S` | `view.show3d` | `Mod+1` |
 | `edit.undo` | `Mod+Z` | `view.showPlan` | `Mod+2` |
 | `edit.redo` | `Mod+Shift+Z`, `Mod+Y` | `view.resetLayout` | (none) |
-| `edit.renameProject` | `F2` | | |
+| `edit.renameProject` | `F2` | `view.camera.frame` | `F` |
+| `view.camera.top` … `.iso` | `1` `2` `3` `4` `5` `6` `0` | `view.camera.projection` | `O` |
 
 Tool shortcuts from §5 (`V`, `M`, `W`…) are added to this list when the tools exist.
 
 Known limits: the native menu is only exercised against the real app on Linux in CI (macOS and Windows need a manual look); GTK logs a few harmless "no accelerator installed" warnings once, when the menu library registers shortcuts.
+
+## 10. The 3D viewport as built (P2-04)
+
+`apps/desktop/src/viewport`. Plain three.js (ADR-0007). The camera is a **turntable**: a target point, yaw, pitch (clamped at the poles) and distance, Z up, so the model never rolls.
+
+| Input | Does |
+|---|---|
+| Middle-drag, or Alt + left-drag | Orbit |
+| Shift + middle-drag (or Shift + Alt + left) | Pan: the point under the cursor stays under the cursor |
+| Wheel / pinch | Zoom toward the cursor (the point under it stays put) |
+| Left-drag | Nothing yet: reserved for selection and tools |
+| Arrow keys / Shift + arrows / `+` `-` (viewport focused) | Orbit / pan / zoom, for keyboard-only use |
+| `1`–`6`, `0` | Top, Front, Right, Back, Left, Bottom, Isometric (animated; instant with reduced motion) |
+| `F` | Frame all (frame selection once selection exists) |
+| `O` | Toggle perspective / orthographic |
+| Click a face of the view cube | Look from that side |
+
+- The grid lies on the working plane, shows metric or imperial steps, and picks a spacing so lines stay 8–40 px apart as you zoom; the X and Y axes are coloured. It fades with distance.
+- Rendering happens only when something changed. The camera is kept when you switch to the Plan tab and back.
+- **Plain keys and the native menu:** shortcuts without Cmd/Ctrl/Alt (`1`, `F`, `O`) are shown in the menu but are *not* native accelerators, because a native accelerator would eat the key while a text field has focus. The page handles them, and ignores them while you type.
+- Tests: pure camera maths and grid spacing are unit and property tested; Playwright drives the real canvas (SwiftShader) and reads the camera from `data-view`, `data-projection`, `data-yaw`, `data-pitch`, `data-distance` and `data-target` on the viewport element.
 
 ## 9. Mobile web UI
 See `cloud-sync-and-mobile.md` §6.

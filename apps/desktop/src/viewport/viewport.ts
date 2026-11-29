@@ -1,0 +1,452 @@
+import {
+  Color,
+  Mesh,
+  OrthographicCamera,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
+import { dragMode, navKey, type DragMode } from './input';
+import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
+import {
+  cameraPose,
+  clipPlanes,
+  currentStandardView,
+  defaultView,
+  easeInOut,
+  frameBounds,
+  halfHeightAtTarget,
+  lerpView,
+  orbit,
+  pan,
+  pixelToNdc,
+  sameView,
+  standardView,
+  toggleProjection,
+  wheelFactor,
+  zoomAt,
+  type Bounds,
+  type StandardView,
+  type ViewState,
+} from './view-state';
+
+export interface ViewportOptions {
+  readonly container: HTMLElement;
+  readonly initial?: ViewState;
+  readonly dark?: boolean;
+  readonly gridSystem?: GridSystem;
+  /** Skip camera animations (also automatic when the user prefers reduced motion). */
+  readonly reducedMotion?: boolean;
+  /** Called after every change to the camera. */
+  readonly onViewChange?: (state: ViewState) => void;
+}
+
+/** A box that is framed when there is nothing to look at: a 30 m square lot. */
+export const EMPTY_SCENE_BOUNDS: Bounds = {
+  min: { x: -15_000, y: -15_000, z: 0 },
+  max: { x: 15_000, y: 15_000, z: 4_000 },
+};
+
+const ANIMATION_MS = 260;
+const THEMES = {
+  light: { background: 0xe9edf2, grid: [0.33, 0.38, 0.46] as const },
+  dark: { background: 0x141a22, grid: [0.62, 0.68, 0.78] as const },
+};
+
+/**
+ * The 3D view: a WebGL canvas, a Z-up camera driven by the pure functions in `view-state.ts`, an adaptive grid on the working
+ * plane, and the view cube. It renders on demand (only when something changed), which keeps the laptop cool and the battery alive.
+ * Plain three.js rather than React Three Fiber (ADR-0007): this is one long-lived imperative object, not a component tree.
+ */
+export class Viewport3D {
+  readonly canvas: HTMLCanvasElement;
+  private readonly container: HTMLElement;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly perspective = new PerspectiveCamera(40, 1, 1, 1000);
+  private readonly orthographic = new OrthographicCamera(-1, 1, 1, -1, 1, 1000);
+  private readonly grid: Mesh<PlaneGeometry, ShaderMaterial>;
+  private readonly cube: ViewCube;
+  private readonly observer: ResizeObserver;
+
+  private view: ViewState;
+  private dark: boolean;
+  private gridSystem: GridSystem;
+  private gridZ = 0;
+  private size = { width: 1, height: 1 };
+  private frame = 0;
+  private dirty = true;
+  private disposed = false;
+  private anim: { from: ViewState; to: ViewState; start: number; ms: number } | null = null;
+  private drag: { mode: Exclude<DragMode, null>; x: number; y: number; id: number } | null = null;
+  private readonly reduced: boolean;
+  private readonly onViewChange: ((s: ViewState) => void) | undefined;
+  private readonly cleanup: Array<() => void> = [];
+
+  constructor(options: ViewportOptions) {
+    this.container = options.container;
+    this.view = options.initial ?? defaultView();
+    this.dark = options.dark ?? false;
+    this.gridSystem = options.gridSystem ?? 'imperial';
+    this.reduced =
+      options.reducedMotion ??
+      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.onViewChange = options.onViewChange;
+
+    this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.canvas = this.renderer.domElement;
+    this.canvas.className = 'viewport-canvas';
+    this.container.appendChild(this.canvas);
+    this.container.tabIndex = 0;
+
+    this.perspective.up.set(0, 0, 1);
+    this.orthographic.up.set(0, 0, 1);
+
+    const material = new ShaderMaterial({
+      vertexShader: GRID_VERTEX,
+      fragmentShader: GRID_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uCenter: { value: new Vector2() },
+        uMinor: { value: 1000 },
+        uMajor: { value: 10000 },
+        uFade: { value: 100000 },
+        uColor: { value: new Vector3() },
+        uAxisX: { value: new Vector3(0.86, 0.26, 0.26) },
+        uAxisY: { value: new Vector3(0.26, 0.66, 0.34) },
+      },
+    });
+    this.grid = new Mesh(new PlaneGeometry(1, 1), material);
+    this.grid.frustumCulled = false;
+    this.grid.renderOrder = -1;
+    this.scene.add(this.grid);
+
+    this.cube = new ViewCube(this.dark);
+    this.applyTheme();
+
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(this.container);
+    this.resize();
+    this.listen();
+    this.publish();
+    this.invalidate();
+  }
+
+  // ───────────────────────────── public API ─────────────────────────────
+
+  get state(): ViewState {
+    return this.view;
+  }
+
+  /** Sets the camera, optionally gliding there. */
+  setState(next: ViewState, animate = false): void {
+    if (this.disposed) return;
+    this.anim = null;
+    if (animate && !this.reduced && !sameView(this.view, next, 1e-6)) {
+      this.anim = { from: this.view, to: next, start: performance.now(), ms: ANIMATION_MS };
+      this.invalidate();
+      return;
+    }
+    this.apply(next);
+  }
+
+  goTo(name: StandardView, animate = true): void {
+    this.setState(standardView(this.view, name), animate);
+  }
+
+  /** Fits `bounds` (or the default lot) in view without turning the camera. */
+  fit(bounds: Bounds = EMPTY_SCENE_BOUNDS, animate = true): void {
+    this.setState(frameBounds(this.view, bounds), animate);
+  }
+
+  /** The home view: isometric, framing the default lot. */
+  home(animate = true): void {
+    this.setState(frameBounds(standardView(this.view, 'iso'), EMPTY_SCENE_BOUNDS), animate);
+  }
+
+  toggleProjection(): void {
+    this.setState(toggleProjection(this.view), false);
+  }
+
+  setDark(dark: boolean): void {
+    if (dark === this.dark) return;
+    this.dark = dark;
+    this.cube.setDark(dark);
+    this.applyTheme();
+    this.invalidate();
+  }
+
+  setGridSystem(system: GridSystem): void {
+    this.gridSystem = system;
+    this.invalidate();
+  }
+
+  /** Elevation of the working plane the grid lies on (the active level's floor). */
+  setGridElevation(zMm: number): void {
+    this.gridZ = zMm;
+    this.invalidate();
+  }
+
+  /** Asks for a redraw on the next animation frame. */
+  invalidate(): void {
+    this.dirty = true;
+    if (this.frame === 0 && !this.disposed) this.frame = requestAnimationFrame((t) => this.tick(t));
+  }
+
+  /** Tears everything down and returns the final camera so a new viewport can pick up where this one left off. */
+  dispose(): ViewState {
+    this.disposed = true;
+    cancelAnimationFrame(this.frame);
+    this.observer.disconnect();
+    for (const c of this.cleanup) c();
+    this.cube.dispose();
+    this.grid.geometry.dispose();
+    this.grid.material.dispose();
+    this.renderer.dispose();
+    this.canvas.remove();
+    return this.view;
+  }
+
+  // ───────────────────────────── drawing ─────────────────────────────
+
+  private applyTheme(): void {
+    const t = this.dark ? THEMES.dark : THEMES.light;
+    this.scene.background = new Color(t.background);
+    (this.grid.material.uniforms['uColor']!.value as Vector3).set(t.grid[0], t.grid[1], t.grid[2]);
+  }
+
+  private resize(): void {
+    const w = Math.max(1, this.container.clientWidth);
+    const h = Math.max(1, this.container.clientHeight);
+    this.size = { width: w, height: h };
+    this.renderer.setSize(w, h, false);
+    this.invalidate();
+  }
+
+  private tick(now: number): void {
+    this.frame = 0;
+    if (this.disposed) return;
+    if (this.anim) {
+      const t = (now - this.anim.start) / this.anim.ms;
+      const done = t >= 1;
+      this.apply(done ? this.anim.to : lerpView(this.anim.from, this.anim.to, easeInOut(t)), false);
+      if (done) this.anim = null;
+      else this.invalidate();
+    }
+    if (!this.dirty) return;
+    this.dirty = false;
+    this.draw();
+    if (this.anim) this.invalidate();
+  }
+
+  private apply(next: ViewState, notify = true): void {
+    this.view = next;
+    this.invalidate();
+    if (notify) this.publish();
+    else this.publishAttributes();
+  }
+
+  private publishAttributes(): void {
+    const s = this.view;
+    const c = this.container;
+    c.dataset['view'] = currentStandardView(s) ?? 'custom';
+    c.dataset['projection'] = s.projection;
+    c.dataset['distance'] = String(Math.round(s.distance));
+    c.dataset['target'] =
+      `${Math.round(s.target.x)},${Math.round(s.target.y)},${Math.round(s.target.z)}`;
+    c.dataset['yaw'] = (s.yaw * (180 / Math.PI)).toFixed(1);
+    c.dataset['pitch'] = (s.pitch * (180 / Math.PI)).toFixed(1);
+  }
+
+  private publish(): void {
+    this.publishAttributes();
+    this.onViewChange?.(this.view);
+  }
+
+  private activeCamera(): PerspectiveCamera | OrthographicCamera {
+    const s = this.view;
+    const pose = cameraPose(s);
+    const { near, far } = clipPlanes(s);
+    const aspect = this.size.width / this.size.height;
+    let cam: PerspectiveCamera | OrthographicCamera;
+    if (s.projection === 'perspective') {
+      cam = this.perspective;
+      this.perspective.fov = s.fovDeg;
+      this.perspective.aspect = aspect;
+    } else {
+      cam = this.orthographic;
+      const h = halfHeightAtTarget(s);
+      this.orthographic.left = -h * aspect;
+      this.orthographic.right = h * aspect;
+      this.orthographic.top = h;
+      this.orthographic.bottom = -h;
+    }
+    cam.near = near;
+    cam.far = far;
+    cam.up.set(pose.up.x, pose.up.y, pose.up.z);
+    cam.position.set(pose.position.x, pose.position.y, pose.position.z);
+    cam.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+    return cam;
+  }
+
+  private draw(): void {
+    const s = this.view;
+    const cam = this.activeCamera();
+    const spacing = gridSpacing(
+      pixelsPerMm(this.size.height, halfHeightAtTarget(s)),
+      this.gridSystem,
+    );
+    const u = this.grid.material.uniforms;
+    u['uMinor']!.value = spacing.minor;
+    u['uMajor']!.value = spacing.major;
+    u['uFade']!.value = Math.max(s.distance * 6, 20_000);
+    (u['uCenter']!.value as Vector2).set(s.target.x, s.target.y);
+    const extent = Math.max(s.distance * 80, 400_000);
+    this.grid.scale.set(extent, extent, 1);
+    this.grid.position.set(s.target.x, s.target.y, this.gridZ);
+
+    this.renderer.render(this.scene, cam);
+    this.cube.render(
+      this.renderer,
+      s,
+      this.size.width - CUBE_SIZE_PX - CUBE_MARGIN_PX,
+      this.size.height - CUBE_SIZE_PX - CUBE_MARGIN_PX,
+      CUBE_SIZE_PX,
+    );
+  }
+
+  // ───────────────────────────── input ─────────────────────────────
+
+  private on<K extends keyof HTMLElementEventMap>(
+    el: HTMLElement,
+    type: K,
+    fn: (e: HTMLElementEventMap[K]) => void,
+    opts?: AddEventListenerOptions,
+  ): void {
+    el.addEventListener(type, fn, opts);
+    this.cleanup.push(() => el.removeEventListener(type, fn, opts));
+  }
+
+  private local(e: { clientX: number; clientY: number }): { x: number; y: number } {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  /** The pointer's position within the view cube's square as −1…1, or `null` if it is outside it. */
+  private cubeNdc(p: { x: number; y: number }): { x: number; y: number } | null {
+    const left = this.size.width - CUBE_SIZE_PX - CUBE_MARGIN_PX;
+    const top = CUBE_MARGIN_PX;
+    if (p.x < left || p.x > left + CUBE_SIZE_PX || p.y < top || p.y > top + CUBE_SIZE_PX)
+      return null;
+    return { x: ((p.x - left) / CUBE_SIZE_PX) * 2 - 1, y: 1 - ((p.y - top) / CUBE_SIZE_PX) * 2 };
+  }
+
+  private listen(): void {
+    const el = this.container;
+
+    this.on(el, 'pointerdown', (e) => {
+      const mode = dragMode(e);
+      if (!mode) return;
+      e.preventDefault();
+      el.focus({ preventScroll: true });
+      el.setPointerCapture(e.pointerId);
+      this.anim = null;
+      this.drag = { mode, x: e.clientX, y: e.clientY, id: e.pointerId };
+      el.dataset['dragging'] = mode;
+    });
+
+    this.on(el, 'pointermove', (e) => {
+      const d = this.drag;
+      if (d && e.pointerId === d.id) {
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        d.x = e.clientX;
+        d.y = e.clientY;
+        this.apply(
+          d.mode === 'orbit' ? orbit(this.view, dx, dy) : pan(this.view, dx, dy, this.size.height),
+        );
+        return;
+      }
+      const n = this.cubeNdc(this.local(e));
+      const face = n ? this.cube.pick(n, this.view) : null;
+      if (this.cube.setHover(face)) this.invalidate();
+      el.style.cursor = face ? 'pointer' : '';
+    });
+
+    const end = (e: PointerEvent): void => {
+      if (this.drag && e.pointerId === this.drag.id) {
+        this.drag = null;
+        delete el.dataset['dragging'];
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      }
+    };
+    this.on(el, 'pointerup', end);
+    this.on(el, 'pointercancel', end);
+
+    this.on(el, 'pointerleave', () => {
+      if (!this.drag && this.cube.setHover(null)) this.invalidate();
+    });
+
+    this.on(el, 'click', (e) => {
+      const n = this.cubeNdc(this.local(e));
+      const face = n ? this.cube.pick(n, this.view) : null;
+      if (face) this.goTo(face);
+    });
+
+    this.on(el, 'dblclick', (e) => {
+      if (this.cubeNdc(this.local(e))) return;
+      // double-click empty space with the middle button is a common "fit" gesture; left double-click is reserved for tools
+      if (e.button === 1) this.fit();
+    });
+
+    this.on(
+      el,
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const p = this.local(e);
+        const ndc = pixelToNdc(p.x, p.y, this.size.width, this.size.height);
+        this.anim = null;
+        this.apply(
+          zoomAt(
+            this.view,
+            wheelFactor(e.deltaY, e.deltaMode, e.ctrlKey),
+            ndc,
+            this.size.width / this.size.height,
+          ),
+        );
+      },
+      { passive: false },
+    );
+
+    this.on(el, 'keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = navKey(e.key, e.shiftKey);
+      if (!k) return;
+      e.preventDefault();
+      this.anim = null;
+      const aspect = this.size.width / this.size.height;
+      if (k.kind === 'orbit') this.apply(orbit(this.view, k.dx, k.dy));
+      else if (k.kind === 'pan') this.apply(pan(this.view, k.dx, k.dy, this.size.height));
+      else this.apply(zoomAt(this.view, k.factor, { x: 0, y: 0 }, aspect));
+    });
+
+    const lost = (e: Event): void => e.preventDefault(); // allow the context to be restored
+    this.canvas.addEventListener('webglcontextlost', lost);
+    const restored = (): void => this.invalidate();
+    this.canvas.addEventListener('webglcontextrestored', restored);
+    this.cleanup.push(() => {
+      this.canvas.removeEventListener('webglcontextlost', lost);
+      this.canvas.removeEventListener('webglcontextrestored', restored);
+    });
+  }
+}
