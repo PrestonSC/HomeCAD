@@ -20,6 +20,7 @@
     "@homecad/units": "workspace:*"
   },
   "devDependencies": {
-    "@homecad/tsconfig": "workspace:*"
+    "@homecad/tsconfig": "workspace:*",
+    "fast-check": "4.11.0"
   }
 }

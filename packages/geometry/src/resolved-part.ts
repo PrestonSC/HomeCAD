@@ -2,6 +2,7 @@ import {
   mat4TransformPoint,
   transformToMat4,
   type CatalogItem,
+  type FasteningSpec,
   type Mat4,
   type Part,
   type PartDims,
@@ -39,8 +40,16 @@ export interface ResolvedPart {
   readonly color: string;
   readonly roughness: number;
   readonly metalness: number;
+  /** `false` for things that are measured, not drawn (bulk volumes, coverage): they count in material lists but have no shape. */
+  readonly drawn: boolean;
   readonly localBounds: Box3;
   readonly bbox: Box3;
+  /** Fasteners counted with this part without drawing them ("2 per joint"). */
+  readonly fastening?: FasteningSpec;
+  /** Which level this part is on, if it was placed on one by hand. */
+  readonly levelId?: string;
+  /** Which group it belongs to. */
+  readonly groupId?: string;
   readonly phaseCreatedId: string;
   readonly phaseDemolishedId: string | null;
   readonly optionId: string | null;
@@ -129,9 +138,11 @@ export const geometryHashOf = (
   ops: readonly PartOp[],
 ): string => hashString(stableStringify({ item: catalogItemId, dims, ops }));
 
-export function resolvePart(part: Part, item: CatalogItem | undefined): ResolvedPart | null {
+const NOTHING: Box3 = { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } };
+
+export function resolvePart(part: Part, item: CatalogItem | undefined): ResolvedPart {
   const local = localBoundsOf(part.dims, item);
-  if (!local) return null;
+  const drawn = local !== null;
   const worldTransform = transformToMat4(part.transform);
   const color = item?.appearance?.color ?? FALLBACK_COLOR;
   const roughness = item?.appearance?.roughness ?? 0.8;
@@ -150,8 +161,14 @@ export function resolvePart(part: Part, item: CatalogItem | undefined): Resolved
     color,
     roughness,
     metalness,
-    localBounds: local,
-    bbox: worldBox(local, worldTransform),
+    drawn,
+    localBounds: local ?? NOTHING,
+    bbox: local
+      ? worldBox(local, worldTransform)
+      : { min: part.transform.position, max: part.transform.position },
+    ...(part.fastening ? { fastening: part.fastening } : {}),
+    ...(part.hostRef?.kind === 'level' ? { levelId: part.hostRef.levelId } : {}),
+    ...(part.groupId ? { groupId: part.groupId } : {}),
     phaseCreatedId: part.phaseCreatedId,
     phaseDemolishedId: part.phaseDemolishedId ?? null,
     optionId: part.optionId ?? null,
@@ -164,23 +181,20 @@ export function resolvePart(part: Part, item: CatalogItem | undefined): Resolved
  * costs one part, and downstream consumers can skip anything whose object is the same as last time.
  */
 export class PartsDerivation {
-  private cache = new WeakMap<
-    Part,
-    { item: CatalogItem | undefined; resolved: ResolvedPart | null }
-  >();
+  private cache = new WeakMap<Part, { item: CatalogItem | undefined; resolved: ResolvedPart }>();
 
   resolve(doc: Pick<ProjectDocument, 'parts'>, lookup: ItemLookup): ResolvedPart[] {
     const out: ResolvedPart[] = [];
     for (const part of Object.values(doc.parts)) {
       const item = lookup(part.catalogItemId);
       const hit = this.cache.get(part);
-      let resolved: ResolvedPart | null;
+      let resolved: ResolvedPart;
       if (hit && hit.item === item) resolved = hit.resolved;
       else {
         resolved = resolvePart(part, item);
         this.cache.set(part, { item, resolved });
       }
-      if (resolved) out.push(resolved);
+      out.push(resolved);
     }
     return out;
   }

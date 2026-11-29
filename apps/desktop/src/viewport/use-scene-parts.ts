@@ -24,7 +24,7 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
     const resolved = derivation.resolve(doc, (id) => resolver.get(id));
     // Hidden parts, parts on hidden layers and parts outside the current phase or option are not drawn.
     const visible = createVisibilityEvaluator(doc, contextFromSettings(doc));
-    bridge.setParts(resolved.filter((p) => visible.entity('part', p.id).visible));
+    bridge.setParts(resolved.filter((p) => p.drawn && visible.entity('part', p.id).visible));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     doc.parts,

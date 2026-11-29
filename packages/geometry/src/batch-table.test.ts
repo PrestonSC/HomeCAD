@@ -22,6 +22,7 @@ function part(id: string, o: { hash?: string; color?: string; x?: number } = {})
     color,
     roughness: 0.8,
     metalness: 0,
+    drawn: true,
     localBounds: box,
     bbox: box,
     phaseCreatedId: 'p',

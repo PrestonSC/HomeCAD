@@ -213,6 +213,9 @@ importers:
       '@homecad/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
+      fast-check:
+        specifier: 4.11.0
+        version: 4.11.0
 
   packages/catalog:
     dependencies:
