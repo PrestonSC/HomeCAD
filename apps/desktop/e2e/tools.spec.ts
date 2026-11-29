@@ -423,3 +423,35 @@ test.describe('cuts on parts', () => {
     expect(await ops()).toEqual([]);
   });
 });
+
+test('a part with a cut is drawn with the cut: the exact shape arrives from the worker', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  await chooseItem(page, '2x4');
+  await page.keyboard.press('p');
+  await lookDown(page, 600, 0, 4000);
+  await page.evaluate(() => {
+    const t = (
+      window as unknown as {
+        __homecadTools: { setSnaps(s: Set<string>): void; setGrid(n: null): void };
+      }
+    ).__homecadTools;
+    t.setSnaps(new Set());
+    t.setGrid(null);
+  });
+  await click(page, 0, 0);
+  await click(page, 1200, 0);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0');
+  await page.getByTestId('tool-miter').click();
+  await click(page, 1100, 0, 38);
+  await commandLine(page).fill('45');
+  await commandLine(page).press('Enter');
+  // the cut part shows its uncut shape at once, then the exact one: no stand-in is left over
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0', {
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-parts', '1');
+});

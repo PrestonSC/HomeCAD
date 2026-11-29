@@ -5,6 +5,8 @@ export interface Batch {
   readonly key: string;
   readonly geometryHash: string;
   readonly localBounds: Box3;
+  /** One of the parts in the batch: enough to build the shape they share. */
+  readonly sample: ResolvedPart;
   readonly color: string;
   readonly roughness: number;
   readonly metalness: number;
@@ -160,6 +162,7 @@ export class BatchTable {
         key,
         geometryHash: part.geometryHash,
         localBounds: part.localBounds,
+        sample: part,
         color: part.color,
         roughness: part.roughness,
         metalness: part.metalness,

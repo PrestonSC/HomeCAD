@@ -555,7 +555,7 @@ export const componentInsert = defineCommand({
     transform: TransformSchema,
     phaseCreatedId: IdSchema,
   }),
-  label: (p) => 'Insert component',
+  label: () => 'Insert component',
   apply(d, p) {
     const def = definitionOf(d, p.definitionId);
     requireNew(d.groups[p.instanceId] !== undefined, 'Group', p.instanceId);

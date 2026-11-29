@@ -59,14 +59,14 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P3-06 Catalog browser (search, category list with counts, favourites kept in `favorites.json`, item details, project price overrides through `catalog.setPrice`/`clearPrice`, "Use for placing" for P3-07). 2x4 found in well under 50 ms. Details: `docs/design/ui-ux.md` §12
 - [x] P3-07 Place Part tool (board with two points or a typed length, sheet with two corners or a typed size, unit with a click) with live ghost preview; one undo step. Details: `docs/design/ui-ux.md` §13
 - [x] P3-08 Move, Copy, Rotate (15° snap, Alt for free), Mirror (exact for boxes), linear Array, Layout on Center (16" O.C. on an 8' line gives 7), Polar array on selected parts; align maths is in `transform-ops.ts` but has no tool yet; no along-a-path array. Details: §13
-- [ ] P3-09 Part op tools: miter/bevel/notch/hole/trim-to-face/extend-to-face
-- [ ] P3-10 Groups and user components (save a selection as a reusable component in the user library…
+- [x] P3-09 Cut tools: miter, bevel (click near an end, type the angle), hole, notch, trim to face (a `cutPlane` against another part's face) and extend to face (exact length); the viewport now draws real shapes, and parts with cuts show the exact cut a moment later from the geometry worker. Details: `docs/design/ui-ux.md` §14
+- [x] P3-10 Groups (Ctrl+G / Ctrl+Shift+G; clicking a grouped part selects the group) and reusable components: save a selection, insert it again and again, edit the master, and every instance follows (`component.*` commands, Components list in the Project tab). Details: §14
 - [x] P3-11 Place Fastener tool (drives the chosen screw into the clicked face, head flush, square to the face) and a Fasteners editor on parts for implicit rules (per inch, per joint, per sq ft, fixed). P4 will count both. Details: §13
 
 ## P4: Material lists and cut lists (→ M1)
-- [ ] P4-01 `bom`: scope filtering, classification by kind, quantity takeoff…
-- [ ] P4-02 `bom`: 1D cut optimizer (FFD + local improvement, kerf, multiple stock lengths, price…
-- [ ] P4-03 `bom`: 2D guillotine nesting (MaxRects/Guillotine, grain, rotation rules)
+- [x] P4-01 `packages/bom`: scope selection (project, phase, option, assemblies, level, structure, selection; new work vs existing; demolition listed apart; component masters never bought) and takeoff per kind (cuts, sheet pieces, units, bulk, coverage) plus fasteners from fastening rules. Details: `docs/design/material-lists-and-cutlists.md` §10
+- [x] P4-02 `optimizeCuts`: first-fit decreasing, empty-the-emptiest and merge passes, per-piece downsizing, price or length objective, kerf, deterministic; property tests; 500 cuts in about 25 ms. Details: §10
+- [x] P4-03 `nestSheets`: guillotine best-short-side-fit nesting with kerf and grain, whole sheets set aside, property tests (no overlaps, inside the sheet, grain respected). Details: §10
 - [ ] P4-04 `bom`: waste factors, packaging (packs/bags/gallons), pricing, subtotals, `MaterialList`…
 - [ ] P4-05 BOM worker + Material List panel (TanStack Table: group/sort/filter, waste override, pin…
 - [ ] P4-06 Cut List panel + SVG cut diagrams (linear bars, sheet layouts) + label scheme (`<assembly…

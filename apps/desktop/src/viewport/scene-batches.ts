@@ -1,6 +1,6 @@
+import type { GeometryCache } from './geometry-cache';
 import { BatchTable, type Batch, type ResolvedPart, type SyncStats } from '@homecad/geometry';
 import {
-  BoxGeometry,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -28,11 +28,30 @@ export class SceneBatches {
   private readonly numbers = new Map<number, string>();
   private readonly freeNumbers: number[] = [];
   private nextNumber = 0;
-  private readonly geometries = new Map<string, { geometry: BufferGeometry; users: number }>();
+  private readonly geometries = new Map<
+    string,
+    { geometry: BufferGeometry; users: number; final: boolean }
+  >();
   private readonly materials = new Map<string, { material: MeshStandardMaterial; users: number }>();
 
-  constructor() {
+  constructor(private readonly shapes: GeometryCache) {
     this.group.name = 'parts';
+  }
+
+  /** The exact shape of `hash` has arrived: batches drawing its stand-in switch to it. */
+  refreshShape(hash: string): void {
+    const g = this.geometries.get(hash);
+    if (!g || g.final) return;
+    const sample = [...this.table.batches.values()].find((b) => b.geometryHash === hash)?.sample;
+    if (!sample) return;
+    const next = this.shapes.shapeFor(sample);
+    if (!next.final) return;
+    for (const e of this.entries.values())
+      if (e.mesh.geometry === g.geometry) e.mesh.geometry = next.geometry;
+    g.geometry.dispose();
+    this.geometries.set(hash, { geometry: next.geometry, users: g.users, final: true });
+    for (const e of this.entries.values())
+      if (e.mesh.geometry === next.geometry) e.geometry = next.geometry;
   }
 
   /** Brings the scene in line with `parts`. Returns what changed so the caller knows whether to redraw. */
@@ -73,6 +92,13 @@ export class SceneBatches {
 
   get maxBatchNumber(): number {
     return this.nextNumber;
+  }
+
+  /** Shapes still showing their uncut stand-in while the worker builds the exact one. */
+  get pendingShapes(): number {
+    let n = 0;
+    for (const g of this.geometries.values()) if (!g.final) n++;
+    return n;
   }
 
   get drawCalls(): number {
@@ -133,11 +159,13 @@ export class SceneBatches {
       hit.users++;
       return hit.geometry;
     }
-    const { min, max } = batch.localBounds;
-    const geometry = new BoxGeometry(max.x - min.x, max.y - min.y, max.z - min.z);
-    geometry.translate((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2);
-    this.geometries.set(batch.geometryHash, { geometry, users: 1 });
-    return geometry;
+    const shape = this.shapes.shapeFor(batch.sample);
+    this.geometries.set(batch.geometryHash, {
+      geometry: shape.geometry,
+      users: 1,
+      final: shape.final,
+    });
+    return shape.geometry;
   }
 
   private acquireMaterial(batch: Batch): MeshStandardMaterial {
@@ -158,8 +186,8 @@ export class SceneBatches {
 
   private release(_key: string, entry: Entry): void {
     for (const [k, g] of this.geometries)
-      if (g.geometry === entry.geometry && --g.users === 0) {
-        g.geometry.dispose();
+      if (g.geometry === entry.mesh.geometry && --g.users === 0) {
+        this.shapes.drop(k);
         this.geometries.delete(k);
       }
     for (const [k, m] of this.materials)
