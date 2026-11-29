@@ -22,17 +22,26 @@ import {
   type ToolEnv,
   type ToolStep,
 } from './tool';
+import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
 import { ComponentTool } from './component-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
-export type ToolId = 'place' | 'fastener' | 'plane' | 'component' | TransformMode | OpMode;
+export type ToolId =
+  'place' | 'fastener' | 'plane' | 'component' | BuildToolId | TransformMode | OpMode;
 
 export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   place: 'Place part',
   fastener: 'Place fastener',
   plane: 'Working plane from a face',
   component: 'Insert component',
+  'build-deck': 'Draw deck',
+  'build-stair': 'Draw stairs',
+  'build-railing': 'Draw railing',
+  'build-fence': 'Draw fence',
+  'build-patio': 'Draw patio',
+  'build-slab': 'Draw slab',
+  'build-footing': 'Draw footing',
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
 };
@@ -193,6 +202,7 @@ export class ToolManager {
       case 'extend':
         return new PartOpTool(env, id);
       default:
+        if (isBuildTool(id)) return new AssemblyTool(env, kindOfBuildTool(id));
         return new TransformTool(env, id);
     }
   }
@@ -267,7 +277,10 @@ export class ToolManager {
         for (const c of commands) tx.dispatch(c);
       });
       if (!r.ok) this.error = r.error.message;
-      else this.message = step.label ?? null;
+      else {
+        this.message = step.label ?? null;
+        if (step.select) this.app.selection.select([...step.select], 'replace');
+      }
     } else if (step?.message) this.message = step.message;
     if (step?.done && !this.error) {
       const id = this.toolId;

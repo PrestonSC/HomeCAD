@@ -80,11 +80,11 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P5-03 Helpers: `layoutOnCenter`, `placeLinear`, `boardRuns` (row fill for decking; paver patterns come with P5-09), `fillSheets`, `splitRun`/`splitAtSupports`, `stairCalc`, deck-joist span table (unverified, flagged in the JSON)
 - [x] P5-04 `footing` (pier, strip) and `slab` generators; golden: 10' × 10' × 4" slab holds 1.23 cu yd
 - [x] P5-05 `deck` generator: ledger or freestanding, joists, rim, hangers, blocking, automatic beams, posts cut to terrain, footings, decking (parallel, diagonal, picture frame; splices over joists), fascia, span, cantilever and frost checks; golden 12' × 16' deck (13 joists, 25 boards, 3 posts)
-- [ ] P5-06 `stair` generator (straight + landing), code checks
-- [ ] P5-07 `railing` generator (balusters/cable/panel), 4" sphere rule check, host on deck/stair…
-- [ ] P5-08 `fence` generator (styles, posts in concrete, stepped/racked over terrain, gates)
-- [ ] P5-09 `patio` generator (pavers with patterns + cuts, slab variant, base layers, edge restraint)
-- [ ] P5-10 Creation tools + property panels for deck, stair, railing, fence, patio, slab, footing…
+- [x] P5-06 `stair` generator (straight): equal risers from `stairCalc`, stringers, treads, risers, kicker, code checks; golden: 30" rise gives 4 risers of 7-1/2" and 3 treads. Landings and L/U shapes are not done. Details: `parametric-assemblies.md` §7
+- [x] P5-07 `railing` generator: posts, rails following slopes, balusters or cable, 4" sphere rule, hosted on a deck; golden: a 12' run at 36" with 2x2 balusters = 3 posts, 24 balusters
+- [x] P5-08 `fence` generator: privacy, picket, shadowbox, panels; posts cut to the terrain in concrete; gates; stepped or racked; golden: a 50' privacy fence = 7 bays, 8 posts
+- [x] P5-09 `patio` generator: paver patterns with cut pavers clipped to the outline, border course, base, fabric, edge restraint, joint sand, or a slab; golden: a 12' × 12' running-bond patio covered to within the joints
+- [x] P5-10 Drawing tools for deck, stairs, railing, fence, patio, slab and footing; a Parameters form built from each generator's schema; hide or re-material a generated part; edit list and Explode. e2e: draw a deck, add stairs and a railing, see the list
 - [ ] P5-11 Implicit fastener instancing toggle in the viewport (near-camera / selection only)
 - [ ] P5-12 Example: `examples/simple-deck.project.json` expanded to the full deck +…
 
