@@ -14,9 +14,13 @@
   },
   "dependencies": {
     "@homecad/core": "workspace:*",
-    "@homecad/catalog": "workspace:*"
+    "@homecad/units": "workspace:*",
+    "fflate": "0.8.3",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@homecad/tsconfig": "workspace:*"
+    "@homecad/catalog": "workspace:*",
+    "@homecad/tsconfig": "workspace:*",
+    "fast-check": "4.11.0"
   }
 }

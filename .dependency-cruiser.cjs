@@ -11,7 +11,7 @@ const ALLOWED = {
   assemblies: ['core', 'catalog', 'geometry', 'site', 'units'],
   bom: ['core', 'catalog', 'geometry', 'assemblies', 'units'],
   drawings: ['core', 'catalog', 'geometry', 'assemblies', 'units'],
-  'file-format': ['core', 'catalog'],
+  'file-format': ['core', 'catalog', 'units'],
   sync: ['core', 'units'],
   ui: [],
 };
