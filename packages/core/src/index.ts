@@ -5,3 +5,7 @@ export * from './project';
 export * from './store/patches';
 export * from './store/document-store';
 export * from './commands';
+export * from './diagnostics';
+export * from './graph';
+export * from './visibility';
+export * from './selection';

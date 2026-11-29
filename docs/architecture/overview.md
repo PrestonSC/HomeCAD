@@ -112,8 +112,10 @@ Domain packages never import `react`, `three`, `@tauri-apps/*`, or DOM globals. 
 
 1. The user drags a wall endpoint, so the tool emits `UpdateAssemblyParams{ id, patch }` through the command bus.
 2. `CommandBus` applies it to the `DocumentStore` with Immer and records forward and inverse patches on the undo stack.
-3. `ChangeTracker` maps the patches to dirty entity IDs. The `RegenerationScheduler` marks the wall dirty, along with
-   any assemblies that depend on it (joined walls, hosted openings, attached decks) via the `DependencyGraph`.
+3. `ChangeTracker` maps the patches to dirty entity IDs, then walks the `DependencyGraph` for everything that depends on
+   them (joined walls, hosted openings, attached decks, anything on a changed level or site), in regeneration order.
+   Hosts, relations, ownership and generator-declared dependencies are edges; mutual links such as joined walls are
+   "soft" and never reported as cycles. The `RegenerationScheduler` marks those assemblies dirty.
 4. The scheduler debounces (16 ms while dragging; previews use a "fast" generator mode) and posts jobs to the worker pool.
 5. The worker runs the generator, applies overrides, builds `MeshData` for new or changed geometry keys (cached by hash),
    and returns `{ parts, meshes, diagnostics }`.

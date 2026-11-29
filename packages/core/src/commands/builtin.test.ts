@@ -431,6 +431,22 @@ describe('assembly.delete cascades', () => {
     unwrapOk(run(h, { type: 'assembly.delete', payload: { id: deck.id } }));
     expect(h.doc().groups[groupId]!.memberIds).toEqual([free.id]);
   });
+  it('touches nothing unrelated: patches only mention what was deleted or rewritten', () => {
+    const h = setup();
+    const doomed = makeAssembly(h);
+    const bystander = makeAssembly(h);
+    const linked = makeAssembly(h, { relations: [{ kind: 'bearsOn', otherId: doomed.id }] });
+    for (const assembly of [doomed, bystander, linked])
+      unwrapOk(run(h, { type: 'assembly.create', payload: { assembly } }));
+    const gid = h.ids();
+    h.bus.load({
+      ...h.doc(),
+      groups: { [gid]: { id: gid, phaseCreatedId: h.newPhaseId, memberIds: [bystander.id] } },
+    });
+    const r = unwrapOk(run(h, { type: 'assembly.delete', payload: { id: doomed.id } }));
+    expect([...r.affectedIds].sort()).toEqual([doomed.id, linked.id].sort()); // not the bystander, not the unrelated group
+    expect(r.patches.some((p) => p.path[0] === 'groups')).toBe(false);
+  });
   it('keeps unrelated relations', () => {
     const h = setup();
     const a = makeAssembly(h);

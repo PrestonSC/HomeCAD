@@ -17,6 +17,15 @@
 | New only | hidden | hidden | normal | gray |
 | Show all phases | gray | red dashed | normal (highlight) | normal |
 
+**Edge cases the table does not spell out** (implemented in `packages/core/src/visibility/phase.ts`):
+- Created in a *later* phase than the one viewed: never drawn.
+- Demolished in an *earlier* phase: hidden, except under "Show all phases", where it is drawn red-dashed.
+- Created and demolished in the same phase (or demolished before it was created): never drawn, since it never stood.
+- An unknown viewed phase counts as the end of the project; a missing creation phase hides the entity.
+- Generated parts take the assembly's phases unless the generator or a per-part override says otherwise (a stud demolished by a new window).
+- Options: a set with no selection falls back to its primary option; an entity pointing at a missing option is hidden.
+- Hiding a host (assembly, level, structure) hides everything on it.
+
 ### Modifying existing assemblies
 Remodels often change existing walls, for example adding a window to an existing wall. The approach:
 1. The existing wall stays in Existing. The user adds an opening in the New phase. The opening relation carries `phaseCreatedId = New`.

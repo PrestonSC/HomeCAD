@@ -2,8 +2,8 @@
 
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
 
-**Current phase:** P1 (P0 complete)  
-**Last updated:** 2026-11-29 (P1-01…P1-08 complete)
+**Current phase:** P2 (P0 and P1 complete)  
+**Last updated:** 2026-11-29 (Phase 1 complete)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
@@ -34,8 +34,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P1-06 `catalog`: types/zod per `design/materials-catalog.md`, loader for seed + user + project… — layered `CatalogResolver` (project > user > seed) with typed errors, search, cheapest-covering `pickLinearVariant`, price overrides, waste/department lookup; `snapshotCatalog`/`diffSnapshots`; bundled seed
 - [x] P1-07 Expand the seed catalog to the full v1 list in `materials-catalog.md` §5 (US imperial)… — seed grown 68 → 412 items across all 24 categories (US imperial, actual dims in mm, placeholder prices); validated by JSON Schema, zod and 8 acceptance tests
 - [x] P1-08 `file-format`: `.hcad` zip read/write (fflate), manifest + checksums, stable JSON… — `writeHcad`/`readHcad`/`peekHcad`: zip + manifest + SHA-256 (pure TS), stable sorted JSON, deterministic bytes, migration runner (empty chain; fixtures arrive with v2), unknown-field tolerance, catalog freezing; real-file round trip + fixed-point re-save tested
-- [ ] P1-09 `core`: DependencyGraph + ChangeTracker (patch paths → dirty entity ids → dependent…
-- [ ] P1-10 `core`: selection model (assembly / part role key / multi), visibility evaluation (phase…
+- [x] P1-09 `core`: DependencyGraph + ChangeTracker (patch paths → dirty entity ids → dependent… — `DependencyGraph` (hosts, relations, ownership, site, generator-declared) with hard/soft edges, iterative Tarjan for ordering and cycle diagnostics, `ChangeTracker` (patches → dirty ids in regeneration order, rebuilds the graph only when links can change); caught and fixed a command that dirtied every assembly on delete
+- [x] P1-10 `core`: selection model (assembly / part role key / multi), visibility evaluation (phase… — phase×filter truth table from the design doc, options (primary fallback), layers, flags, host/owner inheritance, per-part phases for generated parts; `Selection` + `SelectionStore` (prunes after deletes; never an edit)
 
 ## P2: Desktop shell and viewport (→ M0)
 - [ ] P2-01 Spike: render 50k instanced boxes (20 unique geometries) with orbit controls in Tauri on…
