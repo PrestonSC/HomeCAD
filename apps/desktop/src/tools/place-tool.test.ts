@@ -1,0 +1,250 @@
+import { quatRotate, type Vec3 } from '@homecad/core';
+import { levelPlane, planeFromFace } from '@homecad/geometry';
+import { describe, expect, it } from 'vitest';
+import { PlaceTool } from './place-tool';
+import { harness, seedItem } from './test-env';
+
+const close = (a: Vec3, b: Vec3, d = 6): void => {
+  expect(a.x).toBeCloseTo(b.x, d);
+  expect(a.y).toBeCloseTo(b.y, d);
+  expect(a.z).toBeCloseTo(b.z, d);
+};
+const IN = 25.4;
+
+function setup(
+  match: (i: {
+    id: string;
+    kind: string;
+    nominal?: string;
+    name: string;
+    category: string;
+  }) => boolean,
+) {
+  const h = harness();
+  h.state.activeItemId = seedItem(h, match as never).id;
+  return { h, tool: new PlaceTool(h.env()) };
+}
+const two4 = (i: { kind: string; nominal?: string }) => i.kind === 'linear' && i.nominal === '2x4';
+
+describe('placing a board', () => {
+  it('two clicks make a board along the line, resting on the plane', () => {
+    const { h, tool } = setup(two4);
+    expect(tool.prompt()).toContain('click the start point');
+    expect(tool.click(h.point(0, 0))).toBeUndefined();
+    expect(tool.prompt()).toContain('click the end point');
+    const step = h.run(tool.click(h.point(0, 2438.4)))!;
+    expect(step.error).toBeUndefined();
+    const [part] = Object.values(h.doc().parts);
+    expect(part!.dims).toEqual({ kind: 'linear', length: 2438.4 });
+    // runs along +Y; its centre line is half the board's thickness above the floor
+    close(quatRotate(part!.transform.rotation, { x: 1, y: 0, z: 0 }), { x: 0, y: 1, z: 0 });
+    close(quatRotate(part!.transform.rotation, { x: 0, y: 0, z: 1 }), { x: 0, y: 0, z: 1 });
+    expect(part!.transform.position.z).toBeCloseTo((1.5 * IN) / 2, 4); // a 2x4 laid flat is 1½" thick
+    expect(part!.catalogItemId).toContain('2x4');
+  });
+  it("AC: typing 3' 6\" after the start point gives exactly that length, along the cursor's direction", () => {
+    const { h, tool } = setup(two4);
+    tool.click(h.point(1000, 1000));
+    tool.pointerMove(h.point(5000, 1000));
+    const step = h.run(tool.numeric({ kind: 'length', mm: 1066.8 }, null))!;
+    expect(step.error).toBeUndefined();
+    const part = Object.values(h.doc().parts)[0]!;
+    expect(part.dims.kind === 'linear' && Math.abs(part.dims.length - 1066.8) < 1e-9).toBe(true);
+    close(quatRotate(part.transform.rotation, { x: 1, y: 0, z: 0 }), { x: 1, y: 0, z: 0 });
+    expect(part.transform.position.x).toBeCloseTo(1000);
+  });
+  it('a relative point ends the board at that offset', () => {
+    const { h, tool } = setup(two4);
+    tool.click(h.point(0, 0));
+    h.run(tool.numeric({ kind: 'point', relative: true, values: [3000, 4000] }, null));
+    expect(Object.values(h.doc().parts)[0]!.dims).toEqual({ kind: 'linear', length: 5000 });
+  });
+  it('the same start and end is refused and nothing is placed', () => {
+    const { h, tool } = setup(two4);
+    tool.click(h.point(5, 5));
+    expect(tool.click(h.point(5, 5))?.error).toContain('same point');
+    expect(Object.keys(h.doc().parts)).toHaveLength(0);
+  });
+  it('Escape steps back to the start, then leaves the tool', () => {
+    const { h, tool } = setup(two4);
+    tool.click(h.point(0, 0));
+    expect(tool.cancel()).toBe(false);
+    expect(tool.prompt()).toContain('start point');
+    expect(tool.cancel()).toBe(true);
+  });
+  it('previews the board and its length while drawing', () => {
+    const { h, tool } = setup(two4);
+    tool.click(h.point(0, 0));
+    tool.pointerMove(h.point(1000, 0));
+    const p = tool.preview();
+    expect(p.boxes).toHaveLength(1);
+    expect(p.label).toBe('39.37″');
+    expect(p.lines).toHaveLength(1);
+  });
+  it('places on a raised plane, such as a deck surface', () => {
+    const h = harness();
+    h.state.activeItemId = seedItem(h, two4 as never).id;
+    h.state.plane = levelPlane(900);
+    const tool = new PlaceTool(h.env());
+    tool.click(h.point(0, 0, 0)); // the click is on the floor; the tool puts it on the plane
+    h.run(tool.click(h.point(1000, 0, 0)));
+    expect(Object.values(h.doc().parts)[0]!.transform.position.z).toBeCloseTo(
+      900 + (1.5 * IN) / 2,
+      4,
+    );
+  });
+  it('works on the face of another part (a plane that is not horizontal)', () => {
+    const h = harness();
+    h.state.activeItemId = seedItem(h, two4 as never).id;
+    const wallItem = seedItem(h, (i) => i.kind === 'sheet');
+    h.run({
+      commands: [
+        {
+          type: 'part.create',
+          payload: {
+            part: {
+              id: h.env().ids(),
+              phaseCreatedId: h.doc().settings.currentPhaseId,
+              catalogItemId: wallItem.id,
+              transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              dims: {
+                kind: 'sheet',
+                outline: {
+                  outer: [
+                    { x: 0, y: 0 },
+                    { x: 1000, y: 0 },
+                    { x: 1000, y: 1000 },
+                    { x: 0, y: 1000 },
+                  ],
+                },
+              },
+              ops: [],
+            },
+          },
+        },
+      ],
+    });
+    const sheet = h.env().parts.values().next().value!;
+    h.state.plane = planeFromFace(sheet, 'top');
+    const tool = new PlaceTool(h.env());
+    tool.click(h.point(100, 100));
+    h.run(tool.click(h.point(900, 100)));
+    const placed = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('2x4'))!;
+    expect(placed.transform.position.z).toBeGreaterThan(sheet.bbox.max.z); // on top of the sheet
+  });
+});
+
+describe('placing a sheet', () => {
+  const osb = (i: { kind: string; name: string }) => i.kind === 'sheet' && /osb/i.test(i.name);
+  it('two corners make a sheet of that size', () => {
+    const { h, tool } = setup(osb);
+    tool.click(h.point(1000, 500));
+    h.run(tool.click(h.point(2220, 2940)));
+    const part = Object.values(h.doc().parts)[0]!;
+    expect(part.dims.kind).toBe('sheet');
+    if (part.dims.kind === 'sheet')
+      expect(part.dims.outline.outer[2]).toEqual({ x: 1220, y: 2440 });
+    close(part.transform.position, { x: 1000, y: 500, z: 0 });
+  });
+  it("AC: a 4' × 8' sheet from a typed size", () => {
+    const { h, tool } = setup(osb);
+    tool.click(h.point(0, 0));
+    h.run(tool.numeric({ kind: 'point', relative: false, values: [1219.2, 2438.4] }, null));
+    const part = Object.values(h.doc().parts)[0]!;
+    if (part.dims.kind !== 'sheet') throw new Error('not a sheet');
+    expect(part.dims.outline.outer[2]!.x).toBeCloseTo(1219.2);
+    expect(part.dims.outline.outer[2]!.y).toBeCloseTo(2438.4);
+  });
+  it('corners in any order work and a flat rectangle is refused', () => {
+    const { h, tool } = setup(osb);
+    tool.click(h.point(1000, 1000));
+    h.run(tool.click(h.point(0, 0)));
+    close(Object.values(h.doc().parts)[0]!.transform.position, { x: 0, y: 0, z: 0 });
+    const t2 = new PlaceTool(h.env());
+    t2.click(h.point(0, 0));
+    expect(t2.click(h.point(500, 0))?.error).toContain('width and a height');
+  });
+  it('rejects the wrong kind of entry', () => {
+    const { h, tool } = setup(osb);
+    tool.click(h.point(0, 0));
+    expect(tool.numeric({ kind: 'length', mm: 5 }, null)?.error).toContain('width');
+  });
+});
+
+describe('placing a unit', () => {
+  const brick = (i: { id: string }) => i.id === 'masonry.brick.modular';
+  it('one click places it', () => {
+    const { h, tool } = setup(brick);
+    expect(tool.prompt()).toContain('click where it goes');
+    h.run(tool.click(h.point(300, 400)));
+    const part = Object.values(h.doc().parts)[0]!;
+    expect(part.dims).toEqual({ kind: 'unit' });
+    close(part.transform.position, { x: 300, y: 400, z: 0 });
+  });
+  it('the tool stays ready for the next one', () => {
+    const { h, tool } = setup(brick);
+    h.run(tool.click(h.point(0, 0)));
+    h.run(tool.click(h.point(300, 0)));
+    expect(Object.keys(h.doc().parts)).toHaveLength(2);
+  });
+  it('a typed point places it exactly', () => {
+    const { h, tool } = setup(brick);
+    h.run(tool.numeric({ kind: 'point', relative: false, values: [1234, 567] }, null));
+    close(Object.values(h.doc().parts)[0]!.transform.position, { x: 1234, y: 567, z: 0 });
+  });
+  it('shows a ghost under the cursor', () => {
+    const { h, tool } = setup(brick);
+    tool.pointerMove(h.point(10, 20));
+    expect(tool.preview().boxes).toHaveLength(1);
+  });
+});
+
+describe('what can be placed', () => {
+  it('says what to do when nothing is chosen', () => {
+    const h = harness();
+    const tool = new PlaceTool(h.env());
+    expect(tool.prompt()).toContain('Catalog');
+    expect(tool.click(h.point(0, 0))?.error).toContain('Catalog');
+    expect(tool.expects()).toBeNull();
+  });
+  it('refuses things that are measured, not drawn', () => {
+    const { h, tool } = setup(
+      (i) => i.category === 'paint' || i.kind === 'coverage' || i.kind === 'bulk',
+    );
+    expect(tool.click(h.point(0, 0))?.error).toContain('cannot be placed');
+    expect(tool.preview().boxes).toHaveLength(0);
+  });
+});
+
+describe('AC: a 2x4, a 4x8 OSB sheet, a brick and a screw, all undoable', () => {
+  it('places each and undoes each', () => {
+    const h = harness();
+    const place = (match: (i: never) => boolean, ...clicks: Array<[number, number]>) => {
+      h.state.activeItemId = seedItem(h, match as never).id;
+      const t = new PlaceTool(h.env());
+      for (const [x, y] of clicks) h.run(t.click(h.point(x, y)));
+    };
+    place(
+      ((i: { kind: string; nominal?: string }) =>
+        i.kind === 'linear' && i.nominal === '2x4') as never,
+      [0, 0],
+      [2400, 0],
+    );
+    place(
+      ((i: { kind: string; name: string }) => i.kind === 'sheet' && /osb/i.test(i.name)) as never,
+      [3000, 0],
+      [4219, 2438],
+    );
+    place(((i: { id: string }) => i.id === 'masonry.brick.modular') as never, [5000, 0]);
+    place(
+      ((i: { category: string; kind: string }) =>
+        i.category === 'fastener' && i.kind === 'unit') as never,
+      [5500, 0],
+    );
+    expect(Object.keys(h.doc().parts)).toHaveLength(4);
+    for (let i = 4; i > 0; i--) {
+      expect(h.bus.undo()).toBe(true);
+      expect(Object.keys(h.doc().parts)).toHaveLength(i - 1);
+    }
+  });
+});

@@ -1,0 +1,302 @@
+import type { CatalogItem, Part, PartDims, Transform, Vec3 } from '@homecad/core';
+import { add3, length3, normalize3, scale3, sub3, transformToMat4 } from '@homecad/core';
+import { fromPlane, localBoundsOf, planeFrame, rotationOnPlane, toPlane } from '@homecad/geometry';
+import type { Entry, Expected } from './numeric-entry';
+import {
+  err,
+  NO_PREVIEW,
+  type PointerInput,
+  type Preview,
+  type Tool,
+  type ToolEnv,
+  type ToolStep,
+} from './tool';
+
+const MIN_SIZE = 1; // mm: anything smaller is a click that did not move
+
+export function newPart(
+  env: ToolEnv,
+  item: CatalogItem,
+  dims: PartDims,
+  transform: Transform,
+): Part {
+  return {
+    id: env.ids(),
+    phaseCreatedId: env.doc.settings.currentPhaseId,
+    catalogItemId: item.id,
+    transform,
+    dims,
+    ops: [],
+  };
+}
+
+const create = (part: Part): ToolStep => ({
+  commands: [{ type: 'part.create', payload: { part } }],
+  label: `Place ${part.catalogItemId}`,
+});
+
+/** Puts the point on the working plane (a snap may be off it; placing happens on the plane). */
+export function onPlane(env: ToolEnv, p: Vec3): Vec3 {
+  const c = toPlane(env.plane, p);
+  return fromPlane(env.plane, c.x, c.y, 0);
+}
+
+/**
+ * Place Part: a board with two points (start, end), a sheet with two corners (or a typed width and height), a unit with one
+ * click. Whatever the catalog browser has chosen. The board lies on the working plane with its thickness up; the sheet and the
+ * unit sit on it.
+ */
+export class PlaceTool implements Tool {
+  readonly id = 'place';
+  readonly name = 'Place part';
+  private first: Vec3 | null = null;
+  private cursor: Vec3 | null = null;
+  private readonly item: CatalogItem | undefined;
+
+  constructor(private readonly env: ToolEnv) {
+    this.item = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+  }
+
+  private get kind(): 'linear' | 'sheet' | 'unit' | null {
+    const k = this.item?.kind;
+    return k === 'linear' || k === 'sheet' || k === 'unit' ? k : null;
+  }
+
+  prompt(): string {
+    if (!this.item) return 'Choose something to place in the Catalog (double-click an item)';
+    if (!this.kind)
+      return `${this.item.name} cannot be placed with a click: it is measured, not drawn`;
+    const name = this.item.name;
+    switch (this.kind) {
+      case 'linear':
+        return this.first
+          ? `${name}: click the end point, or type a length`
+          : `${name}: click the start point`;
+      case 'sheet':
+        return this.first
+          ? `${name}: click the opposite corner, or type width,height`
+          : `${name}: click a corner`;
+      case 'unit':
+        return `${name}: click where it goes`;
+    }
+  }
+
+  expects(): Expected | null {
+    if (!this.kind) return null;
+    if (this.kind === 'unit') return 'point';
+    if (!this.first) return 'point';
+    return this.kind === 'linear' ? 'length' : 'size';
+  }
+
+  anchor(): Vec3 | null {
+    return this.first;
+  }
+
+  pointerMove(input: PointerInput): void {
+    this.cursor = onPlane(this.env, input.point);
+  }
+
+  click(input: PointerInput): ToolStep | undefined {
+    if (!this.item) return err('Choose an item in the Catalog first');
+    if (!this.kind) return err(`${this.item.name} cannot be placed with a click`);
+    const p = onPlane(this.env, input.point);
+    if (this.kind === 'unit') return this.placeUnit(p);
+    if (!this.first) {
+      this.first = p;
+      return undefined;
+    }
+    return this.kind === 'linear' ? this.placeBoard(this.first, p) : this.placeSheet(this.first, p);
+  }
+
+  numeric(entry: Entry, _input?: PointerInput | null): ToolStep | undefined {
+    if (!this.item || !this.kind) return err('Choose an item in the Catalog first');
+    const plane = this.env.plane;
+    if (!this.first || this.kind === 'unit') {
+      if (entry.kind !== 'point') return err("Type a point, like 3',4'");
+      const p = pointFrom(this.env, entry, null);
+      if (this.kind === 'unit') return this.placeUnit(p);
+      this.first = p;
+      return undefined;
+    }
+    if (this.kind === 'linear') {
+      if (entry.kind === 'point')
+        return this.placeBoard(this.first, pointFrom(this.env, entry, this.first));
+      if (entry.kind !== 'length') return err("Type a length, like 8' or 2.4m");
+      // the direction is where the cursor is pointing, else along the plane's x
+      const dir =
+        this.cursor && length3(sub3(this.cursor, this.first)) > MIN_SIZE
+          ? normalize3(sub3(this.cursor, this.first))
+          : planeFrame(plane).x;
+      return this.placeBoard(this.first, add3(this.first, scale3(dir, entry.mm)));
+    }
+    if (entry.kind !== 'point' || entry.values.length < 2 || entry.relative)
+      return err("Type a width and a height, like 4',8'");
+    const o = toPlane(plane, this.first);
+    return this.placeSheet(
+      this.first,
+      fromPlane(plane, o.x + entry.values[0]!, o.y + entry.values[1]!, 0),
+    );
+  }
+
+  confirm(): ToolStep | undefined {
+    return undefined;
+  }
+
+  cancel(): boolean {
+    if (this.first) {
+      this.first = null;
+      return false;
+    }
+    return true;
+  }
+
+  preview(): Preview {
+    if (!this.item || !this.kind) return NO_PREVIEW;
+    const { env } = this;
+    if (this.kind === 'unit') {
+      if (!this.cursor) return NO_PREVIEW;
+      const dims: PartDims = { kind: 'unit' };
+      const b = localBoundsOf(dims, this.item);
+      return b
+        ? {
+            boxes: [
+              {
+                matrix: [
+                  ...transformToMat4({
+                    position: this.cursor,
+                    rotation: rotationOnPlane(env.plane, planeFrame(env.plane).x),
+                  }),
+                ],
+                ...b,
+              },
+            ],
+            lines: [],
+            markers: [this.cursor],
+          }
+        : NO_PREVIEW;
+    }
+    if (!this.first)
+      return this.cursor ? { boxes: [], lines: [], markers: [this.cursor] } : NO_PREVIEW;
+    if (!this.cursor) return { boxes: [], lines: [], markers: [this.first] };
+    if (this.kind === 'linear') {
+      const board = this.boardFor(this.first, this.cursor);
+      if (!board) return { boxes: [], lines: [[this.first, this.cursor]], markers: [this.first] };
+      return {
+        boxes: [board.box],
+        lines: [[this.first, this.cursor]],
+        markers: [this.first],
+        label: this.lengthLabel(board.length),
+      };
+    }
+    const sheet = this.sheetFor(this.first, this.cursor);
+    return sheet
+      ? {
+          boxes: [sheet.box],
+          lines: [],
+          markers: [this.first],
+          label: `${Math.round(sheet.w)} × ${Math.round(sheet.h)} mm`,
+        }
+      : { boxes: [], lines: [], markers: [this.first] };
+  }
+
+  // ───────────────────────────── building parts ─────────────────────────────
+
+  private lengthLabel(mm: number): string {
+    return this.env.units.unitSystem === 'metric'
+      ? `${Math.round(mm)} mm`
+      : `${(mm / 25.4).toFixed(2)}″`;
+  }
+
+  /** The board from `a` to `b`: its transform, its dims and the box to draw. */
+  private boardFor(
+    a: Vec3,
+    b: Vec3,
+  ): {
+    transform: Transform;
+    dims: PartDims;
+    length: number;
+    box: Preview['boxes'][number];
+  } | null {
+    const item = this.item!;
+    const length = length3(sub3(b, a));
+    if (length < MIN_SIZE) return null;
+    const dims: PartDims = { kind: 'linear', length };
+    const local = localBoundsOf(dims, item);
+    if (!local) return null;
+    const rotation = rotationOnPlane(this.env.plane, sub3(b, a));
+    const thickness = local.max.z - local.min.z;
+    // the board's own centre line sits half a thickness above the plane, so it rests on it
+    const position = add3(a, scale3(planeFrame(this.env.plane).z, thickness / 2));
+    const transform: Transform = { position, rotation };
+    return { transform, dims, length, box: { matrix: [...transformToMat4(transform)], ...local } };
+  }
+
+  private placeBoard(a: Vec3, b: Vec3): ToolStep {
+    const board = this.boardFor(a, b);
+    if (!board) return err('The start and end are the same point');
+    this.first = null;
+    return create(newPart(this.env, this.item!, board.dims, board.transform));
+  }
+
+  private sheetFor(
+    a: Vec3,
+    b: Vec3,
+  ): {
+    transform: Transform;
+    dims: PartDims;
+    w: number;
+    h: number;
+    box: Preview['boxes'][number];
+  } | null {
+    const pa = toPlane(this.env.plane, a);
+    const pb = toPlane(this.env.plane, b);
+    const w = Math.abs(pb.x - pa.x);
+    const h = Math.abs(pb.y - pa.y);
+    if (w < MIN_SIZE || h < MIN_SIZE) return null;
+    const dims: PartDims = {
+      kind: 'sheet',
+      outline: {
+        outer: [
+          { x: 0, y: 0 },
+          { x: w, y: 0 },
+          { x: w, y: h },
+          { x: 0, y: h },
+        ],
+      },
+    };
+    const local = localBoundsOf(dims, this.item!);
+    if (!local) return null;
+    const corner = fromPlane(this.env.plane, Math.min(pa.x, pb.x), Math.min(pa.y, pb.y), 0);
+    const transform: Transform = {
+      position: corner,
+      rotation: rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x),
+    };
+    return { transform, dims, w, h, box: { matrix: [...transformToMat4(transform)], ...local } };
+  }
+
+  private placeSheet(a: Vec3, b: Vec3): ToolStep {
+    const sheet = this.sheetFor(a, b);
+    if (!sheet) return err('A sheet needs a width and a height');
+    this.first = null;
+    return create(newPart(this.env, this.item!, sheet.dims, sheet.transform));
+  }
+
+  private placeUnit(p: Vec3): ToolStep {
+    const rotation = rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x);
+    return create(newPart(this.env, this.item!, { kind: 'unit' }, { position: p, rotation }));
+  }
+}
+
+/** A typed point as a world point on the plane, absolute or relative to `from` (plane coordinates, millimetres). */
+export function pointFrom(
+  env: ToolEnv,
+  entry: Extract<Entry, { kind: 'point' }>,
+  from: Vec3 | null,
+): Vec3 {
+  const [x = 0, y = 0] = entry.values;
+  if (entry.relative && from) {
+    const f = toPlane(env.plane, from);
+    return fromPlane(env.plane, f.x + x, f.y + y, 0);
+  }
+  return fromPlane(env.plane, x, y, 0);
+}
