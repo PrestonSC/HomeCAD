@@ -1,0 +1,22 @@
+import { resolverForProject } from '@homecad/catalog';
+import type { ProjectDocument } from '@homecad/core';
+import { PartsDerivation } from '@homecad/geometry';
+import { useEffect, useMemo } from 'react';
+import type { ViewportBridge } from './ViewportPanel';
+
+/**
+ * Keeps the viewport showing the document's parts. The derivation remembers the result for every part that did not change
+ * and the batch table only touches what differs, so editing one part of a large project costs one part.
+ */
+export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge): void {
+  const derivation = useMemo(() => new PartsDerivation(), []);
+  const resolver = useMemo(
+    () => resolverForProject(doc),
+    // the lookup only depends on the project's catalog sections, not on every edit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doc.catalog, doc.settings.catalogIds],
+  );
+  useEffect(() => {
+    bridge.setParts(derivation.resolve(doc, (id) => resolver.get(id)));
+  }, [doc.parts, resolver, derivation, bridge]); // eslint-disable-line react-hooks/exhaustive-deps
+}

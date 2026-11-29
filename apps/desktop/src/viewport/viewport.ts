@@ -1,5 +1,8 @@
+import { unionBounds, type ResolvedPart, type SyncStats } from '@homecad/geometry';
 import {
   Color,
+  DirectionalLight,
+  HemisphereLight,
   Mesh,
   OrthographicCamera,
   PerspectiveCamera,
@@ -12,6 +15,7 @@ import {
 } from 'three';
 import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
 import { dragMode, navKey, type DragMode } from './input';
+import { SceneBatches } from './scene-batches';
 import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
 import {
   cameraPose,
@@ -72,6 +76,8 @@ export class Viewport3D {
   private readonly orthographic = new OrthographicCamera(-1, 1, 1, -1, 1, 1000);
   private readonly grid: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly cube: ViewCube;
+  private readonly batches = new SceneBatches();
+  private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
 
   private view: ViewState;
@@ -128,6 +134,13 @@ export class Viewport3D {
     this.grid.renderOrder = -1;
     this.scene.add(this.grid);
 
+    // Z-up lighting: sky from above, ground bounce from below, one sun for form
+    const sky = new HemisphereLight(0xffffff, 0x8a8f98, 1.1);
+    sky.position.set(0, 0, 1);
+    const sun = new DirectionalLight(0xffffff, 1.6);
+    sun.position.set(-0.5, -0.8, 1.2);
+    this.scene.add(sky, sun, this.batches.group);
+
     this.cube = new ViewCube(this.dark);
     this.applyTheme();
 
@@ -140,6 +153,20 @@ export class Viewport3D {
   }
 
   // ───────────────────────────── public API ─────────────────────────────
+
+  /** Shows these parts. Only what changed since the last call is touched; returns how much that was. */
+  setParts(parts: readonly ResolvedPart[]): SyncStats {
+    const stats = this.batches.sync(parts);
+    this.partsBounds = unionBounds(parts);
+    const c = this.container.dataset;
+    c['parts'] = String(this.batches.table.partCount);
+    c['batches'] = String(this.batches.drawCalls);
+    c['lastAdded'] = String(stats.added);
+    c['lastRemoved'] = String(stats.removed);
+    c['lastWritten'] = String(stats.matricesWritten);
+    if (stats.added + stats.removed + stats.moved + stats.rebatched > 0) this.invalidate();
+    return stats;
+  }
 
   get state(): ViewState {
     return this.view;
@@ -162,7 +189,7 @@ export class Viewport3D {
   }
 
   /** Fits `bounds` (or the default lot) in view without turning the camera. */
-  fit(bounds: Bounds = EMPTY_SCENE_BOUNDS, animate = true): void {
+  fit(bounds: Bounds = this.partsBounds ?? EMPTY_SCENE_BOUNDS, animate = true): void {
     this.setState(frameBounds(this.view, bounds), animate);
   }
 
@@ -206,6 +233,7 @@ export class Viewport3D {
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
     for (const c of this.cleanup) c();
+    this.batches.dispose();
     this.cube.dispose();
     this.grid.geometry.dispose();
     this.grid.material.dispose();
