@@ -31,6 +31,13 @@ cache/                   optional, safe to delete — speeds up opening
 - `formatVersion` covers the container layout. `schemaVersion` covers `project.json`.
 - On open: verify the checksums. A mismatch gives a warning ("file may be corrupt") but still attempts the load.
 
+**Implementation notes (`@homecad/file-format`)**
+- `writeHcad(doc, { appVersion, now, resolver?, assets?, thumbnail? })` returns `Result<bytes>`; it refuses invalid documents, stamps `updatedAt`, and (given a resolver) freezes referenced catalog items first. Output is byte-for-byte deterministic: sorted-key JSON, fixed zip timestamps, entries in sorted order. Binary assets are stored uncompressed.
+- `readHcad(bytes)` returns the document, manifest, warnings, assets and thumbnail. Structural problems are errors (`NOT_A_ZIP`, `NOT_HOMECAD`, `BAD_MANIFEST`, `NEWER_FORMAT`, `NEWER_SCHEMA`, `MISSING_PROJECT`, `INVALID_JSON`, `MIGRATION_FAILED`, `INVALID_PROJECT`); checksum mismatches, missing optional files and unknown fields are **warnings** so a damaged or slightly newer file can still be opened.
+- The manifest also carries `projectId` and `projectName` so `peekHcad(bytes)` can fill a recent-files list from the manifest and thumbnail alone.
+- The schema version in `project.json` wins over the manifest's if they disagree.
+- Atomic writes (temp file, fsync, rename, `.bak`) and recovery files belong to the platform adapter (P2-02/P2-08); this package only produces and consumes bytes. The optional `cache/` folder is not written yet.
+
 ## 2. Versioning and migrations
 - `schemaVersion` is an integer that increments on every persisted-shape change.
 - `packages/file-format/src/migrations/NNNN-description.ts` exports `{ from: N, to: N+1, migrate(doc): doc }`.

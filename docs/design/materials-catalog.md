@@ -3,7 +3,7 @@
 The catalog is the bridge between geometry and the shopping list. Every `Part.catalogItemId` resolves to a `CatalogItem`
 that defines (a) its physical shape and dimensions, (b) how you buy it (variants and packaging), (c) its appearance, and (d) its price.
 
-JSON Schema: `schemas/catalog.schema.json`. Seed data: `catalog/seed/us-core.json` (68-item starter subset; P1-07 expands it).
+JSON Schema: `schemas/catalog.schema.json`. Seed data: `catalog/seed/us-core.json` (412 items).
 A catalog file has a header (`catalogId`, `version`, `units: "mm"`, `currency`, `categoryDefaults`) and an `items[]` array.
 Catalog references are written `<catalogId>@<version>` (e.g. `seed.us-core@1`) in `settings.catalogIds`.
 
@@ -68,6 +68,14 @@ interface Variant {
 `CatalogResolver.get(id)` looks in project items, then user library, then seed catalogs. `resolveVariant(item, need)` picks stock
 (for example the shortest linear variant ≥ the needed length, unless the BOM optimizer decides otherwise).
 
+### Resolver API (`@homecad/catalog`)
+`new CatalogResolver({ project, priceOverrides, user, seed })` or `resolverForProject(doc)`. Key methods:
+`get/resolve(id)`, `origin(id)`, `search(query, filter)`, `variant(id, variantId)`, `defaultVariant(item)`,
+`pickLinearVariant(id, minLength, prefer?)` (cheapest stock that covers the cut; ties go to the shorter piece, so precut
+studs win over longer boards when they fit), `price(id, variantId)` (project override first),
+`wasteFactor(id, projectWaste)` (item > project setting > catalog category default > 0), `department(id)`.
+Failures are typed (`UNKNOWN_ITEM`, `UNKNOWN_VARIANT`, `NO_SUITABLE_VARIANT`).
+
 ## 4. User catalog management (desktop)
 - A catalog browser panel: search, category tree, item detail, "Duplicate & edit," price editing, and a favorites list.
 - Price import: CSV `catalogItemId,variantId,price,asOf` (a manual export from a spreadsheet). There is no live retailer API in v1.
@@ -91,6 +99,8 @@ Delivered as `catalog/seed/us-core.json`, expanded in task P1-07. Minimum conten
 - Doors and windows: generic prehung interior doors (24–36"), exterior door, generic windows by RO size (simple box geometry).
 
 ## 6. Snapshots in project files
+Implemented by `snapshotCatalog(doc, resolver, extraIds?)`: project-local items are kept, every other referenced item is frozen in as `source: 'snapshot'` with `snapshotOf: '<catalogId>@<version>'`, unreferenced snapshots are dropped, and the operation is idempotent. References are found by scanning assembly params, overrides, parts and scopes for strings that resolve to items, so **generators that choose items implicitly must report them** (passed as `extraIds`; see P5-01). `diffSnapshots` powers the "Update materials" dialog.
+
 When saving, every referenced item that does not originate from the project copies itself to `document.catalog.items`,
 with `snapshotOf: '<catalogId>@<version>'`. On open, if a newer version of the same item exists in the library, the UI offers
 "Update materials" (a diff view of dims and prices). Geometry-changing updates trigger regeneration.

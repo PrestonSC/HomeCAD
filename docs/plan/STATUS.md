@@ -3,12 +3,12 @@
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
 
 **Current phase:** P1 (P0 complete)  
-**Last updated:** 2026-11-29 (P1-01…P1-05 complete)
+**Last updated:** 2026-11-29 (P1-01…P1-08 complete)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
 - [x] `schemas/project.schema.json`, `schemas/catalog.schema.json` (v1)
-- [x] `catalog/seed/us-core.json` (starter subset; expanded in P1-07)
+- [x] `catalog/seed/us-core.json` (expanded to 412 items in P1-07)
 - [x] `examples/simple-deck.project.json` (validates against the schema; expanded in P5-12)
 - [x] Supabase migration + scenario tests (verified on Postgres 16 with a stubbed `auth` schema)
 - [x] `render.yaml`, `.env.example`, `.gitignore`, `.editorconfig`, `.nvmrc`, PR template
@@ -31,9 +31,9 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P1-03 `core`: primitives (Vec2/3, Quat, Transform, Matrix4 helpers with float64) and ULID ids — vec/quat/mat4/transform (column-major float64, right-handed Z-up) + monotonic ULIDs with injected clock/RNG; property-tested
 - [x] P1-04 `core`: zod schemas for the whole `ProjectDocument` per `design/domain-model.md`… — zod schemas for the whole document in `core/src/schema`; `createEmptyProject`. Instead of diffing generated JSON Schema (brittle), `tools/schema-tests` runs 74 mutated documents through BOTH validators and requires identical verdicts, plus equal top-level keys and assembly types
 - [x] P1-05 `core`: DocumentStore (Zustand vanilla + Immer patches), CommandBus… — `DocumentStore` (zustand vanilla + Immer patches), `CommandBus` (validate, transactions, coalescing, undo/redo, events, optional full validation), 14 v1 commands; `src/commands/README.md`; randomized undo-all/redo-all property test
-- [ ] P1-06 `catalog`: types/zod per `design/materials-catalog.md`, loader for seed + user + project…
-- [ ] P1-07 Expand the seed catalog to the full v1 list in `materials-catalog.md` §5 (US imperial)…
-- [ ] P1-08 `file-format`: `.hcad` zip read/write (fflate), manifest + checksums, stable JSON…
+- [x] P1-06 `catalog`: types/zod per `design/materials-catalog.md`, loader for seed + user + project… — layered `CatalogResolver` (project > user > seed) with typed errors, search, cheapest-covering `pickLinearVariant`, price overrides, waste/department lookup; `snapshotCatalog`/`diffSnapshots`; bundled seed
+- [x] P1-07 Expand the seed catalog to the full v1 list in `materials-catalog.md` §5 (US imperial)… — seed grown 68 → 412 items across all 24 categories (US imperial, actual dims in mm, placeholder prices); validated by JSON Schema, zod and 8 acceptance tests
+- [x] P1-08 `file-format`: `.hcad` zip read/write (fflate), manifest + checksums, stable JSON… — `writeHcad`/`readHcad`/`peekHcad`: zip + manifest + SHA-256 (pure TS), stable sorted JSON, deterministic bytes, migration runner (empty chain; fixtures arrive with v2), unknown-field tolerance, catalog freezing; real-file round trip + fixed-point re-save tested
 - [ ] P1-09 `core`: DependencyGraph + ChangeTracker (patch paths → dirty entity ids → dependent…
 - [ ] P1-10 `core`: selection model (assembly / part role key / multi), visibility evaluation (phase…
 

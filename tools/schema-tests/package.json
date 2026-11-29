@@ -11,6 +11,9 @@
     "@homecad/tsconfig": "workspace:*"
   },
   "dependencies": {
-    "@homecad/core": "workspace:*"
+    "@homecad/catalog": "workspace:*",
+    "@homecad/core": "workspace:*",
+    "@homecad/file-format": "workspace:*",
+    "fast-check": "4.11.0"
   }
 }

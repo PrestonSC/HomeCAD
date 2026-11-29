@@ -13,9 +13,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@homecad/core": "workspace:*"
+    "@homecad/core": "workspace:*",
+    "@homecad/units": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@homecad/tsconfig": "workspace:*"
+    "@homecad/tsconfig": "workspace:*",
+    "fast-check": "4.11.0"
   }
 }
