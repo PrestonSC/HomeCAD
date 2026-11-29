@@ -55,7 +55,7 @@ cache/                   optional, safe to delete — speeds up opening
 4. Update the recent-files list (Tauri `plugin-store`).
 
 ## 4. Autosave and recovery
-- Every 60 s (configurable) while dirty, write `<appData>/recovery/<projectId>.hcad` (same format, no cache folder).
+- Every 60 s (configurable) while dirty, write `<appData>/recovery-<projectId>.hcad` (same format, no cache folder) and a small `recovery-<projectId>.json` (project name, source file, time) that lists it. The data file is written first, so a half-written entry is never offered.
 - On a clean close, delete the recovery file. On launch, if recovery files exist that are newer than their originals, offer **Recover / Discard**.
 - The browser `PlatformAdapter` uses IndexedDB for recovery and the File System Access API for open/save, falling back to download/upload.
 
