@@ -2,6 +2,7 @@ import {
   composeTransforms,
   DependencyGraph,
   TRANSFORM_IDENTITY,
+  transformPoint,
   type Assembly,
   type CatalogItem,
   type Diagnostic,
@@ -36,6 +37,10 @@ export interface AssemblyOutput {
   readonly parts: readonly FinalPart[];
   readonly world: Transform;
   readonly diagnostics: readonly Diagnostic[];
+  /** Where the assembly stands on the ground, in the world (for the plan, and for setback checks). */
+  readonly footprint?: {
+    readonly outer: ReadonlyArray<{ readonly x: number; readonly y: number }>;
+  };
   /** Override keys that no longer match a generated part. */
   readonly orphaned: readonly string[];
   /** `true` when this is the previous good result kept because the new one failed. */
@@ -280,7 +285,8 @@ export class AssemblyEngine {
             mode: opts.mode,
             phaseOf: (id) => doc.assemblies[id]?.phaseCreatedId,
           };
-          generated = def.generate(parsed.data, ctx);
+          const result = def.generate(parsed.data, ctx);
+          generated = { ...result, footprint: def.footprint?.(parsed.data) } as GenResult;
         }
       } catch (e) {
         problems.push({
@@ -387,8 +393,20 @@ export class AssemblyEngine {
         entityId: assembly.id,
         roleKey: k,
       });
+    const fp = (generated as GenResult & { footprint?: { outer: Array<{ x: number; y: number }> } })
+      .footprint;
     const output: AssemblyOutput = {
       assemblyId: assembly.id,
+      ...(fp
+        ? {
+            footprint: {
+              outer: fp.outer.map((q) => {
+                const w = transformPoint(world, { x: q.x, y: q.y, z: 0 });
+                return { x: w.x, y: w.y };
+              }),
+            },
+          }
+        : {}),
       parts,
       world,
       diagnostics,

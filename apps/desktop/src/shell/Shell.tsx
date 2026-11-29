@@ -36,7 +36,7 @@ import { useDiagnostics } from '../panels/use-diagnostics';
 import { PlanPanel } from '../panels/PlanPanel';
 import { ToolBar } from '../tools/ToolBar';
 import { ToolManager } from '../tools/tool-manager';
-import { useScenePartsSync } from '../viewport/use-scene-parts';
+import { useScenePartsSync, useSiteSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
 import { useLayout } from './use-layout';
@@ -77,6 +77,7 @@ export function Shell() {
       Object.assign(window, { __homecadView: bridge, __homecadTools: tools });
   }, [bridge, tools]);
   useScenePartsSync(app.doc, bridge);
+  useSiteSync(app.doc, bridge);
   const problems = useDiagnostics();
   const bottomTabs = useMemo(
     () =>

@@ -938,3 +938,65 @@ describe('assembly override commands', () => {
     );
   });
 });
+
+describe('site.update', () => {
+  const square = [
+    { x: 0, y: 0 },
+    { x: 30000, y: 0 },
+    { x: 30000, y: 40000 },
+    { x: 0, y: 40000 },
+  ];
+  it('sets the boundary, setbacks, terrain and location, and undo restores each', () => {
+    const h = setup();
+    unwrapOk(
+      run(h, { type: 'site.update', payload: { boundary: { polygon: square, source: 'drawn' } } }),
+    );
+    expect(h.doc().site.boundary?.polygon).toHaveLength(4);
+    unwrapOk(
+      run(h, {
+        type: 'site.update',
+        payload: { setbacks: [{ edgeIndex: 0, distance: 6000, label: 'Front' }] },
+      }),
+    );
+    expect(h.doc().site.setbacks).toEqual([{ edgeIndex: 0, distance: 6000, label: 'Front' }]);
+    unwrapOk(
+      run(h, {
+        type: 'site.update',
+        payload: {
+          terrain: { kind: 'plane', origin: { x: 0, y: 0, z: 0 }, slopeX: 0.05, slopeY: 0 },
+        },
+      }),
+    );
+    expect(h.doc().site.terrain.kind).toBe('plane');
+    unwrapOk(
+      run(h, {
+        type: 'site.update',
+        payload: { location: { lat: 40, lon: -105 }, trueNorthAngle: 0.1 },
+      }),
+    );
+    expect(h.doc().site.location).toEqual({ lat: 40, lon: -105 });
+    unwrapOk(run(h, { type: 'site.update', payload: { location: null, boundary: null } }));
+    expect(h.doc().site.location).toBeUndefined();
+    expect(h.doc().site.boundary).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().site.boundary).toBeDefined();
+    expect(h.doc().site.trueNorthAngle).toBe(0.1);
+  });
+  it('refuses a setback on an edge that is not there, and a bad terrain', () => {
+    const h = setup();
+    unwrapOk(
+      run(h, { type: 'site.update', payload: { boundary: { polygon: square, source: 'drawn' } } }),
+    );
+    fails(
+      h,
+      { type: 'site.update', payload: { setbacks: [{ edgeIndex: 9, distance: 1 }] } },
+      'INVALID_REFERENCE',
+    );
+    expect(
+      run(h, {
+        type: 'site.update',
+        payload: { terrain: { kind: 'tin', points: [{ x: 0, y: 0, z: 0 }] } } as never,
+      }).ok,
+    ).toBe(false);
+  });
+});

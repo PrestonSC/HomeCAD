@@ -22,6 +22,7 @@ const app: AppSnapshot = {
   notice: null,
   title: 't',
   fasteners: 'off',
+  siteView: { contourInterval: 500, sun: { on: false, date: '2026-06-21', hour: 12 } },
 };
 const model = (over: Partial<AppSnapshot> = {}, bindings = {}, layout = DEFAULT_LAYOUT) =>
   buildMenuModel(

@@ -90,16 +90,16 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 ## P6: Site and landscape (→ M3)
 - [~] P6-01 `site`: bearing and call parsers and `traverse` with closure error and precision ratio (a clean lot closes under 0.01'); drawn and GeoJSON boundaries are not done
-- [ ] P6-02 Metes & bounds table editor UI + boundary tool + setbacks with violation diagnostics
+- [x] P6-02 Site tab: survey calls table with live closure and precision ratio, Draw boundary, per-edge setbacks with buildable area, and `SETBACK_VIOLATION` warnings; e2e: four calls draw a closed lot. GeoJSON and drawn boundaries are not done
 - [x] P6-03 `site`: terrain from flat, plane or TIN with `elevationAt`, normals, slope, profiles, contours and mesh; breaklines are sampled, not truly constrained
-- [ ] P6-04 Terrain rendering + spot elevation tool + survey CSV import + contour display
+- [~] P6-04 Terrain surface, contours, spot markers and the Spot elevations tool; survey points are pasted as text (no file picker yet); the 5,000-point frame rate has not been measured
 - [x] P6-05 Terrain is passed to the generators (viewport, Problems panel and material list); golden: a deck on a sloped plane has posts of different lengths
-- [ ] P6-06 `gradingPad` + cut/fill volumes; excavations from slabs/patios shown as terrain cuts
+- [~] P6-06 `gradingPad` generator with `cutFill` (10 × 10 ft pad cut 1 ft = 3.70 cu yd); no daylight slopes, and slab and patio excavations are not shown as terrain cuts
 - [x] P6-07 `yardZone` generator (lawn, bed, mulch, gravel, edging, plants by spacing) and a drawing tool; golden: a 200 sq ft mulch bed at 3" = 1.85 cu yd
 - [x] P6-08 `path` generator on the patio surfaces, with a Walkway drawing tool; golden: a 3' × 40' walkway
 - [ ] P6-09 Trees/plants library + placement (existing/new, mature-size toggle)
 - [ ] P6-10 Underlays: image/PDF import with 2-point scale calibration and opacity, on site or a level
-- [ ] P6-11 North arrow + location setting; optional sun position (date/time) directional light
+- [x] P6-11 North arrow, location and true-north angle, and the sun (NOAA equations, checked against known noon heights) lighting the scene for a date and hour
 
 ## P7: Building structures (→ M4)
 - [ ] P7-01 Structures and levels: create/edit, level elevations, active level, per-level visibility

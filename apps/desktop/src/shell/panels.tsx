@@ -8,6 +8,7 @@ import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
+import { SitePanel } from '../panels/SitePanel';
 import { ProjectTree } from '../panels/ProjectTree';
 import { PropertiesPanel } from '../panels/PropertiesPanel';
 import type { TabDef } from './TabStrip';
@@ -16,6 +17,7 @@ export const LEFT_TAB_DEFS: readonly TabDef<LeftTab>[] = [
   { id: 'project', label: 'Project' },
   { id: 'catalog', label: 'Catalog' },
   { id: 'layers', label: 'Layers' },
+  { id: 'site', label: 'Site' },
   { id: 'views', label: 'Views' },
 ];
 export const RIGHT_TAB_DEFS: readonly TabDef<RightTab>[] = [
@@ -76,6 +78,8 @@ export function LeftPanel({
       return <CatalogPanel />;
     case 'layers':
       return <LayersPanel />;
+    case 'site':
+      return <SitePanel tools={tools} />;
     case 'views':
       return <Soon what="Saved views" task="P2-04" />;
   }

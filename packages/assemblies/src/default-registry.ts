@@ -1,4 +1,5 @@
 import { deckDefinition } from './deck/generate';
+import { gradingPadDefinition } from './grading-pad/generate';
 import { fenceDefinition } from './fence/generate';
 import { pathDefinition } from './path/generate';
 import { patioDefinition } from './patio/generate';
@@ -20,5 +21,6 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(fenceDefinition)
     .register(patioDefinition)
     .register(yardZoneDefinition)
-    .register(pathDefinition);
+    .register(pathDefinition)
+    .register(gradingPadDefinition);
 }

@@ -34,6 +34,8 @@ import type { WorkerPool } from '../workers/pool';
 import { GeometryCache } from './geometry-cache';
 import { Highlights } from './highlights';
 import { PreviewLayer } from './preview-layer';
+import type { SiteDrawing } from './site-drawing';
+import { SiteLayer } from './site-layer';
 import { Picker } from './picker';
 import { SceneBatches } from './scene-batches';
 import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
@@ -136,6 +138,8 @@ export class Viewport3D {
   readonly mode: 'plan' | '3d';
   private readonly highlights = new Highlights();
   private readonly previewLayer = new PreviewLayer();
+  private readonly siteLayer = new SiteLayer();
+  private readonly sunLight = new DirectionalLight(0xffffff, 1.6);
   private tools: ToolHooks | null = null;
   private index = new PartIndex([]);
   private parts: readonly ResolvedPart[] = [];
@@ -223,9 +227,16 @@ export class Viewport3D {
     // Z-up lighting: sky from above, ground bounce from below, one sun for form
     const sky = new HemisphereLight(0xffffff, 0x8a8f98, 1.1);
     sky.position.set(0, 0, 1);
-    const sun = new DirectionalLight(0xffffff, 1.6);
+    const sun = this.sunLight;
     sun.position.set(-0.5, -0.8, 1.2);
-    this.scene.add(sky, sun, this.batches.group, this.highlights.group, this.previewLayer.group);
+    this.scene.add(
+      sky,
+      sun,
+      this.siteLayer.group,
+      this.batches.group,
+      this.highlights.group,
+      this.previewLayer.group,
+    );
 
     this.cube = new ViewCube(this.dark);
     this.applyTheme();
@@ -250,6 +261,24 @@ export class Viewport3D {
   private refreshHighlights(): void {
     this.highlights.update(this.batches.table, this.selectedIds, this.shownHover);
     this.container.dataset['outlines'] = String(this.highlights.count);
+    this.invalidate();
+  }
+
+  /** The lot, ground, contours and north arrow. */
+  setSite(drawing: SiteDrawing): void {
+    this.siteLayer.update(drawing);
+    this.container.dataset['siteBoundary'] = String(drawing.boundary?.length ?? 0);
+    this.container.dataset['siteContours'] = String(drawing.contours.length / 5);
+    this.container.dataset['siteTerrain'] = drawing.terrain ? 'on' : 'off';
+    this.invalidate();
+  }
+
+  /** Lights the scene from the sun: a direction from the scene toward it (project frame), or `null` for the default light. */
+  setSun(direction: { x: number; y: number; z: number } | null): void {
+    const d = direction ?? { x: -0.5, y: -0.8, z: 1.2 };
+    this.sunLight.position.set(d.x, d.y, Math.max(d.z, 0.05)).normalize().multiplyScalar(10);
+    this.sunLight.intensity = direction && direction.z <= 0 ? 0.2 : 1.6;
+    this.container.dataset['sun'] = direction ? 'on' : 'off';
     this.invalidate();
   }
 
@@ -472,6 +501,7 @@ export class Viewport3D {
     for (const c of this.cleanup) c();
     if (this.hoverFrame) cancelAnimationFrame(this.hoverFrame);
     this.previewLayer.dispose();
+    this.siteLayer.dispose();
     this.picker.dispose();
     this.highlights.dispose();
     this.batches.dispose();

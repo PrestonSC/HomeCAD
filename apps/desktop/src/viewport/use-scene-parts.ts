@@ -4,6 +4,8 @@ import {
   type ProjectDocument,
 } from '@homecad/core';
 import { fastenerInstances, type ResolvedPart } from '@homecad/geometry';
+import { localHourToUtcMs, sunDirection, sunPosition } from '@homecad/site';
+import { siteDrawing } from './site-drawing';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
 import { useEffect } from 'react';
 import type { ViewportBridge } from './ViewportPanel';
@@ -93,4 +95,20 @@ function selectedIds(
     if ((p.assemblyId && assemblies.has(p.assemblyId)) || (p.groupId && groups.has(p.groupId)))
       ids.add(p.id);
   return ids;
+}
+
+/** Keeps the viewport showing the lot, the ground and the sun. */
+export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void {
+  const app = useApp();
+  const { siteView } = useAppState();
+  useEffect(() => {
+    bridge.setSite(
+      siteDrawing(doc.site, app.terrain(), { contourInterval: siteView.contourInterval }),
+    );
+    const loc = doc.site.location;
+    if (siteView.sun.on && loc) {
+      const when = localHourToUtcMs(siteView.sun.date, siteView.sun.hour, loc.lon);
+      bridge.setSun(sunDirection(sunPosition(when, loc.lat, loc.lon), doc.site.trueNorthAngle));
+    } else bridge.setSun(null);
+  }, [doc.site, app, bridge, siteView]);
 }

@@ -28,6 +28,7 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   notice: null,
   title: 't',
   fasteners: 'off',
+  siteView: { contourInterval: 500, sun: { on: false, date: '2026-06-21', hour: 12 } },
   ...over,
 });
 const ctx = (app: Partial<AppSnapshot> = {}, layout = DEFAULT_LAYOUT): ActionContext => ({

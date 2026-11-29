@@ -1,5 +1,5 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
-import { createTerrain, type TerrainQuery } from '@homecad/site';
+import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
   CommandBus,
@@ -37,6 +37,16 @@ export interface Notice {
 /** Whether fasteners are drawn: not at all, only on what is selected, or on everything (capped). */
 export type FastenerMode = 'off' | 'selection' | 'all';
 
+/** How the site is shown: contour spacing (mm, or `null` for none) and the sun. A view setting, not part of the project. */
+export interface SiteView {
+  readonly contourInterval: number | null;
+  readonly sun: { readonly on: boolean; readonly date: string; readonly hour: number };
+}
+export const DEFAULT_SITE_VIEW: SiteView = {
+  contourInterval: 500,
+  sun: { on: false, date: '2026-06-21', hour: 12 },
+};
+
 export interface AppSnapshot {
   readonly doc: ProjectDocument;
   readonly file: FileRef | null;
@@ -55,6 +65,25 @@ export interface AppSnapshot {
   readonly notice: Notice | null;
   readonly title: string;
   readonly fasteners: FastenerMode;
+  readonly siteView: SiteView;
+}
+
+/** Adds a warning for every assembly that stands outside the lot or inside a setback. */
+export function withSetbacks(doc: ProjectDocument, result: EngineResult): EngineResult {
+  const boundary = doc.site.boundary?.polygon;
+  if (!boundary || boundary.length < 3) return result;
+  const footprints = new Map<string, { outer: Array<{ x: number; y: number }> }>();
+  for (const [id, o] of result.outputs)
+    if (o.footprint) footprints.set(id, { outer: [...o.footprint.outer] });
+  const bad = setbackViolations(boundary, doc.site.setbacks, footprints);
+  if (bad.size === 0) return result;
+  const extra = [...bad].map(([id, area]) => ({
+    severity: 'warning' as const,
+    code: 'SETBACK_VIOLATION',
+    message: `${doc.assemblies[id]?.name ?? 'An assembly'} reaches outside the buildable area by about ${Math.round(area / 92_903.04)} sq ft`,
+    entityId: id,
+  }));
+  return { ...result, diagnostics: [...result.diagnostics, ...extra] };
 }
 
 export const windowTitle = (name: string, dirty: boolean): string =>
@@ -77,6 +106,7 @@ export class AppController {
   private recovered = false;
   private activeCatalogItemId: string | null = null;
   private fastenerMode: FastenerMode = 'off';
+  private siteViewState: SiteView = DEFAULT_SITE_VIEW;
   private autosaveTimer: ReturnType<typeof setInterval> | undefined;
   private notice: Notice | null = null;
   private noticeSeq = 0;
@@ -136,7 +166,10 @@ export class AppController {
     if (this.resolved?.doc !== doc)
       this.resolved = {
         doc,
-        result: this.engine.resolve(doc, this.catalog(), { site: this.terrain() }),
+        result: withSetbacks(
+          doc,
+          this.engine.resolve(doc, this.catalog(), { site: this.terrain() }),
+        ),
       };
     return this.resolved.result;
   }
@@ -193,6 +226,7 @@ export class AppController {
       recoverable: this.recoverable,
       activeCatalogItemId: this.activeCatalogItemId,
       fasteners: this.fastenerMode,
+      siteView: this.siteViewState,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
     };
@@ -226,6 +260,18 @@ export class AppController {
   setFastenerMode(mode: FastenerMode): void {
     if (mode === this.fastenerMode) return;
     this.fastenerMode = mode;
+    this.refresh();
+  }
+
+  setSiteView(patch: { contourInterval?: number | null; sun?: Partial<SiteView['sun']> }): void {
+    const next: SiteView = {
+      contourInterval:
+        patch.contourInterval === undefined
+          ? this.siteViewState.contourInterval
+          : patch.contourInterval,
+      sun: { ...this.siteViewState.sun, ...patch.sun },
+    };
+    this.siteViewState = next;
     this.refresh();
   }
 
