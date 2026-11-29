@@ -56,6 +56,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@homecad/assemblies':
+        specifier: workspace:*
+        version: link:../../packages/assemblies
       '@homecad/bom':
         specifier: workspace:*
         version: link:../../packages/bom
@@ -193,6 +196,9 @@ importers:
       '@homecad/units':
         specifier: workspace:*
         version: link:../units
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@homecad/tsconfig':
         specifier: workspace:*

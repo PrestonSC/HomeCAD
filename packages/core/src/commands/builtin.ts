@@ -236,6 +236,63 @@ export const assemblySetOverride = defineCommand({
   },
 });
 
+/** Moves an override from one role key to another: the way to re-attach an edit that the assembly's changes orphaned. */
+export const assemblyRetargetOverride = defineCommand({
+  type: 'assembly.retargetOverride',
+  payload: z.strictObject({ id: IdSchema, from: RoleKey, to: RoleKey }),
+  label: () => 'Re-target part edit',
+  apply(d, p) {
+    const a = requireAssembly(d, p.id);
+    const o = a.overrides[p.from];
+    if (!o) throw new CommandError('NOT_FOUND', `There is no edit for '${p.from}'`);
+    if (a.overrides[p.to])
+      throw new CommandError('ALREADY_EXISTS', `'${p.to}' already has an edit`);
+    delete a.overrides[p.from];
+    a.overrides[p.to] = o;
+  },
+});
+
+/**
+ * Explode (ADR-0004 §6): the generated parts, passed in already worked out by the generator with their overrides baked in,
+ * become ordinary parts; add-ons the assembly owned become free (`owned` carries their new world transforms); the assembly goes.
+ * Refused while other assemblies are hosted on it.
+ */
+export const assemblyExplode = defineCommand({
+  type: 'assembly.explode',
+  payload: z.strictObject({
+    id: IdSchema,
+    parts: z.array(Part),
+    owned: z.array(z.strictObject({ id: IdSchema, transform: TransformSchema })),
+  }),
+  label: () => 'Explode assembly',
+  apply(d, p) {
+    const a = requireAssembly(d, p.id);
+    for (const other of Object.values(d.assemblies)) {
+      if (other.id !== p.id && other.host.kind === 'assembly' && other.host.assemblyId === p.id)
+        throw new CommandError(
+          'INVALID_STATE',
+          `${other.name ?? other.type} is built on this assembly: explode or delete it first`,
+        );
+    }
+    for (const part of p.parts) {
+      requireNew(d.parts[part.id] !== undefined, 'Part', part.id);
+      checkBase(d, part);
+      checkHost(d, part.hostRef);
+      d.parts[part.id] = part;
+    }
+    for (const o of p.owned) {
+      const part = requirePart(d, o.id);
+      if (part.ownerAssemblyId !== p.id)
+        throw new CommandError('INVALID_STATE', `Part ${o.id} is not owned by this assembly`);
+      part.transform = o.transform;
+      part.ownerAssemblyId = null;
+    }
+    for (const other of Object.values(d.assemblies))
+      other.relations = other.relations.filter((r) => r.otherId !== p.id && r.childId !== p.id);
+    delete d.assemblies[a.id];
+  },
+});
+
 export const assemblyDelete = defineCommand({
   type: 'assembly.delete',
   payload: z.strictObject({ id: IdSchema }),
@@ -717,6 +774,8 @@ export const builtinCommands = [
   assemblyPlace,
   assemblyUpdate,
   assemblySetOverride,
+  assemblyRetargetOverride,
+  assemblyExplode,
   assemblyDelete,
   partCreate,
   partPlace,
