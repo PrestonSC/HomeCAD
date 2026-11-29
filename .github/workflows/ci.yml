@@ -80,8 +80,9 @@ jobs:
       - name: Platform self-test (real plugins, scopes and Rust command, inside the app)
         run: |
           HOMECAD_SELFTEST=1 HOMECAD_SELFTEST_OUT="$RUNNER_TEMP/selftest.json" \
-            xvfb-run -a apps/desktop/src-tauri/target/debug/homecad-desktop
-          cat "$RUNNER_TEMP/selftest.json"
+            xvfb-run -a apps/desktop/src-tauri/target/debug/homecad-desktop || status=$?
+          cat "$RUNNER_TEMP/selftest.json" || true
+          exit "${status:-0}"
       - name: Launch smoke (xvfb) — window must stay up for 10 s
         run: |
           xvfb-run -a bash -c '

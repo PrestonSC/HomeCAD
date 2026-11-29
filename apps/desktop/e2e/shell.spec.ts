@@ -50,7 +50,7 @@ test.describe('menus', () => {
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
     await undo.click({ force: true });
     await expect(page.getByRole('menu', { name: 'Edit' })).toBeVisible(); // still open: nothing was chosen
-    await page.getByTestId('viewport-placeholder').click();
+    await page.getByTestId('viewport-3d').click({ position: { x: 20, y: 200 } });
     await expect(page.getByRole('menu')).toHaveCount(0);
   });
 });
@@ -102,7 +102,7 @@ test.describe('shortcuts, undo and redo', () => {
     await expect(page.getByTestId('project-name')).toHaveText('Untitled project');
     await page.keyboard.press('F2');
     await page.getByTestId('project-name-input').fill('Kept');
-    await page.getByTestId('viewport-placeholder').click(); // blur
+    await page.getByTestId('viewport-3d').click({ position: { x: 20, y: 200 } }); // blur
     await expect(page.getByTestId('project-name')).toContainText('Kept');
   });
 
@@ -119,7 +119,7 @@ test.describe('shortcuts, undo and redo', () => {
     await expect(page.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('viewport-placeholder')).toContainText('Plan view');
     await page.keyboard.press('Control+1');
-    await expect(page.getByTestId('viewport-placeholder')).toContainText('3D viewport');
+    await expect(page.getByTestId('viewport-3d')).toBeVisible();
   });
 });
 

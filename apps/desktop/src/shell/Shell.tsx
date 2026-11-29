@@ -30,6 +30,7 @@ import { isTypingTarget } from './shortcuts';
 import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
+import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
 import { useLayout } from './use-layout';
 
@@ -45,6 +46,7 @@ export function Shell() {
   const { keymap, warnings } = useKeymap(platform);
 
   const [workspaceRef, size] = useElementSize();
+  const bridge = useMemo(() => new ViewportBridge(), []);
   const [renameRequest, setRenameRequest] = useState(0);
 
   const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);
@@ -54,9 +56,10 @@ export function Shell() {
     () => ({
       app: controller,
       layout: { update },
+      viewport: bridge,
       focusProjectName: () => setRenameRequest((n) => n + 1),
     }),
-    [controller, update],
+    [controller, update, bridge],
   );
   const depsRef = useRef(deps);
   const ctxRef = useRef(ctx);
@@ -223,7 +226,11 @@ export function Shell() {
               aria-labelledby={`center-tab-${layout.centerTab}`}
               className="center-content"
             >
-              <Center tab={layout.centerTab} />
+              {layout.centerTab === '3d' ? (
+                <ViewportPanel bridge={bridge} />
+              ) : (
+                <Center tab={layout.centerTab} />
+              )}
             </div>
           </main>
 

@@ -1,5 +1,5 @@
 import { ACTIONS, isEnabled, type ActionContext, type ActionDef, type MenuName } from './actions';
-import { formatShortcut, toAccelerator, type Keymap } from './shortcuts';
+import { formatShortcut, nativeAccelerator, type Keymap } from './shortcuts';
 
 export type MenuEntry =
   | { readonly type: 'separator' }
@@ -44,7 +44,7 @@ export function buildMenuModel(
           id: a.id,
           label: a.title(ctx),
           shortcut: first ? formatShortcut(first, isMac) : undefined,
-          accelerator: first ? (toAccelerator(first) ?? undefined) : undefined,
+          accelerator: first ? (nativeAccelerator(first) ?? undefined) : undefined,
           enabled: isEnabled(a, ctx),
         });
       }

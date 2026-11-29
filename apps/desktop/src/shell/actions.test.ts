@@ -67,6 +67,11 @@ function fakeDeps() {
       redo: () => void calls.push('redo'),
     },
     layout: { update: (fn) => void (layout = fn(layout)) },
+    viewport: {
+      goTo: (v) => void calls.push(`go:${v}`),
+      frame: () => void calls.push('frame'),
+      toggleProjection: () => void calls.push('proj'),
+    },
     focusProjectName: () => void calls.push('rename'),
   };
   return { deps, calls, layout: () => layout };
@@ -81,6 +86,10 @@ describe('running actions', () => {
     ['edit.undo', 'undo'],
     ['edit.redo', 'redo'],
     ['edit.renameProject', 'rename'],
+    ['view.camera.top', 'go:top'],
+    ['view.camera.iso', 'go:iso'],
+    ['view.camera.frame', 'frame'],
+    ['view.camera.projection', 'proj'],
   ])('%s calls %s', (id, call) => {
     const d = fakeDeps();
     runAction(id, d.deps);
