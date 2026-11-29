@@ -24,17 +24,19 @@ import {
 } from './tool';
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
 import { ComponentTool } from './component-tool';
+import { SpotTool } from './spot-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
 export type ToolId =
-  'place' | 'fastener' | 'plane' | 'component' | BuildToolId | TransformMode | OpMode;
+  'place' | 'fastener' | 'plane' | 'component' | 'spot' | BuildToolId | TransformMode | OpMode;
 
 export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   place: 'Place part',
   fastener: 'Place fastener',
   plane: 'Working plane from a face',
   component: 'Insert component',
+  spot: 'Spot elevations',
   'build-deck': 'Draw deck',
   'build-stair': 'Draw stairs',
   'build-railing': 'Draw railing',
@@ -194,6 +196,8 @@ export class ToolManager {
           this.plane = p;
           this.planeLabel = label;
         });
+      case 'spot':
+        return new SpotTool(env);
       case 'component':
         return new ComponentTool(env, this.argument ?? '');
       case 'miter':

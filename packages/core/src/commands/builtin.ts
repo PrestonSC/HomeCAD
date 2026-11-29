@@ -7,6 +7,8 @@ import {
   Layer,
   Level,
   MaterialScope,
+  Boundary,
+  Terrain,
   Price,
   Part,
   PartDims,
@@ -458,6 +460,63 @@ export const layerDelete = defineCommand({
   },
 });
 
+// ───────────────────────────── site ─────────────────────────────
+
+const SiteSetback = z.strictObject({
+  edgeIndex: z.number().int().min(0),
+  distance: z.number().min(0),
+  label: z.string().optional(),
+});
+
+/** Changes the lot: its boundary, setbacks, terrain, location and true-north angle. Each field given replaces the one in the file. */
+export const siteUpdate = defineCommand({
+  type: 'site.update',
+  payload: z.strictObject({
+    boundary: Boundary.nullable().optional(),
+    setbacks: z.array(SiteSetback).optional(),
+    terrain: Terrain.optional(),
+    location: z
+      .strictObject({
+        lat: z.number().min(-90).max(90),
+        lon: z.number().min(-180).max(180),
+        elevationM: z.number().optional(),
+      })
+      .nullable()
+      .optional(),
+    trueNorthAngle: z.number().optional(),
+  }),
+  label: (p) =>
+    p.terrain
+      ? 'Edit terrain'
+      : p.boundary !== undefined
+        ? 'Edit property boundary'
+        : p.setbacks
+          ? 'Edit setbacks'
+          : 'Edit site',
+  apply(d, p) {
+    if (p.boundary !== undefined) {
+      if (p.boundary === null) delete d.site.boundary;
+      else d.site.boundary = p.boundary;
+    }
+    if (p.setbacks) {
+      const n = d.site.boundary?.polygon.length ?? 0;
+      for (const s of p.setbacks)
+        if (s.edgeIndex >= n)
+          throw new CommandError(
+            'INVALID_REFERENCE',
+            `Setback edge ${s.edgeIndex} is not an edge of the boundary`,
+          );
+      d.site.setbacks = p.setbacks;
+    }
+    if (p.terrain) d.site.terrain = p.terrain;
+    if (p.location !== undefined) {
+      if (p.location === null) delete d.site.location;
+      else d.site.location = p.location;
+    }
+    if (p.trueNorthAngle !== undefined) d.site.trueNorthAngle = p.trueNorthAngle;
+  },
+});
+
 // ───────────────────────────── saved material scopes ─────────────────────────────
 
 export const scopeCreate = defineCommand({
@@ -784,6 +843,7 @@ export const builtinCommands = [
   layerCreate,
   layerUpdate,
   layerDelete,
+  siteUpdate,
   scopeCreate,
   scopeUpdate,
   scopeDelete,

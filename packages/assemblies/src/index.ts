@@ -23,5 +23,6 @@ export * from './patio/generate';
 export * from './lib/paving';
 export * from './yard-zone/generate';
 export * from './path/generate';
+export * from './grading-pad/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

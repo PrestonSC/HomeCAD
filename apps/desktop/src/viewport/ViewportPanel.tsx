@@ -5,6 +5,7 @@ import type { AppController } from '../app/app-controller';
 import type { ToolManager } from '../tools/tool-manager';
 import { clickItem, drillIn, drillOut, highlightedParts } from './selection-rules';
 import type { StandardView, ViewState } from './view-state';
+import { EMPTY_SITE, type SiteDrawing } from './site-drawing';
 import { createGeometryPool } from '../workers/geometry-pool';
 import type { WorkerPool } from '../workers/pool';
 import type { GeometryApi } from '../workers/geometry-api';
@@ -52,7 +53,20 @@ export class ViewportBridge {
     this.mode = v.mode;
     if (v.mode === 'plan') v.setCutPlane(this.cut);
     v.setParts(this.parts);
+    v.setSite(this.site);
+    v.setSun(this.sun);
     this.syncHighlights();
+  }
+  private site: SiteDrawing = EMPTY_SITE;
+  private sun: { x: number; y: number; z: number } | null = null;
+  /** Remembered like the parts, so a viewport mounted later starts with the lot and the sun. */
+  setSite(drawing: SiteDrawing): void {
+    this.site = drawing;
+    this.current?.setSite(drawing);
+  }
+  setSun(direction: { x: number; y: number; z: number } | null): void {
+    this.sun = direction;
+    this.current?.setSun(direction);
   }
   /** Remembered, so a viewport mounted later (after a tab switch) starts with the current parts. */
   setParts(parts: readonly ResolvedPart[]): void {

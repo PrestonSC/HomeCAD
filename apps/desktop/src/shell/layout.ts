@@ -5,7 +5,7 @@
 
 export type PanelId = 'left' | 'right' | 'bottom';
 
-export const LEFT_TABS = ['project', 'catalog', 'layers', 'views'] as const;
+export const LEFT_TABS = ['project', 'catalog', 'layers', 'site', 'views'] as const;
 export const RIGHT_TABS = ['properties'] as const;
 export const BOTTOM_TABS = ['materials', 'cutlist', 'problems', 'history'] as const;
 export const CENTER_TABS = ['3d', 'plan'] as const;
