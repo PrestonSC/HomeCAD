@@ -128,7 +128,11 @@ describe('roof: shed and hip', () => {
 describe('roof: options and checks', () => {
   it('ceiling joists across the plates and collar ties', () => {
     const r = make({ framing: { ceilingJoists: 'lumber.spf.2x6', collarTies: true } });
-    expect(r.count('ceilingJoists/')).toBe(24);
+    expect(
+      new Set(r.roles.filter((k) => k.startsWith('ceilingJoists/')).map((k) => k.split('/')[1]))
+        .size,
+    ).toBe(24);
+    expect(r.count('ceilingJoists/')).toBe(48); // 24' of joist is longer than the lumber: two lapped pieces each
     expect(r.count('collars/')).toBe(12);
   });
   it('flags a low slope, and notes underlayment under 4:12', () => {

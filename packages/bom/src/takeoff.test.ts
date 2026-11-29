@@ -433,3 +433,20 @@ describe('component masters', () => {
     expect(computeTakeoff(bought, p.resolver).units[0]!.count).toBe(2);
   });
 });
+
+describe('sheets laid sideways', () => {
+  it('a sheet whose grain runs along x is nested turned, so a whole sheet fits whole', async () => {
+    const { project, rect } = await import('./test-fixtures');
+    const p = project();
+    const osb = p.item(((i: { id: string }) => i.id === 'sheet.osb.7_16') as never).id;
+    const id = p.add(osb, { ...rect(2438.4, 1219.2), grainAngle: 0 } as never);
+    const t = computeTakeoff(p.resolved(), p.resolver);
+    const piece = t.sheets[0]!.pieces.find((x) => x.partId === id)!;
+    expect([piece.width, piece.height]).toEqual([1219.2, 2438.4]);
+    const plain = p.add(osb, rect(1219.2, 2438.4));
+    expect(
+      computeTakeoff(p.resolved(), p.resolver).sheets[0]!.pieces.find((x) => x.partId === plain)!
+        .width,
+    ).toBe(1219.2);
+  });
+});

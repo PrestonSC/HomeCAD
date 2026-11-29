@@ -159,10 +159,13 @@ export function computeTakeoff(
       }
       case 'sheet': {
         const list = sheets.get(item.id) ?? [];
+        // the stock's grain runs along its length; a piece whose own grain runs along x (a sheet laid sideways) is nested turned
+        const sideways =
+          p.dims.grainAngle !== undefined && Math.abs(Math.cos(p.dims.grainAngle)) > Math.SQRT1_2;
         list.push({
           partId: p.id,
-          width: extent(p, 'x'),
-          height: extent(p, 'y'),
+          width: sideways ? extent(p, 'y') : extent(p, 'x'),
+          height: sideways ? extent(p, 'x') : extent(p, 'y'),
           canRotate: item.sheet?.grain === 'none',
           ...(p.assemblyId ? { assemblyId: p.assemblyId } : {}),
         });

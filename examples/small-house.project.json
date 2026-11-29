@@ -1,0 +1,962 @@
+{
+  "schemaVersion": 1,
+  "id": "01KAV9FT00Z4YK0NWH3RMBK5MJ",
+  "name": "Small House",
+  "createdAt": "2026-11-29T12:00:00Z",
+  "updatedAt": "2026-11-29T12:00:00Z",
+  "settings": {
+    "unitSystem": "imperial",
+    "imperialPrecision": 16,
+    "metricPrecision": 0,
+    "currentPhaseId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+    "activeOptionSelection": {},
+    "defaults": {
+      "wallHeight": 2466.975,
+      "studSpacing": 406.4,
+      "joistSpacing": 406.4,
+      "lod": "framing",
+      "sawKerf": 3.175,
+      "frostDepth": 914.4,
+      "codeEdition": "IRC 2021"
+    },
+    "wasteFactors": {
+      "lumber": 0.05,
+      "pt-lumber": 0.05,
+      "sheet": 0.05,
+      "decking": 0.05,
+      "masonry": 0.05,
+      "tile": 0.1,
+      "flooring": 0.1,
+      "paint": 0,
+      "concrete": 0.1,
+      "aggregate": 0.1,
+      "fastener": 0.1
+    },
+    "catalogIds": [
+      "seed.us-core@1"
+    ],
+    "autosaveSeconds": 60
+  },
+  "site": {
+    "trueNorthAngle": 0,
+    "terrain": {
+      "kind": "flat",
+      "elevation": 0
+    },
+    "setbacks": [
+      {
+        "edgeIndex": 0,
+        "distance": 3048,
+        "label": "West side"
+      },
+      {
+        "edgeIndex": 1,
+        "distance": 6096,
+        "label": "Rear"
+      },
+      {
+        "edgeIndex": 2,
+        "distance": 3048,
+        "label": "East side"
+      },
+      {
+        "edgeIndex": 3,
+        "distance": 7620,
+        "label": "Front"
+      }
+    ],
+    "easements": [],
+    "underlays": [],
+    "boundary": {
+      "polygon": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 36576
+        },
+        {
+          "x": 30480,
+          "y": 36576
+        },
+        {
+          "x": 30480,
+          "y": 0
+        }
+      ],
+      "source": "drawn"
+    },
+    "location": {
+      "lat": 39.74,
+      "lon": -104.99
+    }
+  },
+  "structures": {
+    "01KAV9FT00Z4YK0NWH3RMBK5MK": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MK",
+      "name": "House",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "kind": "house",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "levelIds": [
+        "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      ]
+    }
+  },
+  "levels": {
+    "01KAV9FT00Z4YK0NWH3RMBK5MM": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MM",
+      "name": "Main floor",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "structureId": "01KAV9FT00Z4YK0NWH3RMBK5MK",
+      "elevation": 862.8999999999999,
+      "height": 2720.275,
+      "defaultWallHeight": 2466.975
+    }
+  },
+  "assemblies": {
+    "01KAV9FT00Z4YK0NWH3RMBK5MN": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MN",
+      "name": "Foundation",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "foundation",
+      "typeVersion": 1,
+      "host": {
+        "kind": "site"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 9144,
+          "z": 609.5999999999999
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 9144,
+              "y": 0
+            },
+            {
+              "x": 9144,
+              "y": 7315.200000000001
+            },
+            {
+              "x": 0,
+              "y": 7315.200000000001
+            }
+          ]
+        },
+        "wall": {
+          "thickness": 203.2,
+          "height": 1524
+        },
+        "aboveGrade": 609.5999999999999
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MP": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MP",
+      "name": "Floor",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "floor",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 9144,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 9144,
+              "y": 0
+            },
+            {
+              "x": 9144,
+              "y": 7315.200000000001
+            },
+            {
+              "x": 0,
+              "y": 7315.200000000001
+            }
+          ]
+        },
+        "direction": 1.5707963267948966,
+        "beams": [
+          {
+            "line": [
+              {
+                "x": 0,
+                "y": 3657.6000000000004
+              },
+              {
+                "x": 9144,
+                "y": 3657.6000000000004
+              }
+            ],
+            "item": "lumber.spf.2x12",
+            "plies": 3,
+            "mode": "dropped"
+          }
+        ],
+        "subfloor": {
+          "item": "sheet.osb.23_32-tg",
+          "glued": true,
+          "stagger": true
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MQ": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MQ",
+      "name": "South wall",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "wall",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 9144,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "length": 9144,
+        "height": 2466.975,
+        "ends": {
+          "start": {
+            "kind": "through",
+            "style": "three-stud"
+          },
+          "end": {
+            "kind": "butt",
+            "style": "three-stud"
+          }
+        },
+        "tees": [],
+        "layers": [
+          {
+            "kind": "siding",
+            "item": "siding.lap.vinyl",
+            "side": "exterior"
+          },
+          {
+            "kind": "wrb",
+            "item": "siding.housewrap",
+            "side": "exterior"
+          },
+          {
+            "kind": "sheathing",
+            "item": "sheet.osb.7_16",
+            "side": "exterior"
+          },
+          {
+            "kind": "insulation",
+            "item": "insulation.batt.r13",
+            "side": "interior"
+          },
+          {
+            "kind": "drywall",
+            "item": "drywall.regular.1_2",
+            "side": "interior"
+          }
+        ]
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MR": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MR",
+      "name": "East wall",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "wall",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 19812,
+          "y": 9144,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0.7071067811865475,
+          "w": 0.7071067811865476
+        }
+      },
+      "params": {
+        "length": 7315.200000000001,
+        "height": 2466.975,
+        "ends": {
+          "start": {
+            "kind": "through",
+            "style": "three-stud"
+          },
+          "end": {
+            "kind": "through",
+            "style": "three-stud"
+          }
+        },
+        "tees": [],
+        "layers": [
+          {
+            "kind": "siding",
+            "item": "siding.lap.vinyl",
+            "side": "exterior"
+          },
+          {
+            "kind": "wrb",
+            "item": "siding.housewrap",
+            "side": "exterior"
+          },
+          {
+            "kind": "sheathing",
+            "item": "sheet.osb.7_16",
+            "side": "exterior"
+          },
+          {
+            "kind": "insulation",
+            "item": "insulation.batt.r13",
+            "side": "interior"
+          },
+          {
+            "kind": "drywall",
+            "item": "drywall.regular.1_2",
+            "side": "interior"
+          }
+        ]
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MS": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MS",
+      "name": "North wall",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "wall",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 19812,
+          "y": 16459.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 1,
+          "w": 6.123233995736766e-17
+        }
+      },
+      "params": {
+        "length": 9144,
+        "height": 2466.975,
+        "ends": {
+          "start": {
+            "kind": "butt",
+            "style": "three-stud"
+          },
+          "end": {
+            "kind": "through",
+            "style": "three-stud"
+          }
+        },
+        "tees": [],
+        "layers": [
+          {
+            "kind": "siding",
+            "item": "siding.lap.vinyl",
+            "side": "exterior"
+          },
+          {
+            "kind": "wrb",
+            "item": "siding.housewrap",
+            "side": "exterior"
+          },
+          {
+            "kind": "sheathing",
+            "item": "sheet.osb.7_16",
+            "side": "exterior"
+          },
+          {
+            "kind": "insulation",
+            "item": "insulation.batt.r13",
+            "side": "interior"
+          },
+          {
+            "kind": "drywall",
+            "item": "drywall.regular.1_2",
+            "side": "interior"
+          }
+        ]
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MT": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MT",
+      "name": "West wall",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "wall",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 16459.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": -0.7071067811865475,
+          "w": 0.7071067811865476
+        }
+      },
+      "params": {
+        "length": 7315.200000000001,
+        "height": 2466.975,
+        "ends": {
+          "start": {
+            "kind": "butt",
+            "style": "three-stud"
+          },
+          "end": {
+            "kind": "butt",
+            "style": "three-stud"
+          }
+        },
+        "tees": [],
+        "layers": [
+          {
+            "kind": "siding",
+            "item": "siding.lap.vinyl",
+            "side": "exterior"
+          },
+          {
+            "kind": "wrb",
+            "item": "siding.housewrap",
+            "side": "exterior"
+          },
+          {
+            "kind": "sheathing",
+            "item": "sheet.osb.7_16",
+            "side": "exterior"
+          },
+          {
+            "kind": "insulation",
+            "item": "insulation.batt.r13",
+            "side": "interior"
+          },
+          {
+            "kind": "drywall",
+            "item": "drywall.regular.1_2",
+            "side": "interior"
+          }
+        ]
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MV": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MV",
+      "name": "Front door",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MQ"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "door",
+        "offset": 2438.4,
+        "roughWidth": 965.1999999999999,
+        "roughHeight": 2082.7999999999997,
+        "header": {
+          "item": "lumber.spf.2x8",
+          "plies": 2
+        },
+        "fixtureItemId": "door.prehung.exterior-36x80-steel"
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MW": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MW",
+      "name": "Front window",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MQ"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "window",
+        "offset": 6096,
+        "sillHeight": 914.4,
+        "roughWidth": 1536.6999999999998,
+        "roughHeight": 1231.8999999999999,
+        "fixtureItemId": "window.vinyl.60x48-slider"
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MX": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MX",
+      "name": "East window",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MR"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "window",
+        "offset": 3657.6000000000004,
+        "sillHeight": 914.4,
+        "roughWidth": 927.0999999999999,
+        "roughHeight": 927.0999999999999
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MY": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MY",
+      "name": "Back door",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MS"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "door",
+        "offset": 2438.4,
+        "roughWidth": 965.1999999999999,
+        "roughHeight": 2082.7999999999997,
+        "fixtureItemId": "door.prehung.exterior-36x80-fiberglass"
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5MZ": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MZ",
+      "name": "Back window",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MS"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "window",
+        "offset": 6705.6,
+        "sillHeight": 914.4,
+        "roughWidth": 927.0999999999999,
+        "roughHeight": 927.0999999999999
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5N0": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5N0",
+      "name": "West window",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "opening",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5MT"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "kind": "window",
+        "offset": 3657.6000000000004,
+        "sillHeight": 914.4,
+        "roughWidth": 927.0999999999999,
+        "roughHeight": 927.0999999999999
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5N1": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5N1",
+      "name": "Ceiling",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "ceiling",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 9144,
+          "z": 2466.975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 88.9,
+              "y": 88.9
+            },
+            {
+              "x": 9055.1,
+              "y": 88.9
+            },
+            {
+              "x": 9055.1,
+              "y": 7226.300000000001
+            },
+            {
+              "x": 88.9,
+              "y": 7226.300000000001
+            }
+          ]
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5N2": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5N2",
+      "name": "Roof",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "roof",
+      "typeVersion": 1,
+      "host": {
+        "kind": "level",
+        "levelId": "01KAV9FT00Z4YK0NWH3RMBK5MM"
+      },
+      "placement": {
+        "position": {
+          "x": 10668,
+          "y": 9144,
+          "z": 2466.975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "form": "gable",
+        "width": 9144,
+        "depth": 7315.200000000001,
+        "pitch": 6,
+        "framing": {
+          "ceilingJoists": "lumber.spf.2x6"
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5N3": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5N3",
+      "name": "Back deck",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "deck",
+      "typeVersion": 1,
+      "host": {
+        "kind": "site"
+      },
+      "placement": {
+        "position": {
+          "x": 12801.6,
+          "y": 16459.2,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "outline": {
+          "outer": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 4876.8,
+              "y": 0
+            },
+            {
+              "x": 4876.8,
+              "y": 3657.6000000000004
+            },
+            {
+              "x": 0,
+              "y": 3657.6000000000004
+            }
+          ]
+        },
+        "height": 837.4999999999999,
+        "attachment": {
+          "kind": "ledger",
+          "edgeIndex": 0,
+          "fastener": "fastener.screw.structural-ledger-5in",
+          "flashing": "hardware.flashing.ledger-z"
+        },
+        "decking": {
+          "item": "decking.composite.1x6",
+          "gap": 4.7625,
+          "pattern": "parallel",
+          "fastening": {
+            "kind": "hiddenClips",
+            "item": "fastener.clip.hidden-deck",
+            "perJoistCrossing": 1
+          },
+          "overhang": 25.4
+        }
+      },
+      "relations": [],
+      "overrides": {}
+    },
+    "01KAV9FT00Z4YK0NWH3RMBK5N4": {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5N4",
+      "name": "Deck railing",
+      "phaseCreatedId": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "type": "railing",
+      "typeVersion": 1,
+      "host": {
+        "kind": "assembly",
+        "assemblyId": "01KAV9FT00Z4YK0NWH3RMBK5N3"
+      },
+      "placement": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 1
+        }
+      },
+      "params": {
+        "path": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 837.4999999999999
+          },
+          {
+            "x": 0,
+            "y": 3657.6000000000004,
+            "z": 837.4999999999999
+          },
+          {
+            "x": 4876.8,
+            "y": 3657.6000000000004,
+            "z": 837.4999999999999
+          },
+          {
+            "x": 4876.8,
+            "y": 0,
+            "z": 837.4999999999999
+          }
+        ],
+        "height": 914.4,
+        "topRail": "pt-lumber.gc.2x6",
+        "bottomRail": "pt-lumber.gc.2x6"
+      },
+      "relations": [],
+      "overrides": {}
+    }
+  },
+  "parts": {},
+  "groups": {},
+  "annotations": {},
+  "phases": [
+    {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MG",
+      "name": "Existing",
+      "kind": "existing",
+      "order": 0,
+      "color": "#9e9e9e"
+    },
+    {
+      "id": "01KAV9FT00Z4YK0NWH3RMBK5MH",
+      "name": "New Construction",
+      "kind": "new",
+      "order": 1
+    }
+  ],
+  "optionSets": {},
+  "options": {},
+  "layers": {},
+  "views": {},
+  "sheets": {},
+  "catalog": {
+    "items": []
+  },
+  "materialScopes": {},
+  "sync": {
+    "publishedLists": {}
+  }
+}

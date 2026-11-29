@@ -366,18 +366,22 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
   // ── ceiling joists and collar ties ──
   if (p.framing.ceilingJoists && ctx.mode === 'full') {
     const [jw] = profileSize(item(p.framing.ceilingJoists));
+    // longer than the lumber: lapped over a bearing wall in the middle
+    const max = longestStock(item(p.framing.ceilingJoists));
     grid(W).forEach((x, n) =>
-      parts.push({
-        roleKey: `ceilingJoists/${n}`,
-        catalogItemId: p.framing.ceilingJoists!,
-        transform: placeLinear(
-          { x, y: 0, z: jw / 2 },
-          { x, y: D, z: jw / 2 },
-          { roll: Math.PI / 2 },
-        ).transform,
-        dims: { kind: 'linear', length: D },
-        layer: 'framing',
-      }),
+      splitRun(D, max, 600).forEach(([a, b], k, all) =>
+        parts.push({
+          roleKey: all.length > 1 ? `ceilingJoists/${n}/${k}` : `ceilingJoists/${n}`,
+          catalogItemId: p.framing.ceilingJoists!,
+          transform: placeLinear(
+            { x, y: a, z: jw / 2 },
+            { x, y: b, z: jw / 2 },
+            { roll: Math.PI / 2 },
+          ).transform,
+          dims: { kind: 'linear', length: b - a },
+          layer: 'framing',
+        }),
+      ),
     );
   }
   if (p.framing.collarTies && p.form === 'gable' && ctx.mode === 'full') {
@@ -435,6 +439,7 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
     )) {
       const dims: PartDims = {
         kind: 'sheet',
+        grainAngle: 0, // the sheet's long side, and its grain, run along the edge (its x)
         outline: { outer: c.outline.outer.map((q) => ({ x: q.x, y: q.y })) },
       };
       parts.push({
@@ -487,8 +492,8 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
               roleKey: `dripEdge/${pl.name}/${i}/${k}`,
               catalogItemId: p.dripEdge!,
               transform: placeLinear(
-                lerp3(v.at, next.at, s / trueLen, zPlane(-eave)),
-                lerp3(v.at, next.at, e / trueLen, zPlane(-eave)),
+                edgePoint(v.at, next.at, s / trueLen),
+                edgePoint(v.at, next.at, e / trueLen),
                 { roll: 0 },
               ).transform,
               dims: { kind: 'linear', length: e - s },
@@ -502,8 +507,8 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
             roleKey: `fascia/${pl.name}/${k}`,
             catalogItemId: p.fascia!.item,
             transform: placeLinear(
-              lerp3(v.at, next.at, s / len, zPlane(-eave) - 100),
-              lerp3(v.at, next.at, e / len, zPlane(-eave) - 100),
+              edgePoint(v.at, next.at, s / len, -100),
+              edgePoint(v.at, next.at, e / len, -100),
               { roll: Math.PI / 2 },
             ).transform,
             dims: { kind: 'linear', length: e - s },
@@ -530,12 +535,6 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
     );
   return { parts, diagnostics };
 }
-
-const lerp3 = (a: P2, b: P2, t: number, z: number) => ({
-  x: a.x + (b.x - a.x) * t,
-  y: a.y + (b.y - a.y) * t,
-  z,
-});
 
 export const roofDefinition: AssemblyDefinition<RoofParams> = {
   type: 'roof',

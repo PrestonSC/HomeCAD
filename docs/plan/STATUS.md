@@ -102,16 +102,16 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P6-11 North arrow, location and true-north angle, and the sun (NOAA equations, checked against known noon heights) lighting the scene for a date and hour
 
 ## P7: Building structures (→ M4)
-- [ ] P7-01 Structures and levels: create/edit, level elevations, active level, per-level visibility
+- [x] P7-01 Levels: `level.update/delete`, `structure.update/delete`; Levels panel (add building and levels, edit elevations and heights, show/hide, delete); the active level moves the working plane, hosts new walls, floors and foundations, and sets the plan's level
 - [x] P7-02 `wall` generator: plates with splices, field studs on a grid, ends and corners, openings framed from the hosted openings' parameters, sheathing and drywall sheets cut round openings, insulation and siding as coverage; golden: a 12 ft wall is 3 plates and 10 studs
 - [x] P7-03 Corners (three-stud, california, ladder) and T intersections as parameters; `joinWalls` computes them and the `joins` relations; keys survive a change of length; golden: a four-wall room
 - [x] P7-04 `opening` (door, window): kings, jacks, header, sill, cripples from the wall; fixture and casing from the opening; header check against an unverified table; moving an opening keeps edits to its king studs
 - [~] P7-05 Wall, Door, Window, Floor and Foundation tools (closing a room, joining to existing walls, clicking a wall for an opening); e2e: draw a room, a door and a window, see the list. No wall-specific property panel yet (the generic Parameters form covers it)
 - [x] P7-06 `floor` generator: rim, joists (spliced over beams, or on hangers at flush beams), beams, blocking, stairwell headers and trimmers, subfloor sheets; golden: a 24' × 16' floor of 2x10 at 16" with a mid beam = 19 joists, 12 sheets' worth
-- [ ] P7-07 `roof` generator: gable + shed + hip (rafters), trusses (generic), sheathing…
+- [x] P7-07 `roof` generator: gable, shed and hip rafters, ridge and hips, ceiling joists, collar ties, sheathing, underlayment, shingles with starter and ridge cap, drip edge and fascia; golden: a 24' × 30' 6/12 gable is 930 sq ft. No trusses (none in the catalog)
 - [x] P7-08 `foundation` generator (stem wall or strip footing): concrete, rebar, anchor bolts; golden: a 24' × 30' stem wall = 3.56 + 10.67 cu yd, 22 bolts
-- [ ] P7-09 Interior `stair` integration with floors (opening, headroom check); `ceiling` generator
-- [ ] P7-10 Example: `examples/small-house.project.json` (one-story 24'×30' house on a lot with a…
+- [~] P7-09 `ceiling` generator and the stair `headroom` check (fires under 6'8"); stairs are not yet cut into a floor's stairwell automatically
+- [x] P7-10 `examples/small-house.project.json` and expected BOM; reference tests pass. The 30 fps orbit on real hardware is not measured
 
 ## P8: Cloud sync and mobile (→ M5) — can start after P4
 - [ ] P8-01 `supabase init`, commit `config.toml`; verify the migration applies with `supabase db…

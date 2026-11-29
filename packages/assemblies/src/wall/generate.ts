@@ -379,6 +379,7 @@ export function generateWall(p: WallParams, ctx: GenContext): GenResult {
         )) {
           const outline: PartDims = {
             kind: 'sheet',
+            ...(l.orientation === 'horizontal' ? { grainAngle: 0 } : {}),
             outline: {
               outer: c.outline.outer.map((q) => ({ x: q.x, y: q.y })),
               ...(c.outline.holes
