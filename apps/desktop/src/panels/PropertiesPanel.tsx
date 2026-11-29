@@ -1,12 +1,10 @@
 import { resolverForProject } from '@homecad/catalog';
-import {
-  parseGeneratedPartId,
-  type Assembly,
-  type Part,
-  type ProjectDocument,
-  type SelectionItem,
-} from '@homecad/core';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type Assembly, type Part, type ProjectDocument, type SelectionItem } from '@homecad/core';
+import { useId, useMemo, useState } from 'react';
+import { explodeCommand } from '@homecad/assemblies';
+import { appIds } from '../app/project-session';
+import { ParamsForm } from './ParamsForm';
+import { TextField } from './TextField';
 import type { AppController } from '../app/app-controller';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
 import {
@@ -31,79 +29,6 @@ import {
   type FieldSpec,
   type UnitSettings,
 } from './fields';
-
-/** A text box that commits on Enter or blur, reverts on Escape, and says why when the text is not acceptable. */
-function TextField({
-  label,
-  value,
-  onCommit,
-  multiline = false,
-  testId,
-}: {
-  readonly label: string;
-  readonly value: string;
-  /** Returns an error message, or `null` when the edit was accepted. */
-  readonly onCommit: (text: string) => string | null;
-  readonly multiline?: boolean;
-  readonly testId?: string;
-}) {
-  const id = useId();
-  const [text, setText] = useState(value);
-  const [error, setError] = useState<string | null>(null);
-  const handled = useRef<string | null>(null);
-  useEffect(() => {
-    setText(value);
-    setError(null);
-    handled.current = null;
-  }, [value]);
-  const commit = (): void => {
-    if (text === value || text === handled.current) return setError(null);
-    // Enter commits and then blurs: the blur must not commit the same text a second time
-    handled.current = text;
-    const e = onCommit(text);
-    setError(e);
-    if (e !== null) handled.current = null;
-    if (e === null) return;
-  };
-  const common = {
-    id,
-    value: text,
-    'aria-invalid': error !== null,
-    'aria-describedby': error ? `${id}-err` : undefined,
-    'data-testid': testId,
-    onChange: (e: { target: { value: string } }) => setText(e.target.value),
-    onBlur: commit,
-  };
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {multiline ? (
-        <textarea rows={3} {...common} />
-      ) : (
-        <input
-          type="text"
-          {...common}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              commit();
-              // done editing: hand the keyboard back, so Ctrl+Z undoes the document rather than the text box
-              e.currentTarget.blur();
-            } else if (e.key === 'Escape') {
-              setText(value);
-              setError(null);
-            }
-            e.stopPropagation(); // typing must never trigger the viewport's or the app's single-key shortcuts
-          }}
-        />
-      )}
-      {error ? (
-        <span id={`${id}-err`} className="field-error" role="alert">
-          {error}
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 function CheckField({
   label,
@@ -459,7 +384,116 @@ function AssemblyEditor({
           app.bus.dispatch({ type: 'assembly.place', payload: { id: assembly.id, placement } })
         }
       />
-      <p className="muted">Parameters are edited here once this assembly type has a generator.</p>
+      <ParamsForm assembly={assembly} doc={doc} app={app} />
+      <AssemblyEdits assembly={assembly} app={app} />
+    </div>
+  );
+}
+
+/** The edits made to generated parts (and any that no longer fit), with a way to undo each, and Explode. */
+function AssemblyEdits({
+  assembly,
+  app,
+}: {
+  readonly assembly: Assembly;
+  readonly app: AppController;
+}) {
+  const keys = Object.keys(assembly.overrides).sort();
+  const orphaned = new Set(app.parts().outputs.get(assembly.id)?.orphaned ?? []);
+  const explode = (): void => {
+    const out = app.parts().outputs.get(assembly.id);
+    if (!out) return;
+    const r = app.bus.dispatch(explodeCommand(app.store.getDoc(), assembly.id, out, appIds));
+    if (!r.ok) app.notify('error', r.error.message);
+  };
+  return (
+    <div data-testid="assembly-edits">
+      <h4>Edits to parts</h4>
+      {keys.length === 0 ? (
+        <p className="muted">
+          None. Select a part of this assembly to hide it or change its material.
+        </p>
+      ) : (
+        <ul className="edit-list">
+          {keys.map((k) => (
+            <li key={k} data-orphaned={orphaned.has(k)}>
+              <span>{k}</span>
+              {orphaned.has(k) && <span className="muted"> (no longer matches a part)</span>}{' '}
+              <button
+                type="button"
+                data-testid="edit-reset"
+                onClick={() =>
+                  app.bus.dispatch({
+                    type: 'assembly.setOverride',
+                    payload: { id: assembly.id, roleKey: k, override: null },
+                  })
+                }
+              >
+                Reset
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" data-testid="assembly-explode" onClick={explode}>
+        Explode into parts
+      </button>
+    </div>
+  );
+}
+
+/** One generated part: say what it is, and hide it or swap its material (an override on the assembly). */
+function GeneratedPartEditor({
+  assemblyId,
+  roleKey,
+  doc,
+  app,
+}: {
+  readonly assemblyId: string;
+  readonly roleKey: string;
+  readonly doc: ProjectDocument;
+  readonly app: AppController;
+}) {
+  const assembly = doc.assemblies[assemblyId];
+  const part = app.parts().parts.find((p) => p.id === `${assemblyId}#${roleKey}`);
+  const override = assembly?.overrides[roleKey];
+  if (!assembly) return <p className="muted">This part's assembly is gone.</p>;
+  const setOverride = (o: NonNullable<typeof override> | null): string | null => {
+    const r = app.bus.dispatch({
+      type: 'assembly.setOverride',
+      payload: { id: assemblyId, roleKey, override: o },
+    });
+    return r.ok ? null : r.error.message;
+  };
+  return (
+    <div data-testid="properties-generated">
+      <h3>{roleKey}</h3>
+      <dl className="facts">
+        <Fact label="Assembly" value={assembly.name || assembly.type} />
+        <Fact label="Item" value={part?.catalogItemId ?? '?'} />
+      </dl>
+      <TextField
+        label="Material (catalog item)"
+        value={override?.catalogItemId ?? part?.catalogItemId ?? ''}
+        testId="generated-material"
+        onCommit={(t) => {
+          const id = t.trim();
+          if (!app.catalog().has(id)) return `There is no catalog item '${id}'`;
+          return setOverride({ ...override, catalogItemId: id });
+        }}
+      />
+      <button
+        type="button"
+        data-testid="generated-hide"
+        onClick={() => setOverride({ ...override, suppress: true })}
+      >
+        Hide this part (leave it out of the lists)
+      </button>
+      {override && (
+        <button type="button" data-testid="generated-reset" onClick={() => setOverride(null)}>
+          Reset edits to this part
+        </button>
+      )}
     </div>
   );
 }
@@ -508,18 +542,16 @@ export function PropertiesPanel() {
     body = <PartEditor part={doc.parts[item.id]!} doc={doc} app={app} />;
   else if (item.kind === 'assembly' && doc.assemblies[item.id])
     body = <AssemblyEditor assembly={doc.assemblies[item.id]!} doc={doc} app={app} />;
-  else if (item.kind === 'generatedPart') {
-    const g = parseGeneratedPartId(`${item.assemblyId}#${item.roleKey}`);
+  else if (item.kind === 'generatedPart')
     body = (
-      <div data-testid="properties-generated">
-        <h3>{describeItem(item, doc)}</h3>
-        <p className="muted">
-          A generated part: change its assembly, or override it (coming with the generators).
-          {g ? '' : ''}
-        </p>
-      </div>
+      <GeneratedPartEditor
+        assemblyId={item.assemblyId}
+        roleKey={item.roleKey}
+        doc={doc}
+        app={app}
+      />
     );
-  } else
+  else
     body = (
       <div data-testid="properties-other">
         <h3>{describeItem(item, doc)}</h3>

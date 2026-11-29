@@ -110,3 +110,137 @@ test.describe('assemblies', () => {
     expect(Number(await vp(page).getAttribute('data-parts'))).toBeGreaterThan(60);
   });
 });
+
+test.describe('drawing assemblies', () => {
+  const type = async (page: Page, text: string) => {
+    await page.getByTestId('command-line').fill(text);
+    await page.keyboard.press('Enter');
+  };
+  const parts = async (page: Page) => Number(await vp(page).getAttribute('data-parts'));
+
+  test('draw a deck, add stairs and a railing, edit it, and see the list of what to buy', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await page.evaluate(() => {
+      const t = (
+        window as unknown as {
+          __homecadTools: { setSnaps(s: Set<string>): void; setGrid(n: null): void };
+        }
+      ).__homecadTools;
+      t.setSnaps(new Set());
+      t.setGrid(null);
+    });
+
+    // a deck: two corners, typed
+    await page.getByTestId('tool-build-deck').click();
+    await type(page, '0,0');
+    await type(page, "16',12'");
+    await expect(page.getByTestId('params-form')).toBeVisible();
+    await expect(page.getByTestId('param-outline-width')).toHaveValue("16'");
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBeGreaterThan(60);
+    const deckParts = await parts(page);
+
+    // the parameters are editable: a lower deck, wider by a foot
+    await page.getByTestId('param-height').fill('24"');
+    await page.keyboard.press('Enter');
+    await page.getByTestId('param-outline-width').fill("17'");
+    await page.keyboard.press('Enter');
+    await expect.poll(() => parts(page)).toBeGreaterThan(deckParts);
+
+    // stairs take their rise from the selected deck
+    await page.getByTestId('tool-build-stair').click();
+    await type(page, "17',2'");
+    await type(page, "10'");
+    await expect(page.getByTestId('properties-assembly')).toContainText('stair');
+    const stairParts = await parts(page);
+    expect(stairParts).toBeGreaterThan(deckParts);
+
+    // a railing along the deck's edge: select the deck first, then draw
+    await page.evaluate(() => {
+      const app = (
+        window as unknown as {
+          __homecad: {
+            store: { getDoc(): { assemblies: Record<string, { type: string }> } };
+            selection: { select(items: unknown[], mode: string): void };
+          };
+        }
+      ).__homecad;
+      const deck = Object.entries(app.store.getDoc().assemblies).find(
+        ([, a]) => a.type === 'deck',
+      )![0];
+      app.selection.select([{ kind: 'assembly', id: deck }], 'replace');
+    });
+    await page.getByTestId('tool-build-railing').click();
+    await type(page, "0,12'");
+    await type(page, "17',12'");
+    await page.evaluate(() =>
+      (window as unknown as { __homecadTools: { confirm(): void } }).__homecadTools.confirm(),
+    );
+    await expect.poll(() => parts(page)).toBeGreaterThan(stairParts);
+
+    // what to buy
+    await page.getByRole('tab', { name: 'Material List' }).click();
+    const panel = page.getByTestId('panel-materials');
+    await expect(panel).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+    for (const item of [
+      'decking.pt.5_4x6',
+      'pt-lumber.gc.2x12',
+      'pt-lumber.gc.2x2',
+      'pt-lumber.gc.6x6',
+    ])
+      await expect(panel.locator(`tr[data-line^="${item}"]`).first()).toBeVisible();
+  });
+
+  test('the tool prompts, refuses a tiny deck, and Escape leaves it', async ({ page }) => {
+    await open(page, '/?testhooks');
+    await page.getByTestId('tool-build-deck').click();
+    await expect(page.getByTestId('tool-prompt')).toContainText('click a corner');
+    await type(page, '0,0');
+    await expect(page.getByTestId('tool-prompt')).toContainText('opposite corner');
+    await type(page, '2",2"');
+    await expect(page.getByTestId('tool-error')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('tool-prompt')).toHaveCount(0);
+  });
+
+  test('a part of the deck can be hidden, and the edit is listed and can be reset', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await addDeck(page);
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBeGreaterThan(60);
+    const before = await parts(page);
+    await page.evaluate(() => {
+      const app = (
+        window as unknown as {
+          __homecad: { selection: { select(items: unknown[], mode: string): void } };
+        }
+      ).__homecad;
+      app.selection.select(
+        [{ kind: 'generatedPart', assemblyId: '01JE5HC0DEDECK00000000000A', roleKey: 'joists/3' }],
+        'replace',
+      );
+    });
+    await page.getByTestId('generated-hide').click();
+    await expect.poll(() => parts(page)).toBe(before - 1);
+    // the assembly lists the edit
+    await page.evaluate(() => {
+      const app = (
+        window as unknown as {
+          __homecad: { selection: { select(items: unknown[], mode: string): void } };
+        }
+      ).__homecad;
+      app.selection.select([{ kind: 'assembly', id: '01JE5HC0DEDECK00000000000A' }], 'replace');
+    });
+    await expect(page.getByTestId('assembly-edits')).toContainText('joists/3');
+    await page.getByTestId('edit-reset').click();
+    await expect.poll(() => parts(page)).toBe(before);
+    // explode turns the deck into ordinary parts, as one undo step
+    await page.getByTestId('assembly-explode').click();
+    await expect(page.getByTestId('panel-properties')).toContainText('Nothing selected');
+    await expect.poll(() => parts(page)).toBe(before);
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => parts(page)).toBe(before);
+  });
+});

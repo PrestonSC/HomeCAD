@@ -60,6 +60,8 @@ export interface ToolStep {
   readonly message?: string;
   /** The tool is finished and should deactivate (Place stays active so you can place the next one). */
   readonly done?: boolean;
+  /** What to select once the commands have run (the thing just made). */
+  readonly select?: readonly SelectionItem[];
   /** Something was wrong; nothing was done. */
   readonly error?: string;
 }

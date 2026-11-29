@@ -202,6 +202,11 @@ export class AppController {
     }
   }
 
+  /** Shows a message in the status line. */
+  notify(kind: Notice['kind'], text: string): void {
+    this.say(kind, text);
+  }
+
   private say(kind: Notice['kind'], text: string): void {
     this.notice = { kind, text, id: ++this.noticeSeq };
     this.refresh();

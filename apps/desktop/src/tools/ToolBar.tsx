@@ -1,6 +1,7 @@
 import type { SnapKind } from '@homecad/geometry';
 import { ALL_SNAPS } from '@homecad/geometry';
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
+import { ASSEMBLY_KINDS, buildToolId } from './assembly-tool';
 import { TOOL_NAMES, type ToolId, type ToolManager } from './tool-manager';
 
 const BUTTONS: ReadonlyArray<{ id: ToolId | null; label: string; key?: string }> = [
@@ -15,6 +16,11 @@ const BUTTONS: ReadonlyArray<{ id: ToolId | null; label: string; key?: string }>
   { id: 'layout', label: 'Layout' },
   { id: 'polar', label: 'Polar' },
 ];
+
+const BUILD: ReadonlyArray<{ id: ToolId; label: string }> = ASSEMBLY_KINDS.map((k) => ({
+  id: buildToolId(k.kind),
+  label: k.label,
+}));
 
 const CUTS: ReadonlyArray<{ id: ToolId; label: string }> = [
   { id: 'miter', label: 'Miter' },
@@ -77,6 +83,19 @@ export function ToolBar({
             onClick={() => tools.activate(b.id)}
           >
             {b.label}
+          </button>
+        ))}
+        <span className="toolbar-sep" aria-hidden="true" />
+        {BUILD.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={s.toolId === c.id}
+            data-testid={`tool-${c.id}`}
+            title={TOOL_NAMES[c.id]}
+            onClick={() => tools.activate(c.id)}
+          >
+            {c.label}
           </button>
         ))}
         <span className="toolbar-sep" aria-hidden="true" />
