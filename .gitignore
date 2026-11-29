@@ -21,3 +21,4 @@ apps/desktop/src-tauri/gen/
 # Supabase local
 supabase/.branches/
 supabase/.temp/
+bench-results/

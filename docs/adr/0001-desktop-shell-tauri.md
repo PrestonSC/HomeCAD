@@ -17,7 +17,7 @@ implementations for Tauri and for a plain browser (dev/e2e).
 - WebView differences: WKWebView (macOS), WebView2 (Windows), WebKitGTK (Linux). WebGL2 is available on all three.
   Linux WebKitGTK GPU performance can lag.
   - Mitigation: target WebGL2 only (no WebGPU requirement in v1). Keep a "performance mode" (lower LOD, no SSAO).
-    Run a Phase 2 spike (`P2-01`) that measures a 50k-instance scene on all three OSes.
+    Run a Phase 2 spike (`P2-01`) that measures a 50k-instance scene on all three OSes. The benchmark exists (`pnpm bench:tauri`); results so far are a no-GPU Linux baseline only, so **this decision is still open** (`docs/plan/spikes/P2-01-webview-perf.md`).
   - **Fallback:** if Linux performance fails NFR-1, ship the Linux build on Electron behind the same `PlatformAdapter`.
     That is about a 1-week effort because no UI code touches Tauri directly.
 - Rust is used minimally. Domain logic stays in TypeScript, so it runs in workers, in Node tests, and in the mobile app if needed.

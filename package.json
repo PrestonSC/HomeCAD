@@ -19,7 +19,9 @@
     "e2e": "pnpm --filter @homecad/desktop e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint:eslint": "eslint . --max-warnings 0"
+    "lint:eslint": "eslint . --max-warnings 0",
+    "bench:web": "pnpm --filter @homecad/desktop build && pnpm --filter @homecad/desktop bench:web --",
+    "bench:tauri": "pnpm --filter @homecad/desktop bench:tauri --"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
