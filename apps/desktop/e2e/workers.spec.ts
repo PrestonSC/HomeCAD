@@ -72,3 +72,22 @@ test.describe('worker pool in the browser', () => {
     expect(r).toEqual({ cancelled: 'JobCancelled', after: 'still works' });
   });
 });
+
+test('a worker builds a mitered board: the cut is applied by manifold', async ({ page }) => {
+  await open(page, '/?testhooks');
+  const r = await withPool<{ volume: number; applied: number; skipped: number; base: number }>(
+    page,
+    `
+    const item = { id: 'test.board', kind: 'linear', profile: { type: 'rect', width: 100, thickness: 50 } };
+    const dims = { kind: 'linear', length: 1000 };
+    const plain = await pool.run((api) => api.meshPart({ catalogItemId: item.id, dims, ops: [] }, item));
+    const cut = await pool.run((api) =>
+      api.meshPart({ catalogItemId: item.id, dims, ops: [{ op: 'miter', end: 'end', angle: Math.PI / 4, axis: 'width' }] }, item));
+    return { volume: cut.mesh.volume, applied: cut.applied, skipped: cut.skipped.length, base: plain.mesh.volume };
+  `,
+  );
+  expect(r.base).toBeCloseTo(5_000_000, -2);
+  expect(r.applied).toBe(1);
+  expect(r.skipped).toBe(0);
+  expect(r.volume).toBeCloseTo(5_000_000 - 0.5 * 100 * 100 * 50, -3);
+});
