@@ -3,7 +3,7 @@
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`.
 
 **Current phase:** P1 (P0 complete)  
-**Last updated:** 2026-11-29 (P0 complete)
+**Last updated:** 2026-11-29 (P1-01, P1-02 complete)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
@@ -26,8 +26,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P0-09 Schema tooling: ajv validation of `examples/*.json` and `catalog/seed/*.json` against… — `tools/schema-tests` (ajv 2020): examples + seed validate, bad data rejected, example→catalog refs resolve
 
 ## P1: Domain core (pure TS)
-- [ ] P1-01 `units`: parse lengths (ft-in-fractions, decimal in/ft, mm/cm/m, arithmetic `+ - * /`…
-- [ ] P1-02 `units`: angle parse/format (deg, deg-min-sec, roof pitch `6/12`, percent slope)…
+- [x] P1-01 `units`: parse lengths (ft-in-fractions, decimal in/ft, mm/cm/m, arithmetic `+ - * /`… — 259 tests incl. fast-check round trips; 98.6% line coverage; rules in `packages/units/README.md`
+- [x] P1-02 `units`: angle parse/format (deg, deg-min-sec, roof pitch `6/12`, percent slope)… — pitch accepts `6/12`, `6:12`, `50%`, angles; areas/volumes incl. US gallons and acres
 - [ ] P1-03 `core`: primitives (Vec2/3, Quat, Transform, Matrix4 helpers with float64) and ULID ids
 - [ ] P1-04 `core`: zod schemas for the whole `ProjectDocument` per `design/domain-model.md`…
 - [ ] P1-05 `core`: DocumentStore (Zustand vanilla + Immer patches), CommandBus…

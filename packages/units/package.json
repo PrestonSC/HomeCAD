@@ -10,9 +10,11 @@
   "types": "./src/index.ts",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
-    "@homecad/tsconfig": "workspace:*"
+    "@homecad/tsconfig": "workspace:*",
+    "fast-check": "4.11.0"
   }
 }
