@@ -202,7 +202,15 @@ export class AssemblyEngine {
     const worldKey = JSON.stringify(world);
     const lod = assembly.lod ?? opts.lod;
     const depIds = inCycle ? [] : this.depsOf(doc, assembly);
-    const depTokens = depIds.map((d) => `${d}:${this.cache.get(d)?.token ?? 0}`).join('|');
+    const hosted = this.hostedOn(doc, assembly);
+    const depTokens =
+      depIds.map((d) => `${d}:${this.cache.get(d)?.token ?? 0}`).join('|') +
+      '|h:' +
+      hosted
+        .map(
+          (h) => `${h.assemblyId}:${this.identity(h.raw.params)}:${this.identity(h.raw.placement)}`,
+        )
+        .join(',');
     const prev = this.cache.get(assembly.id);
     if (
       prev &&
@@ -279,6 +287,7 @@ export class AssemblyEngine {
             lod,
             catalog,
             deps,
+            hosted: hosted.map(({ raw: _raw, ...h }) => h),
             site: opts.site,
             settings: doc.settings,
             world,
@@ -452,6 +461,44 @@ export class AssemblyEngine {
     } as Part;
     const r = resolvePart(part, item);
     return { ...r, source: 'generated', assemblyId: assembly.id };
+  }
+
+  private readonly ids = new WeakMap<object, number>();
+  private idCounter = 0;
+  /** A small number that stays the same for as long as the object does: a cheap way to notice an edit. */
+  private identity(o: object): number {
+    let n = this.ids.get(o);
+    if (n === undefined) this.ids.set(o, (n = ++this.idCounter));
+    return n;
+  }
+
+  /** What is built on an assembly (openings in a wall), with parameters migrated and filled in where the generator is known. */
+  private hostedOn(
+    doc: ProjectDocument,
+    a: Assembly,
+  ): Array<{
+    assemblyId: string;
+    type: Assembly['type'];
+    params: Record<string, unknown>;
+    placement: Transform;
+    raw: Assembly;
+  }> {
+    const out = [];
+    for (const h of Object.values(doc.assemblies)) {
+      if (h.host.kind !== 'assembly' || h.host.assemblyId !== a.id) continue;
+      const def = this.registry.get(h.type);
+      let params: Record<string, unknown> = h.params;
+      try {
+        if (def) {
+          const r = def.paramsSchema.safeParse(migrateParams(def, h));
+          if (r.success) params = r.data as Record<string, unknown>;
+        }
+      } catch {
+        /* a newer or broken child: the host sees its raw parameters */
+      }
+      out.push({ assemblyId: h.id, type: h.type, params, placement: h.placement, raw: h });
+    }
+    return out.sort((x, y) => x.assemblyId.localeCompare(y.assemblyId));
   }
 
   private depsOf(doc: ProjectDocument, a: Assembly): string[] {

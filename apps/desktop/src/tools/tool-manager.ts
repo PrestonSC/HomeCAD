@@ -46,6 +46,11 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-footing': 'Draw footing',
   'build-yardZone': 'Draw yard zone',
   'build-path': 'Draw walkway',
+  'build-wall': 'Draw walls',
+  'build-door': 'Put in a door',
+  'build-window': 'Put in a window',
+  'build-floor': 'Draw floor',
+  'build-foundation': 'Draw foundation',
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
 };

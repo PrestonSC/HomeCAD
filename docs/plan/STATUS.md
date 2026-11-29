@@ -103,13 +103,13 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 ## P7: Building structures (→ M4)
 - [ ] P7-01 Structures and levels: create/edit, level elevations, active level, per-level visibility
-- [ ] P7-02 `wall` generator: framing (plates with splices, field studs on a grid, end studs), layers…
-- [ ] P7-03 Wall joins: corners (three-stud/california/ladder), T-intersections, `joins` relation…
-- [ ] P7-04 `opening` (door/window) hosted on walls: framing emitted by the host wall, fixture + trim…
-- [ ] P7-05 Wall tool (polyline drawing, justification, auto-join), opening tools (click on a wall)…
-- [ ] P7-06 `floor` generator (joists, rim, blocking, beams, subfloor, stair openings)
+- [x] P7-02 `wall` generator: plates with splices, field studs on a grid, ends and corners, openings framed from the hosted openings' parameters, sheathing and drywall sheets cut round openings, insulation and siding as coverage; golden: a 12 ft wall is 3 plates and 10 studs
+- [x] P7-03 Corners (three-stud, california, ladder) and T intersections as parameters; `joinWalls` computes them and the `joins` relations; keys survive a change of length; golden: a four-wall room
+- [x] P7-04 `opening` (door, window): kings, jacks, header, sill, cripples from the wall; fixture and casing from the opening; header check against an unverified table; moving an opening keeps edits to its king studs
+- [~] P7-05 Wall, Door, Window, Floor and Foundation tools (closing a room, joining to existing walls, clicking a wall for an opening); e2e: draw a room, a door and a window, see the list. No wall-specific property panel yet (the generic Parameters form covers it)
+- [x] P7-06 `floor` generator: rim, joists (spliced over beams, or on hangers at flush beams), beams, blocking, stairwell headers and trimmers, subfloor sheets; golden: a 24' × 16' floor of 2x10 at 16" with a mid beam = 19 joists, 12 sheets' worth
 - [ ] P7-07 `roof` generator: gable + shed + hip (rafters), trusses (generic), sheathing…
-- [ ] P7-08 `foundation` generators (strip footing, stem wall, piers, anchor bolts)
+- [x] P7-08 `foundation` generator (stem wall or strip footing): concrete, rebar, anchor bolts; golden: a 24' × 30' stem wall = 3.56 + 10.67 cu yd, 22 bolts
 - [ ] P7-09 Interior `stair` integration with floors (opening, headroom check); `ceiling` generator
 - [ ] P7-10 Example: `examples/small-house.project.json` (one-story 24'×30' house on a lot with a…
 

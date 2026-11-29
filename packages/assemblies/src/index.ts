@@ -10,6 +10,7 @@ export * from './lib/stairs';
 export * from './lib/fill';
 export * from './lib/span-tables';
 export * from './lib/stock';
+export * from './lib/wall-joins';
 export * from './slab/params';
 export * from './slab/generate';
 export * from './footing/params';
@@ -24,5 +25,9 @@ export * from './lib/paving';
 export * from './yard-zone/generate';
 export * from './path/generate';
 export * from './grading-pad/generate';
+export * from './wall/generate';
+export * from './opening/generate';
+export * from './floor/generate';
+export * from './foundation/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

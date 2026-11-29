@@ -51,11 +51,21 @@ export interface DependencyInfo {
   readonly world: Transform;
 }
 
+/** An assembly built on this one (an opening in a wall): its parameters, so the host can frame round it. */
+export interface HostedInfo {
+  readonly assemblyId: string;
+  readonly type: Assembly['type'];
+  readonly params: Record<string, unknown>;
+  readonly placement: Transform;
+}
+
 export interface GenContext {
   readonly assemblyId: string;
   readonly lod: Lod;
   readonly catalog: CatalogLookup;
   readonly deps: Readonly<Record<string, DependencyInfo>>;
+  /** Assemblies hosted on this one, by id. Their output is not read (no dependency loop), only their parameters. */
+  readonly hosted: readonly HostedInfo[];
   readonly site: SiteQuery;
   readonly settings: ProjectSettings;
   /** The assembly's frame in the world (host, level elevation and placement), so a generator can ask the site about its own points. */
