@@ -51,7 +51,7 @@ cache/                   optional, safe to delete — speeds up opening
 1. Serialize `project.json` with **stable key ordering** (sorted keys, 2-space indent), so files are git-diffable when unzipped,
    and `HOMECAD_DEBUG_PLAIN=1` can write an unzipped directory form `*.hcad.d/` for debugging.
 2. Snapshot the referenced catalog items into `document.catalog.items` (see `materials-catalog.md` §6).
-3. Write the zip to `<name>.hcad.tmp` in the same directory, fsync, rename the previous file to `<name>.hcad.bak`, then rename the tmp file to `<name>.hcad`.
+3. Write the zip to `<name>.hcad.tmp` in the same directory, fsync, copy the previous file to `<name>.hcad.bak`, then rename the tmp file over `<name>.hcad`. Implemented by the Rust `save_atomic` command (see `design/platform.md`).
 4. Update the recent-files list (Tauri `plugin-store`).
 
 ## 4. Autosave and recovery
