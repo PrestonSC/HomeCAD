@@ -1,0 +1,613 @@
+import {
+  TRANSFORM_IDENTITY,
+  transformPoint,
+  type Diagnostic,
+  type FasteningSpec,
+  type PartDims,
+  type Transform,
+  type Vec2,
+} from '@homecad/core';
+import { bounds, clipSegment, offsetPolygons, type Polygon } from '@homecad/geometry';
+import type { z } from 'zod';
+import { generateFooting } from '../footing/generate';
+import { boardRuns } from '../lib/fill';
+import { gridIndex, layoutOnCenter, placeLinear } from '../lib/layout';
+import { DECK_JOIST_TABLE, maxSpan, nominalOf, spanGroupFor } from '../lib/span-tables';
+import { longestStock, profileSize, splitAtSupports, splitRun } from '../lib/stock';
+import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
+import { DeckParams } from './params';
+
+const EPS = 1e-6;
+const MM_PER_FT = 304.8;
+const ft = (mm: number): string => {
+  const inches = Math.round(mm / 25.4);
+  return `${Math.floor(inches / 12)}'-${inches % 12}"`;
+};
+
+interface Frame {
+  readonly toUV: (p: Vec2) => { u: number; v: number };
+  readonly P: (u: number, v: number, z: number) => { x: number; y: number; z: number };
+}
+
+const signedArea = (r: readonly Vec2[]): number =>
+  r.reduce((s, a, i) => {
+    const b = r[(i + 1) % r.length]!;
+    return s + (a.x * b.y - b.x * a.y) / 2;
+  }, 0);
+
+const at = (x: number, y: number, z: number): Transform => ({
+  position: { x, y, z },
+  rotation: TRANSFORM_IDENTITY.rotation,
+});
+
+/**
+ * Role keys (ADR-0004): `ledger/<i>`, `flashing/<i>`, `joists/<grid>[/<piece>]`, `joists/end`, `rim/<end>/<i>`, `hangers/<grid>`,
+ * `blocking/<span>/<bay>`, `beams/<b>/ply/<k>/<seg>`, `posts/<b>/<p>`, `postBases/<b>/<p>`, `footings/<b>/<p>/<role>`,
+ * `decking/<row>/<seg>/<piece>`, `border/<edge>/<i>`, `fascia/<edge>/<i>`, `tape`.
+ * Joist grid index n = floor(offset / spacing) from the first joist, so a deck made wider keeps the keys it had.
+ */
+export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
+  const parts: GeneratedPart[] = [];
+  const diagnostics: Diagnostic[] = [];
+  const say = (severity: Diagnostic['severity'], code: string, message: string): void => {
+    diagnostics.push({ severity, code, message });
+  };
+  const item = (id: string) => ctx.catalog.get(id);
+
+  const ringIn = p.outline.outer;
+  const ring = signedArea(ringIn) >= 0 ? [...ringIn] : [...ringIn].reverse();
+  const n = ring.length;
+
+  const joistItem = item(p.joists.item);
+  const beamItem = item(p.beams.item);
+  const deckItem = item(p.decking.item);
+  const [jw, jt] = profileSize(joistItem);
+  const [bw, bt] = profileSize(beamItem);
+  const [dw, dt] = profileSize(deckItem);
+  const [, ledgerT] =
+    p.attachment.kind === 'ledger' && p.attachment.ledgerItem
+      ? profileSize(item(p.attachment.ledgerItem))
+      : [0, jt];
+
+  // ── the joist frame: u runs along the joists, v across them ──
+  let theta = 0;
+  let ledgerEdge = -1;
+  if (p.attachment.kind === 'ledger') {
+    ledgerEdge = p.attachment.edgeIndex % n;
+    const a = ring[ledgerEdge]!;
+    const b = ring[(ledgerEdge + 1) % n]!;
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    // for a counter-clockwise outline the inside is to the left of each edge
+    theta = Math.atan2((b.x - a.x) / d, -(b.y - a.y) / d);
+  } else theta = p.attachment.joistAngle;
+  const ex = { x: Math.cos(theta), y: Math.sin(theta) };
+  const ey = { x: -Math.sin(theta), y: Math.cos(theta) };
+  const frame: Frame = {
+    toUV: (q) => ({ u: q.x * ex.x + q.y * ex.y, v: q.x * ey.x + q.y * ey.y }),
+    P: (u, v, z) => ({ x: ex.x * u + ey.x * v, y: ex.y * u + ey.y * v, z }),
+  };
+  const surface: Polygon = {
+    outer: ring.map((q) => {
+      const { u, v } = frame.toUV(q);
+      return { x: u, y: v };
+    }),
+  };
+  const sb = bounds(surface.outer);
+  const framing = offsetPolygons([surface], -p.decking.overhang)[0] ?? surface;
+  const fb = bounds(framing.outer);
+  const isLedger = p.attachment.kind === 'ledger';
+  // against the house the framing runs right up to the wall
+  const u0 = isLedger ? sb.x0 : fb.x0;
+  const u1 = fb.x1;
+  const v0 = fb.y0;
+  const v1 = fb.y1;
+  const W = v1 - v0;
+
+  // ── heights ──
+  const zTop = p.height;
+  const zJoistTop = zTop - dt;
+  const zJoistC = zJoistTop - jw / 2;
+  const zBeamTop = zJoistTop - jw;
+  const zBeamC = zBeamTop - bw / 2;
+  const zBeamBottom = zBeamTop - bw;
+  const groundAt = (x: number, y: number): number => {
+    const w = transformPoint(ctx.world, { x, y, z: 0 });
+    return ctx.site.elevationAt(w.x, w.y) - ctx.world.position.z;
+  };
+
+  // ── spans and beams ──
+  const group = spanGroupFor(p.joists.item);
+  const size = nominalOf(p.joists.item);
+  const allowed = size ? maxSpan(DECK_JOIST_TABLE, group, size, p.joists.spacing) : undefined;
+  const cant = p.joists.cantilever;
+  const ledgerRef = u0;
+  const mainLen = isLedger ? u1 - cant - ledgerRef : u1 - u0 - 2 * cant;
+  const beamUs: number[] = [];
+  if (mainLen <= EPS) {
+    say(
+      'error',
+      'DECK_TOO_SHALLOW',
+      'The cantilever leaves no room for a beam: shorten it or make the deck deeper',
+    );
+  } else {
+    const spansFor = (nb: number): number => (isLedger ? nb : nb - 1);
+    let nb = typeof p.beams.count === 'number' ? p.beams.count : isLedger ? 1 : 2;
+    if (p.beams.count === 'auto' && allowed)
+      while (nb < 6 && mainLen / Math.max(1, spansFor(nb)) > allowed) nb++;
+    if (!isLedger && nb < 2) nb = 2;
+    for (let i = 1; i <= nb; i++)
+      beamUs.push(
+        isLedger ? ledgerRef + (mainLen * i) / nb : u0 + cant + (mainLen * (i - 1)) / (nb - 1),
+      );
+    const span = mainLen / spansFor(nb);
+    if (allowed === undefined)
+      say(
+        'info',
+        'JOIST_SPAN_UNCHECKED',
+        `No span table for ${p.joists.item}: the joist span was not checked`,
+      );
+    else if (span > allowed + 1)
+      say(
+        'warning',
+        'JOIST_SPAN_EXCEEDED',
+        `Joists span ${ft(span)} but a ${size} at ${Math.round(p.joists.spacing / 25.4)}" allows about ${ft(allowed)}: add a beam, use deeper joists or close the spacing`,
+      );
+    if (cant > span / 4 + 1)
+      say(
+        'error',
+        'JOIST_CANTILEVER',
+        `Joists reach ${ft(cant)} past the beam; the limit is a quarter of the back span (${ft(span / 4)})`,
+      );
+    say(
+      'info',
+      'BEAM_SPAN_UNCHECKED',
+      'Beam sizes are not checked yet: confirm them against the code table for your joist span',
+    );
+  }
+  const frost = ctx.settings.defaults.frostDepth ?? 914.4;
+  if (p.footings.depth < frost - 1)
+    say(
+      'warning',
+      'FOOTING_ABOVE_FROST',
+      `Footings go ${ft(p.footings.depth)} down; frost depth here is ${ft(frost)}`,
+    );
+
+  const full = ctx.mode === 'full';
+  const massing = ctx.lod === 'massing';
+
+  // ── ledger ──
+  const joistStart = isLedger ? u0 + ledgerT : u0 + jt;
+  const joistEnd = u1 - jt;
+  if (isLedger && p.attachment.kind === 'ledger') {
+    const lItemId = p.attachment.ledgerItem ?? p.joists.item;
+    const max = longestStock(item(lItemId));
+    const fasten: FasteningSpec = {
+      rules: [{ catalogItemId: p.attachment.fastener, pattern: 'perInch', value: 2 / 16 }],
+    } as FasteningSpec;
+    splitRun(W, max, 0).forEach(([s, e], i) => {
+      const a = frame.P(u0 + ledgerT / 2, v0 + s, zJoistC);
+      const b = frame.P(u0 + ledgerT / 2, v0 + e, zJoistC);
+      parts.push({
+        roleKey: `ledger/${i}`,
+        catalogItemId: lItemId,
+        transform: placeLinear(a, b, { roll: Math.PI / 2 }).transform,
+        dims: { kind: 'linear', length: e - s },
+        fastening: fasten,
+        layer: 'framing',
+      });
+      if (p.attachment.kind === 'ledger' && p.attachment.flashing) {
+        const fa = frame.P(u0, v0 + s, zJoistTop + 20);
+        const fb2 = frame.P(u0, v0 + e, zJoistTop + 20);
+        parts.push({
+          roleKey: `flashing/${i}`,
+          catalogItemId: p.attachment.flashing,
+          transform: placeLinear(fa, fb2).transform,
+          dims: { kind: 'linear', length: e - s },
+          layer: 'framing',
+        });
+      }
+    });
+  }
+
+  // ── joists ──
+  const joistPos = layoutOnCenter(Math.max(0, W - jt), p.joists.spacing);
+  const joistVs: number[] = [];
+  const hangerItem = ctx.catalog.get(`hardware.hanger.${size ?? ''}`)
+    ? `hardware.hanger.${size}`
+    : undefined;
+  const joistMax = longestStock(joistItem);
+  let tapeLength = 0;
+  joistPos.forEach((pos, i) => {
+    const v = v0 + jt / 2 + pos;
+    joistVs.push(v);
+    const onGrid = Math.abs(pos - Math.round(pos / p.joists.spacing) * p.joists.spacing) < 1;
+    const key = onGrid || i === 0 ? `joists/${gridIndex(pos, p.joists.spacing)}` : 'joists/end';
+    const segs = clipSegment(framing, { x: u0 - 1, y: v }, { x: u1 + 1, y: v });
+    segs.forEach(([sa, sb2], si) => {
+      const a = Math.max(sa.x, joistStart);
+      const b = Math.min(sb2.x, joistEnd);
+      if (b - a < 1) return;
+      const supports = beamUs.map((bu) => bu - a);
+      const { pieces, unsupported } = splitAtSupports(b - a, supports, joistMax);
+      if (unsupported > 0 && i === 0)
+        say(
+          'error',
+          'JOIST_TOO_LONG',
+          `Joists are longer than ${p.joists.item} comes and cannot be spliced over a beam`,
+        );
+      pieces.forEach(([s, e], k) => {
+        parts.push({
+          roleKey: `${key}${si ? `.${si}` : ''}${pieces.length > 1 ? `/${k}` : ''}`,
+          catalogItemId: p.joists.item,
+          transform: placeLinear(frame.P(a + s, v, zJoistC), frame.P(a + e, v, zJoistC), {
+            roll: Math.PI / 2,
+          }).transform,
+          dims: { kind: 'linear', length: e - s },
+          layer: 'framing',
+        });
+      });
+      tapeLength += b - a;
+      if (isLedger && p.joists.hangers && hangerItem && si === 0)
+        parts.push({
+          roleKey: `hangers/${gridIndex(pos, p.joists.spacing)}${key === 'joists/end' ? 'e' : ''}`,
+          catalogItemId: hangerItem,
+          transform: at(...xyz(frame.P(a, v, zJoistC))),
+          dims: { kind: 'unit' },
+          layer: 'hardware',
+        });
+    });
+  });
+  if (p.joists.tape)
+    parts.push({
+      roleKey: 'tape',
+      catalogItemId: p.joists.tape,
+      transform: at(0, 0, zJoistTop),
+      dims: { kind: 'coverage', area: tapeLength * jt },
+      layer: 'framing',
+    });
+
+  // ── rim ──
+  const rimEnds: Array<[string, number]> = [['far', u1 - jt / 2]];
+  if (!isLedger) rimEnds.push(['near', u0 + jt / 2]);
+  for (const [end, ru] of rimEnds)
+    splitRun(W, joistMax, 0).forEach(([s, e], i) => {
+      parts.push({
+        roleKey: `rim/${end}/${i}`,
+        catalogItemId: p.joists.item,
+        transform: placeLinear(frame.P(ru, v0 + s, zJoistC), frame.P(ru, v0 + e, zJoistC), {
+          roll: Math.PI / 2,
+        }).transform,
+        dims: { kind: 'linear', length: e - s },
+        layer: 'framing',
+      });
+    });
+
+  // ── blocking ──
+  if (p.joists.blocking === 'midspan' && full && !massing) {
+    const supportUs = [isLedger ? ledgerRef : u0 + cant, ...beamUs].sort((a, b) => a - b);
+    for (let s = 0; s < supportUs.length - 1; s++) {
+      const mid = (supportUs[s]! + supportUs[s + 1]!) / 2;
+      for (let k = 0; k < joistVs.length - 1; k++) {
+        const len = joistVs[k + 1]! - joistVs[k]! - jt;
+        if (len < 20) continue;
+        parts.push({
+          roleKey: `blocking/${s}/${k}`,
+          catalogItemId: p.joists.item,
+          transform: placeLinear(
+            frame.P(mid, joistVs[k]! + jt / 2, zJoistC),
+            frame.P(mid, joistVs[k + 1]! - jt / 2, zJoistC),
+            { roll: Math.PI / 2 },
+          ).transform,
+          dims: { kind: 'linear', length: len },
+          layer: 'framing',
+        });
+      }
+    }
+  }
+
+  // ── beams, posts, footings ──
+  const beamMax = longestStock(beamItem);
+  const postsMaxLen: number[] = [];
+  beamUs.forEach((bu, b) => {
+    const segs = clipSegment(framing, { x: bu, y: v0 - 1 }, { x: bu, y: v1 + 1 });
+    let postCounter = 0;
+    segs.forEach(([sa, sb2], si) => {
+      const from = sa.y;
+      const to = sb2.y;
+      const L = to - from;
+      if (L < 1) return;
+      const inset = Math.min(152.4, L / 4);
+      const count = Math.max(2, Math.ceil((L - 2 * inset) / p.posts.maxSpacing) + 1);
+      const postVs = Array.from(
+        { length: count },
+        (_, i) => from + inset + ((L - 2 * inset) * i) / (count - 1),
+      );
+      for (let k = 0; k < p.beams.plies; k++) {
+        const du = (k - (p.beams.plies - 1) / 2) * bt;
+        const supports = postVs.map((pv) => pv - from);
+        const { pieces } = splitAtSupports(
+          L,
+          supports,
+          beamMax,
+          (k % 2) * Math.min(beamMax / 3, 900),
+        );
+        pieces.forEach(([s, e], pi) => {
+          parts.push({
+            roleKey: `beams/${b}/ply/${k}/${si ? `${si}.` : ''}${pi}`,
+            catalogItemId: p.beams.item,
+            transform: placeLinear(
+              frame.P(bu + du, from + s, zBeamC),
+              frame.P(bu + du, from + e, zBeamC),
+              { roll: Math.PI / 2 },
+            ).transform,
+            dims: { kind: 'linear', length: e - s },
+            layer: 'framing',
+          });
+        });
+      }
+      for (const pv of postVs) {
+        const loc = frame.P(bu, pv, 0);
+        const ground = groundAt(loc.x, loc.y);
+        const length = zBeamBottom - ground + p.posts.embed;
+        postsMaxLen.push(length);
+        const key = `${b}/${postCounter++}`;
+        if (length < 100) {
+          say(
+            'warning',
+            'POST_TOO_SHORT',
+            'The beam is almost on the ground at a post: raise the deck or lower the beam',
+          );
+          continue;
+        }
+        parts.push({
+          roleKey: `posts/${key}`,
+          catalogItemId: p.posts.item,
+          transform: placeLinear(
+            { x: loc.x, y: loc.y, z: ground - p.posts.embed },
+            { x: loc.x, y: loc.y, z: zBeamBottom },
+          ).transform,
+          dims: { kind: 'linear', length },
+          layer: 'framing',
+        });
+        if (p.posts.base)
+          parts.push({
+            roleKey: `postBases/${key}`,
+            catalogItemId: p.posts.base,
+            transform: at(loc.x, loc.y, ground),
+            dims: { kind: 'unit' },
+            layer: 'hardware',
+          });
+        if (!massing) {
+          const foot = generateFooting(
+            {
+              kind: 'pier',
+              diameter: p.footings.diameter,
+              depth: p.footings.depth,
+              above: 0,
+              gravelBase: p.footings.gravelBase,
+              concreteItem: p.footings.concreteItem,
+              gravelItem: 'aggregate.gravel.clean-3_4',
+            },
+            ctx,
+          );
+          for (const fp of foot.parts)
+            parts.push({
+              ...fp,
+              roleKey: `footings/${key}/${fp.roleKey}`,
+              transform: {
+                position: {
+                  x: loc.x + fp.transform.position.x,
+                  y: loc.y + fp.transform.position.y,
+                  z: ground + fp.transform.position.z,
+                },
+                rotation: fp.transform.rotation,
+              },
+            });
+        }
+      }
+    });
+  });
+  if (postsMaxLen.some((l) => l > 8 * MM_PER_FT))
+    say(
+      'info',
+      'POST_HEIGHT',
+      "Posts taller than 8 ft usually need bracing or an engineer's review",
+    );
+
+  // ── decking ──
+  generateDecking(p, ctx, frame, surface, sb, joistVs, { dw, dt, zTop, u0 }, parts, diagnostics);
+
+  // ── fascia ──
+  if (p.fascia && !massing) {
+    const fItem = item(p.fascia.item);
+    const [fw, fthick] = profileSize(fItem);
+    const max = longestStock(fItem);
+    for (let e = 0; e < n; e++) {
+      if (e === ledgerEdge) continue;
+      const a = ring[e]!;
+      const b = ring[(e + 1) % n]!;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len < 1) continue;
+      const ux = (b.x - a.x) / len;
+      const uy = (b.y - a.y) / len;
+      const off = fthick / 2 - p.decking.overhang;
+      const nx = uy;
+      const ny = -ux; // outward for a counter-clockwise ring
+      splitRun(len, max, 0).forEach(([s, t], i) => {
+        const za = zJoistTop - fw / 2;
+        parts.push({
+          roleKey: `fascia/${e}/${i}`,
+          catalogItemId: p.fascia!.item,
+          transform: placeLinear(
+            { x: a.x + ux * s + nx * off, y: a.y + uy * s + ny * off, z: za },
+            { x: a.x + ux * t + nx * off, y: a.y + uy * t + ny * off, z: za },
+            { roll: Math.PI / 2 },
+          ).transform,
+          dims: { kind: 'linear', length: t - s },
+          layer: 'finish',
+        });
+      });
+    }
+  }
+  return { parts, diagnostics };
+}
+
+const xyz = (p: { x: number; y: number; z: number }): [number, number, number] => [p.x, p.y, p.z];
+
+function generateDecking(
+  p: DeckParams,
+  ctx: GenContext,
+  frame: Frame,
+  surface: Polygon,
+  sb: { x0: number; x1: number; y0: number; y1: number },
+  joistVs: readonly number[],
+  g: { dw: number; dt: number; zTop: number; u0: number },
+  parts: GeneratedPart[],
+  diagnostics: Diagnostic[],
+): void {
+  const { dw, dt, zTop } = g;
+  const deck = ctx.catalog.get(p.decking.item);
+  const max = longestStock(deck, 4876.8);
+  const zc = zTop - dt / 2;
+  const fastenItem =
+    p.decking.fastening.item ??
+    (p.decking.fastening.kind === 'hiddenClips'
+      ? 'fastener.clip.hidden-deck'
+      : 'fastener.screw.deck-2_5in');
+  const pitch = dw + p.decking.gap;
+
+  const emit = (
+    roleBase: string,
+    a: { u: number; v: number },
+    b: { u: number; v: number },
+    rowIndex: number,
+    rip?: number,
+  ): void => {
+    const du = b.u - a.u;
+    const dv = b.v - a.v;
+    const len = Math.hypot(du, dv);
+    if (len < 1) return;
+    // where the board crosses a joist: those are the places a joint may go and a fastener is driven
+    const supports: number[] = [];
+    if (Math.abs(dv) > 1e-9)
+      for (const jv of joistVs) {
+        const t = ((jv - a.v) / dv) * len;
+        if (t > -1 && t < len + 1) supports.push(t);
+      }
+    const { pieces } = splitAtSupports(
+      len,
+      supports,
+      max,
+      (((rowIndex % 3) + 3) % 3) * 2 * p.joists.spacing,
+    );
+    pieces.forEach(([s, e], k) => {
+      const from = frame.P(a.u + (du * s) / len, a.v + (dv * s) / len, zc);
+      const to = frame.P(a.u + (du * e) / len, a.v + (dv * e) / len, zc);
+      const crossings = supports.filter((t) => t >= s - 1 && t <= e + 1).length;
+      const dims: PartDims = {
+        kind: 'linear',
+        length: e - s,
+        ...(rip !== undefined ? { ripWidth: rip } : {}),
+      };
+      parts.push({
+        roleKey: pieces.length > 1 ? `${roleBase}/${k}` : roleBase,
+        catalogItemId: p.decking.item,
+        transform: placeLinear(from, to).transform,
+        dims,
+        fastening: {
+          rules: [
+            {
+              catalogItemId: fastenItem,
+              pattern: 'count',
+              value: Math.max(2, crossings * p.decking.fastening.perJoistCrossing),
+            },
+          ],
+        } as FasteningSpec,
+        layer: 'finish',
+      });
+    });
+  };
+
+  let pattern = p.decking.pattern;
+  const isRect =
+    surface.outer.length === 4 &&
+    surface.outer.every(
+      (q) =>
+        (Math.abs(q.x - sb.x0) < 1 || Math.abs(q.x - sb.x1) < 1) &&
+        (Math.abs(q.y - sb.y0) < 1 || Math.abs(q.y - sb.y1) < 1),
+    );
+  if (pattern === 'pictureFrame' && !isRect) {
+    diagnostics.push({
+      severity: 'warning',
+      code: 'PICTURE_FRAME_NEEDS_RECTANGLE',
+      message:
+        'A picture-frame border needs a rectangular deck: the decking is laid in parallel boards instead',
+    });
+    pattern = 'parallel';
+  }
+
+  if (pattern === 'pictureFrame') {
+    // one border course round the edge, then parallel boards inside it
+    const inner: Polygon = {
+      outer: [
+        { x: sb.x0 + pitch, y: sb.y0 + pitch },
+        { x: sb.x1 - pitch, y: sb.y0 + pitch },
+        { x: sb.x1 - pitch, y: sb.y1 - pitch },
+        { x: sb.x0 + pitch, y: sb.y1 - pitch },
+      ],
+    };
+    const c = dw / 2;
+    emit('border/0', { u: sb.x0, v: sb.y0 + c }, { u: sb.x1, v: sb.y0 + c }, 0);
+    emit('border/1', { u: sb.x0, v: sb.y1 - c }, { u: sb.x1, v: sb.y1 - c }, 1);
+    emit('border/2', { u: sb.x0 + c, v: sb.y0 + pitch }, { u: sb.x0 + c, v: sb.y1 - pitch }, 2);
+    emit('border/3', { u: sb.x1 - c, v: sb.y0 + pitch }, { u: sb.x1 - c, v: sb.y1 - pitch }, 3);
+    for (const r of boardRuns(inner, { width: dw, gap: p.decking.gap, angle: Math.PI / 2 }))
+      emit(`decking/${r.row}/${r.seg}`, { u: r.a.x, v: r.a.y }, { u: r.b.x, v: r.b.y }, r.row);
+    return;
+  }
+
+  const angle = pattern === 'diagonal45' ? Math.PI / 4 : Math.PI / 2;
+  for (const r of boardRuns(surface, { width: dw, gap: p.decking.gap, angle })) {
+    let a = { u: r.a.x, v: r.a.y };
+    let b = { u: r.b.x, v: r.b.y };
+    let rip: number | undefined;
+    if (pattern === 'parallel') {
+      // boards run along v; the row nearest the house (or the last one) is ripped to fit
+      const lo = a.u - dw / 2;
+      const hi = a.u + dw / 2;
+      if (lo < sb.x0 - 0.5 || hi > sb.x1 + 0.5) {
+        const nlo = Math.max(lo, sb.x0);
+        const nhi = Math.min(hi, sb.x1);
+        const width = nhi - nlo;
+        if (width < 25) continue;
+        rip = width;
+        const cu = (nlo + nhi) / 2;
+        a = { u: cu, v: a.v };
+        b = { u: cu, v: b.v };
+      }
+    }
+    emit(`decking/${r.row}/${r.seg}`, a, b, r.row, rip);
+  }
+}
+
+export const deckDefinition: AssemblyDefinition<DeckParams> = {
+  type: 'deck',
+  version: 1,
+  paramsSchema: DeckParams as z.ZodType<DeckParams, unknown>,
+  migrations: [],
+  defaults: (ctx) =>
+    DeckParams.parse({
+      outline: {
+        outer: [
+          { x: 0, y: 0 },
+          { x: 4876.8, y: 0 },
+          { x: 4876.8, y: 3657.6 },
+          { x: 0, y: 3657.6 },
+        ],
+      },
+      joists: { spacing: ctx.settings.defaults.joistSpacing ?? 406.4 },
+      footings: { depth: ctx.settings.defaults.frostDepth ?? 914.4 },
+    }),
+  generate: generateDeck,
+  footprint: (p) => p.outline,
+};

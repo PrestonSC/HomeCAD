@@ -14,5 +14,7 @@ export * from './slab/params';
 export * from './slab/generate';
 export * from './footing/params';
 export * from './footing/generate';
+export * from './deck/params';
+export * from './deck/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

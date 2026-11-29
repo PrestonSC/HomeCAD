@@ -5,6 +5,7 @@ import { boardRuns, fillSheets } from './fill';
 import { gridIndex, layoutOnCenter, placeLinear } from './layout';
 import { DECK_JOIST_TABLE, maxSpan, nominalOf, spanGroupFor } from './span-tables';
 import { stairCalc } from './stairs';
+import { splitAtSupports, splitRun } from './stock';
 
 const IN = 25.4;
 const rect = (w: number, h: number) => ({
@@ -160,5 +161,39 @@ describe('span tables', () => {
       const sizes = ['2x6', '2x8', '2x10', '2x12'].map((s) => g.spans[s]!['16']!);
       expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
     }
+  });
+});
+
+describe('splitting runs', () => {
+  it('a run that fits is one piece; shift is ignored', () => {
+    expect(splitAtSupports(1000, [500], 1200, 400).pieces).toEqual([[0, 1000]]);
+  });
+  it('breaks at the farthest support within reach, and counts breaks with nothing to rest on', () => {
+    expect(splitAtSupports(3000, [400, 800, 1200, 1600, 2000, 2400], 1700)).toEqual({
+      pieces: [
+        [0, 1600],
+        [1600, 3000],
+      ],
+      unsupported: 0,
+    });
+    expect(splitAtSupports(3000, [], 1700)).toEqual({
+      pieces: [
+        [0, 1700],
+        [1700, 3000],
+      ],
+      unsupported: 1,
+    });
+  });
+  it('shift shortens the first piece so neighbouring runs break in different places', () => {
+    const a = splitAtSupports(3000, [400, 800, 1200, 1600, 2000, 2400], 1700, 0).pieces[0]![1];
+    const b = splitAtSupports(3000, [400, 800, 1200, 1600, 2000, 2400], 1700, 500).pieces[0]![1];
+    expect(b).toBeLessThan(a);
+  });
+  it('splitRun overlaps pieces by the lap', () => {
+    expect(splitRun(1000, 600, 100)).toEqual([
+      [0, 600],
+      [500, 1000],
+    ]);
+    expect(splitRun(500, 600)).toEqual([[0, 500]]);
   });
 });

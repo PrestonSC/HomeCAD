@@ -104,6 +104,7 @@ export const footingDefinition: AssemblyDefinition<FootingParams> = {
   version: 1,
   paramsSchema: FootingParams as z.ZodType<FootingParams, unknown>,
   migrations: [],
-  defaults: (ctx) => FootingParams.parse({ kind: 'pier', depth: ctx.settings.defaults.frostDepth }),
+  defaults: (ctx) =>
+    FootingParams.parse({ kind: 'pier', depth: ctx.settings.defaults.frostDepth ?? 914.4 }),
   generate: generateFooting,
 };

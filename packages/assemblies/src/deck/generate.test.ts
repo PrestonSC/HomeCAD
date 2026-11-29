@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import { project } from '../test-fixtures';
+import { deckDefinition } from './generate';
+import { footingDefinition } from '../footing/generate';
+
+const IN = 25.4;
+const rect = (w: number, d: number) => ({
+  outer: [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: d },
+    { x: 0, y: d },
+  ],
+});
+const REF = { outline: rect(16 * 12 * IN, 12 * 12 * IN), height: 36 * IN };
+
+const make = (
+  params: Record<string, unknown> = {},
+  site?: { elevationAt(x: number, y: number): number },
+) => {
+  const p = project([deckDefinition as never, footingDefinition as never]);
+  const id = p.addAssembly('deck', { ...REF, ...params });
+  const r = p.resolve(site ? { site } : {});
+  const roles = r.parts.map((x) => x.id.slice(id.length + 1));
+  const count = (prefix: string) => roles.filter((k) => k.startsWith(prefix)).length;
+  const find = (role: string) => r.parts.find((x) => x.id === `${id}#${role}`)!;
+  return { p, id, r, roles, count, find };
+};
+
+describe("deck: the 12' × 16' ledger deck", () => {
+  const d = make();
+
+  it('golden: members of the reference deck', () => {
+    expect(d.r.diagnostics.filter((x) => x.severity !== 'info')).toEqual([]);
+    expect(d.count('ledger/')).toBe(1);
+    expect(d.count('joists/')).toBe(13); // 16" O.C. over 16' of ledger, one at each end
+    expect(d.count('rim/far/')).toBe(1);
+    expect(d.count('beams/')).toBe(2); // one beam, two plies
+    expect(d.count('posts/')).toBe(3);
+    expect(d.count('postBases/')).toBe(3);
+    expect(d.count('hangers/')).toBe(13);
+    expect(d.count('decking/')).toBe(25); // 12' of 5-1/2" boards with a 1/4" gap, the last rip too thin to keep
+    expect(d.count('footings/')).toBeGreaterThanOrEqual(3 * 3);
+  });
+
+  it('joists run out from the ledger, on edge, hung at the ledger and resting on the beam', () => {
+    const joist = d.find('joists/0');
+    expect(joist.dims).toMatchObject({ kind: 'linear' });
+    expect((joist.dims as { length: number }).length).toBeCloseTo(
+      144 * IN - 19.05 - 38.1 - 38.1,
+      1,
+    );
+    const zTop = joist.bbox.max.z;
+    expect(zTop).toBeCloseTo(36 * IN - 25.4, 1); // top of joists is under the decking
+    expect(joist.bbox.max.z - joist.bbox.min.z).toBeCloseTo(184.15, 1); // on edge: the wide face is vertical
+  });
+
+  it("decking is perpendicular to the joists, flush with the top, and long enough for one 16' board", () => {
+    const board = d.find('decking/0/0');
+    expect(board.bbox.max.z).toBeCloseTo(36 * IN, 1);
+    expect((board.dims as { length: number }).length).toBeCloseTo(16 * 12 * IN, 1);
+    // 16' stock: no splice
+    expect(d.roles.some((k) => /^decking\/\d+\/\d+\/\d+/.test(k))).toBe(false);
+  });
+
+  it('has a post under the beam at every footing, long enough to reach the ground', () => {
+    const post = d.find('posts/0/0');
+    expect(post.bbox.min.z).toBeCloseTo(0, 1);
+    expect(post.bbox.max.z).toBeCloseTo(36 * IN - 25.4 - 184.15 - 234.95, 1);
+  });
+
+  it('the ledger carries its fasteners as a rule, and the decking carries screws per joist crossing', () => {
+    expect(d.find('ledger/0').fastening!.rules[0]).toMatchObject({ pattern: 'perInch' });
+    const rule = d.find('decking/0/0').fastening!.rules[0]!;
+    expect(rule).toMatchObject({ catalogItemId: 'fastener.screw.deck-2_5in', pattern: 'count' });
+    expect(rule.value).toBe(2 * 13); // 13 joists crossed, 2 screws each
+  });
+
+  it('is deterministic and has no NaN or empty parts', () => {
+    expect(JSON.stringify(d.p.resolve().parts)).toBe(JSON.stringify(d.r.parts));
+    for (const x of d.r.parts) {
+      expect(x.worldTransform.every(Number.isFinite)).toBe(true);
+      if (x.dims.kind === 'linear') expect(x.dims.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('deck: options and checks', () => {
+  it('splices decking longer than the stock over a joist, and staggers neighbouring rows', () => {
+    const m = make({ outline: rect(24 * 12 * IN, 8 * 12 * IN) });
+    const spliced = m.roles.filter((k) => /^decking\/\d+\/\d+\/\d+$/.test(k));
+    expect(spliced.length).toBeGreaterThan(20);
+    const firstBreak = (row: number) =>
+      (m.find(`decking/${row}/0/0`).dims as { length: number }).length;
+    expect(new Set([0, 1, 2].map(firstBreak)).size).toBeGreaterThan(1);
+  });
+
+  it('warns when the joists span too far, and says what to do', () => {
+    const m = make({ outline: rect(16 * 12 * IN, 20 * 12 * IN), beams: { count: 1 } });
+    expect(m.r.diagnostics.find((x) => x.code === 'JOIST_SPAN_EXCEEDED')).toBeDefined();
+  });
+
+  it('adds a beam by itself when the span needs it', () => {
+    const m = make({ outline: rect(16 * 12 * IN, 20 * 12 * IN) });
+    expect(m.r.diagnostics.some((x) => x.code === 'JOIST_SPAN_EXCEEDED')).toBe(false);
+    expect(
+      new Set(m.roles.filter((k) => k.startsWith('beams/')).map((k) => k.split('/')[1])).size,
+    ).toBe(2);
+  });
+
+  it('refuses a cantilever of more than a quarter of the span', () => {
+    const m = make({ joists: { cantilever: 1500 } });
+    expect(m.r.diagnostics.find((x) => x.code === 'JOIST_CANTILEVER')).toMatchObject({
+      severity: 'error',
+    });
+  });
+
+  it('warns about footings above the frost line', () => {
+    const m = make({ footings: { depth: 300 } });
+    expect(m.r.diagnostics.some((x) => x.code === 'FOOTING_ABOVE_FROST')).toBe(true);
+  });
+
+  it('a freestanding deck has two beams, a rim at each end and no ledger', () => {
+    const m = make({ attachment: { kind: 'freestanding' } });
+    expect(m.count('ledger/')).toBe(0);
+    expect(m.count('rim/near/')).toBe(1);
+    expect(m.count('rim/far/')).toBe(1);
+    expect(
+      new Set(m.roles.filter((k) => k.startsWith('beams/')).map((k) => k.split('/')[1])).size,
+    ).toBe(2);
+  });
+
+  it('cuts posts to the terrain: a slope makes the posts on the low side longer', () => {
+    const m = make({}, { elevationAt: (x) => -x / 20 });
+    const lengths = m.roles
+      .filter((k) => /^posts\/0\/\d$/.test(k))
+      .map((k) => (m.find(k).dims as { length: number }).length);
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeGreaterThan(100);
+  });
+
+  it('diagonal decking and a picture frame lay boards that cover the deck', () => {
+    const diag = make({ decking: { pattern: 'diagonal45' } });
+    expect(diag.count('decking/')).toBeGreaterThan(40);
+    const frame = make({ decking: { pattern: 'pictureFrame' } });
+    expect(frame.count('border/')).toBe(4);
+    expect(frame.count('decking/')).toBeGreaterThan(15);
+  });
+
+  it('an L-shaped deck gets joists clipped to its outline', () => {
+    const l = {
+      outer: [
+        { x: 0, y: 0 },
+        { x: 4000, y: 0 },
+        { x: 4000, y: 3000 },
+        { x: 2000, y: 3000 },
+        { x: 2000, y: 2000 },
+        { x: 0, y: 2000 },
+      ],
+    };
+    const m = make({ outline: l, height: 600 });
+    expect(m.count('joists/')).toBeGreaterThan(8);
+    expect(m.count('decking/')).toBeGreaterThan(10);
+    expect(m.r.diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+  });
+
+  it('a fascia runs round the outside but not along the house', () => {
+    const m = make({ fascia: { item: 'decking.composite.fascia-1x12' } });
+    expect(
+      m.roles.filter((k) => k.startsWith('fascia/')).map((k) => k.split('/')[1]),
+    ).not.toContain('0');
+    expect(m.count('fascia/')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('massing leaves out blocking and footings', () => {
+    const p = make();
+    const roles = p.p.resolve({ lod: 'massing' }).parts.map((x) => x.id);
+    expect(roles.some((k) => k.includes('#footings/') || k.includes('#blocking/'))).toBe(false);
+  });
+
+  it('role keys stay put when the deck gets wider', () => {
+    const a = make();
+    const b = make({ outline: rect(20 * 12 * IN, 12 * 12 * IN) });
+    const ak = new Set(a.roles.filter((k) => k.startsWith('joists/') && k !== 'joists/end'));
+    for (const k of ak) expect(b.roles).toContain(k);
+  });
+});

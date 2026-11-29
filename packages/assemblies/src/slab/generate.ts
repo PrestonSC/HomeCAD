@@ -1,6 +1,6 @@
 import { TRANSFORM_IDENTITY, type PartDims } from '@homecad/core';
 import { offsetPolygons, polygonArea, type Polygon } from '@homecad/geometry';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { boardRuns, fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';

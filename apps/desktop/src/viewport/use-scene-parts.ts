@@ -1,11 +1,10 @@
-import { resolverForProject } from '@homecad/catalog';
 import {
   contextFromSettings,
   createVisibilityEvaluator,
   type ProjectDocument,
 } from '@homecad/core';
-import { AssemblyEngine, createDefaultRegistry } from '@homecad/assemblies';
-import { useEffect, useMemo } from 'react';
+import { useApp } from '../app/app-context';
+import { useEffect } from 'react';
 import type { ViewportBridge } from './ViewportPanel';
 
 /**
@@ -13,15 +12,9 @@ import type { ViewportBridge } from './ViewportPanel';
  * and the batch table only touches what differs, so editing one part of a large project costs one part.
  */
 export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge): void {
-  const engine = useMemo(() => new AssemblyEngine(createDefaultRegistry()), []);
-  const resolver = useMemo(
-    () => resolverForProject(doc),
-    // the lookup only depends on the project's catalog sections, not on every edit
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc.catalog, doc.settings.catalogIds],
-  );
+  const app = useApp();
   useEffect(() => {
-    const resolved = engine.resolve(doc, resolver).parts;
+    const resolved = app.parts().parts;
     // Hidden parts, parts on hidden layers and parts outside the current phase or option are not drawn.
     const visible = createVisibilityEvaluator(doc, contextFromSettings(doc));
     bridge.setParts(
@@ -39,12 +32,12 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
     doc.layers,
     doc.assemblies,
     doc.levels,
+    doc.catalog,
     doc.settings,
     doc.options,
     doc.optionSets,
     doc.phases,
-    resolver,
-    engine,
+    app,
     bridge,
   ]);
 }
