@@ -22,15 +22,19 @@ import {
   type ToolEnv,
   type ToolStep,
 } from './tool';
+import { ComponentTool } from './component-tool';
+import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
-export type ToolId = 'place' | 'fastener' | 'plane' | TransformMode;
+export type ToolId = 'place' | 'fastener' | 'plane' | 'component' | TransformMode | OpMode;
 
 export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   place: 'Place part',
   fastener: 'Place fastener',
   plane: 'Working plane from a face',
+  component: 'Insert component',
   ...TRANSFORM_NAMES,
+  ...OP_NAMES,
 };
 
 export interface ToolState {
@@ -84,6 +88,8 @@ export class ToolManager {
   private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
   private gridSize: number | null = DEFAULT_GRID_MM;
   private last: PointerInput | null = null;
+  /** What a tool was started for: the component to insert. */
+  private argument: string | null = null;
   private snapshot: ToolState;
   private readonly listeners = new Set<() => void>();
 
@@ -156,10 +162,11 @@ export class ToolManager {
 
   // ───────────────────────────── choosing tools ─────────────────────────────
 
-  activate(id: ToolId | null): void {
+  activate(id: ToolId | null, argument?: string): void {
     this.error = this.message = null;
     this.last = null;
     this.toolId = id;
+    this.argument = argument ?? null;
     this.tool = id === null ? null : this.make(id);
     this.publish();
   }
@@ -176,6 +183,15 @@ export class ToolManager {
           this.plane = p;
           this.planeLabel = label;
         });
+      case 'component':
+        return new ComponentTool(env, this.argument ?? '');
+      case 'miter':
+      case 'bevel':
+      case 'hole':
+      case 'notch':
+      case 'trim':
+      case 'extend':
+        return new PartOpTool(env, id);
       default:
         return new TransformTool(env, id);
     }
@@ -258,7 +274,11 @@ export class ToolManager {
       // a finished one-shot tool goes back to selecting; Place and Copy stay for the next one
       this.activate(null);
       if (id) this.message = step.message ?? step.label ?? null;
-    } else if (this.toolId === 'place' || this.toolId === 'fastener') {
+    } else if (
+      this.toolId === 'place' ||
+      this.toolId === 'fastener' ||
+      this.toolId === 'component'
+    ) {
       // start a fresh one with the current document, so the next placement sees what was just placed
       if (step?.commands?.length && !this.error) this.rebuild();
     }

@@ -68,6 +68,8 @@ function fakeDeps() {
       saveAs: async () => void calls.push('saveAs'),
       undo: () => void calls.push('undo'),
       redo: () => void calls.push('redo'),
+      groupSelection: () => void calls.push('group'),
+      ungroupSelection: () => void calls.push('ungroup'),
     },
     layout: { update: (fn) => void (layout = fn(layout)) },
     tools: {
@@ -95,6 +97,8 @@ describe('running actions', () => {
     ['edit.undo', 'undo'],
     ['edit.redo', 'redo'],
     ['edit.renameProject', 'rename'],
+    ['edit.group', 'group'],
+    ['edit.ungroup', 'ungroup'],
     ['tool.place', 'tool:place'],
     ['tool.layout', 'tool:layout'],
     ['tool.select', 'tool:null'],

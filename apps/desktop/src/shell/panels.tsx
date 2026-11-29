@@ -1,5 +1,7 @@
 import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
+import { ComponentsPanel } from '../panels/ComponentsPanel';
+import type { ToolManager } from '../tools/tool-manager';
 import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
@@ -38,7 +40,15 @@ const Soon = ({ what, task }: { readonly what: string; readonly task: string }) 
 const count = (o: object): number => Object.keys(o).length;
 
 /** Placeholder contents: each real panel replaces one of these in its own task. */
-export function LeftPanel({ tab, app }: { readonly tab: LeftTab; readonly app: AppSnapshot }) {
+export function LeftPanel({
+  tab,
+  app,
+  tools,
+}: {
+  readonly tab: LeftTab;
+  readonly app: AppSnapshot;
+  readonly tools: ToolManager;
+}) {
   switch (tab) {
     case 'project': {
       const d = app.doc;
@@ -56,6 +66,7 @@ export function LeftPanel({ tab, app }: { readonly tab: LeftTab; readonly app: A
             </dd>
           </dl>
           <ProjectTree />
+          <ComponentsPanel tools={tools} />
         </div>
       );
     }

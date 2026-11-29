@@ -189,3 +189,44 @@ export async function chooseItem(page: Page, query: string, nth = 0): Promise<vo
   await page.getByTestId('catalog-search').fill(query);
   await page.getByTestId('panel-catalog').locator('.catalog-item').nth(nth).dblclick();
 }
+
+export const docParts = (page: Page) =>
+  page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __homecad: {
+          store: { getDoc(): { parts: Record<string, unknown>; groups: Record<string, unknown> } };
+        };
+      }
+    ).__homecad.store.getDoc();
+    return {
+      parts: Object.values(d.parts) as Array<{
+        id: string;
+        groupId?: string;
+        hidden?: boolean;
+        ops: Array<{ op: string }>;
+        dims: { kind: string; length?: number };
+        catalogItemId: string;
+      }>,
+      groups: Object.values(d.groups) as Array<{
+        id: string;
+        name?: string;
+        memberIds: string[];
+        componentId?: string;
+        meta?: { component?: string };
+      }>,
+    };
+  });
+
+export async function selectionHook(page: Page, ids: string[]): Promise<void> {
+  await page.evaluate(
+    (list) =>
+      (
+        window as unknown as { __homecad: { selection: { select(i: unknown, m?: string): void } } }
+      ).__homecad.selection.select(
+        list.map((id) => ({ kind: 'part', id })),
+        'replace',
+      ),
+    ids,
+  );
+}

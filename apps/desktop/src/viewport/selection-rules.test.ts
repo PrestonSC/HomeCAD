@@ -118,3 +118,35 @@ describe('what is highlighted', () => {
   it('kinds without geometry are ignored', () =>
     expect(highlightedParts([{ kind: 'level', id: 'L' }], parts, doc).size).toBe(0));
 });
+
+describe('groups', () => {
+  const gdoc = {
+    assemblies: {},
+    parts: { P1: { groupId: 'G1' }, P2: { groupId: 'G1' }, P3: { groupId: 'DEF' }, P4: {} },
+    groups: {
+      G1: { memberIds: ['P1', 'P2'] },
+      DEF: { memberIds: ['P3'], meta: { component: 'definition' } },
+    },
+  } as unknown as ProjectDocument;
+  const gparts = [{ id: 'P1', groupId: 'G1' }, { id: 'P2', groupId: 'G1' }, { id: 'P4' }];
+  it('a click on a grouped part selects the group', () =>
+    expect(clickItem('P1', gdoc)).toEqual({ kind: 'group', id: 'G1' }));
+  it('a component master copy is not treated as a group', () =>
+    expect(clickItem('P3', gdoc)).toEqual({ kind: 'part', id: 'P3' }));
+  it('Tab goes into the group, to the part under the cursor or the first', () => {
+    const sel = selectionOf([{ kind: 'group', id: 'G1' }]);
+    expect(drillIn(sel, 'P2', gparts, gdoc)).toEqual({ kind: 'part', id: 'P2' });
+    expect(drillIn(sel, 'P4', gparts, gdoc)).toEqual({ kind: 'part', id: 'P1' });
+    expect(drillIn(sel, null, gparts, gdoc)).toEqual({ kind: 'part', id: 'P1' });
+  });
+  it('Shift+Tab goes back up to the group', () =>
+    expect(drillOut(selectionOf([{ kind: 'part', id: 'P1' }]), gdoc)).toEqual({
+      kind: 'group',
+      id: 'G1',
+    }));
+  it('a group lights its members', () =>
+    expect([...highlightedParts([{ kind: 'group', id: 'G1' }], gparts, gdoc)].sort()).toEqual([
+      'P1',
+      'P2',
+    ]));
+});

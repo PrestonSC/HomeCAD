@@ -251,6 +251,131 @@ export class AppController {
 
   // ───────────────────────────── editing ─────────────────────────────
 
+  // ───────────────────────────── groups and components ─────────────────────────────
+
+  /** The selected parts that are not in a group yet. */
+  private freeSelectedParts(): string[] {
+    const doc = this.store.getDoc();
+    return this.selection.selection.items.flatMap((i) =>
+      i.kind === 'part' && doc.parts[i.id] && !doc.parts[i.id]!.groupId ? [i.id] : [],
+    );
+  }
+
+  /** Groups the selected parts so they select and move as one. */
+  groupSelection(): void {
+    const ids = this.freeSelectedParts();
+    if (ids.length < 2)
+      return this.say('error', 'Select two or more parts that are not in a group yet');
+    const id = appIds();
+    const r = this.bus.dispatch({
+      type: 'group.create',
+      payload: {
+        group: {
+          id,
+          name: 'Group',
+          phaseCreatedId: this.store.getDoc().settings.currentPhaseId,
+          memberIds: ids,
+        },
+      },
+    });
+    if (!r.ok) return this.say('error', r.error.message);
+    this.selection.select([{ kind: 'group', id }], 'replace');
+  }
+
+  /** Breaks the selected groups (and component instances) back into loose parts. */
+  ungroupSelection(): void {
+    const groups = this.selection.selection.items.flatMap((i) =>
+      i.kind === 'group' ? [i.id] : [],
+    );
+    if (groups.length === 0) return this.say('error', 'Select a group first');
+    const members = groups.flatMap((g) => this.store.getDoc().groups[g]?.memberIds ?? []);
+    const r = this.bus.transaction(
+      groups.length === 1 ? 'Ungroup' : `Ungroup ${groups.length} groups`,
+      (tx) => {
+        for (const id of groups) tx.dispatch({ type: 'group.ungroup', payload: { id } });
+      },
+    );
+    if (!r.ok) return this.say('error', r.error.message);
+    this.selection.select(
+      members.map((id) => ({ kind: 'part' as const, id })),
+      'replace',
+    );
+  }
+
+  /** Saves the selected parts as a reusable component; what is selected becomes its first instance. */
+  makeComponent(name: string): void {
+    const ids = this.freeSelectedParts();
+    const trimmed = name.trim();
+    if (ids.length < 1)
+      return this.say('error', 'Select the parts to save as a component (not already grouped)');
+    if (trimmed === '') return this.say('error', 'Give the component a name');
+    const doc = this.store.getDoc();
+    const ps = ids.map((id) => doc.parts[id]!.transform.position);
+    const origin = {
+      position: {
+        x: ps.reduce((s, p) => s + p.x, 0) / ps.length,
+        y: ps.reduce((s, p) => s + p.y, 0) / ps.length,
+        z: Math.min(...ps.map((p) => p.z)),
+      },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    };
+    const instanceId = appIds();
+    const r = this.bus.dispatch({
+      type: 'component.create',
+      payload: {
+        definitionId: appIds(),
+        instanceId,
+        name: trimmed,
+        phaseCreatedId: doc.settings.currentPhaseId,
+        partIds: ids,
+        definitionPartIds: ids.map(() => appIds()),
+        origin,
+      },
+    });
+    if (!r.ok) return this.say('error', r.error.message);
+    this.selection.select([{ kind: 'group', id: instanceId }], 'replace');
+    this.say('info', `Saved component "${trimmed}"`);
+  }
+
+  /** Shows a component's master copies for editing. */
+  editComponent(definitionId: string): void {
+    const r = this.bus.dispatch({
+      type: 'component.setEditing',
+      payload: { definitionId, editing: true },
+    });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
+  /** Hides the masters again and rebuilds every instance from them, as one undo step. */
+  finishEditingComponent(definitionId: string): void {
+    const r = this.bus.transaction('Update component', (tx) => {
+      tx.dispatch({ type: 'component.setEditing', payload: { definitionId, editing: false } });
+      const doc = this.store.getDoc();
+      void doc;
+    });
+    if (!r.ok) return this.say('error', r.error.message);
+    // instance ids are read after hiding, then every instance is rebuilt
+    const doc = this.store.getDoc();
+    const def = doc.groups[definitionId];
+    if (!def) return;
+    const newIds: Record<string, string[]> = {};
+    for (const g of Object.values(doc.groups))
+      if (g.componentId === definitionId && g.meta?.['component'] !== 'definition')
+        newIds[g.id] = def.memberIds.map(() => appIds());
+    const s = this.bus.dispatch({ type: 'component.sync', payload: { definitionId, newIds } });
+    if (!s.ok) this.say('error', s.error.message);
+    else
+      this.say(
+        'info',
+        `Updated ${Object.keys(newIds).length} instance${Object.keys(newIds).length === 1 ? '' : 's'}`,
+      );
+  }
+
+  deleteComponent(definitionId: string): void {
+    const r = this.bus.dispatch({ type: 'component.delete', payload: { definitionId } });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
   setActiveCatalogItem(id: string | null): void {
     if (id === this.activeCatalogItemId) return;
     this.activeCatalogItemId = id;

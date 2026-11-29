@@ -397,3 +397,39 @@ describe('scope', () => {
     ).toEqual([composite]);
   });
 });
+
+describe('component masters', () => {
+  it('the hidden master copies of a component are not bought, only its instances', () => {
+    const p = project();
+    const brick = 'masonry.brick.modular';
+    const a = p.add(brick, { kind: 'unit' });
+    const defId = p.ids();
+    const instId = p.ids();
+    p.run({
+      type: 'component.create',
+      payload: {
+        definitionId: defId,
+        instanceId: instId,
+        name: 'One brick',
+        phaseCreatedId: p.phases().new,
+        partIds: [a],
+        definitionPartIds: [p.ids()],
+        origin: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      },
+    });
+    p.run({
+      type: 'component.insert',
+      payload: {
+        definitionId: defId,
+        instanceId: p.ids(),
+        partIds: [p.ids()],
+        transform: { position: { x: 500, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+        phaseCreatedId: p.phases().new,
+      },
+    });
+    expect(p.resolved()).toHaveLength(3); // the original, its master, and the new instance's brick
+    const bought = selectParts(p.doc(), p.resolved(), ALL_NEW_WORK).purchase;
+    expect(bought).toHaveLength(2);
+    expect(computeTakeoff(bought, p.resolver).units[0]!.count).toBe(2);
+  });
+});

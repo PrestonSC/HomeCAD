@@ -36,6 +36,12 @@ const TOOL_ACTIONS: readonly ActionDef[] = [
   { id: 'tool.array', title: t('Array'), menu: 'Tools', group: 1, shortcuts: ['A'] },
   { id: 'tool.layout', title: t('Layout on Center'), menu: 'Tools', group: 1, shortcuts: [] },
   { id: 'tool.polar', title: t('Polar Array'), menu: 'Tools', group: 1, shortcuts: [] },
+  { id: 'tool.miter', title: t('Miter End'), menu: 'Tools', group: 3, shortcuts: [] },
+  { id: 'tool.bevel', title: t('Bevel End'), menu: 'Tools', group: 3, shortcuts: [] },
+  { id: 'tool.hole', title: t('Drill Hole'), menu: 'Tools', group: 3, shortcuts: [] },
+  { id: 'tool.notch', title: t('Cut Notch'), menu: 'Tools', group: 3, shortcuts: [] },
+  { id: 'tool.trim', title: t('Trim to Face'), menu: 'Tools', group: 3, shortcuts: [] },
+  { id: 'tool.extend', title: t('Extend to Face'), menu: 'Tools', group: 3, shortcuts: [] },
   { id: 'tool.plane', title: t('Working Plane from Face'), menu: 'Tools', group: 2, shortcuts: [] },
   {
     id: 'tool.resetPlane',
@@ -107,6 +113,8 @@ export const ACTIONS: readonly ActionDef[] = [
     shortcuts: ['Mod+Shift+Z', 'Mod+Y'],
     enabled: (c) => c.app.canRedo,
   },
+  { id: 'edit.group', title: t('Group'), menu: 'Edit', group: 2, shortcuts: ['Mod+G'] },
+  { id: 'edit.ungroup', title: t('Ungroup'), menu: 'Edit', group: 2, shortcuts: ['Mod+Shift+G'] },
   {
     id: 'edit.renameProject',
     title: t('Rename Project…'),
@@ -155,6 +163,8 @@ export interface ActionDeps {
     saveAs(): Promise<void>;
     undo(): void;
     redo(): void;
+    groupSelection(): void;
+    ungroupSelection(): void;
   };
   readonly layout: { update(fn: (s: LayoutState) => LayoutState): void };
   /** The 3D camera, if a viewport is showing. */
@@ -189,6 +199,10 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.app.undo(), true);
     case 'edit.redo':
       return (deps.app.redo(), true);
+    case 'edit.group':
+      return (deps.app.groupSelection(), true);
+    case 'edit.ungroup':
+      return (deps.app.ungroupSelection(), true);
     case 'edit.renameProject':
       return (deps.focusProjectName(), true);
     case 'view.toggleLeft':
@@ -212,9 +226,10 @@ export function runAction(id: string, deps: ActionDeps): boolean {
     case 'view.camera.projection':
       return (deps.viewport.toggleProjection(), true);
     default: {
-      const tool = /^tool\.(place|fastener|move|copy|rotate|mirror|array|layout|polar|plane)$/.exec(
-        id,
-      );
+      const tool =
+        /^tool\.(place|fastener|move|copy|rotate|mirror|array|layout|polar|plane|miter|bevel|hole|notch|trim|extend)$/.exec(
+          id,
+        );
       if (tool) {
         deps.tools.activate(tool[1] as ToolId);
         return true;

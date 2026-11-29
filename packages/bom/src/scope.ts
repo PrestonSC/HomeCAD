@@ -37,8 +37,15 @@ export function selectParts(
   const purchase: ResolvedPart[] = [];
   const demolition: ResolvedPart[] = [];
 
+  // the hidden master copies of a component are a pattern, not material to buy
+  const patterns = new Set(
+    Object.values(doc.groups)
+      .filter((g) => g.meta?.['component'] === 'definition')
+      .map((g) => g.id),
+  );
   for (const p of parts) {
     if (!inScope(p)) continue;
+    if (p.groupId && patterns.has(p.groupId)) continue;
     // a part in a design option nobody chose is not part of this plan
     if (p.optionId && scope.include.kind !== 'option') {
       const opt = doc.options[p.optionId];

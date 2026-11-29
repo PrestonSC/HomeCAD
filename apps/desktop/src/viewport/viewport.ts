@@ -128,6 +128,7 @@ export class Viewport3D {
   private index = new PartIndex([]);
   private parts: readonly ResolvedPart[] = [];
   private lastSnap: SnapResult | null = null;
+  private pickWarm = false;
   private readonly picker = new Picker();
   private hoverId: string | null = null;
   private lastPicked: string | null = null;
@@ -331,15 +332,17 @@ export class Viewport3D {
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
   pickAt(x: number, y: number): string | null {
     const cam = this.activeCamera();
-    return this.picker.pick(
-      this.renderer,
-      cam,
-      this.batches,
-      x,
-      y,
-      this.size.width,
-      this.size.height,
-    );
+    const once = (): string | null =>
+      this.picker.pick(this.renderer, cam, this.batches, x, y, this.size.width, this.size.height);
+    const id = once();
+    // The very first pick compiles the id shader, and a driver that compiles in the background can leave the first read empty:
+    // ask once more so the first click on something is not lost.
+    if (id === null && !this.pickWarm) {
+      this.pickWarm = true;
+      return once();
+    }
+    this.pickWarm = true;
+    return id;
   }
 
   /** Where a world point appears on screen, in page (client) coordinates, or `null` if it is behind the camera. */
