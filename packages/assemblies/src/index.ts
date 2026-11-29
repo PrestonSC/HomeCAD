@@ -16,5 +16,10 @@ export * from './footing/params';
 export * from './footing/generate';
 export * from './deck/params';
 export * from './deck/generate';
+export * from './stair/generate';
+export * from './railing/generate';
+export * from './fence/generate';
+export * from './patio/generate';
+export * from './lib/paving';
 
 export const PACKAGE_NAME = '@homecad/assemblies';
