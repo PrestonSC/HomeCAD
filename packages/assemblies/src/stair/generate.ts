@@ -45,6 +45,20 @@ export const StairParams = z.object({
     .default({ item: 'decking.pt.5_4x6', gap: 6.35 }),
   riser: z.object({ item: z.string() }).nullable().default(null),
   kicker: z.string().nullable().default('pt-lumber.gc.2x4'),
+  /**
+   * For stairs that climb through a floor: how far from the foot the opening in the floor above begins (the floor covers the stairs up to there), and how thick that floor
+   * is (framing and subfloor). The headroom there is checked against 6'8". Leave out for stairs in the open.
+   */
+  headroom: z
+    .object({
+      openingEdge: z.number().min(0),
+      floorThickness: z
+        .number()
+        .min(0)
+        .default(10 * IN),
+    })
+    .nullable()
+    .default(null),
 });
 export type StairParams = z.infer<typeof StairParams>;
 
@@ -73,6 +87,18 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
       message: 'Stairs are usually at least 36" wide (IRC R311.7.1)',
     });
 
+  if (p.headroom) {
+    // the floor above covers the stairs up to the opening's edge, and the nose line is highest there: the clear height is measured straight up from it
+    const edge = Math.min(p.headroom.openingEdge, calc.totalRun);
+    const nose = riser + (riser / run) * edge;
+    const clear = p.totalRise - p.headroom.floorThickness - nose;
+    if (clear < 80 * IN - 1)
+      diagnostics.push({
+        severity: 'error',
+        code: 'STAIR_HEADROOM',
+        message: `Headroom under the floor above is ${(clear / IN).toFixed(1)}" where it begins; the code asks for 80" (6'8"): make the stairwell begin sooner (longer)`,
+      });
+  }
   const stringerItem = ctx.catalog.get(p.stringer.item);
   const [sw, st] = profileSize(stringerItem);
   const treadItem = ctx.catalog.get(p.tread.item);

@@ -9,6 +9,7 @@ import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
 import { SitePanel } from '../panels/SitePanel';
+import { LevelsPanel } from '../panels/LevelsPanel';
 import { ProjectTree } from '../panels/ProjectTree';
 import { PropertiesPanel } from '../panels/PropertiesPanel';
 import type { TabDef } from './TabStrip';
@@ -70,6 +71,7 @@ export function LeftPanel({
             </dd>
           </dl>
           <ProjectTree />
+          <LevelsPanel />
           <ComponentsPanel tools={tools} />
         </div>
       );

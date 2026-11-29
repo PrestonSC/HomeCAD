@@ -38,6 +38,7 @@ export function harness(options: { units?: 'imperial' | 'metric'; plane?: Workin
   const state = {
     selection: [] as SelectionItem[],
     activeItemId: null as string | null,
+    activeLevelId: null as string | null,
     plane: options.plane ?? levelPlane(0),
   };
 
@@ -55,6 +56,7 @@ export function harness(options: { units?: 'imperial' | 'metric'; plane?: Workin
       selection: state.selection,
       parts,
       activeItemId: state.activeItemId,
+      activeLevelId: state.activeLevelId,
     };
   };
 

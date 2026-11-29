@@ -117,6 +117,17 @@ export class ToolManager {
     private readonly ids: () => string = appIds,
   ) {
     this.snapshot = this.compute();
+    // the working plane follows the level being drawn on
+    let level = app.getSnapshot().activeLevelId;
+    app.subscribe(() => {
+      const next = app.getSnapshot().activeLevelId;
+      if (next === level) return;
+      level = next;
+      const l = next ? app.store.getDoc().levels[next] : undefined;
+      this.resetPlane(l?.elevation ?? 0);
+      if (l) this.message = `Drawing on ${l.name || 'the level'}`;
+      this.publish();
+    });
   }
 
   // ───────────────────────────── state ─────────────────────────────
@@ -175,6 +186,7 @@ export class ToolManager {
       selection: this.app.selection.selection.items,
       parts: this.partsById(),
       activeItemId: this.app.getSnapshot().activeCatalogItemId,
+      activeLevelId: this.app.getSnapshot().activeLevelId,
     };
   }
 

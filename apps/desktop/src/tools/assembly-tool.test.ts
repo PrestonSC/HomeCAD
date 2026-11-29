@@ -206,3 +206,99 @@ describe('walls, openings, floors and foundations', () => {
     ).toEqual(['floor', 'foundation']);
   });
 });
+
+describe('drawing on a level', () => {
+  const house = (h: ReturnType<typeof harness>) => {
+    const base = { phaseCreatedId: h.doc().settings.currentPhaseId };
+    const sid = h.env().ids();
+    const l1 = h.env().ids();
+    const l2 = h.env().ids();
+    h.bus.dispatch({
+      type: 'structure.create',
+      payload: {
+        structure: {
+          id: sid,
+          kind: 'house',
+          name: 'House',
+          ...base,
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+          levelIds: [],
+        },
+      },
+    });
+    h.bus.dispatch({
+      type: 'level.create',
+      payload: {
+        level: { id: l1, name: 'Main', structureId: sid, elevation: 0, height: 2700, ...base },
+      },
+    });
+    h.bus.dispatch({
+      type: 'level.create',
+      payload: {
+        level: {
+          id: l2,
+          name: 'Upper',
+          structureId: sid,
+          elevation: 3000,
+          height: 2700,
+          defaultWallHeight: 2400,
+          ...base,
+        },
+      },
+    });
+    return { l1, l2 };
+  };
+
+  it('walls and floors are built on the active level, at its elevation, with its wall height', () => {
+    const h = harness();
+    const { l2 } = house(h);
+    h.state.activeLevelId = l2;
+    h.state.plane = {
+      origin: { x: 0, y: 0, z: 3000 },
+      normal: { x: 0, y: 0, z: 1 },
+      xAxis: { x: 1, y: 0, z: 0 },
+    };
+    const t = new AssemblyTool(h.env(), 'wall');
+    t.click(h.point(0, 0, 3000));
+    t.click(h.point(4000, 0, 3000));
+    h.run(t.confirm());
+    const wall = Object.values(h.doc().assemblies)[0]!;
+    expect(wall.host).toEqual({ kind: 'level', levelId: l2 });
+    expect(wall.placement.position.z).toBe(0);
+    expect((wall.params as { height: number }).height).toBe(2400);
+    const f = new AssemblyTool(h.env(), 'floor');
+    f.click(h.point(0, 0, 3000));
+    h.run(f.click(h.point(4000, 3000, 3000)));
+    expect(Object.values(h.doc().assemblies).find((a) => a.type === 'floor')!.host).toEqual({
+      kind: 'level',
+      levelId: l2,
+    });
+  });
+
+  it('with no level chosen, work is on the site; decks stay on the site either way; walls only join walls on their level', () => {
+    const h = harness();
+    const { l1, l2 } = house(h);
+    const a = new AssemblyTool(h.env(), 'wall');
+    a.click(h.point(0, 0));
+    a.click(h.point(5000, 0));
+    h.run(a.confirm());
+    expect(Object.values(h.doc().assemblies)[0]!.host).toEqual({ kind: 'site' });
+    h.state.activeLevelId = l1;
+    const d = new AssemblyTool(h.env(), 'deck');
+    d.click(h.point(0, 0));
+    h.run(d.click(h.point(4000, 3000)));
+    expect(Object.values(h.doc().assemblies).find((x) => x.type === 'deck')!.host).toEqual({
+      kind: 'site',
+    });
+    h.state.activeLevelId = l2;
+    const b = new AssemblyTool(h.env(), 'wall');
+    b.click(h.point(0, 0));
+    b.click(h.point(0, 4000));
+    h.run(b.confirm());
+    const upper = Object.values(h.doc().assemblies).find(
+      (x) => x.type === 'wall' && x.host.kind === 'level',
+    )!;
+    // the wall below ends at the same point, but it is on another floor: no join
+    expect((upper.params as { ends: { start: { kind: string } } }).ends.start.kind).toBe('free');
+  });
+});

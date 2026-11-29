@@ -66,6 +66,8 @@ export interface AppSnapshot {
   readonly title: string;
   readonly fasteners: FastenerMode;
   readonly siteView: SiteView;
+  /** The level new work is drawn on, and the plan shows (`null`: the ground). */
+  readonly activeLevelId: string | null;
 }
 
 /** Adds a warning for every assembly that stands outside the lot or inside a setback. */
@@ -107,6 +109,7 @@ export class AppController {
   private activeCatalogItemId: string | null = null;
   private fastenerMode: FastenerMode = 'off';
   private siteViewState: SiteView = DEFAULT_SITE_VIEW;
+  private activeLevel: string | null = null;
   private autosaveTimer: ReturnType<typeof setInterval> | undefined;
   private notice: Notice | null = null;
   private noticeSeq = 0;
@@ -227,6 +230,7 @@ export class AppController {
       activeCatalogItemId: this.activeCatalogItemId,
       fasteners: this.fastenerMode,
       siteView: this.siteViewState,
+      activeLevelId: doc.levels[this.activeLevel ?? ''] ? this.activeLevel : null,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
     };
@@ -260,6 +264,13 @@ export class AppController {
   setFastenerMode(mode: FastenerMode): void {
     if (mode === this.fastenerMode) return;
     this.fastenerMode = mode;
+    this.refresh();
+  }
+
+  /** Chooses the level to draw on: the working plane, new walls and floors, and the plan follow it. */
+  setActiveLevel(id: string | null): void {
+    if (id === this.activeLevel) return;
+    this.activeLevel = id;
     this.refresh();
   }
 

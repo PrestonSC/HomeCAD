@@ -29,5 +29,7 @@ export * from './wall/generate';
 export * from './opening/generate';
 export * from './floor/generate';
 export * from './foundation/generate';
+export * from './roof/generate';
+export * from './ceiling/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

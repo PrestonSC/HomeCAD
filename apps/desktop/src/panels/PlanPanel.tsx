@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useAppState } from '../app/app-context';
+import { useEffect, useMemo } from 'react';
+import { useApp, useAppState } from '../app/app-context';
 import { ViewportPanel, type ViewportBridge } from '../viewport/ViewportPanel';
 
 /** Where the plan is cut, above the level's floor: about 4 ft, so windows show and wall tops do not (drawings-and-elevations.md). */
@@ -7,7 +7,8 @@ export const PLAN_CUT_HEIGHT_MM = 1200;
 
 /** The 2D tab: a straight-down orthographic view of one level, cut at a height so you see the floor plan, with pan and zoom only. */
 export function PlanPanel({ bridge }: { readonly bridge: ViewportBridge }) {
-  const { doc } = useAppState();
+  const app = useApp();
+  const { doc, activeLevelId } = useAppState();
   const levels = useMemo(
     () =>
       Object.values(doc.levels)
@@ -15,8 +16,7 @@ export function PlanPanel({ bridge }: { readonly bridge: ViewportBridge }) {
         .sort((a, b) => a.elevation - b.elevation),
     [doc.levels, doc.structures],
   );
-  const [chosen, setChosen] = useState<string | null>(null);
-  const level = levels.find((l) => l.id === chosen) ?? levels[0];
+  const level = levels.find((l) => l.id === activeLevelId) ?? levels[0];
   const elevation = level?.elevation ?? 0;
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function PlanPanel({ bridge }: { readonly bridge: ViewportBridge }) {
             value={level?.id ?? ''}
             disabled={levels.length === 0}
             data-testid="plan-level"
-            onChange={(e) => setChosen(e.target.value)}
+            onChange={(e) => app.setActiveLevel(e.target.value)}
           >
             {levels.length === 0 ? <option value="">Site (no levels yet)</option> : null}
             {levels.map((l) => (

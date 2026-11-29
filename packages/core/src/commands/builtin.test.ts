@@ -1050,3 +1050,115 @@ describe('assembly.setRelations', () => {
     expect(h.doc().assemblies[a]!.relations).toHaveLength(0);
   });
 });
+
+describe('structure and level editing', () => {
+  const setupHouse = () => {
+    const h = setup();
+    const phase = h.doc().phases[0]!.id;
+    const sid = h.ids();
+    const l1 = h.ids();
+    const l2 = h.ids();
+    const base = { phaseCreatedId: phase };
+    unwrapOk(
+      run(h, {
+        type: 'structure.create',
+        payload: {
+          structure: {
+            id: sid,
+            kind: 'house',
+            name: 'House',
+            ...base,
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            levelIds: [],
+          },
+        },
+      }),
+    );
+    unwrapOk(
+      run(h, {
+        type: 'level.create',
+        payload: {
+          level: { id: l1, name: 'Main', structureId: sid, elevation: 0, height: 2700, ...base },
+        },
+      }),
+    );
+    unwrapOk(
+      run(h, {
+        type: 'level.create',
+        payload: {
+          level: {
+            id: l2,
+            name: 'Upper',
+            structureId: sid,
+            elevation: 2800,
+            height: 2700,
+            ...base,
+          },
+        },
+      }),
+    );
+    return { h, sid, l1, l2, phase };
+  };
+  it('edits a level and keeps the levels in order from the bottom', () => {
+    const { h, sid, l1, l2 } = setupHouse();
+    unwrapOk(
+      run(h, {
+        type: 'level.update',
+        payload: { id: l1, patch: { elevation: 5000, name: 'Roof deck' } },
+      }),
+    );
+    expect(h.doc().structures[sid]!.levelIds).toEqual([l2, l1]);
+    expect(h.doc().levels[l1]).toMatchObject({ name: 'Roof deck', elevation: 5000 });
+    unwrapOk(run(h, { type: 'level.update', payload: { id: l1, patch: { hidden: true } } }));
+    expect(h.doc().levels[l1]!.hidden).toBe(true);
+    unwrapOk(
+      run(h, { type: 'level.update', payload: { id: l2, patch: { defaultWallHeight: 2500 } } }),
+    );
+    unwrapOk(
+      run(h, { type: 'level.update', payload: { id: l2, patch: { defaultWallHeight: null } } }),
+    );
+    expect(h.doc().levels[l2]!.defaultWallHeight).toBeUndefined();
+    fails(h, { type: 'level.update', payload: { id: h.ids(), patch: { name: 'x' } } }, 'NOT_FOUND');
+  });
+  it('deletes a level, but not one that something stands on', () => {
+    const { h, sid, l1, l2, phase } = setupHouse();
+    unwrapOk(
+      run(h, {
+        type: 'assembly.create',
+        payload: {
+          assembly: {
+            id: h.ids(),
+            type: 'wall',
+            typeVersion: 1,
+            phaseCreatedId: phase,
+            host: { kind: 'level', levelId: l1 },
+            placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            params: {},
+            relations: [],
+            overrides: {},
+          },
+        },
+      }),
+    );
+    fails(h, { type: 'level.delete', payload: { id: l1 } }, 'INVALID_STATE');
+    unwrapOk(run(h, { type: 'level.delete', payload: { id: l2 } }));
+    expect(h.doc().structures[sid]!.levelIds).toEqual([l1]);
+    h.bus.undo();
+    expect(h.doc().structures[sid]!.levelIds).toEqual([l1, l2]);
+    fails(h, { type: 'structure.delete', payload: { id: sid } }, 'INVALID_STATE');
+  });
+  it('renames and hides a structure; deleting an empty one takes its levels', () => {
+    const { h, sid, l1, l2 } = setupHouse();
+    unwrapOk(
+      run(h, {
+        type: 'structure.update',
+        payload: { id: sid, patch: { name: 'Main house', hidden: true } },
+      }),
+    );
+    expect(h.doc().structures[sid]).toMatchObject({ name: 'Main house', hidden: true });
+    unwrapOk(run(h, { type: 'structure.delete', payload: { id: sid } }));
+    expect(h.doc().structures[sid]).toBeUndefined();
+    expect(h.doc().levels[l1]).toBeUndefined();
+    expect(h.doc().levels[l2]).toBeUndefined();
+  });
+});

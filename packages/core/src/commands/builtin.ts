@@ -146,6 +146,103 @@ export const levelCreate = defineCommand({
   },
 });
 
+export const structureUpdate = defineCommand({
+  type: 'structure.update',
+  payload: z.strictObject({
+    id: IdSchema,
+    patch: z.strictObject({
+      name: z.string().optional(),
+      kind: Structure.shape.kind.optional(),
+      transform: TransformSchema.optional(),
+      hidden: z.boolean().optional(),
+      locked: z.boolean().optional(),
+    }),
+  }),
+  label: (p) =>
+    p.patch.hidden === undefined
+      ? 'Edit structure'
+      : p.patch.hidden
+        ? 'Hide structure'
+        : 'Show structure',
+  apply(d, p) {
+    const s = d.structures[p.id];
+    if (!s) throw new CommandError('NOT_FOUND', `Structure ${p.id} does not exist`);
+    for (const [k, v] of Object.entries(p.patch))
+      if (v !== undefined) (s as Record<string, unknown>)[k] = v;
+  },
+});
+
+/** A structure goes with its levels, and only when nothing is built on them. */
+export const structureDelete = defineCommand({
+  type: 'structure.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete structure',
+  apply(d, p) {
+    const s = d.structures[p.id];
+    if (!s) throw new CommandError('NOT_FOUND', `Structure ${p.id} does not exist`);
+    for (const lid of s.levelIds) requireLevelEmpty(d, lid);
+    for (const lid of s.levelIds) delete d.levels[lid];
+    delete d.structures[p.id];
+  },
+});
+
+function requireLevelEmpty(d: Doc, id: string): void {
+  const used =
+    Object.values(d.assemblies).some((a) => a.host.kind === 'level' && a.host.levelId === id) ||
+    Object.values(d.parts).some((x) => x.hostRef?.kind === 'level' && x.hostRef.levelId === id);
+  if (used)
+    throw new CommandError(
+      'INVALID_STATE',
+      `Something is built on ${d.levels[id]?.name || 'this level'}: move or delete it first`,
+    );
+}
+
+export const levelUpdate = defineCommand({
+  type: 'level.update',
+  payload: z.strictObject({
+    id: IdSchema,
+    patch: z.strictObject({
+      name: z.string().optional(),
+      elevation: z.number().optional(),
+      height: z.number().positive().optional(),
+      defaultWallHeight: z.number().positive().nullable().optional(),
+      hidden: z.boolean().optional(),
+      locked: z.boolean().optional(),
+    }),
+  }),
+  label: (p) =>
+    p.patch.hidden !== undefined && Object.keys(p.patch).length === 1
+      ? p.patch.hidden
+        ? 'Hide level'
+        : 'Show level'
+      : 'Edit level',
+  apply(d, p) {
+    const l = d.levels[p.id];
+    if (!l) throw new CommandError('NOT_FOUND', `Level ${p.id} does not exist`);
+    for (const [k, v] of Object.entries(p.patch)) {
+      if (v === undefined) continue;
+      if (k === 'defaultWallHeight' && v === null) delete l.defaultWallHeight;
+      else (l as Record<string, unknown>)[k] = v;
+    }
+    const s = d.structures[l.structureId];
+    if (s) s.levelIds.sort((a, b) => (d.levels[a]?.elevation ?? 0) - (d.levels[b]?.elevation ?? 0));
+  },
+});
+
+export const levelDelete = defineCommand({
+  type: 'level.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete level',
+  apply(d, p) {
+    const l = d.levels[p.id];
+    if (!l) throw new CommandError('NOT_FOUND', `Level ${p.id} does not exist`);
+    requireLevelEmpty(d, p.id);
+    const s = d.structures[l.structureId];
+    if (s) s.levelIds = s.levelIds.filter((x) => x !== p.id);
+    delete d.levels[p.id];
+  },
+});
+
 // ───────────────────────────── assemblies ─────────────────────────────
 
 export const assemblyCreate = defineCommand({
@@ -848,6 +945,10 @@ export const builtinCommands = [
   settingsUpdate,
   structureCreate,
   levelCreate,
+  levelUpdate,
+  levelDelete,
+  structureUpdate,
+  structureDelete,
   assemblyCreate,
   assemblyUpdateParams,
   assemblyPlace,
