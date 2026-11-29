@@ -6,7 +6,6 @@ import {
   extrude,
   faceAreas,
   featureEdges,
-  MAP_XY_Z,
   MeshBuilder,
   meshBounds,
   meshVolume,

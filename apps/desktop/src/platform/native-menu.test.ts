@@ -18,6 +18,7 @@ const app: AppSnapshot = {
   redoLabel: undefined,
   recents: [],
   recoverable: [],
+  activeCatalogItemId: null,
   notice: null,
   title: 't',
 };

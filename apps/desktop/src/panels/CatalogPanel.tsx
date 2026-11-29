@@ -1,0 +1,269 @@
+import { resolverForProject } from '@homecad/catalog';
+import type { CatalogItem } from '@homecad/core';
+import { useEffect, useMemo, useState } from 'react';
+import { useApp, useAppState } from '../app/app-context';
+import { usePlatform } from '../platform/context';
+import {
+  browse,
+  FAVORITES_FILE,
+  formatPrice,
+  parseFavorites,
+  parsePriceInput,
+  serializeFavorites,
+  toggleFavorite,
+} from './catalog-model';
+
+/** The catalog: search, narrow by category, star favourites, see an item's details, and set this project's own price for it. */
+export function CatalogPanel() {
+  const app = useApp();
+  const platform = usePlatform();
+  const { doc, activeCatalogItemId } = useAppState();
+  const resolver = useMemo(() => resolverForProject(doc), [doc]);
+
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<CatalogItem['category'] | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
+  const [detailId, setDetailId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    platform
+      .readAppFile(FAVORITES_FILE)
+      .then((b) => (b ? new TextDecoder().decode(b) : null))
+      .catch(() => null)
+      .then((t) => !cancelled && setFavorites(parseFavorites(t)));
+    return () => {
+      cancelled = true;
+    };
+  }, [platform]);
+
+  const star = (id: string): void => {
+    const next = toggleFavorite(favorites, id);
+    setFavorites(next);
+    void platform
+      .writeAppFile(FAVORITES_FILE, new TextEncoder().encode(serializeFavorites(next)))
+      .catch(() => undefined);
+  };
+
+  const result = useMemo(
+    () => browse(resolver, { query, category, favoritesOnly, favorites }),
+    [resolver, query, category, favoritesOnly, favorites],
+  );
+  const detail = detailId ? resolver.get(detailId) : undefined;
+
+  return (
+    <div className="panel-body catalog" data-testid="panel-catalog">
+      <input
+        type="search"
+        aria-label="Search the catalog"
+        placeholder="Search: 2x4, plywood, brick…"
+        value={query}
+        data-testid="catalog-search"
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <div className="catalog-filters">
+        <select
+          aria-label="Category"
+          value={category ?? ''}
+          data-testid="catalog-category"
+          onChange={(e) => setCategory((e.target.value || null) as CatalogItem['category'] | null)}
+        >
+          <option value="">
+            All categories ({result.categories.reduce((s, c) => s + c.count, 0)})
+          </option>
+          {result.categories.map((c) => (
+            <option key={c.category} value={c.category}>
+              {c.category} ({c.count})
+            </option>
+          ))}
+        </select>
+        <label>
+          <input
+            type="checkbox"
+            checked={favoritesOnly}
+            data-testid="catalog-favorites-only"
+            onChange={(e) => setFavoritesOnly(e.target.checked)}
+          />{' '}
+          ★ only
+        </label>
+      </div>
+      <p className="muted" data-testid="catalog-count">
+        {result.total === 0
+          ? 'No items match.'
+          : result.total > result.items.length
+            ? `Showing ${result.items.length} of ${result.total}`
+            : `${result.total} item${result.total === 1 ? '' : 's'}`}
+      </p>
+      <ul className="catalog-list" aria-label="Catalog items">
+        {result.items.map((item) => (
+          <li key={item.id} data-active={item.id === activeCatalogItemId ? 'true' : undefined}>
+            <button
+              type="button"
+              className="catalog-star"
+              aria-pressed={favorites.has(item.id)}
+              aria-label={`${favorites.has(item.id) ? 'Remove' : 'Add'} ${item.name} ${favorites.has(item.id) ? 'from' : 'to'} favorites`}
+              onClick={() => star(item.id)}
+            >
+              {favorites.has(item.id) ? '★' : '☆'}
+            </button>
+            <button
+              type="button"
+              className="catalog-item"
+              data-testid={`catalog-item-${item.id}`}
+              aria-current={item.id === detailId ? 'true' : undefined}
+              onClick={() => setDetailId(item.id)}
+              onDoubleClick={() => app.setActiveCatalogItem(item.id)}
+            >
+              <span>{item.name}</span>
+              <span className="muted">{item.kind}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {detail ? <ItemDetail item={detail} /> : null}
+    </div>
+  );
+}
+
+function ItemDetail({ item }: { readonly item: CatalogItem }) {
+  const app = useApp();
+  const { doc, activeCatalogItemId } = useAppState();
+  const resolver = useMemo(() => resolverForProject(doc), [doc]);
+  const active = activeCatalogItemId === item.id;
+  return (
+    <section
+      className="catalog-detail"
+      data-testid="catalog-detail"
+      aria-label={`${item.name} details`}
+    >
+      <h3>{item.name}</h3>
+      <dl className="facts">
+        <dt>Id</dt>
+        <dd>{item.id}</dd>
+        <dt>Category</dt>
+        <dd>
+          {item.category} · {item.kind}
+        </dd>
+        {item.nominal ? (
+          <>
+            <dt>Nominal</dt>
+            <dd>{item.nominal}</dd>
+          </>
+        ) : null}
+        {item.spec?.species ? (
+          <>
+            <dt>Species</dt>
+            <dd>{item.spec.species}</dd>
+          </>
+        ) : null}
+        {item.appearance ? (
+          <>
+            <dt>Colour</dt>
+            <dd>
+              <span className="swatch" style={{ background: item.appearance.color }} />{' '}
+              {item.appearance.color}
+            </dd>
+          </>
+        ) : null}
+      </dl>
+      <button
+        type="button"
+        className={active ? '' : 'primary'}
+        data-testid="catalog-use"
+        aria-pressed={active}
+        onClick={() => app.setActiveCatalogItem(active ? null : item.id)}
+      >
+        {active ? '✓ Will be placed' : 'Use for placing'}
+      </button>
+      <table className="variants">
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Price</th>
+            <th>This project</th>
+          </tr>
+        </thead>
+        <tbody>
+          {item.variants.map((v) => (
+            <VariantRow
+              key={v.id}
+              itemId={item.id}
+              variantId={v.id}
+              label={v.label}
+              catalogPrice={v.price}
+              effective={resolver.price(item.id, v.id)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function VariantRow({
+  itemId,
+  variantId,
+  label,
+  catalogPrice,
+  effective,
+}: {
+  readonly itemId: string;
+  readonly variantId: string;
+  readonly label: string;
+  readonly catalogPrice: CatalogItem['variants'][number]['price'];
+  readonly effective: CatalogItem['variants'][number]['price'];
+}) {
+  const app = useApp();
+  const overridden = effective !== catalogPrice;
+  const [text, setText] = useState(overridden ? String(effective?.amount ?? '') : '');
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    setText(overridden ? String(effective?.amount ?? '') : '');
+    setError(false);
+  }, [overridden, effective?.amount]);
+  const commit = (): void => {
+    if (text.trim() === '') {
+      if (overridden)
+        app.bus.dispatch({
+          type: 'catalog.clearPrice',
+          payload: { catalogItemId: itemId, variantId },
+        });
+      setError(false);
+      return;
+    }
+    const amount = parsePriceInput(text);
+    if (amount === null) return setError(true);
+    setError(false);
+    if (overridden && amount === effective?.amount) return;
+    app.bus.dispatch({
+      type: 'catalog.setPrice',
+      payload: {
+        catalogItemId: itemId,
+        variantId,
+        price: { amount, currency: catalogPrice?.currency ?? effective?.currency ?? 'USD' },
+      },
+    });
+  };
+  return (
+    <tr data-testid={`variant-${variantId}`}>
+      <td>{label}</td>
+      <td>{formatPrice(catalogPrice)}</td>
+      <td>
+        <input
+          aria-label={`Project price for ${label}`}
+          aria-invalid={error}
+          inputMode="decimal"
+          placeholder={overridden ? '' : 'catalog'}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+            e.stopPropagation();
+          }}
+        />
+      </td>
+    </tr>
+  );
+}

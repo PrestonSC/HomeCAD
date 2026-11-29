@@ -1,5 +1,6 @@
 import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
+import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
@@ -59,7 +60,7 @@ export function LeftPanel({ tab, app }: { readonly tab: LeftTab; readonly app: A
       );
     }
     case 'catalog':
-      return <Soon what="Catalog browser" task="P3-06" />;
+      return <CatalogPanel />;
     case 'layers':
       return <LayersPanel />;
     case 'views':

@@ -606,3 +606,64 @@ describe('layer commands', () => {
     );
   });
 });
+
+describe('project price commands', () => {
+  const price = (amount: number) => ({ amount, currency: 'USD' });
+  const set = (h: Harness, amount: number, variantId = '8ft') =>
+    unwrapOk(
+      run(h, {
+        type: 'catalog.setPrice',
+        payload: { catalogItemId: 'lumber.spf.2x4', variantId, price: price(amount) },
+      }),
+    );
+
+  it('sets, replaces and clears a project price, and undo restores it', () => {
+    const h = setup();
+    set(h, 4.5);
+    expect(h.doc().catalog.priceOverrides).toEqual([
+      { catalogItemId: 'lumber.spf.2x4', variantId: '8ft', price: price(4.5) },
+    ]);
+    set(h, 5);
+    expect(h.doc().catalog.priceOverrides).toHaveLength(1);
+    expect(h.doc().catalog.priceOverrides![0]!.price.amount).toBe(5);
+    unwrapOk(
+      run(h, {
+        type: 'catalog.clearPrice',
+        payload: { catalogItemId: 'lumber.spf.2x4', variantId: '8ft' },
+      }),
+    );
+    expect(h.doc().catalog.priceOverrides).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().catalog.priceOverrides![0]!.price.amount).toBe(5);
+  });
+  it('keeps overrides for other variants and items', () => {
+    const h = setup();
+    set(h, 4, '8ft');
+    set(h, 6, '10ft');
+    unwrapOk(
+      run(h, {
+        type: 'catalog.clearPrice',
+        payload: { catalogItemId: 'lumber.spf.2x4', variantId: '8ft' },
+      }),
+    );
+    expect(h.doc().catalog.priceOverrides!.map((o) => o.variantId)).toEqual(['10ft']);
+  });
+  it('clearing what is not there is a quiet no-op', () => {
+    const h = setup();
+    unwrapOk(
+      run(h, { type: 'catalog.clearPrice', payload: { catalogItemId: 'x.y', variantId: 'z' } }),
+    );
+    expect(h.bus.canUndo()).toBe(false);
+  });
+  it('rejects a negative price', () => {
+    const h = setup();
+    fails(
+      h,
+      {
+        type: 'catalog.setPrice',
+        payload: { catalogItemId: 'a.b', variantId: 'c', price: price(-1) },
+      },
+      'INVALID_PAYLOAD',
+    );
+  });
+});

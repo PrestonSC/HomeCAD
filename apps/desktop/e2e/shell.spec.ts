@@ -217,8 +217,8 @@ test.describe('panels', () => {
     await page.getByRole('tab', { name: 'History' }).click();
     await expect(page.getByTestId('panel-history')).toContainText('Nothing to undo');
     await rename(page, 'Deck');
-    await expect(page.getByTestId('panel-history')).toContainText(
-      'Next undo: Rename project to "Deck"',
+    await expect(page.getByTestId('panel-history').locator('.history-step')).toHaveText(
+      'Rename project to "Deck"',
     );
   });
 

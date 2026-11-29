@@ -1,13 +1,4 @@
-import {
-  Clipper,
-  ClipType,
-  FillRule,
-  JoinType,
-  EndType,
-  Path64,
-  Paths64,
-  Point64,
-} from 'clipper2-js';
+import { Clipper, ClipType, FillRule, Point64, type Path64, type Paths64 } from 'clipper2-js';
 import earcut from 'earcut';
 
 export interface Pt {
