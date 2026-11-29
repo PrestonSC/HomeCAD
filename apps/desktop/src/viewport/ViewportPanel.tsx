@@ -1,10 +1,11 @@
 import type { SelectionItem } from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppController } from '../app/app-controller';
+import type { ToolManager } from '../tools/tool-manager';
 import { clickItem, drillIn, drillOut, highlightedParts } from './selection-rules';
 import type { StandardView, ViewState } from './view-state';
-import { Viewport3D } from './viewport';
+import { Viewport3D, type ToolHooks } from './viewport';
 
 /**
  * Lets actions (menu, keys) drive whichever viewport is currently mounted, keeps the camera and parts when the tab is
@@ -19,13 +20,28 @@ export class ViewportBridge {
   private cut: { elevation: number; height: number } | null = null;
   private parts: readonly ResolvedPart[] = [];
   private readonly unsubscribe: () => void;
+  private tools: ToolManager | null = null;
+  private unsubscribeTools: (() => void) | null = null;
 
   constructor(private readonly app: AppController) {
     this.unsubscribe = app.selection.subscribe(() => this.syncHighlights());
   }
 
+  /** Connects the tool manager: its state drives the viewport's preview, and the viewport feeds it pointer input. */
+  setTools(tools: ToolManager): void {
+    this.unsubscribeTools?.();
+    this.tools = tools;
+    this.unsubscribeTools = tools.subscribe(() => this.current?.refreshPreview());
+  }
+
+  /** Parts by id: the tools look up what is selected. Rebuilt only when the parts change. */
+  private byId: ReadonlyMap<string, ResolvedPart> | null = null;
+  partsById = (): ReadonlyMap<string, ResolvedPart> =>
+    (this.byId ??= new Map(this.parts.map((p) => [p.id, p])));
+
   attach(v: Viewport3D): void {
     this.current = v;
+    if (this.tools) v.setTools(this.hooks(this.tools));
     this.mode = v.mode;
     if (v.mode === 'plan') v.setCutPlane(this.cut);
     v.setParts(this.parts);
@@ -34,6 +50,7 @@ export class ViewportBridge {
   /** Remembered, so a viewport mounted later (after a tab switch) starts with the current parts. */
   setParts(parts: readonly ResolvedPart[]): void {
     this.parts = parts;
+    this.byId = null;
     this.current?.setParts(parts);
     this.syncHighlights();
   }
@@ -46,7 +63,30 @@ export class ViewportBridge {
     if (this.current) this.saved[this.mode] = this.current.dispose();
     this.current = null;
   }
+  private hooks(t: ToolManager): ToolHooks {
+    return {
+      active: () => t.active,
+      plane: () => t.currentPlane,
+      snaps: () => t.getState().snaps,
+      gridSize: () => t.getState().gridSize,
+      anchor: () => t.anchor,
+      pointer: (i) => t.pointer(i),
+      click: (i) => t.click(i),
+      preview: () => t.preview(),
+      cancel: () => t.cancel(),
+      confirm: () => t.confirm(),
+      typed: (key) => this.onTyped?.(key),
+      nameOf: (p) =>
+        this.app.store.getDoc().catalog.items.find((i) => i.id === p.catalogItemId)?.name ??
+        p.catalogItemId,
+    };
+  }
+
+  /** Set by the toolbar: focuses the command line and starts it with the typed key. */
+  onTyped: ((key: string) => void) | null = null;
+
   dispose(): void {
+    this.unsubscribeTools?.();
     this.unsubscribe();
   }
   /** Each tab remembers its own camera. */
@@ -111,6 +151,7 @@ export function ViewportPanel({
   readonly mode?: Mode;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -122,6 +163,7 @@ export function ViewportPanel({
       onPick: bridge.onPick,
       onHover: bridge.onHover,
       onDrill: bridge.onDrill,
+      onSnap: setTip,
       ...(initial ? { initial } : {}),
     });
     if (!initial) v.home(false);
@@ -141,6 +183,16 @@ export function ViewportPanel({
       data-testid={mode === 'plan' ? 'viewport-plan' : 'viewport-3d'}
       role="application"
       aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom. Click to select, Tab to select inside an assembly."
-    />
+    >
+      {tip ? (
+        <div
+          className="snap-tip"
+          data-testid="snap-tip"
+          style={{ left: tip.x + 14, top: tip.y + 16 }}
+        >
+          {tip.label}
+        </div>
+      ) : null}
+    </div>
   );
 }

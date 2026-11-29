@@ -34,6 +34,8 @@ import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
 import { useDiagnostics } from '../panels/use-diagnostics';
 import { PlanPanel } from '../panels/PlanPanel';
+import { ToolBar } from '../tools/ToolBar';
+import { ToolManager } from '../tools/tool-manager';
 import { useScenePartsSync } from '../viewport/use-scene-parts';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
@@ -52,11 +54,28 @@ export function Shell() {
 
   const [workspaceRef, size] = useElementSize();
   const bridge = useMemo(() => new ViewportBridge(controller), [controller]);
-  useEffect(() => () => bridge.dispose(), [bridge]);
+  const tools = useMemo(() => new ToolManager(controller, bridge.partsById), [controller, bridge]);
+  useEffect(() => {
+    bridge.setTools(tools);
+    return () => bridge.dispose();
+  }, [bridge, tools]);
+  const commandLine = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    // a digit typed in the viewport starts the command line
+    bridge.onTyped = (key) => {
+      const el = commandLine.current;
+      if (!el) return;
+      el.focus();
+      el.value += key;
+    };
+    return () => {
+      bridge.onTyped = null;
+    };
+  }, [bridge]);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('testhooks'))
-      (window as unknown as { __homecadView: unknown }).__homecadView = bridge;
-  }, [bridge]);
+      Object.assign(window, { __homecadView: bridge, __homecadTools: tools });
+  }, [bridge, tools]);
   useScenePartsSync(app.doc, bridge);
   const problems = useDiagnostics();
   const bottomTabs = useMemo(
@@ -81,10 +100,11 @@ export function Shell() {
       app: controller,
       layout: { update },
       viewport: bridge,
+      tools,
       showDialog: setDialog,
       focusProjectName: () => setRenameRequest((n) => n + 1),
     }),
-    [controller, update, bridge],
+    [controller, update, bridge, tools],
   );
   const depsRef = useRef(deps);
   const ctxRef = useRef(ctx);
@@ -222,6 +242,8 @@ export function Shell() {
           {platform.kind === 'tauri' ? 'desktop (Tauri)' : 'web'}
         </span>
       </header>
+
+      <ToolBar tools={tools} commandLine={commandLine} />
 
       <div className="workspace" ref={workspaceRef} style={style}>
         <div className="main-row">

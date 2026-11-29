@@ -70,6 +70,10 @@ function fakeDeps() {
       redo: () => void calls.push('redo'),
     },
     layout: { update: (fn) => void (layout = fn(layout)) },
+    tools: {
+      activate: (id) => void calls.push(`tool:${id}`),
+      resetPlane: () => void calls.push('plane-reset'),
+    },
     viewport: {
       goTo: (v) => void calls.push(`go:${v}`),
       frame: () => void calls.push('frame'),
@@ -91,6 +95,10 @@ describe('running actions', () => {
     ['edit.undo', 'undo'],
     ['edit.redo', 'redo'],
     ['edit.renameProject', 'rename'],
+    ['tool.place', 'tool:place'],
+    ['tool.layout', 'tool:layout'],
+    ['tool.select', 'tool:null'],
+    ['tool.resetPlane', 'plane-reset'],
     ['view.camera.top', 'go:top'],
     ['view.camera.iso', 'go:iso'],
     ['view.camera.frame', 'frame'],
@@ -157,7 +165,7 @@ describe('menu model', () => {
   const keymap = buildKeymap(DEFAULT_SHORTCUTS);
   it('has File, Edit and View, with groups split by separators', () => {
     const m = buildMenuModel(ctx(), keymap, false);
-    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View']);
+    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View', 'Tools']);
     const file = m[0]!.entries;
     expect(file.map((e) => (e.type === 'separator' ? '—' : e.label))).toEqual([
       'New Project…',

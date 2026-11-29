@@ -116,3 +116,76 @@ export const selection = (page: Page) =>
     ).__homecad;
     return app.selection.selection.items;
   });
+
+/** Looks straight down at a point of the ground from `distance` mm, with no animation. */
+export async function lookDown(page: Page, x = 0, y = 0, distance = 6000): Promise<void> {
+  await page.evaluate(
+    ({ x, y, distance }) => {
+      const b = (
+        window as unknown as {
+          __homecadView: {
+            viewport: { goTo(v: string, a: boolean): void; focusOn(t: unknown, d: number): void };
+          };
+        }
+      ).__homecadView;
+      b.viewport.goTo('top', false);
+      b.viewport.focusOn({ x, y, z: 0 }, distance);
+    },
+    { x, y, distance },
+  );
+  await expect(vp(page)).toHaveAttribute('data-view', 'top');
+}
+
+/** The page position of a world point. */
+export async function screenAt(
+  page: Page,
+  x: number,
+  y: number,
+  z = 0,
+): Promise<{ x: number; y: number }> {
+  const p = await page.evaluate(
+    (w) =>
+      (
+        window as unknown as {
+          __homecadView: {
+            viewport: { screenPointOf(w: unknown): { x: number; y: number } | null };
+          };
+        }
+      ).__homecadView.viewport.screenPointOf(w),
+    { x, y, z },
+  );
+  expect(p).not.toBeNull();
+  return p!;
+}
+
+export const parts = (page: Page) =>
+  page.evaluate(
+    () =>
+      Object.values(
+        (
+          window as unknown as {
+            __homecad: { store: { getDoc(): { parts: Record<string, unknown> } } };
+          }
+        ).__homecad.store.getDoc().parts,
+      ) as Array<{
+        id: string;
+        catalogItemId: string;
+        dims: {
+          kind: string;
+          length?: number;
+          outline?: { outer: Array<{ x: number; y: number }> };
+        };
+        transform: {
+          position: { x: number; y: number; z: number };
+          rotation: { x: number; y: number; z: number; w: number };
+        };
+        fastening?: { rules: unknown[] };
+      }>,
+  );
+
+/** Chooses a catalog item for placing, the way a user does: search, then double-click. */
+export async function chooseItem(page: Page, query: string, nth = 0): Promise<void> {
+  await page.getByRole('tab', { name: 'Catalog' }).click();
+  await page.getByTestId('catalog-search').fill(query);
+  await page.getByTestId('panel-catalog').locator('.catalog-item').nth(nth).dblclick();
+}

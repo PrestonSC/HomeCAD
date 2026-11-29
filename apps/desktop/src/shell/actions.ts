@@ -1,4 +1,5 @@
 import type { AppSnapshot } from '../app/app-controller';
+import type { ToolId } from '../tools/tool-manager';
 import { STANDARD_VIEWS, type StandardView } from '../viewport/view-state';
 import { setCenterTab, resetLayout, togglePanel, type LayoutState } from './layout';
 
@@ -8,7 +9,7 @@ export interface ActionContext {
   readonly layout: LayoutState;
 }
 
-export type MenuName = 'File' | 'Edit' | 'View';
+export type MenuName = 'File' | 'Edit' | 'View' | 'Tools';
 
 export interface ActionDef {
   /** Stable id: what `keybindings.json` refers to. Never rename one. */
@@ -23,6 +24,27 @@ export interface ActionDef {
 }
 
 const t = (s: string) => () => s;
+
+const TOOL_ACTIONS: readonly ActionDef[] = [
+  { id: 'tool.select', title: t('Select'), menu: 'Tools', group: 0, shortcuts: ['V'] },
+  { id: 'tool.place', title: t('Place Part'), menu: 'Tools', group: 0, shortcuts: ['P'] },
+  { id: 'tool.fastener', title: t('Place Fastener'), menu: 'Tools', group: 0, shortcuts: [] },
+  { id: 'tool.move', title: t('Move'), menu: 'Tools', group: 1, shortcuts: ['M'] },
+  { id: 'tool.copy', title: t('Copy'), menu: 'Tools', group: 1, shortcuts: ['C'] },
+  { id: 'tool.rotate', title: t('Rotate'), menu: 'Tools', group: 1, shortcuts: ['R'] },
+  { id: 'tool.mirror', title: t('Mirror'), menu: 'Tools', group: 1, shortcuts: [] },
+  { id: 'tool.array', title: t('Array'), menu: 'Tools', group: 1, shortcuts: ['A'] },
+  { id: 'tool.layout', title: t('Layout on Center'), menu: 'Tools', group: 1, shortcuts: [] },
+  { id: 'tool.polar', title: t('Polar Array'), menu: 'Tools', group: 1, shortcuts: [] },
+  { id: 'tool.plane', title: t('Working Plane from Face'), menu: 'Tools', group: 2, shortcuts: [] },
+  {
+    id: 'tool.resetPlane',
+    title: t('Working Plane: Level Floor'),
+    menu: 'Tools',
+    group: 2,
+    shortcuts: [],
+  },
+];
 
 const in3d = (c: ActionContext): boolean => c.layout.centerTab === '3d';
 const VIEW_ORDER: readonly StandardView[] = [
@@ -117,6 +139,7 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'view.show3d', title: t('3D View'), menu: 'View', group: 1, shortcuts: ['Mod+1'] },
   { id: 'view.showPlan', title: t('Plan View'), menu: 'View', group: 1, shortcuts: ['Mod+2'] },
   ...VIEW_ACTIONS,
+  ...TOOL_ACTIONS,
   { id: 'view.resetLayout', title: t('Reset Layout'), menu: 'View', group: 2, shortcuts: [] },
 ];
 
@@ -140,6 +163,8 @@ export interface ActionDeps {
     frame(): void;
     toggleProjection(): void;
   };
+  /** Activates a tool (`null`: back to selecting) or resets the working plane. */
+  readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
   /** Opens one of the app's dialogs. */
   readonly showDialog: (name: 'new' | 'recent') => void;
   /** Puts the project name field into edit mode. */
@@ -178,11 +203,22 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (layout((s) => setCenterTab(s, 'plan')), true);
     case 'view.resetLayout':
       return (layout(() => resetLayout()), true);
+    case 'tool.select':
+      return (deps.tools.activate(null), true);
+    case 'tool.resetPlane':
+      return (deps.tools.resetPlane(), true);
     case 'view.camera.frame':
       return (deps.viewport.frame(), true);
     case 'view.camera.projection':
       return (deps.viewport.toggleProjection(), true);
     default: {
+      const tool = /^tool\.(place|fastener|move|copy|rotate|mirror|array|layout|polar|plane)$/.exec(
+        id,
+      );
+      if (tool) {
+        deps.tools.activate(tool[1] as ToolId);
+        return true;
+      }
       const m = /^view\.camera\.(top|front|right|back|left|bottom|iso)$/.exec(id);
       if (!m) return false;
       deps.viewport.goTo(m[1] as StandardView);

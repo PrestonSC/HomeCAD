@@ -91,3 +91,26 @@ export function quatSlerp(a: Quat, b: Quat, t: number): Quat {
     w: a.w * wa + bw * wb,
   };
 }
+
+/**
+ * The rotation that turns the world axes into the given orthonormal, right-handed frame (`x`, `y`, `z` are where +X, +Y, +Z end
+ * up). Used to put a part on a working plane: x along the part, z the plane's normal.
+ */
+export function quatFromBasis(x: Vec3, y: Vec3, z: Vec3): Quat {
+  const trace = x.x + y.y + z.z;
+  let q: Quat;
+  if (trace > 0) {
+    const s = Math.sqrt(trace + 1) * 2;
+    q = { w: s / 4, x: (y.z - z.y) / s, y: (z.x - x.z) / s, z: (x.y - y.x) / s };
+  } else if (x.x > y.y && x.x > z.z) {
+    const s = Math.sqrt(1 + x.x - y.y - z.z) * 2;
+    q = { w: (y.z - z.y) / s, x: s / 4, y: (y.x + x.y) / s, z: (z.x + x.z) / s };
+  } else if (y.y > z.z) {
+    const s = Math.sqrt(1 + y.y - x.x - z.z) * 2;
+    q = { w: (z.x - x.z) / s, x: (y.x + x.y) / s, y: s / 4, z: (z.y + y.z) / s };
+  } else {
+    const s = Math.sqrt(1 + z.z - x.x - y.y) * 2;
+    q = { w: (x.y - y.x) / s, x: (z.x + x.z) / s, y: (z.y + y.z) / s, z: s / 4 };
+  }
+  return quatNormalize(q);
+}

@@ -1,0 +1,91 @@
+import type { CatalogResolver } from '@homecad/catalog';
+import type { Command, ProjectDocument, SelectionItem, Vec3 } from '@homecad/core';
+import type { BoxFace, ResolvedPart, SnapResult, WorkingPlane } from '@homecad/geometry';
+import type { Entry, EntryUnits, Expected } from './numeric-entry';
+
+/** Everything a tool may look at. Tools never change the document: they return commands. */
+export interface ToolEnv {
+  readonly doc: ProjectDocument;
+  readonly resolver: CatalogResolver;
+  readonly plane: WorkingPlane;
+  readonly ids: () => string;
+  readonly units: EntryUnits;
+  readonly selection: readonly SelectionItem[];
+  /** Resolved parts by id: where the selected parts are and how big. */
+  readonly parts: ReadonlyMap<string, ResolvedPart>;
+  /** The catalog item chosen in the browser. */
+  readonly activeItemId: string | null;
+}
+
+export interface PointerInput {
+  /** The point on the working plane the tool should use: snapped when a snap applied. */
+  readonly point: Vec3;
+  readonly snap: SnapResult | null;
+  readonly shift: boolean;
+  readonly ctrl: boolean;
+  readonly alt: boolean;
+  /** What the cursor is on, when a click needs more than a point (the fastener tool). */
+  readonly hit: {
+    readonly part: ResolvedPart;
+    readonly point: Vec3;
+    readonly normal: Vec3;
+    readonly face: BoxFace;
+  } | null;
+}
+
+export interface PreviewBox {
+  /** Local frame to world, column-major. */
+  readonly matrix: readonly number[];
+  readonly min: Vec3;
+  readonly max: Vec3;
+}
+
+/** What a tool is about to do, drawn lightly in the viewport. */
+export interface Preview {
+  readonly boxes: readonly PreviewBox[];
+  readonly lines: ReadonlyArray<readonly [Vec3, Vec3]>;
+  readonly markers: readonly Vec3[];
+  /** Shown next to the cursor: the length being drawn, the angle being turned. */
+  readonly label?: string;
+}
+
+export const NO_PREVIEW: Preview = { boxes: [], lines: [], markers: [] };
+
+/** What a click or an entry can lead to. */
+export interface ToolStep {
+  /** Applied together as one undo step with this label. */
+  readonly commands?: readonly Command[];
+  readonly label?: string;
+  /** A message for the status line. */
+  readonly message?: string;
+  /** The tool is finished and should deactivate (Place stays active so you can place the next one). */
+  readonly done?: boolean;
+  /** Something was wrong; nothing was done. */
+  readonly error?: string;
+}
+
+/**
+ * One tool, as a small state machine (ui-ux.md §2). The viewport feeds it pointer input; it answers with what to draw
+ * (`preview`) and, when a step is complete, the commands to run. It does not touch the document.
+ */
+export interface Tool {
+  readonly id: string;
+  readonly name: string;
+  /** What to do next, for the status line: "Click the start point". */
+  prompt(): string;
+  /** What typing a value would mean right now, if anything. */
+  expects(): Expected | null;
+  /** The previous point of what is being drawn: snapping infers perpendiculars and parallels from it. */
+  anchor(): Vec3 | null;
+  pointerMove(input: PointerInput): void;
+  click(input: PointerInput): ToolStep | undefined;
+  numeric(entry: Entry, input: PointerInput | null): ToolStep | undefined;
+  /** Enter with nothing typed (finish an open-ended tool). */
+  confirm(): ToolStep | undefined;
+  /** Escape: step back, or if nothing is under way, leave the tool. Returns `true` when the tool should deactivate. */
+  cancel(): boolean;
+  preview(): Preview;
+}
+
+export const ok = (step: ToolStep = {}): ToolStep => step;
+export const err = (error: string): ToolStep => ({ error });
