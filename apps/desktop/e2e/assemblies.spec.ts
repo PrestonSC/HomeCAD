@@ -278,3 +278,75 @@ test.describe('drawing assemblies', () => {
     await expect.poll(() => parts(page)).toBe(plain);
   });
 });
+
+test.describe('walls', () => {
+  test('draw a room, put in a door and a window, and see the framing, sheets and fixtures on the list', async ({
+    page,
+  }) => {
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await open(page, '/?testhooks');
+    await page.getByTestId('tool-build-wall').click();
+    for (const pt of ['0,0', "16',0", "16',12'", "0,12'", '0,0']) await type(pt);
+    await expect
+      .poll(async () => Number(await vp(page).getAttribute('data-parts')), { timeout: 15_000 })
+      .toBeGreaterThan(100);
+    const walls = await page.evaluate(() =>
+      Object.values(
+        (
+          window as unknown as {
+            __homecad: {
+              store: { getDoc(): { assemblies: Record<string, { id: string; type: string }> } };
+            };
+          }
+        ).__homecad.store.getDoc().assemblies,
+      )
+        .filter((a) => a.type === 'wall')
+        .map((a) => a.id),
+    );
+    expect(walls).toHaveLength(4);
+    // a door and a window, placed as a click on the wall would (the viewport hands the tool the wall's part and the point)
+    for (const [tool, x] of [
+      ['build-door', 2000],
+      ['build-window', 3700],
+    ] as const) {
+      await page.getByTestId(`tool-${tool}`).click();
+      await page.evaluate(
+        ({ wall, x }) => {
+          (
+            window as unknown as { __homecadTools: { click(i: unknown): void } }
+          ).__homecadTools.click({
+            point: { x, y: 0, z: 500 },
+            snap: null,
+            shift: false,
+            ctrl: false,
+            alt: false,
+            hit: {
+              part: { id: `${wall}#studs/field/3` },
+              point: { x, y: 0, z: 500 },
+              normal: { x: 0, y: -1, z: 0 },
+              face: 'front',
+            },
+          });
+        },
+        { wall: walls[0]!, x },
+      );
+    }
+    await page.getByRole('tab', { name: 'Material List' }).click();
+    const panel = page.getByTestId('panel-materials');
+    await expect(panel).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+    for (const item of [
+      'lumber.spf.2x4',
+      'lumber.spf.2x8',
+      'drywall.regular.1_2',
+      'door.prehung.interior-36x80',
+      'window.vinyl.36x36',
+    ])
+      await expect(panel.locator(`tr[data-line^="${item}"]`).first()).toBeVisible();
+    // the drywall is cut round the openings: the Cut List shows sheets
+    await page.getByRole('tab', { name: 'Cut List' }).click();
+    await expect(page.getByTestId('cut-sheet').first()).toBeVisible();
+  });
+});

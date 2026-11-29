@@ -79,7 +79,6 @@ export function generateWall(p: WallParams, ctx: GenContext): GenResult {
   const topN = p.plates.top;
   const zPlateTop = base + STUD_T;
   const zTopBottom = base + p.height - topN * STUD_T;
-  const studLen = zTopBottom - zPlateTop;
   const half = STUD_T / 2;
   const massing = ctx.lod === 'massing';
   const full = ctx.mode === 'full' && !massing;

@@ -8,6 +8,7 @@ import {
   Level,
   MaterialScope,
   Boundary,
+  Relation,
   Terrain,
   Price,
   Part,
@@ -235,6 +236,25 @@ export const assemblySetOverride = defineCommand({
     } else {
       a.overrides[p.roleKey] = p.override;
     }
+  },
+});
+
+/** Replaces an assembly's relations (what it joins, hangs on or bears on). Every target must exist. */
+export const assemblySetRelations = defineCommand({
+  type: 'assembly.setRelations',
+  payload: z.strictObject({ id: IdSchema, relations: z.array(Relation) }),
+  label: () => 'Connect assemblies',
+  apply(d, p) {
+    const a = requireAssembly(d, p.id);
+    for (const r of p.relations) {
+      const target = r.kind === 'hosts' ? r.childId : r.otherId;
+      if (target && !d.assemblies[target] && !d.structures[target])
+        throw new CommandError(
+          'INVALID_REFERENCE',
+          `Relation '${r.kind}' points at ${target}, which does not exist`,
+        );
+    }
+    a.relations = p.relations;
   },
 });
 
@@ -833,6 +853,7 @@ export const builtinCommands = [
   assemblyPlace,
   assemblyUpdate,
   assemblySetOverride,
+  assemblySetRelations,
   assemblyRetargetOverride,
   assemblyExplode,
   assemblyDelete,

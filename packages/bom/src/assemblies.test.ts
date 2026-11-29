@@ -84,3 +84,103 @@ describe('material lists from assemblies', () => {
     ).toBe(true);
   });
 });
+
+describe('a room of walls', () => {
+  it('four joined walls with a door and a window: framing, sheets and trim land on the list', async () => {
+    const { joinWalls, createDefaultRegistry, AssemblyEngine } =
+      await import('@homecad/assemblies');
+    const p = project();
+    const FT = 304.8;
+    const lines = [
+      { id: 'w1', start: { x: 0, y: 0 }, end: { x: 12 * FT, y: 0 } },
+      { id: 'w2', start: { x: 12 * FT, y: 0 }, end: { x: 12 * FT, y: 10 * FT } },
+      { id: 'w3', start: { x: 12 * FT, y: 10 * FT }, end: { x: 0, y: 10 * FT } },
+      { id: 'w4', start: { x: 0, y: 10 * FT }, end: { x: 0, y: 0 } },
+    ];
+    const joins = joinWalls(lines);
+    const layers = [
+      { kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' },
+      { kind: 'insulation', item: 'insulation.batt.r13', side: 'interior' },
+      { kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' },
+    ];
+    const ids = new Map<string, string>();
+    const add = (type: string, params: object, extra: object) => {
+      const id = p.ids();
+      p.run({
+        type: 'assembly.create',
+        payload: {
+          assembly: {
+            id,
+            type,
+            typeVersion: 1,
+            phaseCreatedId: p.phases().new,
+            host: { kind: 'site' },
+            placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            params,
+            relations: [],
+            overrides: {},
+            ...extra,
+          } as never,
+        },
+      });
+      return id;
+    };
+    for (const l of lines) {
+      const j = joins.get(l.id)!;
+      const dx = l.end.x - l.start.x;
+      const dy = l.end.y - l.start.y;
+      const yaw = Math.atan2(dy, dx);
+      ids.set(
+        l.id,
+        add(
+          'wall',
+          { length: Math.hypot(dx, dy), ends: j.ends, tees: j.tees, layers },
+          {
+            placement: {
+              position: { ...l.start, z: 0 },
+              rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+            },
+          },
+        ),
+      );
+    }
+    add(
+      'opening',
+      { kind: 'door', offset: 6 * FT },
+      { host: { kind: 'assembly', assemblyId: ids.get('w1')! } },
+    );
+    add(
+      'opening',
+      {
+        kind: 'window',
+        offset: 6 * FT,
+        sillHeight: 36 * 25.4,
+        roughWidth: 36 * 25.4,
+        roughHeight: 36 * 25.4,
+      },
+      { host: { kind: 'assembly', assemblyId: ids.get('w3')! } },
+    );
+    const result = new AssemblyEngine(createDefaultRegistry()).resolve(p.doc(), p.resolver);
+    expect(result.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    const b = buildMaterialList(p.doc(), result.parts, p.resolver, ALL_NEW_WORK, {
+      now: '2026-11-29T12:00:00Z',
+    });
+    const items = new Set(b.list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'lumber.spf.2x4',
+      'lumber.spf.2x8',
+      'sheet.osb.7_16',
+      'drywall.regular.1_2',
+      'insulation.batt.r13',
+      'door.prehung.interior-36x80',
+      'window.vinyl.36x36',
+      'trim.casing-2_25',
+      'fastener.screw.drywall-1_25in',
+    ])
+      expect(items, id).toContain(id);
+    expect(b.list.warnings.filter((w) => w.severity === 'error')).toEqual([]);
+    // 44 ft of wall, 97-1/8" high: sheathing is 44 × 8.09 sq ft minus the openings, in 4 × 8 sheets
+    const osb = b.sheets.find((s) => s.catalogItemId === 'sheet.osb.7_16')!;
+    expect(osb.plan.sheets.length).toBeGreaterThanOrEqual(11);
+  });
+});

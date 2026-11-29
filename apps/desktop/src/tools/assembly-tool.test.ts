@@ -117,3 +117,92 @@ describe('assembly drawing tool', () => {
     });
   });
 });
+
+describe('walls, openings, floors and foundations', () => {
+  const room = (h: ReturnType<typeof harness>) => {
+    const t = new AssemblyTool(h.env(), 'wall');
+    t.click(h.point(0, 0));
+    t.click(h.point(5000, 0));
+    t.click(h.point(5000, 4000));
+    t.click(h.point(0, 4000));
+    return t.click(h.point(0, 0)); // back at the start: closes the room
+  };
+
+  it('a closed room is four joined walls: one through and one butt at every corner', () => {
+    const h = harness();
+    const step = room(h)!;
+    expect(step.done).toBe(true);
+    h.run(step);
+    const walls = Object.values(h.doc().assemblies).filter((a) => a.type === 'wall');
+    expect(walls).toHaveLength(4);
+    const kinds = walls.flatMap((w) => {
+      const e = (w.params as { ends: { start: { kind: string }; end: { kind: string } } }).ends;
+      return [e.start.kind, e.end.kind];
+    });
+    expect(kinds.filter((k) => k === 'through')).toHaveLength(4);
+    expect(kinds.filter((k) => k === 'butt')).toHaveLength(4);
+    expect(walls.every((w) => w.relations.length === 2)).toBe(true);
+    expect(walls[0]!.placement.position).toEqual({ x: 0, y: 0, z: 0 });
+    expect((walls[0]!.params as { length: number }).length).toBe(5000);
+    expect(step.select).toHaveLength(4);
+    h.bus.undo();
+    expect(Object.keys(h.doc().assemblies)).toHaveLength(0);
+  });
+
+  it('Enter finishes an open run, and a new wall joins one already there', () => {
+    const h = harness();
+    const a = new AssemblyTool(h.env(), 'wall');
+    a.click(h.point(0, 0));
+    a.click(h.point(6000, 0));
+    h.run(a.confirm());
+    const b = new AssemblyTool(h.env(), 'wall');
+    b.click(h.point(2000, 0)); // starts on the side of the first wall
+    b.click(h.point(2000, 3000));
+    h.run(b.confirm());
+    const [first, second] = Object.values(h.doc().assemblies);
+    expect((second!.params as { ends: { start: { kind: string } } }).ends.start.kind).toBe('butt');
+    expect((first!.params as { tees: unknown[] }).tees).toEqual([{ at: 2000 }]);
+  });
+
+  it('a door or window goes where a wall was clicked, and not elsewhere', () => {
+    const h = harness();
+    const w = new AssemblyTool(h.env(), 'wall');
+    w.click(h.point(1000, 1000));
+    w.click(h.point(7000, 1000));
+    h.run(w.confirm());
+    const wall = Object.values(h.doc().assemblies)[0]!;
+    const door = new AssemblyTool(h.env(), 'door');
+    const onWall = (x: number) => ({
+      ...h.point(x, 1000),
+      hit: {
+        part: { id: `${wall.id}#studs/field/1` } as never,
+        point: { x, y: 1000, z: 500 },
+        normal: { x: 0, y: 1, z: 0 },
+        face: 'front' as never,
+      },
+    });
+    h.run(door.click(onWall(4000)));
+    const opening = Object.values(h.doc().assemblies).find((a) => a.type === 'opening')!;
+    expect(opening.host).toEqual({ kind: 'assembly', assemblyId: wall.id });
+    expect(opening.params).toMatchObject({ kind: 'door', offset: 3000, sillHeight: 0 });
+    expect(door.click(h.point(0, 0))!.error).toMatch(/wall/);
+    expect(door.click(onWall(1100))!.error).toMatch(/end of the wall/);
+    h.run(new AssemblyTool(h.env(), 'window').click(onWall(5500)));
+    expect(Object.values(h.doc().assemblies).filter((a) => a.type === 'opening')).toHaveLength(2);
+  });
+
+  it('floors and foundations are rectangles', () => {
+    const h = harness();
+    const f = new AssemblyTool(h.env(), 'floor');
+    f.click(h.point(0, 0));
+    h.run(f.click(h.point(7000, 5000)));
+    const g = new AssemblyTool(h.env(), 'foundation');
+    g.click(h.point(0, 0));
+    h.run(g.click(h.point(7000, 5000)));
+    expect(
+      Object.values(h.doc().assemblies)
+        .map((a) => a.type)
+        .sort(),
+    ).toEqual(['floor', 'foundation']);
+  });
+});

@@ -1000,3 +1000,53 @@ describe('site.update', () => {
     ).toBe(false);
   });
 });
+
+describe('assembly.setRelations', () => {
+  it('replaces the relations, checks the targets, and undo restores them', () => {
+    const h = setup();
+    const phase = h.doc().phases[0]!.id;
+    const mk = (id: string) =>
+      unwrapOk(
+        run(h, {
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'wall',
+              typeVersion: 1,
+              phaseCreatedId: phase,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {},
+              relations: [],
+              overrides: {},
+            },
+          },
+        }),
+      );
+    const a = h.ids();
+    const b = h.ids();
+    mk(a);
+    mk(b);
+    unwrapOk(
+      run(h, {
+        type: 'assembly.setRelations',
+        payload: {
+          id: a,
+          relations: [{ kind: 'joins', otherId: b, atEnd: 'start', otherAt: 'end', style: 'butt' }],
+        },
+      }),
+    );
+    expect(h.doc().assemblies[a]!.relations).toHaveLength(1);
+    fails(
+      h,
+      {
+        type: 'assembly.setRelations',
+        payload: { id: a, relations: [{ kind: 'joins', otherId: h.ids(), atEnd: 'start' }] },
+      },
+      'INVALID_REFERENCE',
+    );
+    h.bus.undo();
+    expect(h.doc().assemblies[a]!.relations).toHaveLength(0);
+  });
+});

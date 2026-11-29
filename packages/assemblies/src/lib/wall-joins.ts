@@ -97,7 +97,7 @@ export function joinWalls(
             otherId: o.id,
             atEnd: which,
             otherAt: 'mid',
-            style,
+            style: relStyle,
           });
         }
       }

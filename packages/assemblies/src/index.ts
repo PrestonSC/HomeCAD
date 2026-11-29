@@ -27,5 +27,7 @@ export * from './path/generate';
 export * from './grading-pad/generate';
 export * from './wall/generate';
 export * from './opening/generate';
+export * from './floor/generate';
+export * from './foundation/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';

@@ -1,13 +1,18 @@
 import {
   createDefaultRegistry,
+  joinWalls,
   worldTransformOf,
   type AssemblyDefinition,
+  type WallLine,
 } from '@homecad/assemblies';
 import {
   invertTransform,
+  parseGeneratedPartId,
   quatRotationZ,
+  quatYaw,
   transformPoint,
   type Assembly,
+  type Command,
   type Transform,
   type Vec3,
 } from '@homecad/core';
@@ -25,7 +30,20 @@ import {
 } from './tool';
 
 export type AssemblyKind =
-  'deck' | 'slab' | 'patio' | 'fence' | 'railing' | 'stair' | 'footing' | 'yardZone' | 'path';
+  | 'deck'
+  | 'slab'
+  | 'patio'
+  | 'fence'
+  | 'railing'
+  | 'stair'
+  | 'footing'
+  | 'yardZone'
+  | 'path'
+  | 'wall'
+  | 'floor'
+  | 'foundation'
+  | 'door'
+  | 'window';
 
 export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }> = [
   { kind: 'deck', label: 'Deck' },
@@ -37,6 +55,11 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'footing', label: 'Footing' },
   { kind: 'yardZone', label: 'Yard zone' },
   { kind: 'path', label: 'Walkway' },
+  { kind: 'wall', label: 'Wall' },
+  { kind: 'door', label: 'Door' },
+  { kind: 'window', label: 'Window' },
+  { kind: 'floor', label: 'Floor' },
+  { kind: 'foundation', label: 'Foundation' },
 ];
 
 export const buildToolId = (k: AssemblyKind) => `build-${k}` as const;
@@ -49,7 +72,7 @@ const registry = createDefaultRegistry();
 const MIN = 300; // mm: smaller than this is a click that did not move
 const IN = 25.4;
 
-type Mode = 'rect' | 'path' | 'stair' | 'point';
+type Mode = 'rect' | 'path' | 'walls' | 'host' | 'stair' | 'point';
 const MODE: Record<AssemblyKind, Mode> = {
   deck: 'rect',
   slab: 'rect',
@@ -60,7 +83,28 @@ const MODE: Record<AssemblyKind, Mode> = {
   footing: 'point',
   yardZone: 'rect',
   path: 'path',
+  wall: 'walls',
+  floor: 'rect',
+  foundation: 'rect',
+  door: 'host',
+  window: 'host',
 };
+
+/** Doors and windows are both `opening` assemblies. */
+const typeOf = (k: AssemblyKind): Assembly['type'] =>
+  k === 'door' || k === 'window' ? 'opening' : k;
+
+/** A wall as a line on the ground: where it starts, and where its centre line ends. */
+function wallLine(a: Assembly): WallLine {
+  const yaw = quatYaw(a.placement.rotation);
+  const length = Number((a.params as { length?: number }).length ?? 0);
+  const { x, y } = a.placement.position;
+  return {
+    id: a.id,
+    start: { x, y },
+    end: { x: x + Math.cos(yaw) * length, y: y + Math.sin(yaw) * length },
+  };
+}
 
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 
@@ -84,7 +128,7 @@ export class AssemblyTool implements Tool {
     this.id = buildToolId(kind);
     this.name = `Draw ${kind}`;
     this.mode = MODE[kind];
-    this.def = registry.get(kind);
+    this.def = registry.get(typeOf(kind));
   }
 
   prompt(): string {
@@ -94,6 +138,12 @@ export class AssemblyTool implements Tool {
         return n === 0
           ? `${cap(this.kind)}: click a corner`
           : `${cap(this.kind)}: click the opposite corner, or type width,depth`;
+      case 'host':
+        return `${cap(this.kind)}: click on a wall where it goes`;
+      case 'walls':
+        return n === 0
+          ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
+          : 'Wall: click the next corner, or type a length; click the start again to close, Enter to finish';
       case 'path':
         return n === 0
           ? `${cap(this.kind)}: click the start`
@@ -111,6 +161,9 @@ export class AssemblyTool implements Tool {
     switch (this.mode) {
       case 'rect':
         return this.points.length === 0 ? 'point' : 'size';
+      case 'host':
+        return null;
+      case 'walls':
       case 'path':
         return this.points.length === 0 ? 'point' : 'length';
       case 'stair':
@@ -129,6 +182,7 @@ export class AssemblyTool implements Tool {
   }
 
   click(input: PointerInput): ToolStep | undefined {
+    if (this.mode === 'host') return this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -171,6 +225,7 @@ export class AssemblyTool implements Tool {
 
   confirm(): ToolStep | undefined {
     if (this.mode === 'path' && this.points.length >= 2) return this.finishPath();
+    if (this.mode === 'walls' && this.points.length >= 2) return this.finishWalls(false);
     return undefined;
   }
 
@@ -216,6 +271,17 @@ export class AssemblyTool implements Tool {
           return undefined;
         }
         return this.finishRect(this.points[0]!, p);
+      }
+      case 'host':
+        return err('Click on a wall');
+      case 'walls': {
+        const first = this.points[0];
+        const last = this.points.at(-1);
+        if (first && this.points.length >= 3 && Math.hypot(p.x - first.x, p.y - first.y) < MIN)
+          return this.finishWalls(true);
+        if (last && Math.hypot(p.x - last.x, p.y - last.y) < MIN) return undefined;
+        this.points.push(p);
+        return undefined;
       }
       case 'path': {
         const last = this.points.at(-1);
@@ -313,6 +379,130 @@ export class AssemblyTool implements Tool {
     );
   }
 
+  /** Walls from the clicked points, one per stretch, joined to each other and to walls already there. */
+  private finishWalls(closed: boolean): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for walls');
+    const pts = this.points;
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const stretches = pts.slice(0, -1).map((a, i) => [a, pts[i + 1]!] as const);
+    if (closed) stretches.push([pts[pts.length - 1]!, pts[0]!]);
+    const lines: WallLine[] = [];
+    const existing = Object.values(env.doc.assemblies).filter((a) => a.type === 'wall');
+    for (const a of existing) lines.push(wallLine(a));
+    const made = stretches
+      .filter(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y) >= MIN)
+      .map(([a, b]) => ({ id: env.ids(), a, b }));
+    for (const m of made)
+      lines.push({ id: m.id, start: { x: m.a.x, y: m.a.y }, end: { x: m.b.x, y: m.b.y } });
+    const joins = joinWalls(lines);
+    const n = existing.length;
+    const commands: Command[] = [];
+    made.forEach((m, i) => {
+      const j = joins.get(m.id)!;
+      const length = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y);
+      commands.push({
+        type: 'assembly.create',
+        payload: {
+          assembly: {
+            id: m.id,
+            type: 'wall',
+            name: `Wall ${n + i + 1}`,
+            typeVersion: def.version,
+            phaseCreatedId: env.doc.settings.currentPhaseId,
+            host: { kind: 'site' },
+            placement: {
+              position: m.a,
+              rotation: quatRotationZ(Math.atan2(m.b.y - m.a.y, m.b.x - m.a.x)),
+            },
+            params: { ...base, length, ends: j.ends, tees: j.tees },
+            relations: [],
+            overrides: {},
+          } as Assembly,
+        },
+      });
+    });
+    // relations are added once every wall exists; walls that were already there get their ends and tees brought up to date
+    for (const [id, j] of joins) {
+      const old = env.doc.assemblies[id];
+      if (old) {
+        const op = old.params as { ends?: unknown; tees?: unknown };
+        if (
+          JSON.stringify(op.ends) !== JSON.stringify(j.ends) ||
+          JSON.stringify(op.tees ?? []) !== JSON.stringify(j.tees)
+        )
+          commands.push({
+            type: 'assembly.updateParams',
+            payload: { id, patch: { ends: j.ends, tees: j.tees } },
+          });
+      }
+      if (j.relations.length > 0 || old?.relations.length)
+        commands.push({
+          type: 'assembly.setRelations',
+          payload: { id, relations: [...j.relations] },
+        });
+    }
+    this.points = [];
+    if (made.length === 0) return err('Too short: draw each wall at least a foot long');
+    return {
+      commands,
+      label: made.length === 1 ? 'Add wall' : `Add ${made.length} walls`,
+      done: true,
+      select: made.map((m) => ({ kind: 'assembly' as const, id: m.id })),
+    };
+  }
+
+  /** A door or window where the cursor is on a wall. */
+  private openingAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for openings');
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
+    const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
+    const door = this.kind === 'door';
+    const width = door ? 38 * IN : 36.5 * IN;
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const offset = Math.round(local.x);
+    if (offset - width / 2 - 2 * 38.1 < 0 || offset + width / 2 + 2 * 38.1 > length)
+      return err('Too close to the end of the wall: click further along it');
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const n = Object.values(env.doc.assemblies).filter((a) => a.type === 'opening').length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'opening',
+      name: `${cap(this.kind)} ${n + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: wall.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: {
+        ...base,
+        kind: this.kind,
+        offset,
+        sillHeight: door ? 0 : 36 * IN,
+        roughWidth: width,
+        roughHeight: door ? 82 * IN : 36.5 * IN,
+      },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: `Add ${this.kind}`,
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
   private create(
     position: Vec3,
     patch: Record<string, unknown>,
@@ -326,11 +516,12 @@ export class AssemblyTool implements Tool {
       unknown
     >;
     const params = { ...base, ...patch, ...more };
-    const n = Object.values(env.doc.assemblies).filter((a) => a.type === this.kind).length;
+    const type = typeOf(this.kind);
+    const n = Object.values(env.doc.assemblies).filter((a) => a.type === type).length;
     const id = env.ids();
     const assembly: Assembly = {
       id,
-      type: this.kind,
+      type,
       name: `${cap(this.kind)} ${n + 1}`,
       typeVersion: def.version,
       phaseCreatedId: env.doc.settings.currentPhaseId,
