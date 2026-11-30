@@ -46,6 +46,10 @@ export interface PlatformAdapter {
 
   /** Shows the open dialog. `null` if the user cancels. */
   openProject(): Promise<OpenedFile | null>;
+  /** The project file the app was started with (double-click, "Open with…"), if any. Desktop only. */
+  launchFile?(): Promise<OpenedFile | null>;
+  /** Calls `handler` when the OS asks the running app to open a file. Returns a function that stops listening. Desktop only. */
+  onOpenFile?(handler: (file: OpenedFile) => void): () => void;
   /** Reopens a file from the recent list. May ask for permission again in the browser. */
   openRecent(ref: FileRef): Promise<OpenedFile>;
   /** Overwrites `target` safely (desktop: temp file, fsync, `.bak`, rename). */

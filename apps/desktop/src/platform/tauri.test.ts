@@ -8,12 +8,14 @@ function fakeDeps(
     openPath?: string | null;
     savePath?: string | null;
     failWrite?: (path: string) => string | undefined;
+    launch?: string[];
   } = {},
 ) {
   const files = new Map<string, Uint8Array>();
   const dirs = new Set<string>(['/data']);
   const log: string[] = [];
   const closeHandlers = new Set<() => Promise<boolean>>();
+  const openHandlers = new Set<(path: string) => void>();
   const deps: TauriDeps = {
     pickOpen: async () => (opts.openPath === undefined ? '/home/me/deck.hcad' : opts.openPath),
     pickSave: async (name) => {
@@ -31,6 +33,11 @@ function fakeDeps(
       if (backup && files.has(p)) files.set(`${p}.bak`, files.get(p)!);
       files.set(p, bytes);
       log.push(`save:${p}:${backup ? 'bak' : 'nobak'}`);
+    },
+    launchPaths: async () => opts.launch ?? [],
+    onOpenPath: async (handler) => {
+      openHandlers.add(handler);
+      return () => void openHandlers.delete(handler);
     },
     appDataDir: async () => '/data',
     join: async (...parts) => parts.join('/'),
@@ -52,7 +59,7 @@ function fakeDeps(
       return () => void closeHandlers.delete(handler);
     },
   };
-  return { deps, files, log, dirs, closeHandlers };
+  return { deps, files, log, dirs, closeHandlers, openHandlers };
 }
 const bytes = (...n: number[]) => new Uint8Array(n);
 
@@ -303,5 +310,30 @@ describe('close guard', () => {
     adapter.onCloseRequested!(async () => true)();
     await new Promise((r) => setTimeout(r, 0));
     expect(t.closeHandlers.size).toBe(0);
+  });
+});
+
+describe('opening a file from the OS', () => {
+  it('launchFile reads the first launch path that can be read', async () => {
+    const f = fakeDeps({ launch: ['/home/me/gone.hcad', '/home/me/house.hcad'] });
+    f.files.set('/home/me/house.hcad', bytes(1, 2));
+    const opened = await createTauriAdapter(f.deps).launchFile!();
+    expect(opened?.ref).toMatchObject({ name: 'house.hcad', path: '/home/me/house.hcad' });
+    expect([...opened!.bytes]).toEqual([1, 2]);
+  });
+  it('launchFile is null when the app was started plainly', async () => {
+    expect(await createTauriAdapter(fakeDeps().deps).launchFile!()).toBeNull();
+  });
+  it('onOpenFile reads a file the OS hands over later, and stops listening when asked', async () => {
+    const f = fakeDeps();
+    f.files.set('/home/me/a.hcad', bytes(9));
+    const got: string[] = [];
+    const stop = createTauriAdapter(f.deps).onOpenFile!((o) => got.push(o.ref.name));
+    await new Promise((r) => setTimeout(r, 0));
+    [...f.openHandlers].forEach((h) => h('/home/me/a.hcad'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(got).toEqual(['a.hcad']);
+    stop();
+    expect(f.openHandlers.size).toBe(0);
   });
 });

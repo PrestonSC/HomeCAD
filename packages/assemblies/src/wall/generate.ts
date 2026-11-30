@@ -388,6 +388,8 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       }
       const w = l.orientation === 'vertical' ? sheet.width : sheet.length;
       const h = l.orientation === 'vertical' ? sheet.length : sheet.width;
+      // a sheet that an opening cuts into pieces gives several pieces for one grid cell: the first keeps the plain key
+      const seen = new Map<string, number>();
       for (const region of cut)
         for (const c of fillSheets(
           region,
@@ -404,8 +406,11 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
                 : {}),
             },
           };
+          const cell = `layer:${i}/sheet/${c.row}/${c.col}`;
+          const k = seen.get(cell) ?? 0;
+          seen.set(cell, k + 1);
           parts.push({
-            roleKey: `layer:${i}/sheet/${c.row}/${c.col}`,
+            roleKey: k === 0 ? cell : `${cell}.${k}`,
             catalogItemId: l.item,
             transform: { position: { x: 0, y, z: 0 }, rotation: STAND_UP },
             dims: outline,
