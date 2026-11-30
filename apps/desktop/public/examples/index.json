@@ -1,0 +1,62 @@
+[
+  {
+    "id": "deck-stairs-railing",
+    "title": "Deck, stairs and railing",
+    "description": "A 16 × 12 ft deck on footings with stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.",
+    "file": "deck-stairs-railing.hcad"
+  },
+  {
+    "id": "patio-walk-and-lawn",
+    "title": "Patio, walkway, lawn and painted drive",
+    "description": "A paver patio with a walkway, a mulch bed and a lawn, a concrete slab, and a driveway painted straight onto the ground. Try Outdoor → Ground paint, and change the patio paver in Properties.",
+    "file": "patio-walk-and-lawn.hcad"
+  },
+  {
+    "id": "pool-and-patio",
+    "title": "Pool with patio and barrier fence",
+    "description": "A gunite pool with coping, a paver patio round it (Properties → Add a paver patio round it) and a fence. Problems shows the barrier-fence check; Material List shows shell, plaster, tile and coping.",
+    "file": "pool-and-patio.hcad"
+  },
+  {
+    "id": "masonry-and-retaining",
+    "title": "Brick wall and retaining wall on a slope",
+    "description": "A running-bond brick wall, a block retaining wall with drainage, and a hillside they stand on. The retaining wall follows the ground; check the Problems panel for the heights it reports.",
+    "file": "masonry-and-retaining.hcad"
+  },
+  {
+    "id": "room-with-finishes",
+    "title": "Room with kitchen and finishes",
+    "description": "A framed room with a door, windows, floor framing, a run of cabinets with a countertop, and paint, flooring, tile and baseboard. Select a wall and use Finishes in Properties; the Material List shows paint by the gallon.",
+    "file": "room-with-finishes.hcad"
+  },
+  {
+    "id": "house-with-roof",
+    "title": "Two-storey house with roof and stairs",
+    "description": "A foundation, two floors of walls with doors and windows, floors and ceilings, a gable roof and a stair. Use the Plan tab to move between levels; Views → Elevation makes a drawing.",
+    "file": "house-with-roof.hcad"
+  },
+  {
+    "id": "lot-and-trees",
+    "title": "Sloping lot with setbacks, grading and trees",
+    "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",
+    "file": "lot-and-trees.hcad"
+  },
+  {
+    "id": "remodel-phases-options",
+    "title": "Remodel: existing, demolition, new work and options",
+    "description": "An existing room with a wall taken out and a new addition, in the Existing and New Construction phases, with two design options for the addition. Try Show → Existing plus demo, Options panel, and Material List → Include existing.",
+    "file": "remodel-phases-options.hcad"
+  },
+  {
+    "id": "drawings-and-sheets",
+    "title": "Plans, elevations and a drawing sheet",
+    "description": "A small house with plan and elevation views already made and laid out on a sheet. Open the Views tab, then Export PDF or DXF; try Auto-dimension and the drafting tools (Line, Region, Note).",
+    "file": "drawings-and-sheets.hcad"
+  },
+  {
+    "id": "stress-test",
+    "title": "Everything at once: the stress-test project",
+    "description": "A big hillside lot with a house, deck, pool, walls, fence, about 140 trees, an old garage that is demolished, design options, drawing sheets and underlays. Use it to see everything working together, and to try the app with a lot of parts.",
+    "file": "stress-test.hcad"
+  }
+]

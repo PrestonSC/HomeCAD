@@ -1,6 +1,7 @@
 import { TRANSFORM_IDENTITY, type Diagnostic, type PartDims, type Vec3 } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
+import { displayLayer, rectOutline } from '../lib/display';
 import { bboxOf, depthAt, grow, rectangleRing, volumeBelow, wettedArea } from '../lib/pool';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -179,6 +180,59 @@ export function poolVolumes(p: PoolParams): PoolVolumes {
 }
 
 /**
+ * The shell as something to look at: a stepped floor and four walls for a rectangular pool (the depth profile cut into slices),
+ * a flat floor and a wall ring at the deep end's depth for any other shape. Drawing only: the gunite is bought by the volume above.
+ */
+function poolShellDisplay(
+  p: PoolParams,
+  ring: ReadonlyArray<{ x: number; y: number }>,
+  depth: (x: number) => number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): GeneratedPart[] {
+  const t = p.shell.thickness;
+  const out: GeneratedPart[] = [];
+  if (p.shape.kind !== 'rectangle') {
+    const deep = p.depthProfile.deep;
+    const outer = grow(ring, t);
+    out.push(displayLayer('shellFloor', 'gunite', { outer }, -deep - t, t, 'shell'));
+    out.push(
+      displayLayer(
+        'shellWall',
+        'gunite',
+        { outer, holes: [[...ring].reverse()] },
+        -deep,
+        deep,
+        'shell',
+      ),
+    );
+    return out;
+  }
+  const n = Math.max(6, Math.min(24, Math.ceil((x1 - x0) / 600)));
+  for (let i = 0; i < n; i++) {
+    const a = x0 + ((x1 - x0) * i) / n;
+    const b = x0 + ((x1 - x0) * (i + 1)) / n;
+    const d = depth((a + b) / 2);
+    out.push(
+      displayLayer(`floor/${i}`, 'gunite', rectOutline(a, y0 - t, b, y1 + t), -d - t, t, 'shell'),
+    );
+    out.push(displayLayer(`wallS/${i}`, 'gunite', rectOutline(a, y0 - t, b, y0), -d, d, 'shell'));
+    out.push(displayLayer(`wallN/${i}`, 'gunite', rectOutline(a, y1, b, y1 + t), -d, d, 'shell'));
+    if (i === 0)
+      out.push(
+        displayLayer('wallW', 'gunite', rectOutline(x0 - t, y0 - t, x0, y1 + t), -d, d, 'shell'),
+      );
+    if (i === n - 1)
+      out.push(
+        displayLayer('wallE', 'gunite', rectOutline(x1, y0 - t, x1 + t, y1 + t), -d, d, 'shell'),
+      );
+  }
+  return out;
+}
+
+/**
  * Role keys: `shell` (bulk gunite), `rebar/x/<seg>.<i>` and `rebar/y/<seg>.<i>` (the floor mat), `liner`, `bottom` (vinyl),
  * `interior` (bulk plaster), `tile/<i>`, `coping/<i>` (units, with cuts), `fittings/skimmer/<i>`, `fittings/return/<i>`,
  * `fittings/drain/<i>`, `equipment/pump`, `equipment/filter`. The excavation is not a part: it is reported in the diagnostics.
@@ -244,6 +298,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       dims: bulk(v.shell),
       layer: 'shell',
     });
+    parts.push(...poolShellDisplay(p, ring, depth, x0, y0, x1, y1));
     // a floor mat of bars along and across, in straight pieces that follow the profile
     if (ctx.lod !== 'massing' && p.shape.kind === 'rectangle') {
       const bar = ctx.catalog.get(p.shell.rebarItem);

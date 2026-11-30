@@ -26,7 +26,7 @@ describe('assemblies stand on the ground', () => {
     expect(low(slope) - low()).toBeCloseTo(2000, 0);
   });
 
-  it('a slab sits at the average ground under it', () => {
+  it('a slab is laid along the slope, so its top meets the ground at both ends', () => {
     const p = project([slabDefinition as never]);
     const a = p.addAssembly('slab', {
       outline: {
@@ -38,14 +38,17 @@ describe('assemblies stand on the ground', () => {
         ],
       },
     });
-    const low = (site?: SiteQuery) =>
-      Math.min(
-        ...p
-          .resolve(site ? { site } : {})
-          .parts.filter((x) => x.id.startsWith(a))
-          .map((x) => x.bbox.min.z),
-      );
-    // ground under a 10 m deep slab runs 0 to 1 m: its middle is 0.5 m up
-    expect(low(slope) - low()).toBeCloseTo(500, 0);
+    const top = (site?: SiteQuery) => {
+      const c = p
+        .resolve(site ? { site } : {})
+        .parts.find((x) => x.id.startsWith(a) && x.id.endsWith('display/concrete'))!;
+      return { lo: c.bbox.min.z, hi: c.bbox.max.z };
+    };
+    const flat = top();
+    const sloped = top(slope);
+    // the ground rises 1 m over the slab's 10 m: so does the slab
+    expect(sloped.hi - flat.hi).toBeGreaterThan(900);
+    expect(sloped.hi - flat.hi).toBeLessThan(1100);
+    expect(sloped.lo - flat.lo).toBeCloseTo(0, -1);
   });
 });

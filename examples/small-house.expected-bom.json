@@ -562,7 +562,7 @@
   "total": 17732.11,
   "unpricedLines": 0,
   "assemblies": {
-    "Foundation": 62,
+    "Foundation": 70,
     "Floor": 88,
     "South wall": 82,
     "East wall": 66,
@@ -576,7 +576,7 @@
     "West window": 4,
     "Ceiling": 26,
     "Roof": 158,
-    "Back deck": 84,
+    "Back deck": 90,
     "Deck railing": 103
   }
 }

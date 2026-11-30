@@ -1,3 +1,4 @@
+import { discOutline, displayLayer, stripOutline } from '../lib/display';
 import { TRANSFORM_IDENTITY, type PartDims } from '@homecad/core';
 import type { z } from 'zod';
 import { placeLinear } from '../lib/layout';
@@ -33,6 +34,16 @@ export function generateFooting(p: FootingParams, ctx: GenContext): GenResult {
       dims: bulk(disc * (p.depth - p.gravelBase + p.above)),
       layer: 'concrete',
     });
+    parts.push(
+      displayLayer(
+        'concrete',
+        'concrete',
+        discOutline(r),
+        -p.depth + p.gravelBase,
+        p.depth - p.gravelBase + p.above,
+        'concrete',
+      ),
+    );
     if (p.gravelBase > 0)
       parts.push({
         roleKey: 'gravel',
@@ -41,6 +52,8 @@ export function generateFooting(p: FootingParams, ctx: GenContext): GenResult {
         dims: bulk(disc * p.gravelBase),
         layer: 'base',
       });
+    if (p.gravelBase > 0)
+      parts.push(displayLayer('gravel', 'gravel', discOutline(r), -p.depth, p.gravelBase, 'base'));
     if (ctx.lod !== 'massing') {
       const tubeItem = p.tubeItem ?? tubeFor(p.diameter);
       const max = longestStock(ctx.catalog.get(tubeItem), 1219.2);
@@ -77,6 +90,16 @@ export function generateFooting(p: FootingParams, ctx: GenContext): GenResult {
       dims: bulk(len * p.width * p.thickness),
       layer: 'concrete',
     });
+    parts.push(
+      displayLayer(
+        `concrete/${s}`,
+        'concrete',
+        stripOutline(a, b, p.width),
+        -p.depth,
+        p.thickness,
+        'concrete',
+      ),
+    );
     if (ctx.lod === 'massing') continue;
     for (let bar = 0; bar < p.rebar.count; bar++) {
       const across = p.rebar.count === 1 ? 0 : (bar / (p.rebar.count - 1) - 0.5) * (p.width - 150);

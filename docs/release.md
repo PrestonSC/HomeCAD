@@ -1,20 +1,20 @@
-# Releasing HomeCAD
+# Releasing
 
-## Making a release
-1. Update the version in `apps/desktop/package.json` (what the app shows and compares in Check for Updates), `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/src-tauri/Cargo.toml`, and merge it.
-2. `git tag v1.0.0 && git push origin v1.0.0`.
-3. The **Release** workflow builds installers for macOS (Apple silicon and Intel), Linux (`.deb`, `.AppImage`) and Windows (`.msi`, `.exe`) and attaches them to a **draft** release on GitHub. Check them, then publish the draft.
+Releases are automatic. Every merge to `main` that changes more than documentation or examples becomes the next version:
 
-You can also run the workflow by hand from the Actions tab.
+| What you want | How |
+|---|---|
+| The next patch (0.0.1 → 0.0.2), the default | merge as usual |
+| A minor version (0.0.9 → 0.1.0) | put `[minor]` in the pull request title |
+| A major version (0.9.3 → 1.0.0) | put `[major]` in the pull request title, or run the Release workflow by hand and choose `major` |
+| No release for this merge | put `[skip release]` in the title |
+| Include macOS installers | run the Release workflow by hand and tick "macos" (macOS minutes cost ten times Linux's, so they are off for automatic releases) |
 
-## What you get without any setup
-Unsigned installers. They work, but:
-- **Windows** shows "Windows protected your PC": choose *More info*, then *Run anyway*.
-- **macOS** says the app cannot be opened because it is from an unidentified developer: right-click the app and choose *Open*.
+The first release is 0.0.1. The workflow (`.github/workflows/release.yml`) picks the version from the latest `v*` tag, tags the merge commit, makes a draft release with generated notes (the merged pull requests), builds the Windows and Linux installers with the version stamped in (`package.json`, `tauri.conf.json`, `Cargo.toml` in the build only; nothing is committed back), attaches them, and then publishes the release. The release is a draft until its installers are attached, so Help → Check for Updates is never offered a release with nothing to download.
 
-## Signing (optional, needs accounts)
-- **macOS** needs an Apple Developer account (US$99 a year). Add these repository secrets: `APPLE_CERTIFICATE` (the base64 of your Developer ID `.p12`), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. The workflow then signs and notarises.
-- **Windows** needs a code-signing certificate from a certificate authority; see the Tauri guide "Windows code signing". Not wired yet.
+The version the app shows, and compares with the latest release, is `apps/desktop/package.json` as stamped by the workflow; a build from a checkout says 0.0.0.
+
+To install a release: download the installer for your system from the Releases page and run it over the old version (your projects are not touched). Installers are not signed, so Windows SmartScreen and macOS Gatekeeper will warn the first time: on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.
 
 ## Update checking (built)
 Help → Check for Updates asks GitHub for the latest release (`https://api.github.com/repos/PrestonSC/HomeCAD/releases/latest`), compares its tag with the running version, and, if it is newer, shows the release notes and a button that opens the release page in the browser. The person downloads and installs the new version themselves: nothing is installed by the app, so no signing key or update manifest is needed. "Look for updates when HomeCAD starts" is off until turned on; then a newer version shows as a message in the status bar. The request carries no identifiers or project data. It works only while the repository's releases are public. Draft and pre-releases are never offered (publish the release for it to count).

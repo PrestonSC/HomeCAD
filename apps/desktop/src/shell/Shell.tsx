@@ -32,6 +32,7 @@ import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
+import { HelpDialog, type ExampleEntry, type ShortcutRow } from '../dialogs/HelpDialog';
 import { UpdateDialog } from '../dialogs/UpdateDialog';
 import { checkForUpdate, parseUpdateSettings, UPDATE_SETTINGS_FILE } from '../app/update-check';
 import { APP_VERSION } from '../app/project-session';
@@ -94,7 +95,9 @@ export function Shell() {
       ),
     [problems.length],
   );
-  const [dialog, setDialog] = useState<'new' | 'recent' | 'search' | 'updates' | null>(null);
+  const [dialog, setDialog] = useState<
+    'new' | 'recent' | 'search' | 'updates' | 'help' | 'help:examples' | 'help:shortcuts' | null
+  >(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
   // a project double-clicked in the file manager: open it at start, and again whenever the OS hands us another
@@ -163,6 +166,45 @@ export function Shell() {
     ctxRef.current = ctx;
   });
   const run = useCallback((id: string) => void runAction(id, depsRef.current), []);
+
+  // ── help ──
+  const [examples, setExamples] = useState<readonly ExampleEntry[] | 'loading' | 'unavailable'>(
+    'loading',
+  );
+  useEffect(() => {
+    if (dialog === null || !dialog.startsWith('help') || Array.isArray(examples)) return;
+    let cancelled = false;
+    void fetch(`${import.meta.env.BASE_URL}examples/index.json`)
+      .then((r) =>
+        r.ok ? (r.json() as Promise<ExampleEntry[]>) : Promise.reject(new Error('no list')),
+      )
+      .then((list) => !cancelled && setExamples(list))
+      .catch(() => !cancelled && setExamples('unavailable'));
+    return () => {
+      cancelled = true;
+    };
+  }, [dialog, examples]);
+  const shortcutRows = useMemo<ShortcutRow[]>(() => {
+    const rows: ShortcutRow[] = [];
+    for (const a of ACTIONS) {
+      const first = keymap.byAction.get(a.id)?.[0];
+      if (first)
+        rows.push({ title: a.title(ctx), keys: formatShortcut(first, IS_MAC), menu: a.menu });
+    }
+    return rows;
+  }, [ctx, keymap]);
+  const openExample = (file: string): void => {
+    setDialog(null);
+    void fetch(`${import.meta.env.BASE_URL}examples/${file}`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status}`))))
+      .then((b) => controller.openExample(file, new Uint8Array(b)))
+      .catch((e: unknown) =>
+        controller.notify(
+          'error',
+          `Could not open the example: ${e instanceof Error ? e.message : String(e)}`,
+        ),
+      );
+  };
 
   // ── search palette ──
   const resolver = useMemo(() => resolverForProject(app.doc), [app.doc]);
@@ -533,6 +575,22 @@ export function Shell() {
             setDialog(null);
             void controller.newProject(options);
           }}
+        />
+      ) : null}
+      {dialog === 'help' || dialog === 'help:examples' || dialog === 'help:shortcuts' ? (
+        <HelpDialog
+          initialTopic={
+            dialog === 'help:examples'
+              ? 'examples'
+              : dialog === 'help:shortcuts'
+                ? 'shortcuts'
+                : undefined
+          }
+          examples={examples}
+          shortcuts={shortcutRows}
+          onTryTool={(id) => tools.activate(id)}
+          onOpenExample={openExample}
+          onClose={() => setDialog(null)}
         />
       ) : null}
       {dialog === 'updates' ? (

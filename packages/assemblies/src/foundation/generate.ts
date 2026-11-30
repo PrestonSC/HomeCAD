@@ -1,3 +1,4 @@
+import { displayLayer, stripOutline } from '../lib/display';
 import { TRANSFORM_IDENTITY, type Diagnostic, type PartDims } from '@homecad/core';
 import { z } from 'zod';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
@@ -120,6 +121,16 @@ export function generateFoundation(p: FoundationParams, ctx: GenContext): GenRes
       dims: bulk(len * p.footing.width * p.footing.depth),
       layer: 'concrete',
     });
+    parts.push(
+      displayLayer(
+        `footing/${e}`,
+        'concrete',
+        stripOutline(a, b, p.footing.width),
+        zFooting,
+        p.footing.depth,
+        'concrete',
+      ),
+    );
     if (withWall)
       parts.push({
         roleKey: `wall/${e}`,
@@ -131,6 +142,17 @@ export function generateFoundation(p: FoundationParams, ctx: GenContext): GenRes
         dims: bulk(len * p.wall.thickness * wallH),
         layer: 'concrete',
       });
+    if (withWall)
+      parts.push(
+        displayLayer(
+          `wall/${e}`,
+          'concrete',
+          stripOutline(a, b, p.wall.thickness),
+          -wallH,
+          wallH,
+          'concrete',
+        ),
+      );
     if (ctx.lod === 'massing') return;
     const bars = (group: 'footing' | 'wall', n: number, width: number, z: number): void => {
       for (let k = 0; k < n; k++) {

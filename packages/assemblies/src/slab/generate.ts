@@ -1,3 +1,4 @@
+import { displayLayer } from '../lib/display';
 import { TRANSFORM_IDENTITY, type PartDims } from '@homecad/core';
 import { offsetPolygons, polygonArea, type Polygon } from '@homecad/geometry';
 import type { z } from 'zod';
@@ -37,6 +38,9 @@ export function generateSlab(p: SlabParams, ctx: GenContext): GenResult {
     dims: bulk(volume),
     layer: 'concrete',
   });
+  parts.push(
+    displayLayer('concrete', 'concrete', p.outline, -p.thickness, p.thickness, 'concrete'),
+  );
 
   let z = -p.thickness;
   p.base.forEach((layer, i) => {
@@ -48,6 +52,7 @@ export function generateSlab(p: SlabParams, ctx: GenContext): GenResult {
       dims: bulk(area * layer.thickness),
       layer: 'base',
     });
+    parts.push(displayLayer(`base/${i}`, 'gravel', p.outline, z, layer.thickness, 'base'));
   });
   if (p.vaporBarrier)
     parts.push({

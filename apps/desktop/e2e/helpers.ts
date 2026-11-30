@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /** Opens the app and waits until the shell is really there: the page loads before the app finishes starting, so keys pressed too early are lost. */
 export async function open(page: Page, url = '/'): Promise<void> {
@@ -67,4 +67,26 @@ export async function pickTool(page: Page, id: string): Promise<void> {
     await page.locator('[data-tool-group]', { has: item }).locator('.tool-group-button').click();
   }
   await item.click();
+}
+
+/** Waits until an app file (settings, favourites…) has really been written: it is saved in the background, so a reload straight after a change can beat it. */
+export async function waitForAppFile(page: Page, name: string): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) =>
+          new Promise<boolean>((resolve) => {
+            const open = indexedDB.open('homecad');
+            open.onerror = () => resolve(false);
+            open.onsuccess = () => {
+              const db = open.result;
+              const get = db.transaction('kv').objectStore('kv').get(`app:${key}`);
+              get.onsuccess = () => (db.close(), resolve(get.result !== undefined));
+              get.onerror = () => (db.close(), resolve(false));
+            };
+          }),
+        name,
+      ),
+    )
+    .toBe(true);
 }

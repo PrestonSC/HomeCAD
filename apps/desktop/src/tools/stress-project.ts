@@ -1,4 +1,4 @@
-import { AssemblyEngine, createDefaultRegistry } from '@homecad/assemblies';
+import { AssemblyEngine } from '@homecad/assemblies';
 import {
   TRANSFORM_IDENTITY,
   type Assembly,
@@ -9,12 +9,10 @@ import { arrangeViewports } from '@homecad/drawings';
 import type { ResolvedPart } from '@homecad/geometry';
 import { elevationViewFor, newSheet, planViewFor, sectionFor, type Side } from '../app/drawings';
 import { finishAssembly, type FinishKind } from '../app/finishes';
-import { AssemblyTool, type AssemblyKind } from './assembly-tool';
-import { harness } from './test-env';
+import { createBuilder, ft, IN } from './project-builder';
 
-const FT = 304.8;
-const IN = 25.4;
-const ft = (n: number): number => n * FT;
+/** The top of a 3 ft deck, with its boards. */
+const DECK_TOP = ft(3) + 42;
 
 /** Pictures and plans that come from files; the caller supplies them so this module stays free of file access. */
 export interface StressAssets {
@@ -33,142 +31,8 @@ export function buildStressProject(assets: StressAssets): {
   doc: ProjectDocument;
   assets: Record<string, Uint8Array>;
 } {
-  const h = harness({ units: 'imperial' });
-  const registry = createDefaultRegistry();
-  const run = (c: Command): void => {
-    const r = h.bus.dispatch(c);
-    if (!r.ok) throw new Error(`${c.type}: ${r.error.message}`);
-  };
-  const doc = (): ProjectDocument => h.doc();
-  const phases = (): { existing: string; fresh: string } => ({
-    existing: doc().phases.find((p) => p.kind === 'existing')!.id,
-    fresh: doc().phases.find((p) => p.kind === 'new')!.id,
-  });
-  const inPhase = (id: string): void =>
-    run({ type: 'settings.update', payload: { patch: { currentPhaseId: id } } });
-  const newest = (type: Assembly['type']): Assembly =>
-    Object.values(doc().assemblies)
-      .filter((a) => a.type === type)
-      .at(-1)!;
-  const rename = (a: Assembly, name: string): Assembly => {
-    run({ type: 'assembly.update', payload: { id: a.id, patch: { name } } } as Command);
-    return doc().assemblies[a.id]!;
-  };
-
-  /** Draws with the real tool: the clicks, then Enter if the tool wants it. */
-  const draw = (
-    kind: AssemblyKind,
-    clicks: ReadonlyArray<readonly [number, number]>,
-    options: { finish?: boolean; name?: string; params?: Record<string, unknown> } = {},
-  ): Assembly => {
-    const tool = new AssemblyTool(h.env(), kind);
-    let step;
-    for (const [x, y] of clicks) step = tool.click(h.point(x, y)) ?? step;
-    if (!step?.commands?.length && options.finish !== false) step = tool.confirm();
-    if (step?.error) throw new Error(`${kind}: ${step.error}`);
-    h.run(step);
-    const type = kind === 'door' || kind === 'window' ? 'opening' : kind;
-    const made = newest(type as Assembly['type']);
-    if (options.params)
-      run({ type: 'assembly.updateParams', payload: { id: made.id, patch: options.params } });
-    return options.name ? rename(made, options.name) : doc().assemblies[made.id]!;
-  };
-  const rect = (
-    kind: AssemblyKind,
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-    name?: string,
-  ) =>
-    draw(
-      kind,
-      [
-        [x0, y0],
-        [x1, y1],
-      ],
-      name ? { name } : {},
-    );
-
-  /** A door or window on a wall, made the way the tool makes it. */
-  const opening = (
-    wall: Assembly,
-    kind: 'door' | 'window',
-    offset: number,
-    width: number,
-    name?: string,
-  ): Assembly => {
-    const def = registry.get('opening')!;
-    const base = def.defaults({ settings: doc().settings, catalog: h.resolver }) as Record<
-      string,
-      unknown
-    >;
-    const id = h.env().ids();
-    const door = kind === 'door';
-    run({
-      type: 'assembly.create',
-      payload: {
-        assembly: {
-          id,
-          type: 'opening',
-          name: name ?? `${door ? 'Door' : 'Window'}`,
-          typeVersion: def.version,
-          phaseCreatedId: doc().settings.currentPhaseId,
-          host: { kind: 'assembly', assemblyId: wall.id },
-          placement: TRANSFORM_IDENTITY,
-          params: {
-            ...base,
-            kind,
-            offset,
-            sillHeight: door ? 0 : 36 * IN,
-            roughWidth: width,
-            roughHeight: door ? 82 * IN : 48 * IN,
-          },
-          relations: [],
-          overrides: {},
-        } as Assembly,
-      },
-    });
-    return doc().assemblies[id]!;
-  };
-
-  /** Anything the point/rect tools do not cover: defaults from the generator, then what is given. */
-  const make = (
-    type: Assembly['type'],
-    name: string,
-    params: Record<string, unknown>,
-    extra: Partial<Assembly> = {},
-  ): Assembly => {
-    const def = registry.get(type)!;
-    const base = def.defaults({ settings: doc().settings, catalog: h.resolver }) as Record<
-      string,
-      unknown
-    >;
-    const id = h.env().ids();
-    run({
-      type: 'assembly.create',
-      payload: {
-        assembly: {
-          id,
-          type,
-          name,
-          typeVersion: def.version,
-          phaseCreatedId: doc().settings.currentPhaseId,
-          host: { kind: 'site' },
-          placement: TRANSFORM_IDENTITY,
-          params: { ...base, ...params },
-          relations: [],
-          overrides: {},
-          ...extra,
-        } as Assembly,
-      },
-    });
-    return doc().assemblies[id]!;
-  };
-  const at = (x: number, y: number, z = 0, yaw = 0) => ({
-    position: { x, y, z },
-    rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
-  });
+  const { h, registry, run, doc, phases, inPhase, newest, draw, rect, opening, make, at } =
+    createBuilder();
 
   // ─────────────────────────────── the project ───────────────────────────────
   run({ type: 'project.rename', payload: { name: 'Hillside lot: stress test' } } as Command);
@@ -565,7 +429,8 @@ export function buildStressProject(assets: StressAssets): {
     ],
     { name: 'Back deck', params: { height: ft(3) } },
   );
-  draw(
+  // the railing stands on the deck's top, not on the ground beside it (in the app: Plane from face on the deck first)
+  const railing = draw(
     'railing',
     [
       [deckX, hy1 + ft(14)],
@@ -574,15 +439,23 @@ export function buildStressProject(assets: StressAssets): {
     ],
     { name: 'Deck railing' },
   );
+  run({
+    type: 'assembly.place',
+    payload: {
+      id: railing.id,
+      placement: { ...railing.placement, position: { ...railing.placement.position, z: DECK_TOP } },
+    },
+  });
+  // the stair starts on the ground and climbs toward the deck: the first click is its foot, the second says which way it goes
   draw(
     'stair',
     [
+      [deckX + ft(8), hy1 + ft(19)],
       [deckX + ft(8), hy1 + ft(14)],
-      [deckX + ft(8), hy1 + ft(18)],
     ],
     {
       name: 'Deck stair',
-      params: { totalRise: ft(3) },
+      params: { totalRise: DECK_TOP },
     },
   );
   for (const x of [deckX + ft(2), deckX + ft(22)])
@@ -621,6 +494,15 @@ export function buildStressProject(assets: StressAssets): {
       [ft(82), hy0 - ft(5)],
     ],
     { name: 'Driveway pad' },
+  );
+  // a second drive painted straight onto the ground, no concrete
+  draw(
+    'groundPaint',
+    [
+      [ft(88), ft(-8)],
+      [ft(112), ft(12)],
+    ],
+    { name: 'Painted parking pad', params: { color: '#3b5b7a' } },
   );
   draw(
     'yardZone',

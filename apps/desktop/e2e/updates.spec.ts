@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseMenu, open } from './helpers';
+import { chooseMenu, open, waitForAppFile } from './helpers';
 
 const API = 'https://api.github.com/repos/PrestonSC/HomeCAD/releases/latest';
 
@@ -34,6 +34,7 @@ test('a failed check says so, and the start-up option is remembered', async ({ p
   await chooseMenu(page, 'Help', 'Check for Updates…');
   await expect(page.getByTestId('update-error')).toBeVisible();
   await page.getByTestId('update-on-start').check();
+  await waitForAppFile(page, 'update-check.json');
   await page.keyboard.press('Escape');
   await page.reload();
   await page.getByTestId('shell').waitFor();

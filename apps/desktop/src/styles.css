@@ -1421,3 +1421,109 @@ input[type='color'] {
   font: inherit;
   font-size: 12.5px;
 }
+
+/* help window */
+.help-dialog {
+  width: min(1080px, 94vw);
+  height: min(760px, 88vh);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.help-dialog[open] {
+  display: flex;
+}
+.help-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border, #d1d5db);
+}
+.help-head h2 {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 16px;
+}
+.help-head input[type='search'] {
+  flex: 1 1 auto;
+}
+.help-layout {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 0;
+}
+.help-nav {
+  overflow-y: auto;
+  padding: var(--s2) var(--s3);
+  border-right: 1px solid var(--border, #d1d5db);
+}
+.help-nav h3 {
+  margin: var(--s3) 0 var(--s1);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #6b7280);
+}
+.help-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.help-nav li {
+  margin: 1px 0;
+}
+.help-nav button.link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  height: auto;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+}
+.help-nav button.link[aria-current='true'] {
+  background: #dbeafe;
+  font-weight: 600;
+}
+.help-body {
+  overflow-y: auto;
+  padding: var(--s3) var(--s4, 20px);
+  line-height: 1.5;
+}
+.help-body h3 {
+  margin: 0 0 var(--s1);
+  font-size: 20px;
+}
+.help-body h4 {
+  margin: var(--s3) 0 var(--s1);
+}
+.help-body ol,
+.help-body ul {
+  padding-left: 1.4em;
+}
+.help-body li {
+  margin: 4px 0;
+}
+.help-tip {
+  padding: var(--s2);
+  border-left: 3px solid #2563eb;
+  background: #eff6ff;
+  border-radius: var(--radius);
+}
+.help-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.help-table td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+.help-examples {
+  list-style: none;
+  padding: 0;
+}
+.help-examples li {
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}

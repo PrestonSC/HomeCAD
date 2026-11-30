@@ -1,3 +1,4 @@
+import { displayLayer } from '../lib/display';
 import { TRANSFORM_IDENTITY, type Diagnostic, type PartDims } from '@homecad/core';
 import { bounds, intersect, offsetPolygons, polygonArea, type Polygon } from '@homecad/geometry';
 import { z } from 'zod';
@@ -267,6 +268,7 @@ export function generatePatio(p: PatioParams, ctx: GenContext): GenResult {
         dims: bulk(area * layer.thickness * p.compaction),
         layer: 'base',
       });
+      parts.push(displayLayer(`base/${i}`, 'gravel', p.outline, z, layer.thickness, 'base'));
     });
     if (p.geotextile)
       parts.push({

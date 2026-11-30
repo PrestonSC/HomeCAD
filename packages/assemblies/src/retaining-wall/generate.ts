@@ -1,3 +1,4 @@
+import { displayLayer, rectOutline } from '../lib/display';
 import { TRANSFORM_IDENTITY, transformPoint, type Diagnostic, type PartDims } from '@homecad/core';
 import { z } from 'zod';
 import { coursePieces, type Piece } from '../lib/masonry';
@@ -293,6 +294,16 @@ export function generateRetainingWall(p: RetainingWallParams, ctx: GenContext): 
     dims: bulk(len * baseWidth * p.base.thickness),
     layer: 'base',
   });
+  parts.push(
+    displayLayer(
+      'base',
+      'gravel',
+      rectOutline(0, frontY - p.base.extra, len, frontY + depth + p.base.extra),
+      lowest * courseH - p.base.thickness,
+      p.base.thickness,
+      'base',
+    ),
+  );
   const dr = p.drainage;
   if (dr) {
     const rock = Math.max(0, meanHeight - dr.topsoil);
