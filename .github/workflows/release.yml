@@ -1,43 +1,109 @@
 name: Release
 
-# Builds the desktop installers when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0) and attaches them to a
-# draft GitHub release. Signing is optional: the secrets named below are used when they are set, and the installers are
-# unsigned when they are not (macOS and Windows will warn about an unsigned app). See docs/release.md.
+# Every merge to main that changes the app is released as the next patch version (v0.0.1, v0.0.2, …). Put [minor] or [major] in the
+# pull request title to cut a minor or major version instead, or put [skip release] in it to release nothing. Run the workflow by
+# hand to choose the bump and to include macOS. The version is stamped into the build; nothing is committed back to main.
+# Installers are unsigned unless the secrets named below are set (see docs/release.md).
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'examples/**'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      macos:
+        description: Also build the macOS installers (these cost ten times the minutes of Linux)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    name: Choose the version
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      release_id: ${{ steps.release.outputs.release_id }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Work out the next version
+        id: next
+        env:
+          INPUT_BUMP: ${{ inputs.bump }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          bump=patch
+          if [ -n "$INPUT_BUMP" ]; then bump="$INPUT_BUMP"
+          elif echo "$MESSAGE" | grep -qi '\[major\]'; then bump=major
+          elif echo "$MESSAGE" | grep -qi '\[minor\]'; then bump=minor; fi
+          if [ -z "$latest" ]; then
+            next=0.0.1
+          else
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            case "$bump" in
+              major) next="$((major + 1)).0.0" ;;
+              minor) next="$major.$((minor + 1)).0" ;;
+              *) next="$major.$minor.$((patch + 1))" ;;
+            esac
+          fi
+          echo "Latest: ${latest:-none}; bump: $bump; next: $next"
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+      - name: Choose the installers to build
+        id: matrix
+        env:
+          MACOS: ${{ inputs.macos }}
+        run: |
+          windows='{"name":"Windows","os":"windows-latest","args":"","rust-targets":""}'
+          linux='{"name":"Linux","os":"ubuntu-22.04","args":"","rust-targets":""}'
+          arm='{"name":"macOS (Apple silicon)","os":"macos-latest","args":"--target aarch64-apple-darwin","rust-targets":"aarch64-apple-darwin"}'
+          intel='{"name":"macOS (Intel)","os":"macos-latest","args":"--target x86_64-apple-darwin","rust-targets":"x86_64-apple-darwin"}'
+          list="$windows,$linux"
+          # macOS only when asked for: it is the expensive one
+          if [ "$MACOS" = "true" ]; then list="$list,$arm,$intel"; fi
+          echo "matrix={\"include\":[$list]}" >> "$GITHUB_OUTPUT"
+      - name: Tag it and open a draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+          # a draft, so nobody is offered it before its installers are attached
+          gh release create "v$VERSION" --draft --generate-notes --title "HomeCAD $VERSION" --verify-tag
+          echo "release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" --jq .id)" >> "$GITHUB_OUTPUT"
+
   installers:
     name: ${{ matrix.name }}
+    needs: version
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: macOS (Apple silicon)
-            os: macos-latest
-            args: --target aarch64-apple-darwin
-            rust-targets: aarch64-apple-darwin
-          - name: macOS (Intel)
-            os: macos-latest
-            args: --target x86_64-apple-darwin
-            rust-targets: x86_64-apple-darwin
-          - name: Linux
-            os: ubuntu-22.04
-            args: ''
-            rust-targets: ''
-          - name: Windows
-            os: windows-latest
-            args: ''
-            rust-targets: ''
+      matrix: ${{ fromJSON(needs.version.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.version.outputs.version }}
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -52,6 +118,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: pnpm install --frozen-lockfile
+      - name: Stamp the version into the app
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const v = process.env.VERSION;
+            for (const f of ['apps/desktop/package.json', 'apps/desktop/src-tauri/tauri.conf.json']) {
+              const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+              j.version = v;
+              fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n');
+            }
+            const c = 'apps/desktop/src-tauri/Cargo.toml';
+            fs.writeFileSync(c, fs.readFileSync(c, 'utf8').replace(/^version = \".*\"/m, 'version = \"' + v + '\"'));
+          "
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,14 +144,19 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          # the key that signs updates (optional; see docs/release.md)
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
-          tagName: ${{ github.ref_name }}
-          releaseName: HomeCAD ${{ github.ref_name }}
-          releaseBody: See the notes in docs/release.md for how to install.
-          releaseDraft: true
-          prerelease: false
+          releaseId: ${{ needs.version.outputs.release_id }}
           args: ${{ matrix.args }}
+
+  publish:
+    name: Publish the release
+    needs: [version, installers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the release public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest

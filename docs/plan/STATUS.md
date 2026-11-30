@@ -174,6 +174,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] EX-03 Bulk materials are drawn: concrete, gravel, soil, mulch, lawn and pool shell show as slabs of `display` catalog items (never counted in the material list); slabs, patios, lawns and paths are laid along the ground's slope (plane fit); Ground paint (a yard zone kind) paints a driveway onto the grade with a colour; finish colours are honoured when drawing
 - [x] EX-04 Help menu: Help and Guides (F1) with searchable topics for every tool, "Try it" buttons that start the tool, keyboard shortcuts, troubleshooting; Example Projects (8 focused examples + the stress test) that open as new projects; examples are built by `src/tools/example-projects.ts` with the app's own tools and written to `public/examples/`
 
+- [x] REL-01 Automatic releases: every merge to main that changes the app is the next patch version (first: 0.0.1); `[minor]` / `[major]` / `[skip release]` in the PR title; Windows and Linux installers (macOS on request); version stamped at build time. First run untested
+
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching
