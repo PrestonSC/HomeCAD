@@ -20,8 +20,8 @@ export function ComponentsPanel({ tools }: { readonly tools: ToolManager }) {
   const selectedParts = selection.items.filter((i) => i.kind === 'part').length;
 
   return (
-    <section className="components" data-testid="components" aria-label="Components">
-      <h4>Components</h4>
+    <details className="components" data-testid="components" open>
+      <summary>Components</summary>
       <form
         className="layer-add"
         onSubmit={(e) => {
@@ -85,6 +85,6 @@ export function ComponentsPanel({ tools }: { readonly tools: ToolManager }) {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

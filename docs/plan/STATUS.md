@@ -2,8 +2,8 @@
 
 Update this file in the same commit that completes a task. Format: `- [x] ID Title: note (PR #)`. `[~]` = partly done, with what is missing.
 
-**Current phase:** P2 (P0 and P1 complete)  
-**Last updated:** 2026-11-29 (Phase 1 complete)
+**Current phase:** P0–P13 built (see the `[~]`/`[ ]` items for what is left)  
+**Last updated:** 2026-11-30 (UI polish pass and search palette)
 
 ## Done before implementation (planning PR)
 - [x] Design docs, ADRs, implementation plan
@@ -166,6 +166,11 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P13-07 User docs (`docs/user/`): getting started, deck tutorial, phone shopping — docs/user/ (getting started, deck tutorial, phone shopping, remodels/options/drawings/finishes); needs your review
 - [~] P13-08 Performance pass against NFR-1 on the reference hardware; fix regressions — NOT DONE: needs the reference hardware
 - [~] P13-09 Accessibility pass (keyboard-only flows, contrast, mobile touch targets) — automated checks only: every control in the main panels has a name, the page has a title and language, Tab moves through the app; the phone app has 44 px targets. No screen-reader or contrast audit
+
+## UI polish
+- [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
+- [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching
+- [ ] UI-03 More polish: Properties Position fields side by side, Project-tab tree indentation, review of the dialogs and the Layers/Problems/History panels
 
 ## Open questions (product owner)
 Record questions here with the default you chose, so work never blocks.

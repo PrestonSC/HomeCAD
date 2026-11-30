@@ -32,7 +32,7 @@ export interface LayoutState {
 export const LIMITS: Readonly<
   Record<PanelId, { readonly min: number; readonly max: number; readonly default: number }>
 > = {
-  left: { min: 180, max: 520, default: 260 },
+  left: { min: 200, max: 520, default: 300 },
   right: { min: 220, max: 560, default: 300 },
   bottom: { min: 120, max: 640, default: 240 },
 };

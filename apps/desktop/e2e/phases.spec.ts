@@ -149,6 +149,7 @@ test('design options: switch what shows, compare two decks with the change in co
   page,
 }) => {
   await open(page, '/?testhooks');
+  await page.getByText('Design options', { exact: true }).click();
   await page.getByTestId('option-add-set').click();
   await expect(page.getByTestId('option-set')).toHaveCount(1);
   await page.evaluate(

@@ -130,7 +130,7 @@ test.describe('panels', () => {
     await drag(page, 'splitter-left', 80);
     expect(await width(page, 'panel-left')).toBeCloseTo(before + 80, -1);
     await drag(page, 'splitter-left', -2000);
-    expect(await width(page, 'panel-left')).toBe(180); // minimum
+    expect(await width(page, 'panel-left')).toBe(200); // minimum
     await drag(page, 'splitter-left', 4000);
     expect(await width(page, 'panel-left')).toBeLessThanOrEqual(520);
   });
@@ -159,14 +159,14 @@ test.describe('panels', () => {
     await page.keyboard.press('Shift+ArrowRight');
     expect(await width(page, 'panel-left')).toBe(start + 16 + 64);
     await page.keyboard.press('Home');
-    expect(await width(page, 'panel-left')).toBe(180);
+    expect(await width(page, 'panel-left')).toBe(200);
     await page.keyboard.press('Enter');
     await expect(handle).toHaveAttribute('data-collapsed', 'true');
     await page.keyboard.press('Enter');
     await expect(handle).toHaveAttribute('data-collapsed', 'false');
     await page.keyboard.press('End');
     await handle.dblclick();
-    expect(await width(page, 'panel-left')).toBe(260);
+    expect(await width(page, 'panel-left')).toBe(300);
   });
 
   test('a collapsed sidebar can be dragged open again', async ({ page }) => {
@@ -183,7 +183,7 @@ test.describe('panels', () => {
     await open(page, '/');
     const sep = page.getByRole('separator', { name: 'Resize left sidebar' });
     await expect(sep).toHaveAttribute('aria-orientation', 'vertical');
-    await expect(sep).toHaveAttribute('aria-valuenow', '260');
+    await expect(sep).toHaveAttribute('aria-valuenow', '300');
     await expect(page.getByRole('separator', { name: 'Resize properties panel' })).toBeVisible();
   });
 
@@ -262,7 +262,7 @@ test.describe('layout is remembered', () => {
     await drag(page, 'splitter-left', 100);
     await page.keyboard.press('Control+Alt+B');
     await chooseMenu(page, 'View', 'Reset Layout');
-    expect(await width(page, 'panel-left')).toBe(260);
+    expect(await width(page, 'panel-left')).toBe(300);
     await expect(page.getByTestId('splitter-right')).toHaveAttribute('data-collapsed', 'false');
   });
 
@@ -274,7 +274,7 @@ test.describe('layout is remembered', () => {
     await page.reload();
     await page.getByTestId('shell').waitFor();
     await expect(page.getByTestId('shell')).toBeVisible();
-    expect(await width(page, 'panel-left')).toBe(260);
+    expect(await width(page, 'panel-left')).toBe(300);
   });
 });
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers';
+import { open, pickTool } from './helpers';
 
 const vp = (page: Page) => page.getByTestId('viewport-3d');
 
@@ -111,7 +111,7 @@ test.describe('site', () => {
     await page.getByTestId('site-import-points').click();
     await expect(page.getByTestId('site-terrain-message')).toContainText('at least 3');
     // spot elevations through the tool
-    await page.getByTestId('tool-spot').click();
+    await pickTool(page, 'spot');
     await page.getByTestId('command-line').fill('500,500,50');
     await page.keyboard.press('Enter');
     await page.evaluate(() =>
@@ -163,7 +163,7 @@ test.describe('levels', () => {
     });
     expect(elevation).toBeGreaterThan(2771);
     // a wall drawn now stands on that level
-    await page.getByTestId('tool-build-wall').click();
+    await pickTool(page, 'build-wall');
     for (const pt of ['0,0', "10',0"]) {
       await page.getByTestId('command-line').fill(pt);
       await page.keyboard.press('Enter');

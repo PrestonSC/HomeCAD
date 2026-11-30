@@ -56,8 +56,8 @@ export function OptionsPanel() {
   };
 
   return (
-    <div className="options" data-testid="panel-options">
-      <h4>Design options</h4>
+    <details className="options" data-testid="panel-options" open={sets.length > 0}>
+      <summary>Design options</summary>
       {sets.length === 0 && (
         <p className="muted">No alternatives yet. Make a set to try two designs side by side.</p>
       )}
@@ -150,6 +150,6 @@ export function OptionsPanel() {
           onClose={() => setCompare(null)}
         />
       )}
-    </div>
+    </details>
   );
 }

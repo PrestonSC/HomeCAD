@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers';
+import { open, pickTool } from './helpers';
 import { chooseItem, lookDown, parts, screenAt } from './scene-helpers';
 
 const prompt = (page: Page) => page.getByTestId('tool-prompt');
@@ -139,7 +139,7 @@ test.describe('working plane', () => {
     const [sheet] = await parts(page);
     const sheetTop = sheet!.transform.position.z + 11; // OSB 7/16" is about 11 mm
 
-    await page.getByTestId('tool-plane').click();
+    await pickTool(page, 'plane');
     await expect(prompt(page)).toContainText('Click a face');
     await click(page, 600, 600, sheetTop);
     await expect(page.getByTestId('plane-label')).toContainText('top face');
@@ -237,7 +237,7 @@ test.describe('transform tools', () => {
         window as unknown as { __homecadTools: { setGrid(n: number | null): void } }
       ).__homecadTools.setGrid(null),
     );
-    await page.getByTestId('tool-layout').click();
+    await pickTool(page, 'layout');
     await click(page, 0, 0);
     // a click is only accurate to a pixel (a few mm here), so aim a little past 8' to land on the 7th mark
     await click(page, 2450, 0);
@@ -251,7 +251,7 @@ test.describe('transform tools', () => {
 
   test('with nothing selected the tools say so', async ({ page }) => {
     await open(page, '/?testhooks');
-    await page.getByTestId('tool-move').click();
+    await pickTool(page, 'move');
     await expect(prompt(page)).toContainText('select the parts first');
   });
 });
@@ -269,7 +269,7 @@ test.describe('fasteners', () => {
     await page.keyboard.press('Escape');
 
     await chooseItem(page, 'deck screw');
-    await page.getByTestId('tool-fastener').click();
+    await pickTool(page, 'fastener');
     await expect(prompt(page)).toContainText('click a surface');
     await click(page, 300, 300, sheetTop);
     const all = await parts(page);
@@ -277,7 +277,7 @@ test.describe('fasteners', () => {
     expect(all.find((p) => p.catalogItemId.includes('screw'))).toBeTruthy();
 
     // an implicit rule on the sheet: 2 screws per joint
-    await page.getByTestId('tool-select').click();
+    await pickTool(page, 'select');
     await page.evaluate(
       (id) =>
         (
@@ -347,7 +347,7 @@ test.describe('cuts on parts', () => {
     await click(page, 1200, 0);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
-    await page.getByTestId('tool-miter').click();
+    await pickTool(page, 'miter');
     await click(page, 1100, 0, 38);
     await expect(page.getByTestId('tool-prompt')).toContainText('angle');
     await commandLine(page).fill('45');
@@ -378,7 +378,7 @@ test.describe('cuts on parts', () => {
       (typeof all)[number],
       (typeof all)[number],
     ];
-    await page.getByTestId('tool-trim').click();
+    await pickTool(page, 'trim');
     await click(page, 1800, 0, 38); // the long board, near its far end
     await expect(page.getByTestId('tool-prompt')).toContainText('face of the other part');
 
@@ -445,7 +445,7 @@ test('a part with a cut is drawn with the cut: the exact shape arrives from the 
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0');
-  await page.getByTestId('tool-miter').click();
+  await pickTool(page, 'miter');
   await click(page, 1100, 0, 38);
   await commandLine(page).fill('45');
   await commandLine(page).press('Enter');

@@ -1025,3 +1025,359 @@ button.link {
   max-height: 30vh;
   overflow: auto;
 }
+
+/* ───────── controls: one look for every button, field and menu ───────── */
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --radius: 6px;
+  --control-h: 28px;
+}
+button {
+  height: var(--control-h);
+  padding: 0 var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+button.link {
+  height: auto;
+  padding: 0 var(--s1);
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: none;
+}
+button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']):not(
+    [type='range']
+  ),
+select {
+  height: var(--control-h);
+  padding: 0 var(--s2);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  max-width: 100%;
+}
+textarea {
+  padding: 6px var(--s2);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  max-width: 100%;
+}
+input[type='color'] {
+  width: 34px;
+  height: var(--control-h);
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.panel-body select,
+.panel-body input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='file']),
+.panel-body textarea {
+  width: 100%;
+}
+
+/* a row of buttons (or a control and its button): even gaps, wraps instead of squeezing */
+.panel-body :is(div, p, span):has(> button + button),
+.panel-body :is(div, span):has(> :is(input, select) + button),
+.views-row,
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.panel-body :is(div, span):has(> :is(input, select) + button) > :is(input, select) {
+  width: auto;
+  flex: 1 1 8em;
+  min-width: 0;
+}
+/* a block that follows another gets room above it */
+.panel-body > * + *,
+.panel-body section + section,
+.panel-body details > * + * {
+  margin-top: var(--s2);
+}
+.panel-body :is(h3, h4) {
+  margin: var(--s3) 0 var(--s1);
+}
+.panel-body > :is(h3, h4):first-child {
+  margin-top: 0;
+}
+.panel-body details {
+  border-top: 1px solid var(--border);
+  padding-top: var(--s2);
+  margin-top: var(--s3);
+}
+.panel-body summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 2px 0;
+  margin-bottom: var(--s1);
+}
+.field {
+  gap: var(--s1);
+  margin: var(--s2) 0;
+}
+.field-check {
+  margin: var(--s2) 0;
+}
+.field-check input {
+  width: auto;
+}
+.phase-list li > :is(input, div, label) {
+  flex: 1 1 8em;
+}
+
+/* tabs: tighter, and never cut off */
+.tabstrip {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabstrip::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  height: auto;
+  padding: 5px 9px;
+  font-size: 12.5px;
+}
+
+/* the tool bar: a few menus, not forty buttons */
+.toolbar-buttons {
+  gap: var(--s2);
+}
+.toolbar-buttons > button,
+.tool-group-button {
+  padding: 0 10px;
+}
+.tool-group {
+  position: relative;
+  display: inline-flex;
+  gap: var(--s1);
+}
+.tool-group-button .caret {
+  margin-left: 6px;
+  font-size: 10px;
+  opacity: 0.7;
+}
+.tool-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 190px;
+  padding: var(--s1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tool-menu[hidden] {
+  display: none;
+}
+.tool-menu-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  height: auto;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  border-radius: 4px;
+}
+.tool-menu-item[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.tool-menu-item kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+.tool-menu-item[aria-checked='true'] kbd {
+  color: inherit;
+}
+.toolbar-prompt {
+  gap: var(--s3);
+}
+.command-line {
+  height: var(--control-h);
+}
+.snap-menu summary {
+  cursor: pointer;
+  padding: 4px var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  list-style: none;
+}
+
+/* bars above lists (material list, cut list, scope) */
+.bom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+}
+
+/* section headings inside a panel: a rule above, room below */
+.panel-body h4 {
+  margin: var(--s3) 0 var(--s1);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.panel-body > h4:first-child {
+  padding-top: 0;
+  border-top: 0;
+  margin-top: 0;
+}
+/* phases: one tidy row each */
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: var(--s2) 0;
+}
+.phase-list li {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.phase-list li > .field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.phase-list li > input[type='color'] {
+  flex: none;
+  width: 34px;
+}
+.phase-list li > .views-row {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--s1);
+}
+.phase-list li button {
+  padding: 0 8px;
+}
+
+.panel-body > details:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* bars hold controls side by side: they are not full-width fields */
+.bom-bar input:not([type='checkbox']),
+.bom-bar select,
+.scope-bar input:not([type='checkbox']),
+.scope-bar select {
+  width: auto;
+}
+.bom-bar input[type='search'] {
+  flex: 1 1 12em;
+  min-width: 8em;
+  max-width: 24em;
+}
+.bom-bar label,
+.scope-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  white-space: nowrap;
+}
+.bom-table input.num,
+.bom-table input[type='number'] {
+  width: 5em;
+}
+.bom-table select {
+  width: 100%;
+  max-width: 22em;
+}
+/* grouped numeric fields (position, size) sit side by side */
+.field-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--s2);
+}
+.field-group > legend,
+.field-group > .field-error {
+  grid-column: 1 / -1;
+}
+
+/* search palette */
+.search-dialog {
+  width: min(560px, 92vw);
+  margin-top: 12vh;
+  padding: var(--s2);
+}
+.search-dialog input[type='search'] {
+  width: 100%;
+  height: 36px;
+  font-size: 15px;
+}
+.search-results {
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-top: var(--s2);
+}
+.search-group {
+  margin: var(--s2) 0 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #6b7280);
+}
+.search-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.search-row[aria-selected='true'] {
+  background: #2563eb;
+  color: #fff;
+}
+.search-row[aria-selected='true'] .muted {
+  color: #dbeafe;
+}
+.search-row[aria-disabled='true'] {
+  opacity: 0.45;
+}
