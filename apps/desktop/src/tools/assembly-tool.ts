@@ -1,5 +1,6 @@
 import {
   createDefaultRegistry,
+  stairCalc,
   joinWalls,
   worldTransformOf,
   type AssemblyDefinition,
@@ -16,7 +17,7 @@ import {
   type Transform,
   type Vec3,
 } from '@homecad/core';
-import { fromPlane, toPlane } from '@homecad/geometry';
+import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { onPlane } from './place-tool';
 import {
@@ -83,6 +84,28 @@ export const kindOfBuildTool = (id: BuildToolId): AssemblyKind =>
   id.slice('build-'.length) as AssemblyKind;
 
 const registry = createDefaultRegistry();
+
+/** The nearest point on a closed ring to `p`, and how far away it is. */
+function nearestOnRing(
+  ring: ReadonlyArray<{ x: number; y: number }>,
+  p: { x: number; y: number },
+): { point: { x: number; y: number }; d: number } {
+  let best = { point: ring[0]!, d: Infinity };
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!;
+    const b = ring[(i + 1) % ring.length]!;
+    const sx = b.x - a.x;
+    const sy = b.y - a.y;
+    const t = Math.max(
+      0,
+      Math.min(1, ((p.x - a.x) * sx + (p.y - a.y) * sy) / (sx * sx + sy * sy || 1)),
+    );
+    const q = { x: a.x + sx * t, y: a.y + sy * t };
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    if (d < best.d) best = { point: q, d };
+  }
+  return best;
+}
 const MIN = 300; // mm: smaller than this is a click that did not move
 const IN = 25.4;
 
@@ -137,7 +160,7 @@ const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
 
 /**
  * Draws a new assembly (ui-ux.md §2). A deck, slab or patio takes two corners (or a typed width and depth); a fence or railing
- * takes points along its path (Enter finishes); stairs take the foot and the direction they climb; a footing takes a click.
+ * takes points along its path (Enter finishes); stairs take the middle of the top step and the direction they go down; a footing takes a click.
  * A railing drawn with a deck selected stands on that deck, and stairs take their rise from it.
  */
 export class AssemblyTool implements Tool {
@@ -181,8 +204,8 @@ export class AssemblyTool implements Tool {
           : `${LINE_NAMES[this.kind] ?? labelOf(this.kind)}: click the end, or type a length`;
       case 'stair':
         return n === 0
-          ? 'Stairs: click the foot of the stairs'
-          : 'Stairs: click the direction they climb';
+          ? 'Stairs: click the middle of the top step, where they meet the deck or floor'
+          : 'Stairs: click the way they go down (they reach as far as their rise needs)';
       case 'point':
         return 'Footing: click where it goes';
     }
@@ -284,11 +307,58 @@ export class AssemblyTool implements Tool {
         label: `${Math.round(Math.abs(p1.x - p0.x))} × ${Math.round(Math.abs(p1.y - p0.y))} mm`,
       };
     }
+    if (this.mode === 'stair' && this.points.length === 1 && this.cursor) {
+      const lay = this.stairLayout(this.points[0]!, this.cursor);
+      if (lay)
+        return {
+          boxes: [],
+          lines: lay.corners.map((q, i) => [q, lay.corners[(i + 1) % 4]!] as const),
+          markers: [this.points[0]!],
+          label: `${lay.calc.risers} risers of ${(lay.calc.riser / IN).toFixed(2)}" · ${(lay.calc.tread / IN).toFixed(0)}" treads · reaches ${(lay.calc.totalRun / IN).toFixed(0)}" out`,
+        };
+    }
     return {
       boxes: [],
       lines: pts.slice(1).map((q, i) => [pts[i]!, q] as const),
       markers: this.points,
     };
+  }
+
+  /**
+   * Where stairs go: the first click is the middle of the top step, at the deck or floor, and the second says which way they go
+   * down. They reach out as far as their rise needs, so the person never has to guess the length.
+   */
+  private stairLayout(top: Vec3, toward: Vec3) {
+    const dx = toward.x - top.x;
+    const dy = toward.y - top.y;
+    const l = Math.hypot(dx, dy);
+    if (l < 1 || !this.def) return null;
+    const deck = this.selectedDeck();
+    const rise = deck ? Number(deck.params['height'] ?? 30 * IN) : (this.riseOverride ?? undefined);
+    const base = this.def.defaults({
+      settings: this.env.doc.settings,
+      catalog: this.env.resolver,
+    }) as Record<string, number>;
+    const totalRise = rise ?? base['totalRise']!;
+    const width = base['width']!;
+    const calc = stairCalc(totalRise, base['maxRiser']!, base['minTread']!);
+    // the stair's own x axis climbs from the foot to the top, so it points back toward the click point's side
+    const ux = -dx / l;
+    const uy = -dy / l;
+    const yx = -uy;
+    const yy = ux;
+    const origin = {
+      x: top.x - calc.totalRun * ux - (width / 2) * yx,
+      y: top.y - calc.totalRun * uy - (width / 2) * yy,
+      z: top.z,
+    };
+    const at = (x: number, y: number): Vec3 => ({
+      x: origin.x + x * ux + y * yx,
+      y: origin.y + x * uy + y * yy,
+      z: top.z,
+    });
+    const corners = [at(0, 0), at(calc.totalRun, 0), at(calc.totalRun, width), at(0, width)];
+    return { origin, ux, uy, totalRise, calc, corners, rise };
   }
 
   // ───────────────────────────── building the assembly ─────────────────────────────
@@ -370,9 +440,41 @@ export class AssemblyTool implements Tool {
             { x: 0, y: h },
           ],
         },
+        ...(this.kind === 'deck' ? { attachment: this.deckAttachment(origin, w, h) } : {}),
       },
       this.kind === 'groundPaint' ? { kind: 'groundPaint' } : {},
     );
+  }
+
+  /** A deck hangs from a ledger on a wall it touches; with no wall beside it, it stands on its own beams. */
+  private deckAttachment(origin: Vec3, w: number, h: number): Record<string, unknown> {
+    const corners = [
+      { x: origin.x, y: origin.y },
+      { x: origin.x + w, y: origin.y },
+      { x: origin.x + w, y: origin.y + h },
+      { x: origin.x, y: origin.y + h },
+    ];
+    let best: { edge: number; d: number } | null = null;
+    for (const a of Object.values(this.env.doc.assemblies)) {
+      if (a.type !== 'wall') continue;
+      const wl = wallLine(a);
+      const sx = wl.end.x - wl.start.x;
+      const sy = wl.end.y - wl.start.y;
+      const len2 = sx * sx + sy * sy || 1;
+      corners.forEach((c, i) => {
+        const e = corners[(i + 1) % 4]!;
+        const mid = { x: (c.x + e.x) / 2, y: (c.y + e.y) / 2 };
+        const t = Math.max(
+          0,
+          Math.min(1, ((mid.x - wl.start.x) * sx + (mid.y - wl.start.y) * sy) / len2),
+        );
+        const d = Math.hypot(mid.x - (wl.start.x + sx * t), mid.y - (wl.start.y + sy * t));
+        if (d < 450 && (!best || d < best.d)) best = { edge: i, d };
+      });
+    }
+    return best
+      ? { kind: 'ledger', edgeIndex: (best as { edge: number }).edge }
+      : { kind: 'freestanding', joistAngle: Math.PI / 2 };
   }
 
   /** A masonry or retaining wall: a straight run from the first click to the second, built along its own x axis. */
@@ -399,6 +501,9 @@ export class AssemblyTool implements Tool {
     );
   }
 
+  /** For scripts that make stairs without a deck: the rise to use instead of the default. */
+  riseOverride: number | null = null;
+
   private selectedDeck(): Assembly | undefined {
     for (const s of this.env.selection)
       if (s.kind === 'assembly' && this.env.doc.assemblies[s.id]?.type === 'deck')
@@ -406,24 +511,83 @@ export class AssemblyTool implements Tool {
     return undefined;
   }
 
+  /** The deck a railing is for: the one selected, or the one whose edge all of its points lie along. */
+  private deckForPath(): Assembly | undefined {
+    const chosen = this.selectedDeck();
+    if (chosen) return chosen;
+    for (const a of Object.values(this.env.doc.assemblies)) {
+      if (a.type !== 'deck') continue;
+      const ring = (a.params['outline'] as { outer?: Array<{ x: number; y: number }> } | undefined)
+        ?.outer;
+      if (!ring || ring.length < 3) continue;
+      const inv = invertTransform(worldTransformOf(this.env.doc, a));
+      const near = this.points.every((q) => {
+        const l = transformPoint(inv, q);
+        return nearestOnRing(ring, l).d < 450;
+      });
+      if (near) return a;
+    }
+    return undefined;
+  }
+
+  /**
+   * A guard on a deck is bolted to the inside face of the outermost joist (the rim or end joist) with two through-bolts at each
+   * post, the post reaching down alongside the joist. The path is moved onto that face (the deck's edge, less the decking's
+   * overhang and the joist's thickness) and the posts go inside it.
+   */
+  private deckRailing(deck: Assembly): ToolStep {
+    const ring = (deck.params['outline'] as { outer: Array<{ x: number; y: number }> }).outer;
+    const inv = invertTransform(worldTransformOf(this.env.doc, deck));
+    const joist = this.env.resolver.get(
+      String((deck.params['joists'] as { item?: string })?.item ?? ''),
+    );
+    const decking = this.env.resolver.get(
+      String((deck.params['decking'] as { item?: string })?.item ?? ''),
+    );
+    const sizeOf = (i: typeof joist): [number, number] =>
+      i?.profile?.type === 'rect' ? [i.profile.width, i.profile.thickness] : [184.15, 38.1];
+    const [jw, jt] = sizeOf(joist);
+    const dt = sizeOf(decking)[1];
+    const overhang = Number((deck.params['decking'] as { overhang?: number })?.overhang ?? 19.05);
+    const height = Number(deck.params['height'] ?? 914.4);
+    const inner = offsetPolygons([{ outer: ring }], -(overhang + jt))[0]?.outer ?? ring;
+    const path: Array<{ x: number; y: number; z: number }> = [];
+    for (const q of this.points) {
+      const l = transformPoint(inv, q);
+      const onInner = nearestOnRing(inner, l);
+      // a click near a corner of the deck goes to the corner
+      const corner = inner.find((c) => Math.hypot(c.x - l.x, c.y - l.y) < 500);
+      const at = corner ?? onInner.point;
+      if (!path.some((p) => Math.hypot(p.x - at.x, p.y - at.y) < 1))
+        path.push({ x: at.x, y: at.y, z: height });
+    }
+    if (path.length < 2)
+      return err('Click at least two different points along the edge of the deck');
+    const a = path[0]!;
+    const b = path[1]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const left = { x: -(b.y - a.y) / len, y: (b.x - a.x) / len };
+    const probe = { x: (a.x + b.x) / 2 + left.x * 60, y: (a.y + b.y) / 2 + left.y * 60 };
+    const side = pointInPolygon(probe, { outer: ring }) ? 'left' : 'right';
+    const mount = {
+      kind: 'bolted',
+      side,
+      memberThickness: jt,
+      postBottom: -(dt + jw),
+      boltZ: [-dt - jt, -dt - jw + jt],
+    };
+    return this.create(
+      { x: 0, y: 0, z: 0 },
+      { path, mount },
+      {},
+      { host: { kind: 'assembly', assemblyId: deck.id } },
+    );
+  }
+
   private finishPath(): ToolStep {
     const origin = this.points[0]!;
-    const deck = this.kind === 'railing' ? this.selectedDeck() : undefined;
-    if (deck) {
-      // the railing stands on the deck: its points are in the deck's own frame, at the deck surface
-      const inv = invertTransform(worldTransformOf(this.env.doc, deck));
-      const height = Number(deck.params['height'] ?? 914.4);
-      const path = this.points.map((q) => {
-        const l = transformPoint(inv, q);
-        return { x: l.x, y: l.y, z: height };
-      });
-      return this.create(
-        { x: 0, y: 0, z: 0 },
-        { path },
-        {},
-        { host: { kind: 'assembly', assemblyId: deck.id } },
-      );
-    }
+    const deck = this.kind === 'railing' ? this.deckForPath() : undefined;
+    if (deck) return this.deckRailing(deck);
     const path = this.points.map((q) =>
       this.kind === 'railing'
         ? { x: q.x - origin.x, y: q.y - origin.y, z: 0 }
@@ -433,20 +597,87 @@ export class AssemblyTool implements Tool {
   }
 
   private finishStair(a: Vec3, b: Vec3): ToolStep {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    if (Math.hypot(dx, dy) < 1) {
+    const lay = this.stairLayout(a, b);
+    if (!lay) {
       this.points = [];
-      return err('Click a second point to show which way the stairs climb');
+      return err('Click a second point to show which way the stairs go down');
     }
-    const deck = this.selectedDeck();
-    const rise = deck ? Number(deck.params['height'] ?? 30 * IN) : undefined;
-    return this.create(
-      a,
-      rise ? { totalRise: rise } : {},
+    const step = this.create(
+      lay.origin,
+      lay.rise ? { totalRise: lay.rise } : {},
       {},
-      { rotation: quatRotationZ(Math.atan2(dy, dx)) },
+      { rotation: quatRotationZ(Math.atan2(lay.uy, lay.ux)) },
     );
+    return this.withStairRails(step);
+  }
+
+  /** Stairs with four or more risers need a handrail, and open sides over 30" a guard: both are a railing bolted to each outer stringer. */
+  private withStairRails(step: ToolStep): ToolStep {
+    const create = step.commands?.[0] as { payload: { assembly: Assembly } } | undefined;
+    const stair = create?.payload.assembly;
+    const railDef = registry.get('railing');
+    if (!stair || !railDef || step.error) return step;
+    const p = stair.params as {
+      totalRise: number;
+      width: number;
+      maxRiser: number;
+      minTread: number;
+    };
+    const calc = stairCalc(p.totalRise, p.maxRiser, p.minTread);
+    if (calc.risers < 4) return step;
+    const stringer = this.env.resolver.get(
+      String((stair.params['stringer'] as { item?: string })?.item ?? ''),
+    );
+    const sw = stringer?.profile?.type === 'rect' ? stringer.profile.width : 11.25 * IN;
+    const st = stringer?.profile?.type === 'rect' ? stringer.profile.thickness : 1.5 * IN;
+    const cos = Math.cos(calc.angle);
+    const drop = sw / cos; // the stringer's depth, straight down from the nose line
+    // under the notches the board is solid from this depth down (the notch is a right triangle: riser by tread)
+    const notchDown = (calc.riser * calc.tread) / Math.hypot(calc.riser, calc.tread) / cos;
+    const solid = drop - notchDown;
+    // posts stand over solid board: not at the very foot (the stringer's tip) or the very top
+    const x0 = sw * Math.sin(calc.angle) + 3.5 * IN;
+    const x1 = Math.max(x0 + 1, calc.totalRun - 6 * IN);
+    const zOn = (x: number): number => calc.riser * (1 + x / calc.tread);
+    const base = railDef.defaults({
+      settings: this.env.doc.settings,
+      catalog: this.env.resolver,
+    }) as Record<string, unknown>;
+    const rails: Command[] = [];
+    for (const side of ['right', 'left'] as const) {
+      const y = side === 'right' ? 0 : p.width;
+      const id = this.env.ids();
+      const railing = {
+        id,
+        type: 'railing',
+        name: `Stair ${side === 'right' ? 'right' : 'left'} rail`,
+        typeVersion: railDef.version,
+        phaseCreatedId: stair.phaseCreatedId,
+        host: { kind: 'assembly', assemblyId: stair.id },
+        placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+        params: {
+          ...base,
+          path: [
+            { x: x0, y, z: zOn(x0) },
+            { x: x1, y, z: zOn(x1) },
+          ],
+          // a graspable handrail (a 2x2: 6" round the edge) at 36" over the noses; the posts are bolted to the outside of the
+          // outer stringers, two bolts each, both through solid board under the notches
+          topRail: 'pt-lumber.gc.2x2',
+          mount: {
+            kind: 'bolted',
+            side,
+            memberThickness: st,
+            postBottom: -(drop - 12.7),
+            boltZ: [-(notchDown + 0.3 * solid), -(notchDown + 0.75 * solid)],
+          },
+        },
+        relations: [],
+        overrides: {},
+      } as Assembly;
+      rails.push({ type: 'assembly.create', payload: { assembly: railing } } as Command);
+    }
+    return { ...step, commands: [...(step.commands ?? []), ...rails] };
   }
 
   /** Walls from the clicked points, one per stretch, joined to each other and to walls already there. */

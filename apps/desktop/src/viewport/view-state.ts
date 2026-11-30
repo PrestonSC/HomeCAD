@@ -24,7 +24,7 @@ export interface ViewState {
 }
 
 export const DEFAULT_FOV_DEG = 40;
-export const MIN_DISTANCE = 20;
+export const MIN_DISTANCE = 300;
 export const MAX_DISTANCE = 20_000_000;
 const DEG = Math.PI / 180;
 const HALF_PI = Math.PI / 2;

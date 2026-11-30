@@ -67,3 +67,39 @@ describe('the example list', () => {
     expect(JSON.parse(readFileSync(here('index.json'), 'utf8'))).toHaveLength(EXAMPLES.length + 1);
   });
 });
+
+describe('the deck example has every connector and fastener on its material list', () => {
+  it('lists anchors, bases, caps, ties, clips, plugs, bolts and stair hardware', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const doc = buildExample('deck-stairs-railing');
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'hardware.postbase.6x6', // on every footing,
+      'fastener.anchor.foundation-bolt-1_2x10', // with an anchor cast into the concrete,
+      'fastener.nut.hex-1_2',
+      'fastener.washer.flat-1_2',
+      'hardware.postcap.6x6', // a cap under the beam,
+      'hardware.hurricane-tie', // a tie where each joist sits on a beam,
+      'fastener.nail.hanger-10d', // nails for all of those,
+      'fastener.clip.hidden-deck', // hidden clips in the grooves,
+      'fastener.clip.hidden-deck-start', // start clips at the edges,
+      'fastener.plug.composite', // plugs in the screwed border and fascia,
+      'fastener.screw.composite-2_5in',
+      'fastener.bolt.hex-1_2x6', // guard posts through-bolted,
+      'hardware.stringer-connector-lsc', // stair stringers tied to the rim,
+      'fastener.screw.sd-9x1_5',
+      'fastener.screw.concrete-3_25in', // the kicker anchored to the pad,
+      'hardware.joist-tape',
+      'fastener.screw.structural-3in',
+    ])
+      expect(have.has(id), id).toBe(true);
+    // one anchor and base per post, and two bolts through each post for each member it is against
+    const qty = (id: string) => list.lines.find((l) => l.catalogItemId === id)!.netQuantity;
+    expect(qty('fastener.anchor.foundation-bolt-1_2x10')).toBe(qty('hardware.postbase.6x6'));
+    expect(qty('fastener.bolt.hex-1_2x6') % 2).toBe(0);
+  });
+});

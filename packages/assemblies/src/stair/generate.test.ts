@@ -39,7 +39,8 @@ describe('stair', () => {
 
   it('risers and a kicker are optional', () => {
     const s = make({ riser: { item: 'pt-lumber.gc.1x6-fence-picket' } });
-    expect(s.roles.filter((k) => k.startsWith('risers/'))).toHaveLength(4);
+    // the top riser is the deck's own rim: one fewer boards than risers
+    expect(s.roles.filter((k) => k.startsWith('risers/'))).toHaveLength(3);
     expect(s.roles).toContain('kicker');
     expect(make({ kicker: null }).roles).not.toContain('kicker');
   });
@@ -62,5 +63,34 @@ describe('stair', () => {
     const s = make();
     expect(JSON.stringify(s.p.resolve().parts)).toBe(JSON.stringify(s.r.parts));
     for (const x of s.r.parts) expect(x.worldTransform.every(Number.isFinite)).toBe(true);
+  });
+
+  it('stringers are notched: one wedge per tread, a solid throat, and ends cut to fit', () => {
+    const s = make({ totalRise: 30 * IN });
+    const part = s.r.parts.find((x) => x.id.endsWith('#stringers/0'))!;
+    const ops = part.ops.filter((o) => o.op === 'wedge');
+    expect(ops).toHaveLength(3);
+    expect(part.ops.filter((o) => o.op === 'miter')).toHaveLength(2);
+    // every notch is a right triangle: riser (vertical) and tread (horizontal) legs
+    const w = ops[0] as { from: number; to: number; apexAt: number; depth: number };
+    const run = 10 * IN;
+    const riser = 7.5 * IN;
+    const hyp = Math.hypot(run, riser);
+    expect(w.to - w.from).toBeCloseTo(hyp, 6);
+    expect(w.depth).toBeCloseTo((riser * run) / hyp, 6);
+  });
+
+  it('has closed risers by default, a concrete pad, a kicker and a connector on every stringer', () => {
+    const s = make({ totalRise: 30 * IN });
+    expect(s.roles.filter((k) => k.startsWith('risers/'))).toHaveLength(3);
+    expect(s.roles).toContain('pad');
+    expect(s.roles).toContain('display/pad');
+    expect(s.roles.filter((k) => k.startsWith('connectors/'))).toHaveLength(4);
+    expect(make({ pad: null }).roles).not.toContain('pad');
+  });
+
+  it('open risers over 30" high are flagged', () => {
+    const codes = make({ totalRise: 36 * IN, riser: null }).r.diagnostics.map((d) => d.code);
+    expect(codes).toContain('STAIR_OPEN_RISERS');
   });
 });

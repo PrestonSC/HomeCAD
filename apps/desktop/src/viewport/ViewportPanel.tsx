@@ -58,6 +58,7 @@ export class ViewportBridge {
     v.setRealistic(this.realistic);
     v.setPhaseCounts(this.counts);
     this.syncHighlights();
+    this.fitIfPending();
   }
   private counts: Record<string, number> = {};
   /** How many parts are drawn in each phase style: exposed on the viewport for tests. */
@@ -88,6 +89,19 @@ export class ViewportBridge {
     this.byId = null;
     this.current?.setParts(parts);
     this.syncHighlights();
+    this.fitIfPending();
+  }
+  /** A project was just opened: each tab frames it as soon as it has parts to frame. */
+  private fitPending: Partial<Record<Mode, boolean>> = {};
+  frameNewProject(hasContent: boolean): void {
+    for (const k of Object.keys(this.saved) as Mode[]) delete this.saved[k];
+    this.fitPending = hasContent ? { '3d': true, plan: true } : {};
+  }
+  private fitIfPending(): void {
+    const v = this.current;
+    if (!v || !this.fitPending[v.mode] || this.parts.length === 0) return;
+    delete this.fitPending[v.mode];
+    v.fit(undefined, false);
   }
   /** The plan's cut: set by the plan panel, applied to whichever plan viewport is showing (and the next one). */
   setCut(cut: { elevation: number; height: number } | null): void {

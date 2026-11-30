@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from 'react';
 import { explodeCommand } from '@homecad/assemblies';
 import { appIds } from '../app/project-session';
 import { patioAroundPool } from '../app/pool-patio';
+import { retainingAroundPool } from '../app/pool-retaining';
 import {
   FINISH_LABELS,
   finishAssembly,
@@ -376,7 +377,10 @@ function AssemblyEditor({
   readonly doc: ProjectDocument;
   readonly app: AppController;
 }) {
-  const owned = Object.values(doc.parts).filter((p) => p.ownerAssemblyId === assembly.id).length;
+  // everything the assembly builds (and any part of it that was edited by hand and now stands on its own)
+  const owned =
+    app.parts().parts.filter((p) => p.id.startsWith(`${assembly.id}#`)).length +
+    Object.values(doc.parts).filter((p) => p.ownerAssemblyId === assembly.id).length;
   return (
     <div data-testid="properties-assembly">
       <h3>{assembly.name || assembly.type}</h3>
@@ -489,6 +493,30 @@ function PoolActions({
         }}
       >
         Add a paver patio round it
+      </button>
+      <button
+        type="button"
+        data-testid="pool-retaining"
+        title="A pool is flat: where the ground beside it is higher than the coping, a wall holds the bank back"
+        onClick={() => {
+          const walls = retainingAroundPool(doc, assembly, app.terrain(), appIds);
+          if (walls.length === 0) {
+            app.notify(
+              'info',
+              'The ground beside this pool is not higher than its coping, so it needs no retaining wall.',
+            );
+            return;
+          }
+          const made: SelectionItem[] = [];
+          for (const wall of walls) {
+            const r = app.bus.dispatch({ type: 'assembly.create', payload: { assembly: wall } });
+            if (r.ok) made.push({ kind: 'assembly', id: wall.id });
+            else app.notify('error', r.error.message);
+          }
+          if (made.length > 0) app.selection.select(made, 'replace');
+        }}
+      >
+        Add a retaining wall where it cuts into the bank
       </button>
     </div>
   );

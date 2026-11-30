@@ -1,3 +1,4 @@
+import { useApp, useAppState } from '../app/app-context';
 import type { AppSnapshot } from '../app/app-controller';
 import type { BottomTab, CenterTab, LeftTab, RightTab } from './layout';
 import { ComponentsPanel } from '../panels/ComponentsPanel';
@@ -40,6 +41,14 @@ export const CENTER_TAB_DEFS: readonly TabDef<CenterTab>[] = [
 
 const count = (o: object): number => Object.keys(o).length;
 
+/** Every part in the project: placed by hand, and built by assemblies (the engine's count, so it matches what is drawn and bought). */
+function PartCount() {
+  const app = useApp();
+  const { doc } = useAppState();
+  void doc; // re-render when the project changes
+  return <>{app.parts().parts.length}</>;
+}
+
 /** Placeholder contents: each real panel replaces one of these in its own task. */
 export function LeftPanel({
   tab,
@@ -60,7 +69,9 @@ export function LeftPanel({
             <dt>Assemblies</dt>
             <dd>{count(d.assemblies)}</dd>
             <dt>Parts</dt>
-            <dd>{count(d.parts)}</dd>
+            <dd>
+              <PartCount />
+            </dd>
             <dt>Phase</dt>
             <dd>
               {d.phases.find((p) => p.id === d.settings.currentPhaseId)?.name ?? d.phases[0]?.name}

@@ -1,4 +1,5 @@
 import { createDefaultRegistry } from '@homecad/assemblies';
+import { levelPlane } from '@homecad/geometry';
 import {
   TRANSFORM_IDENTITY,
   type Assembly,
@@ -43,12 +44,24 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
   const draw = (
     kind: AssemblyKind,
     clicks: ReadonlyArray<readonly [number, number]>,
-    options: { finish?: boolean; name?: string; params?: Record<string, unknown> } = {},
+    options: {
+      finish?: boolean;
+      name?: string;
+      params?: Record<string, unknown>;
+      /** A stair's total rise, when there is no deck selected to give it. */
+      rise?: number;
+      /** Select these assemblies first, as a person would before drawing (a deck, for its stairs and railing). */
+      select?: readonly string[];
+    } = {},
   ): Assembly => {
-    const tool = new AssemblyTool(h.env(), kind);
-    let step;
     // on a level, the clicks are at the level's height, as they are in the app
     const z = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    // the working plane follows the level, as it does in the app
+    h.state.plane = levelPlane(z);
+    h.state.selection = (options.select ?? []).map((id) => ({ kind: 'assembly' as const, id }));
+    const tool = new AssemblyTool(h.env(), kind);
+    if (options.rise) tool.riseOverride = options.rise;
+    let step;
     for (const [x, y] of clicks) step = tool.click(h.point(x, y, z)) ?? step;
     if (!step?.commands?.length && options.finish !== false) step = tool.confirm();
     if (step?.error) throw new Error(`${kind}: ${step.error}`);

@@ -309,3 +309,30 @@ These are not assemblies, but they share helpers:
 - **Quantities:** paint is `coverage` area × coats ÷ the item's default coats (the material list multiplies by that default). Flooring is coverage; tile is units, cut units, thinset and grout (bulk) and optional cement-board sheets; trim is `linear` parts with mitres at corners.
 - **Cabinets:** `cabinetRun` fills a run with the widest cabinets that fit and warns how much is left over.
 - **Looks:** `apps/desktop/src/viewport/materials.ts` maps catalog ids to nine procedural detail textures; the viewport's *Realistic* button wraps them by world position and turns on sun shadows.
+
+## Deck hardware (as built)
+Everything that holds a deck together is a line in the material list, counted from the model. The schedules below are typical installation schedules; the manufacturer's sheet for the exact connector you buy has the final say, and local code governs.
+
+| Where | Hardware | Count |
+|---|---|---|
+| Footing (pier) | 1/2" J-bolt anchor cast into the concrete, with a nut and a washer | 1 each per post |
+| Post base (adjustable, ABU66-type) | hanger nails 10d x 1-1/2" into the post | 12 per base |
+| Beam on post | post cap sized for the plies of the beam (6x6) | 1 per post; 12 nails each |
+| Joist on beam | hurricane tie (H2.5A-type) | 1 per joist per beam; 10 nails each |
+| Joist at a ledger | joist hanger sized to the joist | 1 per joist; 10 nails each |
+| Ledger to house | 5" structural ledger screws, 2 per 16", Z-flashing | by length |
+| Rim joist to joist ends | #10 x 3" structural screws | 3 per joist |
+| Blocking | 16d galvanized nails | 4 per block |
+| Beam plies | 16d galvanized nails, two rows at 16" | by length |
+| Joist tops | joist protection tape | by length |
+| Decking, wood | deck screws #9 x 2-1/2" | 2 per joist crossing |
+| Decking, composite (grooved) | hidden clips in the grooves | 1 per board per joist crossing; start clips on the outer boards |
+| Picture-frame border, fascia | #10 x 2-1/2" composite face screws, a plug in every hole | 2 per joist crossing; fascia every 16", top and bottom |
+| Guard post | two 1/2" x 6" hex bolts through the post and the inside face of the outermost joist, per member the post is against (corner posts are bolted to both) | 2 per face |
+| Guard rails | 3" deck screws, 2 at each end of every rail; 2" screws, 2 at each end of every baluster | by rail and baluster |
+| Stair stringer to rim | LSC-type connector, 8 SD9 x 1-1/2" screws | 1 per stringer |
+| Stair stringer foot | 2 structural screws into the kicker; kicker anchored to the pad with concrete screws | per stringer; per 16" of kicker |
+| Stair treads, risers | 2 screws into every stringer (composite treads: composite screws and plugs) | per board |
+| Stair handrail | posts bolted to the outside of each outer stringer, two 1/2" bolts through solid board under the notches; a 2x2 graspable rail at 36" | per post |
+
+Not modelled: construction adhesive, sealants, touch-up for cut ends of treated lumber, post-to-guard blocking between joists, drip cap flashing at the ledger beyond the Z-flashing, and decking notches around the guard posts.

@@ -11,9 +11,6 @@ import { elevationViewFor, newSheet, planViewFor, sectionFor, type Side } from '
 import { finishAssembly, type FinishKind } from '../app/finishes';
 import { createBuilder, ft, IN } from './project-builder';
 
-/** The top of a 3 ft deck, with its boards. */
-const DECK_TOP = ft(3) + 42;
-
 /** Pictures and plans that come from files; the caller supplies them so this module stays free of file access. */
 export interface StressAssets {
   readonly dxf: Uint8Array;
@@ -403,7 +400,7 @@ export function buildStressProject(assets: StressAssets): {
     'roof',
     'Gable roof',
     { form: 'gable', width: hx1 - hx0, depth: hy1 - hy0, pitch: 7 },
-    { placement: at(hx0, hy0, ft(21)) },
+    { placement: at(hx0, hy0, ft(20)) },
   );
 
   // ── finishes on the house: paint, flooring, tile and baseboard ──
@@ -466,38 +463,27 @@ export function buildStressProject(assets: StressAssets): {
     ],
     { name: 'Back deck', params: { height: ft(3) } },
   );
-  // the railing stands on the deck's top, not on the ground beside it (in the app: Plane from face on the deck first)
-  const railing = draw(
+  // the guard is bolted to the inside of the outermost joists, with the deck selected as a person would
+  draw(
     'railing',
     [
       [deckX, hy1 + ft(14)],
       [deckX + ft(24), hy1 + ft(14)],
       [deckX + ft(24), hy1],
     ],
-    { name: 'Deck railing' },
+    { name: 'Deck railing', select: [deck.id] },
   );
-  run({
-    type: 'assembly.place',
-    payload: {
-      id: railing.id,
-      placement: { ...railing.placement, position: { ...railing.placement.position, z: DECK_TOP } },
-    },
-  });
-  // the stair starts on the ground and climbs toward the deck: the first click is its foot, the second says which way it goes
+  // the stairs: the first click is the middle of the top step at the deck's edge, the second says which way they go down
   draw(
     'stair',
     [
-      [deckX + ft(8), hy1 + ft(19)],
       [deckX + ft(8), hy1 + ft(14)],
+      [deckX + ft(8), hy1 + ft(15)],
     ],
-    {
-      name: 'Deck stair',
-      params: { totalRise: DECK_TOP },
-    },
+    { name: 'Deck stair', select: [deck.id] },
   );
-  for (const x of [deckX + ft(2), deckX + ft(22)])
-    draw('footing', [[x, hy1 + ft(12)]], { name: 'Deck footing' });
-
+  // a pier of its own, for a lamp post by the drive
+  draw('footing', [[ft(58), ft(-8)]], { name: 'Lamp post footing' });
   // an alternative deck (a design option, below), a paver patio and a walkway to the street
   const deckB = draw(
     'deck',

@@ -10,4 +10,6 @@ A segmental (dry-stacked) wall along a straight line. It runs along +x from x = 
 
 Role keys: `course/<n>/unit/<i>` and `course/<n>/cut/<i>` (n counts courses from the ground up, a buried course is negative), `cap/<i>`, `base`, `drain`, `pipe/<i>`, `fabric`, `geogrid/<n>`.
 
+`followGround: false` keeps the foot at the origin's level instead of the terrain, for a wall holding a bank back from something flat (a pool).
+
 Not done: curved or stepped-in-plan walls (straight only), corners, wall tops that follow the high-side grade.

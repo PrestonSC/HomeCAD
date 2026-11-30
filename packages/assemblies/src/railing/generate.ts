@@ -1,10 +1,16 @@
-import type { Diagnostic } from '@homecad/core';
+import { quatFromBasis, type Diagnostic, type FasteningSpec } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
 const IN = 25.4;
+
+const nails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } => ({
+  fastening: {
+    rules: rules.map(([catalogItemId, value]) => ({ catalogItemId, pattern: 'count', value })),
+  } as FasteningSpec,
+});
 const SPHERE = 4 * IN;
 const Pt3 = z.object({ x: z.number(), y: z.number(), z: z.number().default(0) });
 
@@ -42,6 +48,25 @@ export const RailingParams = z.object({
     .default({ kind: 'balusters', item: 'pt-lumber.gc.2x2', maxGap: SPHERE }),
   /** Space between the walking surface and the bottom rail or infill. */
   clearance: z.number().min(0).default(50.8),
+  /**
+   * How the posts are held. `surface`: standing on the path (a base plate on the walking surface). `bolted`: the path runs along the
+   * face of a framing member (a deck's outermost joist, a stair stringer), and each post sits against that face on `side` of the
+   * path (`left` or `right` looking along it), through-bolted. `postBottom` is how far below the path the post reaches (negative)
+   * and `boltZ` the heights of the bolts relative to the path.
+   */
+  mount: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('surface') }),
+      z.object({
+        kind: z.literal('bolted'),
+        side: z.enum(['left', 'right']),
+        memberThickness: z.number().positive().default(38.1),
+        postBottom: z.number().max(0).default(0),
+        boltZ: z.array(z.number()).default([]),
+        bolt: z.string().default('fastener.bolt.hex-1_2x6'),
+      }),
+    ])
+    .default({ kind: 'surface' }),
 });
 export type RailingParams = z.infer<typeof RailingParams>;
 
@@ -73,23 +98,95 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
       message: 'Openings in a guard must stop a 4" sphere: the gap is set wider than that',
     });
 
+  const bolted = p.mount.kind === 'bolted' ? p.mount : null;
+  const postBottom = bolted ? bolted.postBottom : 0;
+  // the horizontal unit normal of each stretch, to the side the posts go on
+  const normals = p.path.slice(0, -1).map((a, r) => {
+    const b = p.path[r + 1]!;
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const left = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l };
+    return bolted?.side === 'right' ? { x: -left.x, y: -left.y } : left;
+  });
+  const off = pw / 2;
+  /** The centre of a post at the corner `i` of the path (a corner post sits against both faces). */
+  const postAt = (i: number, r: number): { x: number; y: number; z: number } => {
+    const pt = p.path[i]!;
+    if (!bolted) return pt;
+    let x = pt.x + normals[r]!.x * off;
+    let y = pt.y + normals[r]!.y * off;
+    const other = i === r ? r - 1 : r + 1; // the stretch on the other side of this corner
+    const o = normals[other];
+    if (o) {
+      x += o.x * off;
+      y += o.y * off;
+    }
+    return { x, y, z: pt.z };
+  };
+
   let postIndex = 0;
   const posts: Array<{ x: number; y: number; z: number }> = [];
-  const addPost = (pt: { x: number; y: number; z: number }): void => {
-    if (posts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 1)) return;
-    posts.push(pt);
-    parts.push({
-      roleKey: `posts/${postIndex++}`,
-      catalogItemId: p.postItem,
-      transform: placeLinear(pt, { x: pt.x, y: pt.y, z: pt.z + p.height }).transform,
-      dims: { kind: 'linear', length: p.height },
-      layer: 'framing',
-    });
+  const addPost = (
+    pt: { x: number; y: number; z: number },
+    normal?: { x: number; y: number },
+  ): void => {
+    const known = posts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 1);
+    const key = posts.findIndex((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 1);
+    if (!known && !bolted)
+      // standing on the walking surface: a base bracket, lag-screwed down into the framing
+      parts.push({
+        roleKey: `brackets/${postIndex}`,
+        catalogItemId: 'hardware.railing.post-bracket',
+        transform: {
+          position: { x: pt.x, y: pt.y, z: pt.z },
+          rotation: quatFromBasis({ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }),
+        },
+        dims: { kind: 'unit' },
+        ...nails(['fastener.lag.hex-3_8x3', 4]),
+        layer: 'hardware',
+      });
+    if (!known) {
+      posts.push(pt);
+      parts.push({
+        roleKey: `posts/${postIndex++}`,
+        catalogItemId: p.postItem,
+        transform: placeLinear(
+          { x: pt.x, y: pt.y, z: pt.z + postBottom },
+          { x: pt.x, y: pt.y, z: pt.z + p.height },
+        ).transform,
+        dims: { kind: 'linear', length: p.height - postBottom },
+        layer: 'framing',
+      });
+    }
+    // two through-bolts at each member the post is against
+    if (bolted && normal) {
+      const id = known ? key : postIndex - 1;
+      const dirKey = `${Math.round(normal.x * 100)}.${Math.round(normal.y * 100)}`;
+      bolted.boltZ.forEach((bz, j) => {
+        const base = {
+          x: pt.x - normal.x * (off + bolted.memberThickness),
+          y: pt.y - normal.y * (off + bolted.memberThickness),
+          z: pt.z + bz,
+        };
+        const zAxis = { x: normal.x, y: normal.y, z: 0 };
+        const xAxis = { x: 0, y: 0, z: 1 };
+        const yAxis = { x: zAxis.y * xAxis.z, y: -zAxis.x * xAxis.z, z: 0 };
+        parts.push({
+          roleKey: `bolts/${id}/${dirKey}/${j}`,
+          catalogItemId: bolted.bolt,
+          transform: { position: base, rotation: quatFromBasis(xAxis, yAxis, zAxis) },
+          dims: { kind: 'unit' },
+          layer: 'hardware',
+        });
+      });
+    }
   };
 
   for (let r = 0; r < p.path.length - 1; r++) {
-    const a = p.path[r]!;
-    const b = p.path[r + 1]!;
+    const a0 = p.path[r]!;
+    const b0 = p.path[r + 1]!;
+    // with a bolted mount the stretch runs between the centres of its end posts
+    const a = bolted ? postAt(r, r) : a0;
+    const b = bolted ? postAt(r + 1, r) : b0;
     const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
     if (len < 1) continue;
     const bays = Math.max(1, Math.ceil(len / p.postSpacing - 1e-9));
@@ -98,7 +195,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
       y: a.y + (b.y - a.y) * t,
       z: a.z + (b.z - a.z) * t + dz,
     });
-    for (let k = 0; k <= bays; k++) addPost(at(k / bays));
+    for (let k = 0; k <= bays; k++) addPost(at(k / bays), normals[r]);
     const horiz = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     for (let k = 0; k < bays; k++) {
       const t0 = k / bays;
@@ -117,6 +214,8 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           catalogItemId: p.topRail,
           transform: placeLinear(at(s0 + s / len, topZ), at(s0 + e / len, topZ)).transform,
           dims: { kind: 'linear', length: e - s },
+          // two 3" screws driven through each end of the rail into the post
+          ...nails(['fastener.screw.deck-3_0in', 4]),
           layer: 'framing',
         });
       });
@@ -127,6 +226,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           catalogItemId: p.bottomRail,
           transform: placeLinear(at(s0, z), at(s1, z)).transform,
           dims: { kind: 'linear', length: clear },
+          ...nails(['fastener.screw.deck-3_0in', 4]),
           layer: 'framing',
         });
       }
@@ -148,6 +248,8 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
             catalogItemId: p.infill.item,
             transform: placeLinear(base, { ...base, z: at(t, top).z }).transform,
             dims: { kind: 'linear', length: top - bottomZ },
+            // two screws at each end, through the baluster into the rails
+            ...nails(['fastener.screw.deck-2_0in', 4]),
             layer: 'infill',
           });
         }

@@ -85,6 +85,7 @@ export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void 
         underlay: app.underlaySegments(),
         images: app.imageUnderlays(),
         holes: excavationsOf(doc, app.terrain()).map((e) => e.outline),
+        showFlatGround: app.parts().parts.some((p) => p.drawn && p.bbox.min.z < -600),
       }),
     );
     const loc = doc.site.location;

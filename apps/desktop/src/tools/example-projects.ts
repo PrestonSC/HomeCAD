@@ -17,8 +17,6 @@ export interface ExampleInfo {
 type Builder = ReturnType<typeof createBuilder>;
 type Build = (b: Builder) => void;
 
-const DECK_TOP = ft(3) + 42;
-
 /** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
 function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
   const { h, run, doc, draw, opening } = b;
@@ -94,46 +92,62 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     id: 'deck-stairs-railing',
     title: 'Deck, stairs and railing',
     description:
-      'A 16 × 12 ft deck on footings with stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
+      'A 16 × 12 ft freestanding deck: composite boards with hidden clips and a picture-frame border, posts on post bases anchored to concrete footings, the guard bolted to the inside of the outer joists, and stairs with notched stringers and handrails. The Material List has every connector and fastener. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
     build: (b) => {
-      const { draw, run } = b;
+      const { draw } = b;
       const deck = draw(
         'deck',
         [
           [0, 0],
           [ft(16), ft(12)],
         ],
-        { name: 'Deck', params: { height: ft(3) } },
+        {
+          name: 'Deck',
+          params: {
+            height: ft(3),
+            // protective tape on the tops of the joists, under composite decking
+            joists: { tape: 'hardware.joist-tape' },
+            // composite decking with hidden clips in the grooves, a picture-frame border screwed through the face with plugs, and a fascia
+            decking: {
+              item: 'decking.composite.5_4x6-gray',
+              gap: 6.35,
+              pattern: 'pictureFrame',
+              fastening: {
+                kind: 'hiddenClips',
+                item: 'fastener.clip.hidden-deck',
+                perJoistCrossing: 1,
+              },
+              overhang: 19.05,
+            },
+            fascia: { item: 'decking.composite.fascia-1x12' },
+          },
+        },
       );
-      const rail = draw(
+      // a guard along three sides, bolted to the inside of the outermost joists; open on the south where the stairs arrive
+      draw(
         'railing',
         [
+          [0, 0],
           [0, ft(12)],
           [ft(16), ft(12)],
           [ft(16), 0],
         ],
-        { name: 'Railing' },
+        { name: 'Guard', select: [deck.id] },
       );
-      run({
-        type: 'assembly.place',
-        payload: {
-          id: rail.id,
-          placement: { ...rail.placement, position: { ...rail.placement.position, z: DECK_TOP } },
-        },
-      });
+      // with the deck selected, the stairs take its height as their rise. The first click is the middle of the top step, at the deck's
+      // edge; the second says which way they go down. They reach out as far as their rise needs.
       draw(
         'stair',
         [
-          [ft(6), ft(17)],
-          [ft(6), ft(12)],
+          [ft(8), 0],
+          [ft(8), -ft(1)],
         ],
-        { name: 'Stairs', params: { totalRise: DECK_TOP } },
+        {
+          name: 'Stairs',
+          select: [deck.id],
+          params: { tread: { item: 'decking.composite.5_4x6-gray', gap: 6.35 } },
+        },
       );
-      for (const [x, y] of [
-        [ft(2), ft(10)],
-        [ft(14), ft(10)],
-      ] as const)
-        draw('footing', [[x, y]], { name: 'Footing' });
       void deck;
     },
   },
@@ -396,7 +410,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         'roof',
         'Gable roof',
         { form: 'gable', width: x1, depth: y1, pitch: 6 },
-        { placement: at(0, 0, ft(18)) },
+        { placement: at(0, 0, ft(17)) },
       );
     },
   },

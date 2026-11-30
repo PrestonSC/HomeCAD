@@ -321,17 +321,20 @@ export const TOPICS: readonly Topic[] = [
     'build-stair',
     'Outdoor builds',
     'Stairs',
-    'Stairs with stringers and treads for a given rise.',
+    'Cut stringers, treads, risers, a concrete pad, and handrails.',
     'build-stair',
     [
       {
         steps: [
-          'Outdoor → Stairs. Click the foot of the stairs, then click the way they climb.',
-          'If a deck is selected, the rise is its height. Otherwise set Total rise in Properties.',
+          'Select the deck the stairs go to, then Outdoor → Stairs. Click the middle of the top step, right at the deck edge, then click the way the stairs go down. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
+          'The stairs always start exactly where you first clicked and run out for as many steps as the rise needs (about 10 inches each), so there is no need to guess where the foot lands. A preview shows the footprint and step count.',
         ],
       },
       {
-        tip: 'Start at the bottom and click toward the top. If they climb the wrong way, click the other end first.',
+        p: 'Stringers are 2x12s cut with a notch for every tread, no more than 16 inches apart, with at least 3-1/2 inches of solid board left under each notch (a warning says if the board is too narrow). Each tread is two decking boards over a seat; risers are closed boards, as the code requires for stairs this high (open risers need gaps under 4 inches). The top of each stringer is tied to the deck’s rim with a connector, and the foot bears on a treated 2x4 kicker on a concrete pad.',
+      },
+      {
+        p: 'Stairs with four or more risers get a handrail on each side: a railing bolted to the outside of each outer stringer. Change or delete them in the Project tree.',
       },
     ],
     'deck-stairs-railing',
@@ -340,19 +343,50 @@ export const TOPICS: readonly Topic[] = [
     'build-railing',
     'Outdoor builds',
     'Railing',
-    'Posts, rails and balusters along a line.',
+    'A guard bolted to the deck framing: posts, rails and balusters.',
     'build-railing',
     [
       {
         steps: [
-          'Use "Plane from face" and click the top of the deck, so the railing stands on it.',
-          'Outdoor → Railing. Click the points along the edge, then press Enter.',
-          'Properties: post, rail and baluster choices, spacing, and the clearance gaps.',
+          'Select the deck, then Outdoor → Railing. Click along the deck’s edges, one click at each corner, then press Enter.',
+          'The railing is moved onto the inside face of the outermost joist: each 4x4 post stands against that face and is through-bolted with two 1/2" bolts, reaching down alongside the joist. Posts are no more than 6 feet apart; the top is 36 inches above the decking.',
+          'Properties: post, rail and baluster choices, spacing, and the gaps. Balusters never leave a gap a 4-inch sphere can pass through.',
         ],
+      },
+      {
+        tip: 'Leave a gap in the path where the stairs arrive: click along the edges but not across the stair opening.',
+      },
+      {
+        p: 'On site the decking is notched around each post; here the post is simply drawn through the boards.',
       },
     ],
     'deck-stairs-railing',
   ),
+  {
+    id: 'deck-hardware',
+    group: 'Outdoor builds',
+    title: 'Deck hardware and fasteners',
+    summary: 'What holds a deck together, and what the Material List counts for it.',
+    blocks: [
+      {
+        p: 'Every connector, bolt, screw, nail and plug is a line in the Material List, counted from the model, so the list is what you buy. The counts follow typical installation schedules: check the sheet that comes with the exact connector you buy, and your local code.',
+      },
+      {
+        list: [
+          'Footings: a 1/2" J-bolt anchor cast in the concrete (with its nut and washer), an adjustable post base on top, nailed to the post.',
+          'Posts and beams: a post cap under each beam; a hurricane tie where each joist sits on a beam; joist hangers at a ledger; structural screws through the rim into the joist ends; nails in the beam plies and blocking.',
+          'Composite decking: hidden clips in the grooves of every board at every joist, start clips on the outside boards. A picture-frame border and the fascia are screwed through the face, with a plug in every hole.',
+          'Wood decking: two deck screws at every joist crossing.',
+          'Guard: each 4x4 post is bolted to the inside of the outermost joist with two 1/2" through-bolts.',
+          'Stairs: a connector at the top of every stringer with SD screws, screws through every tread and riser, a kicker anchored to the concrete pad.',
+        ],
+      },
+      {
+        example: 'deck-stairs-railing',
+        label: 'Open the deck example and look at its Material List',
+      },
+    ],
+  },
   tool(
     'build-fence',
     'Outdoor builds',
@@ -524,6 +558,7 @@ export const TOPICS: readonly Topic[] = [
           'Outdoor → Pool. Click two corners.',
           'Properties: depth shallow to deep and where it changes, shell and plaster, tile, coping, fittings.',
           'Use "Add a paver patio round it" in Properties to make the surround.',
+          'A pool is always flat. If the ground beside it is higher than the coping, Problems says so: use "Add a retaining wall where it cuts into the bank" in Properties to build a wall along each side the ground rises on, as high as the bank.',
         ],
       },
       {
@@ -940,7 +975,7 @@ export const TOPICS: readonly Topic[] = [
         list: [
           'File → Save (Ctrl+S) and Save As keep your project in one .hcad file, with the underlays inside it. Saving keeps the last version as a .bak copy.',
           'File → Open (Ctrl+O) and Open Recent. In the desktop app you can also double-click a .hcad file.',
-          'HomeCAD keeps recovery copies as you work. If it closes with unsaved work, it offers to bring it back next time.',
+          'HomeCAD keeps recovery copies as you work. If it closes with unsaved work, it offers to bring it back next time. If you pick Not now, File → Recover Unsaved Work brings the offer back; discarding asks twice.',
           'File → Export 3D model (GLB) and Export selection (STL) write models for other programs. The material lists export from their panel.',
         ],
       },

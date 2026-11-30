@@ -77,6 +77,11 @@ export const RetainingWallParams = z.object({
     })
     .nullable()
     .default({ item: 'aggregate.geogrid.retaining', everyNCourses: 0, embedLength: 0 }),
+  /**
+   * Whether the foot of the wall follows the ground. Turn it off for a wall that holds a bank back from a level place (a pool, a
+   * patio cut into a slope): its foot then sits at the origin's level, whatever the earth is doing behind it.
+   */
+  followGround: z.boolean().default(true),
   /** Exposed height above which the wall needs an engineer: 4 ft by default. */
   engineerAbove: z
     .number()
@@ -119,6 +124,7 @@ export function generateRetainingWall(p: RetainingWallParams, ctx: GenContext): 
   // the ground along the foot of the wall, relative to z = 0 at the origin
   const originZ = ctx.world.position.z;
   const ground = (u: number): number => {
+    if (!p.followGround) return 0;
     const q = at(u, -depth / 2);
     const w = transformPoint(ctx.world, { x: q.x, y: q.y, z: 0 });
     return ctx.site.elevationAt(w.x, w.y) - originZ;
