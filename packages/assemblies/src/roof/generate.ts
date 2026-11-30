@@ -70,6 +70,60 @@ export const RoofParams = z.object({
       starter: 'roofing.shingle.starter',
       ridgeCap: 'roofing.shingle.ridge-cap',
     }),
+  /** Ice and water membrane along the eaves, from the edge to 24 in inside the warm wall, in as many courses as that takes. */
+  iceShield: z
+    .object({
+      item: z.string().default('roofing.icewater.membrane'),
+      /** Width of one course of the roll. */
+      courseWidth: z.number().positive().default(914.4),
+      /** How far inside the inner face of the wall it must reach (the code says 24 in). */
+      insideWall: z
+        .number()
+        .min(0)
+        .default(24 * IN),
+    })
+    .nullable()
+    .default({ item: 'roofing.icewater.membrane', courseWidth: 914.4, insideWall: 24 * IN }),
+  /** Attic air: a ridge vent the length of the ridge (less a foot at each end) and any box vents, counted from the attic area. */
+  ventilation: z
+    .object({
+      ridgeVent: z.string().nullable().default('hardware.vent.ridge-4ft'),
+      boxVentItem: z.string().default('hardware.vent.box-roof'),
+      /** Box vents on the roof; with no ridge vent, 0 means "as many as the attic needs". */
+      boxVents: z.number().int().min(0).default(0),
+    })
+    .default({
+      ridgeVent: 'hardware.vent.ridge-4ft',
+      boxVentItem: 'hardware.vent.box-roof',
+      boxVents: 0,
+    }),
+  /** Flashing where the roof meets things: a wall running up the slope, pipes through it. */
+  flashing: z
+    .object({
+      /** Length of wall that meets the roof, mm (a step flashing for every course along it). */
+      stepLength: z.number().min(0).default(0),
+      stepItem: z.string().default('hardware.flashing.step-4x4x8'),
+      pipeBoots: z.number().int().min(0).default(0),
+      bootItem: z.string().default('hardware.flashing.pipe-boot'),
+    })
+    .default({
+      stepLength: 0,
+      stepItem: 'hardware.flashing.step-4x4x8',
+      pipeBoots: 0,
+      bootItem: 'hardware.flashing.pipe-boot',
+    }),
+  /** Nails and sealant for the covering. */
+  fixings: z
+    .object({
+      shingleNail: z.string().nullable().default('fastener.nail.roofing-1_25in'),
+      capNail: z.string().nullable().default('fastener.nail.cap-1in'),
+      cement: z.string().nullable().default('roofing.cement.tube'),
+    })
+    .default({
+      shingleNail: 'fastener.nail.roofing-1_25in',
+      capNail: 'fastener.nail.cap-1in',
+      cement: 'roofing.cement.tube',
+    }),
   dripEdge: z.string().nullable().default('roofing.drip-edge.aluminum'),
   fascia: z.object({ item: z.string() }).nullable().default({ item: 'trim.fascia.composite-1x8' }),
 });
@@ -456,6 +510,16 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
   }
   const zero = { x: 0, y: 0, z: 0 };
   const flat = { x: 0, y: 0, z: 0, w: 1 };
+  /** A count of nails or tubes charged to a covering part (the rule is a plain count, so it needs no size). */
+  const fixCounts = new Map<
+    string,
+    Array<{ catalogItemId: string; pattern: 'count'; value: number }>
+  >();
+  const fix = (roleKey: string, itemId: string, n: number): void => {
+    const list = fixCounts.get(roleKey) ?? [];
+    list.push({ catalogItemId: itemId, pattern: 'count', value: n });
+    fixCounts.set(roleKey, list);
+  };
   const cover = (roleKey: string, itemId: string, area: number): void => {
     parts.push({
       roleKey,
@@ -463,9 +527,24 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
       transform: { position: zero, rotation: flat },
       dims: { kind: 'coverage', area },
       layer: 'roofing',
+      ...(fixCounts.has(roleKey) ? { fastening: { rules: fixCounts.get(roleKey) } as never } : {}),
     });
   };
-  if (p.underlayment) cover('underlayment', p.underlayment.item, slopeArea);
+  const SQFT = 304.8 * 304.8;
+  const sqft = slopeArea / SQFT;
+  const squares = sqft / 100;
+  // underlayment is held with plastic-cap nails (about one a square foot); shingles take four nails each, about 2.6 a square foot;
+  // cement goes on the edges, vents and flashing: a tube for every couple of squares and one for each pipe boot
+  if (p.underlayment) {
+    if (p.fixings.capNail) fix('underlayment', p.fixings.capNail, Math.ceil(sqft * 1.0));
+    cover('underlayment', p.underlayment.item, slopeArea);
+  }
+  if (p.fixings.shingleNail) fix('roofing', p.fixings.shingleNail, Math.ceil(sqft * 2.6));
+  if (p.fixings.cement)
+    fix('roofing', p.fixings.cement, Math.max(2, Math.ceil(squares / 2)) + p.flashing.pipeBoots);
+  // step flashing: one piece for every shingle course along a wall that meets the roof (5-5/8 in of exposure up the slope)
+  if (p.flashing.stepLength > 0)
+    fix('roofing', p.flashing.stepItem, Math.ceil(p.flashing.stepLength / cos / (5.625 * IN)));
   cover('roofing', p.roofing.item, slopeArea);
 
   // ── edges: eaves, rakes, ridges: starter, ridge cap, drip edge, fascia ──
@@ -533,6 +612,109 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
       p.roofing.ridgeCap,
       (p.form === 'gable' ? W + 2 * rake : ridgeLength) + hipLength,
     );
+
+  // ── ice and water shield along the eaves ──
+  if (p.iceShield && eaveLength > 0) {
+    // from the edge of the roof to 24 in inside the wall, measured up the slope
+    const need = (eave + p.iceShield.insideWall) / cos;
+    const courses = Math.max(1, Math.ceil(need / p.iceShield.courseWidth - 1e-9));
+    cover('iceShield', p.iceShield.item, eaveLength * courses * p.iceShield.courseWidth);
+    if (courses > 1)
+      diagnostics.push({
+        severity: 'info',
+        code: 'ROOF_ICE_SHIELD_COURSES',
+        message: `The ice and water shield takes ${courses} courses up the eaves to reach 24 in inside the wall`,
+      });
+  }
+
+  // ── attic air: ridge vent along the ridge, box vents otherwise ──
+  const ridgeLine =
+    p.form === 'gable'
+      ? { a: { x: -rake, y: halfD }, b: { x: W + rake, y: halfD }, d: halfD }
+      : p.form === 'hip'
+        ? {
+            a: { x: Math.min(halfD, W / 2), y: halfD },
+            b: { x: W - Math.min(halfD, W / 2), y: halfD },
+            d: Math.min(halfD, W / 2),
+          }
+        : null;
+  const vents = p.ventilation;
+  let ventArea = 0; // free vent area, mm²: NFVA of 18 sq in per box vent, 18 sq in per foot of ridge vent
+  if (ridgeLine && vents.ridgeVent && ctx.lod !== 'massing') {
+    const ventItem = item(vents.ridgeVent);
+    const pieceLen = ventItem?.unit?.size.y ?? 1219.2;
+    const len =
+      Math.hypot(ridgeLine.b.x - ridgeLine.a.x, ridgeLine.b.y - ridgeLine.a.y) - 2 * 304.8;
+    if (len > pieceLen / 2) {
+      const n = Math.ceil(len / pieceLen);
+      const z = zPlane(ridgeLine.d) + (item(p.sheathing.item)?.sheet?.thickness ?? 11) + 8;
+      const x0 = (ridgeLine.a.x + ridgeLine.b.x) / 2 - (n * pieceLen) / 2;
+      for (let i = 0; i < n; i++)
+        parts.push({
+          roleKey: `ridgeVent/${i}`,
+          catalogItemId: vents.ridgeVent,
+          transform: {
+            position: { x: x0 + (i + 0.5) * pieceLen, y: ridgeLine.a.y, z },
+            rotation: { x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }, // long side along x
+          },
+          dims: { kind: 'unit' },
+          layer: 'roofing',
+        });
+      ventArea += (len / 304.8) * 18 * 645.16;
+    }
+  }
+  // 1 sq ft of free vent per 150 sq ft of attic, half of it high up on the roof (the rest is the soffit, which this roof does not draw)
+  const atticSqFt = (W * D) / (304.8 * 304.8);
+  const needVent = (atticSqFt / 300) * 144 * 645.16; // mm²: a sq ft of free area is 144 sq in
+  let boxN = vents.boxVents;
+  if (boxN === 0 && !(ridgeLine && vents.ridgeVent)) boxN = Math.ceil(needVent / (50 * 645.16));
+  if (boxN > 0 && ctx.lod !== 'massing') {
+    // spread along the upper third of the main plane, a little under the ridge
+    const pl = planes[0]!;
+    const span = Math.max(1, W - 1200);
+    const e3 = { x: pl.edge.x, y: pl.edge.y, z: 0 };
+    const u3 = { x: pl.up.x * cos, y: pl.up.y * cos, z: sin };
+    const n3 = {
+      x: e3.y * u3.z - e3.z * u3.y,
+      y: e3.z * u3.x - e3.x * u3.z,
+      z: e3.x * u3.y - e3.y * u3.x,
+    };
+    for (let i = 0; i < boxN; i++) {
+      const s = 600 + (span * (i + 0.5)) / boxN;
+      const d = (pl.rafters[0]?.run ?? halfD) * 0.8;
+      parts.push({
+        roleKey: `boxVent/${i}`,
+        catalogItemId: vents.boxVentItem,
+        transform: {
+          position: point(pl, s, d, (item(p.sheathing.item)?.sheet?.thickness ?? 11) + 8),
+          rotation: quatFromBasis(e3, u3, n3),
+        },
+        dims: { kind: 'unit' },
+        layer: 'roofing',
+      });
+    }
+    ventArea += boxN * 50 * 645.16;
+  }
+  if (ventArea < needVent - 1)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'ROOF_NEEDS_VENTILATION',
+      message: `The attic wants ${Math.ceil(needVent / 645.16)} sq in of vent open area high up (1 sq ft per 300 sq ft of attic, with the same again in the soffit) and this roof gives ${Math.round(ventArea / 645.16)}. Add ridge or box vents`,
+    });
+
+  // ── flashing: step flashing up a wall, pipe boots ──
+  const fl = p.flashing;
+  for (let i = 0; i < fl.pipeBoots; i++)
+    parts.push({
+      roleKey: `pipeBoot/${i}`,
+      catalogItemId: fl.bootItem,
+      transform: {
+        position: { x: W / 2 + 600 * i, y: halfD / 2, z: zPlane(halfD / 2) + 20 },
+        rotation: flat,
+      },
+      dims: { kind: 'unit' },
+      layer: 'roofing',
+    });
   return { parts, diagnostics };
 }
 

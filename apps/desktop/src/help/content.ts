@@ -699,6 +699,9 @@ export const TOPICS: readonly Topic[] = [
         p: 'A roof is a rafter-framed gable, hip or shed over a rectangle. In the example it was placed on top of the upper walls; select it and change the pitch (rise in 12), overhangs, rafter size and fascia in Properties.',
       },
       {
+        p: 'The roof is a full shingle system, all in the Material List: OSB sheathing, underlayment held with cap nails, ice and water shield up the eaves (as many courses as it takes to reach 24 inches inside the wall), drip edge, starter strip, architectural shingles with roofing nails, ridge caps, a ridge vent along the ridge (or box vents when you turn it off), and roof cement. Set the number of pipe boots and the length of any wall that meets the roof (step flashing) under Flashing in Properties. Problems tells you if the attic has too little vent area.',
+      },
+      {
         p: 'The ceiling covers a room outline with furring or joists and drywall, with taped joints.',
       },
       { example: 'house-with-roof', label: 'See a house with a roof' },

@@ -235,6 +235,24 @@
       "extPrice": 34
     },
     {
+      "lineKey": "fastener.nail.cap-1in|box-1000",
+      "name": "Plastic cap roofing nail 1\" (for underlayment, 1000/box)",
+      "variant": "box of 1,000",
+      "quantity": 2,
+      "net": 0.931,
+      "unit": "box",
+      "extPrice": 32
+    },
+    {
+      "lineKey": "fastener.nail.roofing-1_25in|box-5lb",
+      "name": "Roofing nail 1-1/4\" galvanized (5 lb)",
+      "variant": "5 lb box",
+      "quantity": 5,
+      "net": 4.20695652173913,
+      "unit": "box",
+      "extPrice": 130
+    },
+    {
       "lineKey": "fastener.screw.structural-3in|box-1lb",
       "name": "Structural screw #10 x 3\"",
       "variant": "1 lb box",
@@ -296,6 +314,15 @@
       "net": 8,
       "unit": "each",
       "extPrice": 88
+    },
+    {
+      "lineKey": "hardware.vent.ridge-4ft|each",
+      "name": "Ridge vent 4 ft (shingle-over)",
+      "variant": "4 ft",
+      "quantity": 8,
+      "net": 8,
+      "unit": "piece",
+      "extPrice": 112
     },
     {
       "lineKey": "insulation.batt.r13|bag",
@@ -577,6 +604,15 @@
       "extPrice": 1176
     },
     {
+      "lineKey": "roofing.icewater.membrane|roll-200",
+      "name": "Ice & water shield 3' x 66.7' (200 sq ft)",
+      "variant": "roll (200 sq ft)",
+      "quantity": 2,
+      "net": 1.9199999999999995,
+      "unit": "roll",
+      "extPrice": 236
+    },
+    {
       "lineKey": "roofing.shingle.ridge-cap|bundle",
       "name": "Ridge cap shingles (bundle 33 lin ft)",
       "variant": "bundle (~33 lin ft)",
@@ -584,6 +620,15 @@
       "net": 0.9696969696969697,
       "unit": "bundle",
       "extPrice": 52
+    },
+    {
+      "lineKey": "roofing.cement.tube|each",
+      "name": "Roof cement / flashing sealant 10.1 oz tube",
+      "variant": "each",
+      "quantity": 5,
+      "net": 5,
+      "unit": "each",
+      "extPrice": 39
     },
     {
       "lineKey": "roofing.shingle.starter|bundle",
@@ -667,7 +712,7 @@
       "extPrice": 390
     }
   ],
-  "total": 18092.96,
+  "total": 18641.96,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
@@ -683,7 +728,7 @@
     "Back window": 4,
     "West window": 4,
     "Ceiling": 26,
-    "Roof": 158,
+    "Roof": 167,
     "Back deck": 109,
     "Deck railing": 111
   }

@@ -23156,6 +23156,180 @@
         "department": "Hardware - Railing"
       },
       "source": "seed"
+    },
+    {
+      "id": "hardware.vent.box-roof",
+      "name": "Roof box vent 18\" x 12\" (static, galvanized)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "vent",
+        "roof"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 305,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3c3c3c",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.flashing.pipe-boot",
+      "name": "Pipe boot flashing 1-1/2\" to 3\" (lead-free, EPDM collar)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "flashing",
+        "roof",
+        "plumbing"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254,
+          "y": 254,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "roofing.cement.tube",
+      "name": "Roof cement / flashing sealant 10.1 oz tube",
+      "category": "roofing",
+      "kind": "unit",
+      "tags": [
+        "roof",
+        "sealant"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 250
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.nail.cap-1in",
+      "name": "Plastic cap roofing nail 1\" (for underlayment, 1000/box)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "roof"
+      ],
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25.4
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "nail",
+          "length": 25.4,
+          "diameter": 3.0,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1000",
+          "label": "box of 1,000",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 16.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1000
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8d9298",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "source": "seed"
     }
   ]
 }
