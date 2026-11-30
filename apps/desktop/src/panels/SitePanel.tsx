@@ -44,6 +44,22 @@ export function SitePanel({ tools }: { readonly tools: ToolManager }) {
       <Terrain dispatch={dispatch} tools={tools} />
       <Location dispatch={dispatch} />
       <Underlays tools={tools} />
+      <details data-testid="ifc-import">
+        <summary>Import IFC (walls and slabs)</summary>
+        <label className="field">
+          <span>Walls and slabs from a model, drawn as massing</span>
+          <input
+            type="file"
+            accept=".ifc"
+            data-testid="ifc-file"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void f.arrayBuffer().then((b) => app.importIfc(f.name, new Uint8Array(b)));
+            }}
+          />
+        </label>
+      </details>
       <details open>
         <summary>View</summary>
         <div className="field">
@@ -436,10 +452,10 @@ function Underlays({ tools }: { readonly tools: ToolManager }) {
     <details open data-testid="underlays">
       <summary>Underlay (DXF or picture)</summary>
       <label className="field">
-        <span>Import a DXF, PNG or JPEG to trace over</span>
+        <span>Import a DXF, PDF, PNG or JPEG to trace over</span>
         <input
           type="file"
-          accept=".dxf,.png,.jpg,.jpeg,image/png,image/jpeg"
+          accept=".dxf,.png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"
           data-testid="underlay-file"
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -448,6 +464,8 @@ function Underlays({ tools }: { readonly tools: ToolManager }) {
             void f.arrayBuffer().then((b) => {
               const bytes = new Uint8Array(b);
               if (/\.dxf$/i.test(f.name)) void app.importDxf(f.name, bytes);
+              else if (/\.pdf$/i.test(f.name) || bytes.subarray(0, 4).join() === '37,80,68,70')
+                void app.importPdf(f.name, bytes);
               else app.importImage(f.name, bytes);
             });
           }}
