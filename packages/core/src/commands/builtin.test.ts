@@ -1162,3 +1162,25 @@ describe('structure and level editing', () => {
     expect(h.doc().levels[l2]).toBeUndefined();
   });
 });
+
+describe('sync.published', () => {
+  const payload = (revision: number) => ({
+    scopeKey: 'project',
+    remoteListId: '0b0f4a3e-6a41-4b7b-9d6e-0f1d2c3b4a59',
+    revision,
+    publishedAt: '2026-11-30T12:00:00.000Z',
+  });
+  it('remembers the remote list and its revision, and undo takes it back', () => {
+    const h = setup();
+    unwrapOk(run(h, { type: 'sync.published', payload: payload(1) }));
+    expect(h.doc().sync.publishedLists['project']?.revision).toBe(1);
+    unwrapOk(run(h, { type: 'sync.published', payload: payload(2) }));
+    expect(h.doc().sync.publishedLists['project']?.revision).toBe(2);
+    h.bus.undo();
+    expect(h.doc().sync.publishedLists['project']?.revision).toBe(1);
+  });
+  it('refuses a revision of zero', () => {
+    const h = setup();
+    expect(run(h, { type: 'sync.published', payload: payload(0) }).ok).toBe(false);
+  });
+});

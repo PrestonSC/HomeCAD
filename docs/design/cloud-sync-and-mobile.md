@@ -98,3 +98,9 @@ and `sw.js`. Env vars `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are declare
 - `apps/mobile`: hash routes (`#/`, `#/lists/:id`); screens SignIn, Lists, ListDetail. A tick or ± updates the screen at once and reverts if the server refuses. Items added on the phone use `line_key` `mobile:<uuid>` and survive a republish from the desktop.
 - Tests: `model.test.ts` (grouping, progress, partial quantities); Playwright on a Pixel 7 profile against `supabase start`, reading the code from the local mail catcher.
 - Still to do: offline queue (P8-05), desktop sign-in and Publish dialog (P8-07), hosted deploy (P8-08).
+
+### Desktop publishing (as built)
+- The hosted project sends Supabase's default sign-in email (free tier cannot change templates), which has a link and no code. The phone signs in from the link. The desktop cannot use it, so the desktop signs in with email and password; the password is set once in the phone app ("Computer sign-in password").
+- Material List panel → **Send to phone** opens a dialog: sign in, name the list, publish. The `sync.published` command stores `{remoteListId, revision, publishedAt}` under `document.sync.publishedLists[scope id]`, so the next publish updates the same list and keeps what was ticked off.
+- The desktop build needs `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and (optional) `VITE_MOBILE_URL` at build time; without them the dialog says so.
+- Session storage is the webview's local storage (not yet the OS keychain).

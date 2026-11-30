@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useApp, useAppState, useBom } from '../app/app-context';
 import { exportMaterialList } from './bom-export';
 import { arrangeLines, money, type GroupBy, type SortKey } from './material-model';
+import { PublishDialog } from '../dialogs/PublishDialog';
 import { ScopeBar } from './ScopeBar';
 
 const COLUMNS: ReadonlyArray<{ key: SortKey; label: string }> = [
@@ -24,6 +25,7 @@ export function MaterialListPanel() {
   const [sort, setSort] = useState<SortKey>('name');
   const [dir, setDir] = useState<'asc' | 'desc'>('asc');
   const [open, setOpen] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const list = state.built?.list;
   const groupBy = state.scope.groupBy as GroupBy;
   const groups = useMemo(
@@ -85,6 +87,14 @@ export function MaterialListPanel() {
         </button>
         <button
           type="button"
+          data-testid="bom-publish"
+          disabled={!state.built}
+          onClick={() => setPublishing(true)}
+        >
+          Send to phone
+        </button>
+        <button
+          type="button"
           data-testid="bom-export-pdf"
           disabled={!state.built}
           onClick={() => state.built && void exportMaterialList(app, state.built, doc.name, 'pdf')}
@@ -92,6 +102,14 @@ export function MaterialListPanel() {
           PDF
         </button>
       </div>
+      {publishing && state.built && (
+        <PublishDialog
+          built={state.built}
+          scopeKey={state.scope.id}
+          scopeName={state.scope.name}
+          onClose={() => setPublishing(false)}
+        />
+      )}
       {state.status === 'error' && (
         <p className="muted" role="alert">
           Could not build the list: {state.error}

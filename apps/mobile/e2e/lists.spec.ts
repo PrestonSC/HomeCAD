@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { codeFor, seedList, uniqueEmail } from './helpers';
+import { createCloud, signInWithPassword } from '@homecad/sync';
+import { ANON_KEY, codeFor, SUPABASE_URL, seedList, uniqueEmail } from './helpers';
 
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/');
@@ -64,4 +65,20 @@ test('another account sees none of those lists', async ({ page }) => {
   await signIn(page, email);
   await expect(page.getByTestId('no-lists')).toBeVisible();
   await expect(page.getByTestId('list-card')).toHaveCount(0);
+});
+
+test('a password set on the phone lets the computer sign in', async ({ page }) => {
+  const email = uniqueEmail('desk');
+  await signIn(page, email);
+  await page.getByTestId('desktop-password').fill('short');
+  await page.getByTestId('save-password').click();
+  await expect(page.getByTestId('password-message')).toContainText('at least 8');
+  await page.getByTestId('desktop-password').fill('correct horse battery');
+  await page.getByTestId('save-password').click();
+  await expect(page.getByTestId('password-message')).toContainText('Saved');
+
+  const cloud = createCloud({ url: SUPABASE_URL, anonKey: ANON_KEY, persistSession: false });
+  expect((await signInWithPassword(cloud, email, 'wrong password!')).ok).toBe(false);
+  const ok = await signInWithPassword(cloud, email, 'correct horse battery');
+  expect(ok.ok).toBe(true);
 });

@@ -34,6 +34,7 @@
     "@homecad/file-format": "workspace:*",
     "@homecad/geometry": "workspace:*",
     "@homecad/site": "workspace:*",
+    "@homecad/sync": "workspace:*",
     "@homecad/units": "workspace:*",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "2.8.4",
