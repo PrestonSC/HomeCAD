@@ -71,3 +71,60 @@ test('a picture underlay is drawn on the ground, can be calibrated, and a non-pi
   });
   await expect(page.getByTestId('message')).toContainText(/not a PNG or JPEG/);
 });
+
+// the smallest PDF that draws something: one 200 × 100 pt page with a filled box
+const PDF = Buffer.from(
+  '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n' +
+    '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R>>endobj\n' +
+    '4 0 obj<</Length 33>>stream\n0.2 0.4 0.8 rg 20 20 100 50 re f\nendstream\nendobj\n' +
+    'trailer<</Root 1 0 R/Size 5>>\n%%EOF',
+  'latin1',
+);
+
+test('a PDF becomes a picture underlay of its first page', async ({ page }) => {
+  await open(page, '/?testhooks');
+  await page.getByRole('tab', { name: 'Site', exact: true }).click();
+  await page.getByTestId('underlay-file').setInputFiles({
+    name: 'plat.pdf',
+    mimeType: 'application/pdf',
+    buffer: PDF,
+  });
+  await expect(page.getByTestId('underlay-row')).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.getByTestId('underlay-row')).toContainText('image');
+  await expect(vp(page)).toHaveAttribute('data-site-images-loaded', '1');
+});
+
+test('an IFC model is imported as massing walls and a slab, and one undo takes it back', async ({
+  page,
+}) => {
+  const IFC = fileURLToPath(new URL('../../../examples/sample-house.ifc', import.meta.url));
+  await open(page, '/?testhooks');
+  const before = await page.evaluate(
+    () =>
+      Object.keys(
+        (
+          window as unknown as { __homecad: { store: { getDoc(): { assemblies: object } } } }
+        ).__homecad.store.getDoc().assemblies,
+      ).length,
+  );
+  await page.getByRole('tab', { name: 'Site', exact: true }).click();
+  await page.getByTestId('ifc-import').locator('summary').click();
+  await page.getByTestId('ifc-file').setInputFiles(IFC);
+  await expect(page.getByTestId('message')).toContainText(/Imported 4 walls and 1 slab from/, {
+    timeout: 30_000,
+  });
+  const count = (): Promise<number> =>
+    page.evaluate(
+      () =>
+        Object.keys(
+          (
+            window as unknown as { __homecad: { store: { getDoc(): { assemblies: object } } } }
+          ).__homecad.store.getDoc().assemblies,
+        ).length,
+    );
+  expect(await count()).toBe(before + 5);
+  await page.evaluate(() =>
+    (window as unknown as { __homecad: { bus: { undo(): void } } }).__homecad.bus.undo(),
+  );
+  expect(await count()).toBe(before);
+});

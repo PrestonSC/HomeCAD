@@ -295,6 +295,67 @@ export class AppController {
     return true;
   }
 
+  /** Walls and slabs from an IFC model, as massing to build on or trace over: one undo step. */
+  async importIfc(fileName: string, bytes: Uint8Array): Promise<boolean> {
+    try {
+      const [{ readIfc }, { massingFromIfc }, wasm] = await Promise.all([
+        import('./ifc-read'),
+        import('./ifc-massing'),
+        import('web-ifc/web-ifc.wasm?url'),
+      ]);
+      const read = await readIfc(bytes, (name) => (name.endsWith('.wasm') ? wasm.default : name));
+      const made = massingFromIfc(read.elements, this.store.getDoc(), appIds);
+      if (made.assemblies.length === 0) {
+        this.say('error', 'No walls or slabs were found in that IFC file.');
+        return false;
+      }
+      const r = this.bus.transaction(`Import ${fileName}`, (tx) => {
+        for (const assembly of made.assemblies)
+          tx.dispatch({ type: 'assembly.create', payload: { assembly } });
+      });
+      if (!r.ok) {
+        this.say('error', r.error.message);
+        return false;
+      }
+      const other = Object.values(read.ignored).reduce((a, b) => a + b, 0);
+      const parts = [
+        `${made.walls} ${made.walls === 1 ? 'wall' : 'walls'}`,
+        `${made.slabs} ${made.slabs === 1 ? 'slab' : 'slabs'}`,
+      ];
+      this.say(
+        'info',
+        `Imported ${parts.join(' and ')} from ${fileName} as massing.` +
+          (other + made.skipped > 0 ? ` Left out ${other + made.skipped} other elements.` : ''),
+      );
+      return true;
+    } catch (e) {
+      this.say(
+        'error',
+        `Could not read ${fileName}: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return false;
+    }
+  }
+
+  /** A PDF (a county plat, a site plan) becomes a picture of its first page to trace over. */
+  async importPdf(fileName: string, bytes: Uint8Array): Promise<boolean> {
+    try {
+      const { renderPdfPage } = await import('./pdf-render');
+      const page = await renderPdfPage(bytes);
+      const note = page.pageCount > 1 ? ` (page 1 of ${page.pageCount})` : '';
+      const ok = this.importImage(fileName.replace(/\.pdf$/i, '.png'), page.png);
+      if (ok && note)
+        this.say('info', `Imported ${fileName}${note}. Use Calibrate to set its scale.`);
+      return ok;
+    } catch (e) {
+      this.say(
+        'error',
+        `Could not read ${fileName}: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return false;
+    }
+  }
+
   /** The picture underlays, ready to draw: where each stands and how big a pixel is. */
   imageUnderlays(): ImageDrawing[] {
     const out: ImageDrawing[] = [];
