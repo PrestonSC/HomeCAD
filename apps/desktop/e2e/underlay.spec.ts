@@ -37,3 +37,37 @@ test('a file that is not a DXF is refused with a reason', async ({ page }) => {
   await expect(page.getByTestId('message')).toContainText(/does not look like an ASCII DXF/);
   await expect(page.getByTestId('underlay-row')).toHaveCount(0);
 });
+
+// a 1 × 1 pixel PNG
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test('a picture underlay is drawn on the ground, can be calibrated, and a non-picture is refused', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  await page.getByRole('tab', { name: 'Site', exact: true }).click();
+  await page.getByTestId('underlay-file').setInputFiles({
+    name: 'plat.png',
+    mimeType: 'image/png',
+    buffer: PNG,
+  });
+  await expect(page.getByTestId('underlay-row')).toHaveCount(1);
+  await expect(vp(page)).toHaveAttribute('data-site-images', '1');
+  await expect(vp(page)).toHaveAttribute('data-site-images-loaded', '1');
+
+  await page.getByTestId('underlay-calibrate').click();
+  await expect(page.getByTestId('tool-prompt')).toContainText('first end');
+
+  await page.getByRole('button', { name: 'Remove underlay 1' }).click();
+  await expect(vp(page)).toHaveAttribute('data-site-images', '0');
+
+  await page.getByTestId('underlay-file').setInputFiles({
+    name: 'plat.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('not a picture'),
+  });
+  await expect(page.getByTestId('message')).toContainText(/not a PNG or JPEG/);
+});

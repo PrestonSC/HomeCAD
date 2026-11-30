@@ -65,4 +65,12 @@ test.describe('masonry, retaining walls and pools', () => {
     // 4 base cabinets, 4 pulls, 2 countertop pieces
     await expect.poll(() => parts(page), { timeout: 15_000 }).toBe(10);
   });
+
+  test('place a tree: it draws, and the plant is what gets bought', async ({ page }) => {
+    await plain(page);
+    await pickTool(page, 'build-tree');
+    await type(page, "10',10'");
+    await expect(page.getByTestId('properties-assembly')).toContainText('tree');
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBeGreaterThan(10);
+  });
 });

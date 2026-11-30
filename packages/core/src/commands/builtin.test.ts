@@ -1629,3 +1629,24 @@ describe('underlays', () => {
     );
   });
 });
+
+describe('underlay.update', () => {
+  it('recalibrates and fades an underlay, and undo restores it', () => {
+    const h = setup();
+    const u = {
+      id: h.ids(),
+      kind: 'image' as const,
+      assetPath: 'assets/x.png',
+      transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      scale: 1,
+      opacity: 0.6,
+      locked: false,
+    };
+    unwrapOk(run(h, { type: 'underlay.add', payload: { underlay: u } }));
+    unwrapOk(run(h, { type: 'underlay.update', payload: { id: u.id, scale: 2.5, opacity: 0.3 } }));
+    expect(h.doc().site.underlays[0]).toMatchObject({ scale: 2.5, opacity: 0.3 });
+    h.bus.undo();
+    expect(h.doc().site.underlays[0]).toMatchObject({ scale: 1, opacity: 0.6 });
+    expect(run(h, { type: 'underlay.update', payload: { id: 'nope', scale: 2 } }).ok).toBe(false);
+  });
+});

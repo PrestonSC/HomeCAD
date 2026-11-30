@@ -22148,6 +22148,244 @@
         "department": "Kitchen - Cabinets"
       },
       "source": "seed"
+    },
+    {
+      "id": "landscape.display.canopy-slice",
+      "name": "Tree canopy slice (drawing only, never bought)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "display"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1000.0,
+          "y": 1000.0,
+          "z": 250.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.8
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.trunk-slice",
+      "name": "Tree trunk slice (drawing only, never bought)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "display"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1000.0,
+          "y": 1000.0,
+          "z": 250.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4a2b",
+        "roughness": 0.8
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.planted.tree-shade-45gal",
+      "name": "Planted, tree shade 45gal (generic) (drawn by its tree)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 3048.0,
+          "y": 3048.0,
+          "z": 4267.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Plants"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.planted.tree-ornamental-15gal",
+      "name": "Planted, tree ornamental 15gal (generic) (drawn by its tree)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1524.0,
+          "y": 1524.0,
+          "z": 2438.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 150.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Plants"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.planted.shrub-3gal",
+      "name": "Planted, shrub 3gal (generic) (drawn by its tree)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Plants"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.planted.shrub-5gal",
+      "name": "Planted, shrub 5gal (generic) (drawn by its tree)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 762.0,
+          "y": 762.0,
+          "z": 1066.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 48.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Garden - Plants"
+      },
+      "source": "seed"
     }
   ]
 }

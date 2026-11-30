@@ -37,6 +37,7 @@ export type AssemblyKind =
   | 'railing'
   | 'stair'
   | 'footing'
+  | 'tree'
   | 'yardZone'
   | 'path'
   | 'wall'
@@ -57,6 +58,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'patio', label: 'Patio' },
   { kind: 'slab', label: 'Slab' },
   { kind: 'footing', label: 'Footing' },
+  { kind: 'tree', label: 'Tree or shrub' },
   { kind: 'yardZone', label: 'Yard zone' },
   { kind: 'path', label: 'Walkway' },
   { kind: 'wall', label: 'Wall' },
@@ -89,6 +91,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   railing: 'path',
   stair: 'stair',
   footing: 'point',
+  tree: 'point',
   yardZone: 'rect',
   path: 'path',
   wall: 'walls',
@@ -332,7 +335,7 @@ export class AssemblyTool implements Tool {
   }
 
   private footingParams(): Record<string, unknown> {
-    return { kind: 'pier' };
+    return this.kind === 'tree' ? { kind: 'shade' } : { kind: 'pier' };
   }
 
   private finishRect(a: Vec3, b: Vec3): ToolStep {

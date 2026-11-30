@@ -8,9 +8,13 @@ import {
   LineLoop,
   LineSegments,
   Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+  Texture,
 } from 'three';
-import type { SiteDrawing } from './site-drawing';
+import type { ImageDrawing, SiteDrawing } from './site-drawing';
 
 const BOUNDARY = 0xd97706;
 const BUILDABLE = 0x16a34a;
@@ -24,12 +28,70 @@ export class SiteLayer {
   readonly group = new Group();
   private readonly owned: Array<{ dispose(): void }> = [];
 
+  /** Set by the viewport: a picture that finishes loading needs a new frame. */
+  onChange: (() => void) | null = null;
+  private generation = 0;
+  /** How many pictures of the current drawing have loaded and are showing. */
+  loaded = 0;
+  private readonly bitmaps = new Map<string, Promise<ImageBitmap | null>>();
+
   constructor() {
     this.group.name = 'site';
   }
 
+  /** A picture lying on the ground, under the linework. It is decoded once per file and shown when it is ready. */
+  private addImage(img: ImageDrawing): void {
+    const w = img.width * img.scale;
+    const h = img.height * img.scale;
+    const g = new PlaneGeometry(w, h);
+    g.translate(w / 2, h / 2, 0);
+    const m = new MeshBasicMaterial({
+      transparent: true,
+      opacity: img.opacity,
+      depthWrite: false,
+      side: DoubleSide,
+    });
+    const mesh = new Mesh(g, m);
+    mesh.position.set(img.x, img.y, 3);
+    mesh.renderOrder = -1;
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    this.group.add(mesh);
+    this.owned.push(g, m);
+    let bitmap = this.bitmaps.get(img.key);
+    if (!bitmap) {
+      bitmap = createImageBitmap(new Blob([img.bytes as BlobPart], { type: img.mime })).catch(
+        () => null,
+      );
+      this.bitmaps.set(img.key, bitmap);
+    }
+    const mine = this.generation;
+    void bitmap.then((bm) => {
+      if (!bm || mine !== this.generation) return;
+      const t = new Texture(bm);
+      t.colorSpace = SRGBColorSpace;
+      t.flipY = true;
+      t.needsUpdate = true;
+      m.map = t;
+      m.needsUpdate = true;
+      mesh.visible = true;
+      this.owned.push(t);
+      this.loaded++;
+      this.onChange?.();
+    });
+  }
+
   update(d: SiteDrawing): void {
     this.clear();
+    this.generation++;
+    this.loaded = 0;
+    const live = new Set(d.images.map((i) => i.key));
+    for (const [key, bm] of this.bitmaps)
+      if (!live.has(key)) {
+        void bm.then((b) => b?.close());
+        this.bitmaps.delete(key);
+      }
+    for (const img of d.images) this.addImage(img);
     const add = (o: { geometry: BufferGeometry; material: { dispose(): void } }): void => {
       this.owned.push(o.geometry, o.material);
     };
@@ -184,6 +246,9 @@ export class SiteLayer {
   }
 
   dispose(): void {
+    this.generation++;
+    for (const bm of this.bitmaps.values()) void bm.then((b) => b?.close());
+    this.bitmaps.clear();
     this.clear();
   }
 }

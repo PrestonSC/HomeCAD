@@ -1,7 +1,23 @@
 import type { Site, Vec3 } from '@homecad/core';
 import { buildableArea, type TerrainQuery } from '@homecad/site';
 
+/** A picture to trace over, lying on the ground: its corner, and how many millimetres a pixel covers. */
+export interface ImageDrawing {
+  /** The asset path: the same picture is only decoded once. */
+  readonly key: string;
+  readonly bytes: Uint8Array;
+  readonly mime: string;
+  readonly width: number;
+  readonly height: number;
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  readonly opacity: number;
+}
+
 export interface SiteDrawing {
+  /** Pictures to trace over. */
+  readonly images: readonly ImageDrawing[];
   /** The lot's corners, or `null` when there is no boundary. */
   readonly boundary: ReadonlyArray<{ x: number; y: number }> | null;
   /** The rings of the buildable area, when setbacks cut into the lot. */
@@ -25,6 +41,7 @@ export const EMPTY_SITE: SiteDrawing = {
   contours: new Float32Array(0),
   spots: [],
   underlay: new Float32Array(0),
+  images: [],
   north: null,
 };
 
@@ -35,7 +52,11 @@ export const EMPTY_SITE: SiteDrawing = {
 export function siteDrawing(
   site: Site,
   terrain: TerrainQuery,
-  opts: { contourInterval: number | null; underlay?: Float32Array } = { contourInterval: 500 },
+  opts: {
+    contourInterval: number | null;
+    underlay?: Float32Array;
+    images?: readonly ImageDrawing[];
+  } = { contourInterval: 500 },
 ): SiteDrawing {
   const boundary = site.boundary?.polygon ?? null;
   const buildable =
@@ -67,6 +88,7 @@ export function siteDrawing(
     contours: Float32Array.from(flat),
     spots,
     underlay: opts.underlay ?? new Float32Array(0),
+    images: opts.images ?? [],
     north,
   };
 }

@@ -97,8 +97,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P6-06 `gradingPad` generator with `cutFill` (10 × 10 ft pad cut 1 ft = 3.70 cu yd); no daylight slopes, and slab and patio excavations are not shown as terrain cuts
 - [x] P6-07 `yardZone` generator (lawn, bed, mulch, gravel, edging, plants by spacing) and a drawing tool; golden: a 200 sq ft mulch bed at 3" = 1.85 cu yd
 - [x] P6-08 `path` generator on the patio surfaces, with a Walkway drawing tool; golden: a 3' × 40' walkway
-- [ ] P6-09 Trees/plants library + placement (existing/new, mature-size toggle)
-- [ ] P6-10 Underlays: image/PDF import with 2-point scale calibration and opacity, on site or a level
+- [~] P6-09 Trees/plants library + placement (existing/new, mature-size toggle) — `tree` assembly (shade, ornamental, evergreen, columnar, shrub), planted and mature sizes, drawn as stacked discs, one nursery plant bought; Outdoor → Tree or shrub. No project-wide mature switch or removal service line yet (PR pending)
+- [~] P6-10 Underlays: image/PDF import with 2-point scale calibration and opacity, on site or a level — PNG/JPEG on the site with opacity and Calibrate (two clicks + a known distance; 100 ft within 0.1 ft); PDF, rotation, dragging and level placement not done
 - [x] P6-11 North arrow, location and true-north angle, and the sun (NOAA equations, checked against known noon heights) lighting the scene for a date and hour
 
 ## P7: Building structures (→ M4)

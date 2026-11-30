@@ -26,6 +26,7 @@ import {
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
 import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
+import { CalibrateTool } from './calibrate-tool';
 import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
@@ -36,6 +37,7 @@ export type ToolId =
   | 'plane'
   | 'component'
   | 'spot'
+  | 'calibrate'
   | DraftMode
   | BuildToolId
   | TransformMode
@@ -47,6 +49,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   plane: 'Working plane from a face',
   component: 'Insert component',
   spot: 'Spot elevations',
+  calibrate: 'Calibrate underlay',
   'build-deck': 'Draw deck',
   'build-stair': 'Draw stairs',
   'build-railing': 'Draw railing',
@@ -54,6 +57,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-patio': 'Draw patio',
   'build-slab': 'Draw slab',
   'build-footing': 'Draw footing',
+  'build-tree': 'Place a tree or shrub',
   'build-yardZone': 'Draw yard zone',
   'build-path': 'Draw walkway',
   'build-wall': 'Draw walls',
@@ -230,6 +234,8 @@ export class ToolManager {
         });
       case 'spot':
         return new SpotTool(env);
+      case 'calibrate':
+        return new CalibrateTool(env, this.argument ?? '');
       case 'draft-line':
       case 'draft-region':
       case 'draft-text':

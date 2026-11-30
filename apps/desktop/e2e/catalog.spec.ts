@@ -39,6 +39,25 @@ test.describe('catalog browser', () => {
       catalog(page).getByRole('button', { name: /^Remove .* from favorites$/ }),
     ).toHaveCount(1);
 
+    // the file is written in the background: reload only once it is there
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            new Promise<boolean>((resolve) => {
+              const open = indexedDB.open('homecad');
+              open.onerror = () => resolve(false);
+              open.onsuccess = () => {
+                const db = open.result;
+                const get = db.transaction('kv').objectStore('kv').get('app:favorites.json');
+                get.onsuccess = () => (db.close(), resolve(get.result !== undefined));
+                get.onerror = () => (db.close(), resolve(false));
+              };
+            }),
+        ),
+      )
+      .toBe(true);
+
     await page.reload();
     await page.getByTestId('shell').waitFor();
     await page.getByRole('tab', { name: 'Catalog' }).click();

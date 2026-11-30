@@ -20,6 +20,7 @@ import { roofDefinition } from './roof/generate';
 import { stairDefinition } from './stair/generate';
 import { wallDefinition } from './wall/generate';
 import { yardZoneDefinition } from './yard-zone/generate';
+import { treeDefinition } from './tree/generate';
 import { footingDefinition } from './footing/generate';
 import { AssemblyRegistry } from './registry';
 import { slabDefinition } from './slab/generate';
@@ -50,5 +51,6 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(flooringDefinition)
     .register(tileDefinition)
     .register(trimRunDefinition)
-    .register(cabinetRunDefinition);
+    .register(cabinetRunDefinition)
+    .register(treeDefinition);
 }

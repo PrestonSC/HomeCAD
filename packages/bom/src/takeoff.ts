@@ -146,6 +146,8 @@ export function computeTakeoff(
       });
       continue;
     }
+    // pieces drawn only to show something (the discs of a tree) are never bought
+    if (item.tags?.includes('display')) continue;
     switch (p.dims.kind) {
       case 'linear': {
         const list = linear.get(item.id) ?? [];
