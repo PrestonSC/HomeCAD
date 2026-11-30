@@ -55,4 +55,14 @@ test.describe('masonry, retaining walls and pools', () => {
     await expect(page.getByTestId('properties-assembly')).toContainText('patio');
     await expect.poll(() => parts(page), { timeout: 20_000 }).toBeGreaterThan(pool + 100);
   });
+
+  test('place a 10 ft run of base cabinets with a countertop', async ({ page }) => {
+    await plain(page);
+    await page.getByTestId('tool-build-cabinetRun').click();
+    await type(page, '0,0');
+    await type(page, "10'");
+    await expect(page.getByTestId('properties-assembly')).toContainText('cabinetRun');
+    // 4 base cabinets, 4 pulls, 2 countertop pieces
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBe(10);
+  });
 });

@@ -4,6 +4,14 @@ import { useId, useMemo, useState } from 'react';
 import { explodeCommand } from '@homecad/assemblies';
 import { appIds } from '../app/project-session';
 import { patioAroundPool } from '../app/pool-patio';
+import {
+  FINISH_LABELS,
+  finishAssembly,
+  finishesFor,
+  finishesOn,
+  type FinishKind,
+} from '../app/finishes';
+import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
 import { TextField } from './TextField';
 import type { AppController } from '../app/app-controller';
@@ -386,8 +394,73 @@ function AssemblyEditor({
         }
       />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
+      <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />
+    </div>
+  );
+}
+
+/** The faces of this assembly that finishes can go on, with what is already on them and a button for each finish that fits. */
+function SurfacesSection({
+  assembly,
+  doc,
+  app,
+}: {
+  readonly assembly: Assembly;
+  readonly doc: ProjectDocument;
+  readonly app: AppController;
+}) {
+  const surfaces = app.parts().surfaces.filter((s) => s.assemblyId === assembly.id);
+  const on = finishesOn(doc, assembly.id);
+  if (surfaces.length === 0 && on.length === 0) return null;
+  const add = (kind: FinishKind, ids: readonly string[]): void => {
+    const a = finishAssembly(doc, kind, ids, appIds);
+    const r = app.bus.dispatch({ type: 'assembly.create', payload: { assembly: a } });
+    if (r.ok) app.selection.select([{ kind: 'assembly', id: a.id }], 'replace');
+    else app.notify('error', r.error.message);
+  };
+  return (
+    <div className="surfaces" data-testid="surfaces">
+      <h4>Surfaces</h4>
+      <ul>
+        {surfaces.map((s) => (
+          <li key={s.id} data-testid="surface-row" data-surface={s.id}>
+            <span>
+              {s.label}{' '}
+              <span className="muted">
+                {formatArea(s.area, { system: doc.settings.unitSystem })}
+              </span>
+            </span>
+            {finishesFor(s).map((k) => (
+              <button
+                key={k}
+                type="button"
+                data-testid={`finish-${k}`}
+                onClick={() => add(k, [s.id])}
+              >
+                {FINISH_LABELS[k]}
+              </button>
+            ))}
+          </li>
+        ))}
+      </ul>
+      {on.length > 0 && (
+        <p className="muted" data-testid="finishes-on">
+          Finishes here:{' '}
+          {on.map((a, i) => (
+            <button
+              key={a.id}
+              type="button"
+              className="link"
+              onClick={() => app.selection.select([{ kind: 'assembly', id: a.id }], 'replace')}
+            >
+              {a.name || a.type}
+              {i < on.length - 1 ? ',' : ''}
+            </button>
+          ))}
+        </p>
+      )}
     </div>
   );
 }

@@ -45,6 +45,7 @@ export type AssemblyKind =
   | 'masonryWall'
   | 'retainingWall'
   | 'pool'
+  | 'cabinetRun'
   | 'door'
   | 'window';
 
@@ -66,6 +67,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'masonryWall', label: 'Masonry wall' },
   { kind: 'retainingWall', label: 'Retaining wall' },
   { kind: 'pool', label: 'Pool' },
+  { kind: 'cabinetRun', label: 'Cabinets' },
 ];
 
 export const buildToolId = (k: AssemblyKind) => `build-${k}` as const;
@@ -95,6 +97,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   masonryWall: 'line',
   retainingWall: 'line',
   pool: 'rect',
+  cabinetRun: 'line',
   door: 'host',
   window: 'host',
 };
@@ -122,6 +125,7 @@ const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
   masonryWall: 'Masonry wall',
   retainingWall: 'Retaining wall (the exposed face is on the right as you draw)',
+  cabinetRun: 'Cabinets (the fronts face the right as you draw)',
 };
 
 /**
@@ -375,12 +379,14 @@ export class AssemblyTool implements Tool {
     }
     return this.create(
       a,
-      {
-        path: [
-          { x: 0, y: 0 },
-          { x: len, y: 0 },
-        ],
-      },
+      this.kind === 'cabinetRun'
+        ? { length: len }
+        : {
+            path: [
+              { x: 0, y: 0 },
+              { x: len, y: 0 },
+            ],
+          },
       {},
       { rotation: quatRotationZ(Math.atan2(dy, dx)) },
     );

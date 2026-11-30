@@ -8,6 +8,11 @@ import { pathDefinition } from './path/generate';
 import { masonryWallDefinition } from './masonry-wall/generate';
 import { retainingWallDefinition } from './retaining-wall/generate';
 import { poolDefinition } from './pool/generate';
+import { paintDefinition } from './paint/generate';
+import { flooringDefinition } from './flooring/generate';
+import { tileDefinition } from './tile/generate';
+import { trimRunDefinition } from './trim-run/generate';
+import { cabinetRunDefinition } from './cabinet-run/generate';
 import { openingDefinition } from './opening/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
@@ -40,5 +45,10 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(ceilingDefinition)
     .register(masonryWallDefinition)
     .register(retainingWallDefinition)
-    .register(poolDefinition);
+    .register(poolDefinition)
+    .register(paintDefinition)
+    .register(flooringDefinition)
+    .register(tileDefinition)
+    .register(trimRunDefinition)
+    .register(cabinetRunDefinition);
 }

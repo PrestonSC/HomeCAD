@@ -232,6 +232,7 @@ export class Viewport3D {
     this.scene.add(
       sky,
       sun,
+      sun.target,
       this.siteLayer.group,
       this.batches.group,
       this.highlights.group,
@@ -276,7 +277,8 @@ export class Viewport3D {
   /** Lights the scene from the sun: a direction from the scene toward it (project frame), or `null` for the default light. */
   setSun(direction: { x: number; y: number; z: number } | null): void {
     const d = direction ?? { x: -0.5, y: -0.8, z: 1.2 };
-    this.sunLight.position.set(d.x, d.y, Math.max(d.z, 0.05)).normalize().multiplyScalar(10);
+    this.sunDir.set(d.x, d.y, Math.max(d.z, 0.05)).normalize();
+    this.placeSun();
     this.sunLight.intensity = direction && direction.z <= 0 ? 0.2 : 1.6;
     this.container.dataset['sun'] = direction ? 'on' : 'off';
     this.invalidate();
@@ -413,11 +415,52 @@ export class Viewport3D {
     this.setState({ ...this.view, target, distance }, false);
   }
 
+  private readonly sunDir = new Vector3(-0.5, -0.8, 1.2).normalize();
+  private realistic = false;
+
+  /** Puts the sun where it shines on the whole model, and fits its shadow to what is built. */
+  private placeSun(): void {
+    const b = this.partsBounds;
+    const centre = b
+      ? new Vector3((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2)
+      : new Vector3();
+    const radius = b
+      ? Math.max(1000, Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) / 2)
+      : 10;
+    this.sunLight.target.position.copy(centre);
+    this.sunLight.position.copy(centre).addScaledVector(this.sunDir, radius * 2);
+    const cam = this.sunLight.shadow.camera;
+    cam.left = -radius;
+    cam.right = radius;
+    cam.top = radius;
+    cam.bottom = -radius;
+    cam.near = radius * 0.5;
+    cam.far = radius * 4;
+    cam.updateProjectionMatrix();
+    this.sunLight.target.updateMatrixWorld();
+  }
+
+  /** The realistic look: textures on what has one, and the sun casting shadows. */
+  setRealistic(on: boolean): void {
+    this.realistic = on;
+    this.renderer.shadowMap.enabled = on;
+    this.sunLight.castShadow = on;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.normalBias = 2;
+    this.batches.setRealistic(on);
+    this.placeSun();
+    this.container.dataset['realistic'] = on ? 'on' : 'off';
+    this.container.dataset['textured'] = String(this.batches.texturedBatches);
+    this.invalidate();
+  }
+
   /** Shows these parts. Only what changed since the last call is touched; returns how much that was. */
   setParts(parts: readonly ResolvedPart[]): SyncStats {
     const stats = this.batches.sync(parts);
     this.partsBounds = unionBounds(parts);
     this.parts = parts;
+    if (this.realistic) this.placeSun();
     this.index = new PartIndex(parts);
     this.refreshHighlights();
     const c = this.container.dataset;

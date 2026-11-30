@@ -16509,7 +16509,7 @@
     },
     {
       "id": "plumbing.fitting.pvc-elbow-2in",
-      "name": "PVC 2\" 90\u00b0 elbow",
+      "name": "PVC 2\" 90° elbow",
       "category": "plumbing",
       "kind": "unit",
       "tags": [
@@ -21593,6 +21593,559 @@
       },
       "store": {
         "department": "Windows"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-12",
+      "name": "Base cabinet 12\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B12",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.79999999999995,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-15",
+      "name": "Base cabinet 15\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B15",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-18",
+      "name": "Base cabinet 18\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B18",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 125,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-24",
+      "name": "Base cabinet 24\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B24",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 155,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-30",
+      "name": "Base cabinet 30\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B30",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-36",
+      "name": "Base cabinet 36\" wide, 24\" deep, 34-1/2\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "B36",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 609.5999999999999,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 215,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.wall-12",
+      "name": "Wall cabinet 12\" wide, 12\" deep, 30\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "W1230",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.79999999999995,
+          "y": 304.79999999999995,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.wall-18",
+      "name": "Wall cabinet 18\" wide, 12\" deep, 30\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "W1830",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 304.79999999999995,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 90,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.wall-24",
+      "name": "Wall cabinet 24\" wide, 12\" deep, 30\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "W2430",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 304.79999999999995,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.wall-30",
+      "name": "Wall cabinet 30\" wide, 12\" deep, 30\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "W3030",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 304.79999999999995,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 130,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.wall-36",
+      "name": "Wall cabinet 36\" wide, 12\" deep, 30\" high",
+      "category": "misc",
+      "kind": "unit",
+      "nominal": "W3630",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 304.79999999999995,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 150,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "countertop.laminate-8ft",
+      "name": "Laminate countertop blank 25-1/2\" x 8 ft",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "countertop",
+        "kitchen"
+      ],
+      "sheet": {
+        "width": 647.7,
+        "length": 2438.4,
+        "thickness": 38.1,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8d8a84",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Kitchen - Countertops"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull",
+      "name": "Cabinet pull, 3\" bar",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 96,
+          "y": 12,
+          "z": 12
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack-10",
+          "label": "10 pack",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b5b5b5",
+        "roughness": 0.3,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
       },
       "source": "seed"
     }

@@ -63,6 +63,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-masonryWall': 'Draw masonry wall',
   'build-retainingWall': 'Draw retaining wall',
   'build-pool': 'Draw pool',
+  'build-cabinetRun': 'Place a cabinet run',
   ...DRAFT_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
