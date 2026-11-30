@@ -1,7 +1,8 @@
 import type { Annotation, ProjectDocument, SavedView, Vec3 } from '@homecad/core';
 import type { ItemLookup, ResolvedPart } from '@homecad/geometry';
 import { elevation, type Side } from './elevation';
-import type { Drawing2D } from './model';
+import { makeDrawing, type Drawing2D } from './model';
+import { planAnnotationLayer } from './annotations';
 import { planView } from './plan';
 import { sectionView } from './section';
 
@@ -61,11 +62,12 @@ export function drawView(
   switch (view.kind) {
     case 'plan': {
       const level = view.levelId ? doc.levels[view.levelId] : undefined;
-      return planView(doc, parts, lookup, {
+      const plan = planView(doc, parts, lookup, {
         cutZ: (level?.elevation ?? 0) + (view.cutHeight ?? 1219.2),
         ...(view.viewDepth !== undefined ? { depth: view.viewDepth } : {}),
         filter,
       });
+      return makeDrawing([...plan.layers, planAnnotationLayer(doc, parts, view)]);
     }
     case 'elevation': {
       const look = horizontal({

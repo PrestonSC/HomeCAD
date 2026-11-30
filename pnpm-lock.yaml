@@ -302,6 +302,9 @@ importers:
       '@homecad/units':
         specifier: workspace:*
         version: link:../units
+      pdf-lib:
+        specifier: 1.17.1
+        version: 1.17.1
     devDependencies:
       '@homecad/tsconfig':
         specifier: workspace:*

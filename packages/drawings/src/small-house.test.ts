@@ -9,6 +9,12 @@ import { elevation, type Side } from './elevation';
 import { planView } from './plan';
 import { sectionView } from './section';
 import { renderSvg } from './svg';
+import { PDFDocument } from 'pdf-lib';
+import { renderDxf } from './dxf';
+import { PT_PER_MM, renderPdf } from './pdf';
+import { layoutSheet } from './sheet';
+import { autoDimensionPlan } from './auto-dimension';
+import { dimensionItems, isBroken, resolveDimension } from './dimensions';
 import { drawView, effectiveView } from './view';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -148,5 +154,189 @@ describe('small house sections and marker-driven views', () => {
     const drawn = drawView(doc, result.parts, lookup, view)!;
     expect(drawn.layers.find((l) => l.id === 'cut')!.items.length).toBeGreaterThan(50);
     expect(drawView(doc, result.parts, lookup, { ...view, kind: 'perspective' })).toBeNull();
+  });
+});
+
+describe('small house dimensions', () => {
+  let n = 0;
+  const newId = () => `dim${String(++n).padStart(4, '0')}`;
+  const dims = autoDimensionPlan(doc, level.id, newId);
+  const withDims = (d: typeof doc) => ({
+    ...d,
+    annotations: { ...d.annotations, ...Object.fromEntries(dims.map((a) => [a.id, a])) },
+  });
+
+  it('makes overall dimensions and chains through the openings, all by reference', () => {
+    expect(dims.map((d) => d.name)).toEqual(
+      expect.arrayContaining(['Overall width', 'Overall depth']),
+    );
+    expect(dims.length).toBeGreaterThanOrEqual(6);
+    expect(dims.every((d) => d.refs!.length === 2 && d.refs!.every((r) => 'entityId' in r))).toBe(
+      true,
+    );
+  });
+
+  it('measures in drafting style', () => {
+    const d = withDims(doc);
+    const width = Object.values(d.annotations).find((a) => a.name === 'Overall width')!;
+    const r = resolveDimension(d, result.parts, width);
+    expect(isBroken(r)).toBe(false);
+    if (isBroken(r)) return;
+    expect(r.value).toBeGreaterThan(5000);
+    expect(r.text).toMatch(/^\d+'-\d/);
+  });
+
+  it('follows a wall that is made longer', () => {
+    const d = withDims(doc);
+    const width = Object.values(d.annotations).find((a) => a.name === 'Overall width')!;
+    const before = resolveDimension(d, result.parts, width);
+    // lengthen the wall that holds the dimension's far end
+    const endRef = width.refs![1]! as { entityId: string };
+    const wall = d.assemblies[endRef.entityId]!;
+    const longer = {
+      ...d,
+      assemblies: {
+        ...d.assemblies,
+        [wall.id]: {
+          ...wall,
+          params: { ...wall.params, length: (wall.params as { length: number }).length + 1000 },
+        },
+      },
+    };
+    const after = resolveDimension(longer, result.parts, width);
+    if (isBroken(before) || isBroken(after)) throw new Error('should resolve');
+    expect(Math.abs(after.value - before.value)).toBeGreaterThan(900);
+  });
+
+  it('flags a dimension whose wall is gone', () => {
+    const d = withDims(doc);
+    const dim = Object.values(d.annotations).find((a) => a.name === 'Overall width')!;
+    const gone = (dim.refs![0]! as { entityId: string }).entityId;
+    const rest = {
+      ...d,
+      assemblies: Object.fromEntries(Object.entries(d.assemblies).filter(([id]) => id !== gone)),
+    };
+    const r = resolveDimension(rest, result.parts, dim);
+    expect(isBroken(r)).toBe(true);
+    const items = dimensionItems(r, 50);
+    expect(items[0]).toMatchObject({ t: 'text', text: '?', color: '#d00' });
+  });
+
+  it('a plan view draws them and a text note', () => {
+    const d = withDims(doc);
+    const view = {
+      id: 'p1',
+      name: 'Main',
+      kind: 'plan' as const,
+      camera: {
+        position: { x: 0, y: 0, z: 10000 },
+        target: { x: 0, y: 0, z: 0 },
+        up: { x: 0, y: 1, z: 0 },
+      },
+      levelId: level.id,
+      phaseId: doc.phases[0]!.id,
+      optionSelection: {},
+      style: 'hiddenLine' as const,
+    };
+    const drawn = drawView(d, result.parts, lookup, view)!;
+    const layer = drawn.layers.find((l) => l.id === 'annotations')!;
+    expect(layer.items.some((i) => i.t === 'text' && /'/.test(i.text))).toBe(true);
+    golden(
+      'small-house-plan-dimensioned.svg',
+      renderSvg(drawn, { scale: 1 / 48, margin: 2500, hatches: false }),
+    );
+  });
+});
+
+describe('small house sheet', () => {
+  const phaseId = doc.phases[0]!.id;
+  const mkView = (
+    id: string,
+    name: string,
+    kind: 'plan' | 'elevation',
+    look: { x: number; y: number },
+  ) => ({
+    id,
+    name,
+    kind,
+    camera: {
+      position: { x: -look.x * 10000, y: -look.y * 10000, z: kind === 'plan' ? 10000 : 1500 },
+      target: { x: 0, y: 0, z: kind === 'plan' ? 0 : 1500 },
+      up: { x: 0, y: kind === 'plan' ? 1 : 0, z: kind === 'plan' ? 0 : 1 },
+    },
+    ...(kind === 'plan' ? { levelId: level.id } : {}),
+    phaseId,
+    optionSelection: {},
+    style: 'hiddenLine' as const,
+  });
+  const views = {
+    plan: mkView('plan', 'Main floor plan', 'plan', { x: 0, y: 0 }),
+    south: mkView('south', 'South elevation', 'elevation', { x: 0, y: 1 }),
+    east: mkView('east', 'East elevation', 'elevation', { x: -1, y: 0 }),
+  };
+  const sheet = {
+    id: 'sheet1',
+    name: 'Plans and elevations',
+    number: 'A-101',
+    size: 'arch-d' as const,
+    orientation: 'landscape' as const,
+    titleBlock: { Date: '2026-11-30', Drawn: 'HomeCAD' },
+    viewports: [
+      { viewId: 'plan', position: { x: 260, y: 330 }, scale: 1 / 48 },
+      { viewId: 'south', position: { x: 680, y: 440 }, scale: 1 / 48 },
+      { viewId: 'east', position: { x: 680, y: 200 }, scale: 1 / 48 },
+    ],
+  };
+  const withSheet = { ...doc, views, sheets: { sheet1: sheet } };
+  const page = layoutSheet(withSheet, result.parts, lookup, sheet);
+
+  it('lays out a sheet with a plan and two elevations at 1/4" = 1\'', () => {
+    expect(page.width).toBe(914.4);
+    expect(page.height).toBe(609.6);
+    expect(page.drawing.layers.map((l) => l.id)).toEqual([
+      'frame',
+      'viewport-1',
+      'viewport-2',
+      'viewport-3',
+    ]);
+    // every viewport is scaled 1:48 and lies inside the border
+    for (const l of page.drawing.layers.slice(1)) {
+      const pts = l.items.flatMap((i) => (i.t === 'poly' ? i.pts : [i.at]));
+      for (const p of pts) {
+        expect(p.x).toBeGreaterThan(10);
+        expect(p.x).toBeLessThan(page.width - 10);
+        expect(p.y).toBeGreaterThan(10);
+        expect(p.y).toBeLessThan(page.height - 10);
+      }
+    }
+    const plan = planView(withSheet, result.parts, lookup, { cutZ: level.elevation + 1219.2 });
+    const vp1 = page.drawing.layers[1]!.items.filter((i) => i.t === 'poly');
+    const xs = vp1.flatMap((i) => (i.t === 'poly' ? i.pts.map((p) => p.x) : []));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(
+      (plan.bounds.x1 - plan.bounds.x0) / 48,
+      0,
+    );
+    const text = page.drawing.layers
+      .flatMap((l) => l.items)
+      .filter((i) => i.t === 'text')
+      .map((i) => (i.t === 'text' ? i.text : ''));
+    expect(text).toEqual(
+      expect.arrayContaining([
+        'A-101',
+        'Scale: 1/4" = 1\'-0"',
+        'MAIN FLOOR PLAN',
+        'Date: 2026-11-30',
+      ]),
+    );
+    golden('small-house-sheet.svg', renderSvg(page.drawing, { scale: 1, hatches: false }));
+  });
+
+  it('exports the sheet as a one-page PDF and as DXF', async () => {
+    const pdf = await PDFDocument.load(await renderPdf([page]));
+    expect(pdf.getPageCount()).toBe(1);
+    expect(pdf.getPage(0).getSize().width).toBeCloseTo(914.4 * PT_PER_MM, 1);
+    const dxf = renderDxf(page.drawing);
+    expect(dxf).toContain('VIEWPORT-1');
+    expect(dxf.trimEnd().endsWith('EOF')).toBe(true);
   });
 });

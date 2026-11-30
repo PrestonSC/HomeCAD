@@ -28,8 +28,11 @@ export function renderSvg(d: Drawing2D, o: SvgOptions): string {
   const pxPerModel = px * o.scale;
   const X = (p: Vec2): number => p.x - x0 + m;
   const Y = (p: Vec2): number => y1 + m - p.y;
-  const stroke = (cls: NonNullable<Extract<DrawItem, { t: 'poly' }>['stroke']>['cls']): string => {
-    const wmm = lineWeight(cls, o.scale) / o.scale; // paper mm → model mm
+  const stroke = ({
+    cls,
+    weight,
+  }: NonNullable<Extract<DrawItem, { t: 'poly' }>['stroke']>): string => {
+    const wmm = (weight ?? lineWeight(cls, o.scale)) / o.scale; // paper mm → model mm
     const dash = DASH[cls];
     const dashed = dash
       ? ` stroke-dasharray="${dash
@@ -52,7 +55,7 @@ export function renderSvg(d: Drawing2D, o: SvgOptions): string {
           ? ` transform="rotate(${f((-it.rotation * 180) / Math.PI)} ${f(X(it.at))} ${f(Y(it.at))})"`
           : '';
         body.push(
-          `<text x="${f(X(it.at))}" y="${f(Y(it.at))}" font-size="${f(size)}" text-anchor="${it.anchor}" font-family="sans-serif"${rot}>${esc(it.text)}</text>`,
+          `<text x="${f(X(it.at))}" y="${f(Y(it.at))}" font-size="${f(size)}" text-anchor="${it.anchor}" font-family="sans-serif"${it.color ? ` fill="${it.color}"` : ''}${rot}>${esc(it.text)}</text>`,
         );
         continue;
       }
@@ -69,7 +72,7 @@ export function renderSvg(d: Drawing2D, o: SvgOptions): string {
       } else if (it.fill && it.fill.color !== 'none') fill = ` fill="${it.fill.color}"`;
       const ref = it.ref ? ` data-ref="${esc(it.ref)}"` : '';
       body.push(
-        `<path d="${dAttr}"${fill}${it.stroke ? stroke(it.stroke.cls) : ' stroke="none"'}${ref}/>`,
+        `<path d="${dAttr}"${fill}${it.stroke ? stroke(it.stroke) : ' stroke="none"'}${ref}/>`,
       );
     }
     body.push('</g>');

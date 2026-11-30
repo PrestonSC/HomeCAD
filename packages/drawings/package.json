@@ -13,11 +13,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@homecad/core": "workspace:*",
-    "@homecad/catalog": "workspace:*",
-    "@homecad/geometry": "workspace:*",
     "@homecad/assemblies": "workspace:*",
-    "@homecad/units": "workspace:*"
+    "@homecad/catalog": "workspace:*",
+    "@homecad/core": "workspace:*",
+    "@homecad/geometry": "workspace:*",
+    "@homecad/units": "workspace:*",
+    "pdf-lib": "1.17.1"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*"
