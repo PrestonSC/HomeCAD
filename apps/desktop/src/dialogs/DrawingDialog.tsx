@@ -31,10 +31,12 @@ export function DrawingDialog({
     try {
       const { parts } = app.parts();
       const lookup = (id: string) => app.catalog().get(id);
+      const terrain = app.terrain();
+      const ctx = { groundAt: (x: number, y: number) => terrain.elevationAt(x, y) };
       if (target.kind === 'sheet') {
         const sheet = doc.sheets[target.id];
         if (!sheet) return null;
-        const page = layoutSheet(doc, parts, lookup, sheet);
+        const page = layoutSheet(doc, parts, lookup, sheet, ctx);
         return {
           name: sheet.name,
           svg: renderSvg(page.drawing, { scale: 1, hatches: false }),
@@ -44,7 +46,7 @@ export function DrawingDialog({
       }
       const view = doc.views[target.id];
       if (!view) return null;
-      const d = drawView(doc, parts, lookup, view);
+      const d = drawView(doc, parts, lookup, view, ctx);
       if (!d) return null;
       const scale = view.scale ?? 1 / 48;
       const page: SheetPage = {

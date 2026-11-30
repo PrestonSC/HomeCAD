@@ -2,7 +2,7 @@ import type { DrawingSheet, ProjectDocument } from '@homecad/core';
 import type { ItemLookup, ResolvedPart } from '@homecad/geometry';
 import { makeDrawing, type DrawItem, type DrawLayer, type Drawing2D, type Vec2 } from './model';
 import { lineWeight } from './styles';
-import { drawView } from './view';
+import { drawView, type DrawContext } from './view';
 
 /** Sheet sizes in millimetres, landscape (width, height). */
 export const SHEET_SIZES: Readonly<Record<DrawingSheet['size'], { w: number; h: number }>> = {
@@ -71,6 +71,7 @@ export function layoutSheet(
   parts: readonly ResolvedPart[],
   lookup: ItemLookup,
   sheet: DrawingSheet,
+  ctx: DrawContext = {},
 ): SheetPage {
   const base = SHEET_SIZES[sheet.size];
   const width = sheet.orientation === 'landscape' ? base.w : base.h;
@@ -111,7 +112,7 @@ export function layoutSheet(
   for (const [i, vp] of sheet.viewports.entries()) {
     const view = doc.views[vp.viewId];
     if (!view) continue;
-    const drawn = drawView(doc, parts, lookup, view);
+    const drawn = drawView(doc, parts, lookup, view, ctx);
     if (!drawn) continue;
     const { x0: bx0, y0: by0, x1: bx1, y1: by1 } = drawn.bounds;
     const cx = (bx0 + bx1) / 2;

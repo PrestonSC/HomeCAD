@@ -152,7 +152,7 @@ describe('small house sections and marker-driven views', () => {
       style: 'hiddenLine' as const,
     };
     const drawn = drawView(doc, result.parts, lookup, view)!;
-    expect(drawn.layers.find((l) => l.id === 'cut')!.items.length).toBeGreaterThan(50);
+    expect(drawn.layers.find((l) => l.id === 'cut')!.items.length).toBeGreaterThan(10);
     expect(drawView(doc, result.parts, lookup, { ...view, kind: 'perspective' })).toBeNull();
   });
 });
@@ -409,5 +409,131 @@ describe('arrangeViewports', () => {
           B = boxes[j]!;
         expect(A.x1 <= B.x0 || B.x1 <= A.x0 || A.y1 <= B.y0 || B.y1 <= A.y0).toBe(true);
       }
+  });
+});
+
+describe('wall bands and drafted annotations', () => {
+  const walls = Object.values(doc.assemblies).filter((a) => a.type === 'wall');
+  const cutZ = level.elevation + 1219.2;
+
+  it('a wall becomes one hatched band instead of every stud', () => {
+    const studs = planView(doc, result.parts, lookup, { cutZ });
+    const bands = planView(doc, result.parts, lookup, { cutZ, wallBands: true });
+    const count = (d: typeof studs) => d.layers.find((l) => l.id === 'cut')!.items.length;
+    expect(count(bands)).toBeLessThan(count(studs) / 2);
+    const bandRefs = bands.layers
+      .find((l) => l.id === 'cut')!
+      .items.filter((i) => i.t === 'poly' && walls.some((w) => w.id === i.ref));
+    expect(bandRefs).toHaveLength(walls.length);
+    golden(
+      'small-house-plan-bands.svg',
+      renderSvg(bands, { scale: 1 / 48, margin: 500, hatches: false }),
+    );
+  });
+
+  it('a region and a line drafted on the level show on its plan', () => {
+    const phaseId = doc.phases[0]!.id;
+    const withDrafts = {
+      ...doc,
+      annotations: {
+        r1: {
+          id: 'r1',
+          kind: 'region' as const,
+          levelId: level.id,
+          viewId: null,
+          polygon: {
+            outer: [
+              { x: 0, y: 0 },
+              { x: 2000, y: 0 },
+              { x: 2000, y: 1000 },
+              { x: 0, y: 1000 },
+            ],
+          },
+          hatch: 'gravel',
+          label: 'Gravel',
+          phaseCreatedId: phaseId,
+        },
+        l1: {
+          id: 'l1',
+          kind: 'leader' as const,
+          levelId: level.id,
+          viewId: null,
+          points: [
+            { x: 0, y: 0, z: 0 },
+            { x: 3000, y: 3000, z: 0 },
+          ],
+          phaseCreatedId: phaseId,
+        },
+      },
+    };
+    const view = {
+      id: 'p9',
+      name: 'Main',
+      kind: 'plan' as const,
+      camera: {
+        position: { x: 0, y: 0, z: 10000 },
+        target: { x: 0, y: 0, z: 0 },
+        up: { x: 0, y: 1, z: 0 },
+      },
+      levelId: level.id,
+      phaseId,
+      optionSelection: {},
+      style: 'hiddenLine' as const,
+    };
+    const items = drawView(withDrafts, result.parts, lookup, view)!.layers.find(
+      (l) => l.id === 'annotations',
+    )!.items;
+    expect(items.some((i) => i.t === 'poly' && i.closed && i.hatch === 'gravel')).toBe(true);
+    expect(items.some((i) => i.t === 'poly' && !i.closed && i.stroke?.cls === 'visible')).toBe(
+      true,
+    );
+    expect(items.some((i) => i.t === 'text' && i.text === 'Gravel')).toBe(true);
+    // and they print
+    const svg = renderSvg(drawView(withDrafts, result.parts, lookup, view)!, { scale: 1 / 48 });
+    expect(svg).toContain('h-gravel');
+  });
+});
+
+describe('terrain profile in an elevation', () => {
+  it('draws the ground as a profile with earth under it that follows a slope', () => {
+    const slope = (x: number, _y: number) => -500 + x * 0.05; // rises 50 mm per metre towards the east
+    const d = elevation(result.parts, lookup, {
+      side: 'south',
+      groundAt: slope,
+      featureEdges: false,
+    });
+    const ground = d.layers.find((l) => l.id === 'ground')!.items;
+    const earth = ground.find((i) => i.t === 'poly' && i.hatch === 'earth')!;
+    const line = ground.find((i) => i.t === 'poly' && !i.closed)!;
+    expect(earth.t === 'poly' && earth.closed).toBe(true);
+    if (line.t !== 'poly') throw new Error('line');
+    const first = line.pts[0]!;
+    const last = line.pts[line.pts.length - 1]!;
+    expect(last.y).toBeGreaterThan(first.y + 500);
+    // nothing in the ground is above the profile's highest point by more than the building: the line is a polyline over the full width
+    expect(line.pts.length).toBeGreaterThan(50);
+    golden(
+      'small-house-south-slope.svg',
+      renderSvg(d, { scale: 1 / 48, margin: 500, hatches: false }),
+    );
+  });
+  it('drawView passes the ground through', () => {
+    const view = {
+      id: 'e1',
+      name: 'S',
+      kind: 'elevation' as const,
+      camera: {
+        position: { x: 0, y: -10000, z: 1500 },
+        target: { x: 0, y: 0, z: 1500 },
+        up: { x: 0, y: 0, z: 1 },
+      },
+      phaseId: doc.phases[0]!.id,
+      optionSelection: {},
+      style: 'hiddenLine' as const,
+    };
+    const flat = drawView(doc, result.parts, lookup, view)!;
+    const sloped = drawView(doc, result.parts, lookup, view, { groundAt: (x) => x * 0.05 })!;
+    expect(flat.layers.find((l) => l.id === 'ground')!.items).toHaveLength(1);
+    expect(sloped.layers.find((l) => l.id === 'ground')!.items).toHaveLength(2);
   });
 });

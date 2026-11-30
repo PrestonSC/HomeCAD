@@ -33,8 +33,10 @@ export interface ElevationOptions {
   readonly filter?: (p: ResolvedPart) => boolean;
   /** Draw the creases inside each part. Default true. */
   readonly featureEdges?: boolean;
-  /** World z of the ground line, drawn across the view. Default 0; `null` for none. */
+  /** World z of a flat ground line, drawn across the view. Default 0; `null` for none. Ignored when `groundAt` is given. */
   readonly groundZ?: number | null;
+  /** Ground height at a world point: the ground is then drawn as a profile line with earth hatch below it. */
+  readonly groundAt?: (x: number, y: number) => number;
 }
 
 interface Placed {
@@ -110,9 +112,41 @@ export function elevation(
   }
   const layers = [{ id: 'elevation', items: [...items, ...edges] }];
   const drawing = makeDrawing(layers);
-  if (o.groundZ === null || items.length === 0) return drawing;
-  const gz = o.groundZ ?? 0;
+  if (items.length === 0) return drawing;
   const { x0, x1 } = drawing.bounds;
+  if (o.groundAt) {
+    // the profile along the face nearest the viewer, a little wider than the building
+    const nearest = Math.min(...placed.map((p) => p.near));
+    const step = Math.max(100, (x1 - x0) / 120);
+    const prof: Vec2[] = [];
+    for (let u = x0 - 1000; u <= x1 + 1000 + 1e-6; u += step) {
+      const wx = view.right.x * u + view.forward.x * nearest;
+      const wy = view.right.y * u + view.forward.y * nearest;
+      prof.push({ x: u, y: o.groundAt(wx, wy) });
+    }
+    const lowest = Math.min(...prof.map((p) => p.y), drawing.bounds.y0);
+    const earth: DrawItem = {
+      t: 'poly',
+      pts: [
+        ...prof,
+        { x: prof[prof.length - 1]!.x, y: lowest - 1200 },
+        { x: prof[0]!.x, y: lowest - 1200 },
+      ],
+      closed: true,
+      hatch: 'earth',
+      zOrder: 1e6,
+    };
+    const line: DrawItem = {
+      t: 'poly',
+      pts: prof,
+      closed: false,
+      stroke: { cls: 'profile' },
+      zOrder: 1e6 + 1,
+    };
+    return makeDrawing([...layers, { id: 'ground', items: [earth, line] }]);
+  }
+  if (o.groundZ === null) return drawing;
+  const gz = o.groundZ ?? 0;
   const ground: DrawItem = {
     t: 'poly',
     pts: [
