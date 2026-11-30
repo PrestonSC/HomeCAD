@@ -47,6 +47,8 @@ export interface DependencyInfo {
   readonly params: unknown;
   readonly parts: readonly PartLite[];
   readonly footprint?: Polygon2;
+  /** The faces the other assembly offers finishes, in its own frame. */
+  readonly surfaces?: readonly GeneratedSurface[];
   /** The other assembly's frame in the world. */
   readonly world: Transform;
 }
@@ -95,10 +97,20 @@ export interface GeneratedPart {
   readonly layer?: string;
 }
 
+/**
+ * A face that a finish can go on (paint, tile, flooring, trim): a flat region with a normal. The plane's own frame has x and y
+ * across the face and z along its normal, pointing out of the face into the room (or the air); `outline` is in that frame and
+ * its holes are the openings. `transform` takes the plane's frame into the assembly's own.
+ */
 export interface GeneratedSurface {
+  /** Unique within the assembly: `wall/interior`, `floor/top`. */
   readonly id: string;
   readonly outline: Polygon2;
   readonly transform: Transform;
+  /** What it is, in words: "Interior face", "Floor". */
+  readonly label?: string;
+  readonly kind?: 'wall' | 'floor' | 'ceiling' | 'other';
+  readonly side?: 'interior' | 'exterior' | 'top' | 'bottom';
 }
 
 export interface GenResult {

@@ -55,7 +55,14 @@ export class ViewportBridge {
     v.setParts(this.parts);
     v.setSite(this.site);
     v.setSun(this.sun);
+    v.setRealistic(this.realistic);
     this.syncHighlights();
+  }
+  /** The realistic look is the person's choice, kept across tab switches. */
+  realistic = false;
+  setRealistic(on: boolean): void {
+    this.realistic = on;
+    this.current?.setRealistic(on);
   }
   private site: SiteDrawing = EMPTY_SITE;
   private sun: { x: number; y: number; z: number } | null = null;
@@ -194,6 +201,7 @@ export function ViewportPanel({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
+  const [realistic, setRealistic] = useState(bridge.realistic);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -227,6 +235,19 @@ export function ViewportPanel({
       role="application"
       aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom. Click to select, Tab to select inside an assembly."
     >
+      <button
+        type="button"
+        className="viewport-style"
+        data-testid="viewport-realistic"
+        aria-pressed={realistic}
+        title="Show textures and shadows"
+        onClick={() => {
+          bridge.setRealistic(!realistic);
+          setRealistic(!realistic);
+        }}
+      >
+        {realistic ? 'Realistic' : 'Shaded'}
+      </button>
       {tip ? (
         <div
           className="snap-tip"

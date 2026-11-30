@@ -37,7 +37,7 @@ export async function loadGrid(
           assemblies[id] = {
             id,
             phaseCreatedId: phase,
-            type: 'cabinetRun',
+            type: 'edging',
             typeVersion: 1,
             host: { kind: 'site' },
             placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },

@@ -1,12 +1,18 @@
 import type { GeometryCache } from './geometry-cache';
 import { BatchTable, type Batch, type ResolvedPart, type SyncStats } from '@homecad/geometry';
 import {
+  DataTexture,
   Group,
   InstancedBufferAttribute,
   InstancedMesh,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   MeshStandardMaterial,
+  RepeatWrapping,
   type BufferGeometry,
+  type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { TEXTURE_SIZE_MM, textureKind, texturePixels, type TextureKind } from './materials';
 
 interface Entry {
   /** Small number the picker writes into the id buffer to say which batch this is. */
@@ -33,6 +39,51 @@ export class SceneBatches {
     { geometry: BufferGeometry; users: number; final: boolean }
   >();
   private readonly materials = new Map<string, { material: MeshStandardMaterial; users: number }>();
+  private readonly textures = new Map<TextureKind, DataTexture>();
+  private realistic = false;
+
+  /** The realistic look: textured materials and shadows. Existing meshes change over at once. */
+  setRealistic(on: boolean): void {
+    if (this.realistic === on) return;
+    this.realistic = on;
+    for (const [key, entry] of this.entries) {
+      const batch = this.table.batches.get(key);
+      if (!batch) continue;
+      // drop the old material's claim, take the new one
+      for (const [k, m] of this.materials)
+        if (m.material === entry.material && --m.users === 0) {
+          m.material.dispose();
+          this.materials.delete(k);
+        }
+      entry.material = this.acquireMaterial(batch);
+      entry.material.needsUpdate = true; // shadows change the shader, and so do textures
+      entry.mesh.material = entry.material;
+      entry.mesh.castShadow = on;
+      entry.mesh.receiveShadow = on;
+    }
+  }
+
+  /** How many batches are drawn with a texture: for tests. */
+  get texturedBatches(): number {
+    let n = 0;
+    for (const e of this.entries.values()) if (e.material.userData['texture']) n++;
+    return n;
+  }
+
+  private textureFor(kind: TextureKind): DataTexture {
+    let t = this.textures.get(kind);
+    if (!t) {
+      const px = texturePixels(kind);
+      t = new DataTexture(px.data, px.width, px.height);
+      t.wrapS = t.wrapT = RepeatWrapping;
+      t.magFilter = LinearFilter;
+      t.minFilter = LinearMipmapLinearFilter;
+      t.generateMipmaps = true;
+      t.needsUpdate = true;
+      this.textures.set(kind, t);
+    }
+    return t;
+  }
 
   constructor(private readonly shapes: GeometryCache) {
     this.group.name = 'parts';
@@ -106,6 +157,8 @@ export class SceneBatches {
   }
 
   dispose(): void {
+    for (const t of this.textures.values()) t.dispose();
+    this.textures.clear();
     for (const [key, entry] of this.entries) {
       entry.mesh.dispose();
       this.release(key, entry);
@@ -121,6 +174,8 @@ export class SceneBatches {
     const material = this.acquireMaterial(batch);
     const mesh = new InstancedMesh(geometry, material, batch.capacity);
     mesh.userData = { batchKey: batch.key };
+    mesh.castShadow = this.realistic;
+    mesh.receiveShadow = this.realistic;
     mesh.frustumCulled = false; // bounds of thousands of moving instances are not worth tracking yet
     mesh.instanceMatrix = this.attribute(batch);
     mesh.count = batch.count;
@@ -169,7 +224,8 @@ export class SceneBatches {
   }
 
   private acquireMaterial(batch: Batch): MeshStandardMaterial {
-    const key = `${batch.color}/${batch.roughness}/${batch.metalness}`;
+    const kind = this.realistic ? textureKind(batch.sample.catalogItemId) : null;
+    const key = `${batch.color}/${batch.roughness}/${batch.metalness}/${kind ?? ''}`;
     const hit = this.materials.get(key);
     if (hit) {
       hit.users++;
@@ -180,8 +236,54 @@ export class SceneBatches {
       roughness: batch.roughness,
       metalness: batch.metalness,
     });
+    if (kind) {
+      material.userData['texture'] = kind;
+      this.triplanar(material, this.textureFor(kind), TEXTURE_SIZE_MM[kind]);
+    }
     this.materials.set(key, { material, users: 1 });
     return material;
+  }
+
+  /**
+   * Wraps a texture round the part by its position in the world, the way it falls on each face (the parts have no UV
+   * coordinates, and a board and the wall it sits on should share one grain).
+   */
+  private triplanar(material: MeshStandardMaterial, texture: DataTexture, sizeMm: number): void {
+    material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms): void => {
+      shader.uniforms['uTex'] = { value: texture };
+      shader.uniforms['uScale'] = { value: 1 / sizeMm };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          #ifdef USE_INSTANCING
+            mat4 hcModel = modelMatrix * instanceMatrix;
+          #else
+            mat4 hcModel = modelMatrix;
+          #endif
+          vWPos = (hcModel * vec4(transformed, 1.0)).xyz;
+          vWNrm = normalize(mat3(hcModel) * objectNormal);`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform sampler2D uTex;\nuniform float uScale;',
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            vec3 an = pow(abs(normalize(vWNrm)), vec3(4.0));
+            an /= (an.x + an.y + an.z + 1e-5);
+            vec3 tx = texture2D(uTex, vWPos.yz * uScale).rgb * an.x
+                    + texture2D(uTex, vWPos.xz * uScale).rgb * an.y
+                    + texture2D(uTex, vWPos.xy * uScale).rgb * an.z;
+            diffuseColor.rgb *= tx;
+          }`,
+        );
+    };
+    material.customProgramCacheKey = () => `hc-triplanar-${sizeMm}`;
   }
 
   private release(_key: string, entry: Entry): void {

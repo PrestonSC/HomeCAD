@@ -5,7 +5,13 @@ import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitAtSupports } from '../lib/stock';
 import { OpeningParams } from '../opening/generate';
-import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
+import type {
+  AssemblyDefinition,
+  GeneratedPart,
+  GeneratedSurface,
+  GenContext,
+  GenResult,
+} from '../types';
 
 const STUD_T = 38.1;
 const RX = Math.SQRT1_2;
@@ -51,6 +57,17 @@ export const WallParams = z.object({
   /** Other walls that end on this one, at a distance along it: extra studs to nail their ends to. */
   tees: z.array(z.object({ at: z.number() })).default([]),
   layers: z.array(Layer).default([]),
+  /** Tape, joint compound and corner bead for the drywall layers: off until asked for. */
+  drywallFinish: z
+    .object({
+      tape: z.string().nullable().default('drywall.tape.paper-250'),
+      compound: z.string().nullable().default('drywall.compound.all-purpose'),
+      cornerBead: z.string().nullable().default('drywall.cornerbead.metal-8ft'),
+      /** Outside corners this wall carries bead for (each as high as the wall). */
+      outsideCorners: z.number().int().min(0).default(0),
+    })
+    .nullable()
+    .default(null),
 });
 export type WallParams = z.infer<typeof WallParams>;
 
@@ -405,7 +422,61 @@ export function generateWall(p: WallParams, ctx: GenContext): GenResult {
         layer: 'finish',
       });
   }
-  return { parts, diagnostics };
+  // ── finishing the drywall: tape and compound over its area, bead down the outside corners
+  const drywallLayers = p.layers.filter((l) => l.kind === 'drywall');
+  if (p.drywallFinish && drywallLayers.length > 0) {
+    const df = p.drywallFinish;
+    const area = netArea * drywallLayers.length;
+    const cover = (key: string, itemId: string, a: number): void => {
+      parts.push({
+        roleKey: key,
+        catalogItemId: itemId,
+        transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+        dims: { kind: 'coverage', area: a },
+        layer: 'finish',
+      });
+    };
+    if (df.tape) cover('drywall/tape', df.tape, area);
+    if (df.compound) cover('drywall/compound', df.compound, area);
+    if (df.cornerBead && df.outsideCorners > 0)
+      cover('drywall/cornerBead', df.cornerBead, df.outsideCorners * p.height);
+  }
+
+  // ── the faces a finish can go on: each side of the wall, at the outside of its last layer, with the openings taken out
+  const surfaces: GeneratedSurface[] = [];
+  const mirror = (poly: Polygon): Polygon => ({
+    outer: poly.outer.map((q) => ({ x: -q.x, y: q.y })).reverse(),
+    ...(poly.holes
+      ? { holes: poly.holes.map((h) => h.map((q) => ({ x: -q.x, y: q.y })).reverse()) }
+      : {}),
+  });
+  const asOutline = (poly: Polygon) => ({
+    outer: poly.outer.map((q) => ({ x: q.x, y: q.y })),
+    ...(poly.holes ? { holes: poly.holes.map((h) => h.map((q) => ({ x: q.x, y: q.y }))) } : {}),
+  });
+  // the inside looks along -y at the wall, with the wall's x running right to left; the outside along +y with x running left to right
+  const INTERIOR_TURN = { x: 0, y: Math.SQRT1_2, z: Math.SQRT1_2, w: 0 };
+  const EXTERIOR_TURN = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+  cut.forEach((poly, i) => {
+    const sub = cut.length === 1 ? '' : `/${i}`;
+    surfaces.push({
+      id: `interior${sub}`,
+      label: 'Interior face',
+      kind: 'wall',
+      side: 'interior',
+      outline: asOutline(mirror(poly)),
+      transform: { position: { x: 0, y: yi, z: 0 }, rotation: INTERIOR_TURN },
+    });
+    surfaces.push({
+      id: `exterior${sub}`,
+      label: 'Exterior face',
+      kind: 'wall',
+      side: 'exterior',
+      outline: asOutline(poly),
+      transform: { position: { x: 0, y: -ye, z: 0 }, rotation: EXTERIOR_TURN },
+    });
+  });
+  return { parts, diagnostics, surfaces };
 }
 
 export const wallDefinition: AssemblyDefinition<WallParams> = {

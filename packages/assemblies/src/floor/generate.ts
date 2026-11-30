@@ -12,7 +12,13 @@ import { fillSheets } from '../lib/fill';
 import { gridIndex, layoutOnCenter, placeLinear } from '../lib/layout';
 import { DECK_JOIST_TABLE, maxSpan, nominalOf, spanGroupFor } from '../lib/span-tables';
 import { longestStock, profileSize, splitAtSupports, splitRun } from '../lib/stock';
-import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
+import type {
+  AssemblyDefinition,
+  GeneratedPart,
+  GeneratedSurface,
+  GenContext,
+  GenResult,
+} from '../types';
 
 const IN = 25.4;
 const Pt = z.object({ x: z.number(), y: z.number() });
@@ -380,7 +386,18 @@ export function generateFloor(p: FloorParams, ctx: GenContext): GenResult {
     });
   void polygonArea;
   void at;
-  return { parts, diagnostics };
+  // the walking surface: the top of the subfloor, facing up
+  const surfaces: GeneratedSurface[] = [
+    {
+      id: 'top',
+      label: 'Floor',
+      kind: 'floor',
+      side: 'top',
+      outline: { outer: p.outline.outer.map((q) => ({ x: q.x, y: q.y })) },
+      transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+    },
+  ];
+  return { parts, diagnostics, surfaces };
 }
 
 /** A run from `f` to `t` with `[a, b]` taken out of it: zero, one or two runs. */

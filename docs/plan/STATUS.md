@@ -141,13 +141,13 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering — draw tools for masonry wall, retaining wall and pool; "Add a paver patio round it" on a pool; e2e covers both. No pool water rendering
 
 ## P11: Finishes and appearance (→ M8)
-- [ ] P11-01 Surfaces API: generators emit `GeneratedSurface`s (wall faces per room side, floor tops…
-- [ ] P11-02 Paint/stain: apply to surfaces/faces, coats, primer, color picker with brand color name…
-- [ ] P11-03 Flooring + underlayment + transitions (`flooring` assembly) with boxes; tile (`tile`…
-- [ ] P11-04 Trim runs (baseboard, crown, casing) along wall faces with mitered corners → linear cut…
-- [ ] P11-05 Drywall finishing quantities (tape, mud, corner bead) from drywall layers
-- [ ] P11-06 PBR materials + texture library (wood species, OSB, drywall, brick, pavers, concrete…
-- [ ] P11-07 Cabinets/fixtures: catalog GLB fixtures, `cabinetRun` assembly with countertop
+- [~] P11-01 Surfaces API: generators emit `GeneratedSurface`s (wall faces per room side, floor tops… — walls (interior and exterior face, openings taken out), floors and ceilings offer surfaces; the engine returns them with world frames and areas; a selected assembly lists its surfaces with areas in Properties. Clicking a face in the 3D view to pick it is not built
+- [x] P11-02 Paint/stain: apply to surfaces/faces, coats, primer, color picker with brand color name… — `paint` assembly on surface references: area less openings × coats ÷ the product's default coats, primer, colour and brand colour name; golden 12×12 room, 8 ft walls, 2 coats: 1.8 gal of paint. A deleted wall flags the paint with a warning
+- [x] P11-03 Flooring + underlayment + transitions (`flooring` assembly) with boxes; tile (`tile`… — `flooring` (boxes by yield, underlayment, transitions) and `tile` (pattern layout from the corner, whole and cut tiles, thinset, grout, optional cement-board backer); goldens: 10×12 LVP is boxes, 5×8 bathroom is 40 whole + 14 cut tiles
+- [x] P11-04 Trim runs (baseboard, crown, casing) along wall faces with mitered corners → linear cut… — `trimRun` along wall faces: stops at doorways, mitred at room corners, split to the longest board sold; golden baseboard round a room with a door (5 pieces, 4 boards)
+- [x] P11-05 Drywall finishing quantities (tape, mud, corner bead) from drywall layers — walls: opt-in `drywallFinish` (tape, compound, corner bead); ceilings already had tape and compound; golden on the room case
+- [~] P11-06 PBR materials + texture library (wood species, OSB, drywall, brick, pavers, concrete… — texture library made by code (wood, OSB, drywall, brick, pavers, concrete, grass, mulch, water), a Shaded/Realistic toggle in the viewport (textures wrapped by world position, sun shadows). No SSAO, and the visual baseline is attribute and shader-error checks in e2e, not pixel images
+- [~] P11-07 Cabinets/fixtures: catalog GLB fixtures, `cabinetRun` assembly with countertop — `cabinetRun`: base cabinets filled from the run length (or listed), optional wall cabinets, laminate countertop cut from 8 ft blanks, a pull on each door; cabinets and countertop added to the seed catalog. No GLB fixture models (no model files yet)
 
 ## P12: Remodel phasing and options (→ M9)
 - [ ] P12-01 Phase manager UI (add/reorder phases), phase selector, view phase filters, color-by-phase…

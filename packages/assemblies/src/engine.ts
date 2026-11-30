@@ -11,13 +11,14 @@ import {
   type ProjectDocument,
   type Transform,
 } from '@homecad/core';
-import { PartsDerivation, resolvePart, type ResolvedPart } from '@homecad/geometry';
+import { PartsDerivation, polygonArea, resolvePart, type ResolvedPart } from '@homecad/geometry';
 import { applyOverride, orphanedKeys, type FinalPart } from './overrides';
 import type { AssemblyRegistry } from './registry';
 import {
   FLAT_SITE,
   type CatalogLookup,
   type DependencyInfo,
+  type GeneratedSurface,
   type GenContext,
   type GenResult,
   type SiteQuery,
@@ -41,16 +42,34 @@ export interface AssemblyOutput {
   readonly footprint?: {
     readonly outer: ReadonlyArray<{ readonly x: number; readonly y: number }>;
   };
+  /** The faces finishes can go on, in the assembly's frame. */
+  readonly surfaces: readonly GeneratedSurface[];
   /** Override keys that no longer match a generated part. */
   readonly orphaned: readonly string[];
   /** `true` when this is the previous good result kept because the new one failed. */
   readonly stale: boolean;
 }
 
+/** A face a finish can go on, placed in the world. `id` is `${assemblyId}#${surface id}`. */
+export interface ResolvedSurface {
+  readonly id: string;
+  readonly assemblyId: string;
+  readonly surfaceId: string;
+  readonly label: string;
+  readonly kind: NonNullable<GeneratedSurface['kind']>;
+  readonly side: GeneratedSurface['side'];
+  readonly outline: GeneratedSurface['outline'];
+  /** The face's frame in the world: z is its normal, out of the face. */
+  readonly world: Transform;
+  /** mm², openings taken out. */
+  readonly area: number;
+}
+
 export interface EngineResult {
   readonly parts: ResolvedPart[];
   readonly diagnostics: Diagnostic[];
   readonly outputs: ReadonlyMap<string, AssemblyOutput>;
+  readonly surfaces: ResolvedSurface[];
 }
 
 interface CacheEntry {
@@ -163,7 +182,21 @@ export class AssemblyEngine {
     }
     resolved.push(...this.explicit.resolve({ parts: free }, (id) => catalog.get(id)));
     for (const p of owned) resolved.push(this.resolveOwned(doc, p, catalog));
-    return { parts: resolved, diagnostics, outputs };
+    const surfaces: ResolvedSurface[] = [];
+    for (const [assemblyId, out] of outputs)
+      for (const sf of out.surfaces)
+        surfaces.push({
+          id: `${assemblyId}#${sf.id}`,
+          assemblyId,
+          surfaceId: sf.id,
+          label: sf.label ?? sf.id,
+          kind: sf.kind ?? 'other',
+          side: sf.side,
+          outline: sf.outline,
+          world: composeTransforms(out.world, sf.transform),
+          area: polygonArea(sf.outline),
+        });
+    return { parts: resolved, diagnostics, outputs, surfaces };
   }
 
   private graphFor(doc: ProjectDocument): DependencyGraph {
@@ -279,6 +312,7 @@ export class AssemblyEngine {
                   transform: p.transform,
                   dims: p.dims,
                 })),
+                surfaces: e.output.surfaces,
                 world: e.output.world,
               };
           }
@@ -419,6 +453,7 @@ export class AssemblyEngine {
       parts,
       world,
       diagnostics,
+      surfaces: generated.surfaces ?? [],
       orphaned,
       stale,
     };

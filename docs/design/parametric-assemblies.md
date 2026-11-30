@@ -302,3 +302,10 @@ These are not assemblies, but they share helpers:
 
 ## 7. As built (P10)
 `masonryWall`, `retainingWall` and `pool` are in `packages/assemblies/src/<type>/` with READMEs that list their role keys, checks and what is not built. Shared layout: `lib/masonry.ts` (bonds as a pattern clipped to the run, `cutGap`, `courseCount`) and `lib/pool.ts` (depth profile, slice widths, volumes). Draw tools: *Masonry wall*, *Retaining wall* (two clicks; the exposed face is on the right as you draw) and *Pool* (two corners); a pool's Properties show **Add a paver patio round it**.
+
+## 8. As built (P11)
+- **Surfaces:** a generator may return `surfaces` (see `GeneratedSurface`): a flat region with a frame whose z is the face's normal, out of the face, and holes for openings. Walls offer `interior` and `exterior` (at the outside of the last layer), floors `top`, ceilings `bottom`. The engine returns `ResolvedSurface`s (`id` is `assemblyId#surface`, with a world frame and area) and gives a finish assembly the surfaces of the assemblies it points at, so it regenerates when they change. A reference to `wall#interior` also takes `wall#interior/0`, `/1` (a face an opening split in two).
+- **Finish assemblies** (`paint`, `flooring`, `tile`, `trimRun`) have `surfaces: string[]` and nothing else to place. A reference whose assembly is gone is the warning `FINISH_SURFACE_MISSING`.
+- **Quantities:** paint is `coverage` area × coats ÷ the item's default coats (the material list multiplies by that default). Flooring is coverage; tile is units, cut units, thinset and grout (bulk) and optional cement-board sheets; trim is `linear` parts with mitres at corners.
+- **Cabinets:** `cabinetRun` fills a run with the widest cabinets that fit and warns how much is left over.
+- **Looks:** `apps/desktop/src/viewport/materials.ts` maps catalog ids to nine procedural detail textures; the viewport's *Realistic* button wraps them by world position and turns on sun shadows.

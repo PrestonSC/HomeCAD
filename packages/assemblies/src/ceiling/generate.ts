@@ -4,7 +4,13 @@ import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
-import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
+import type {
+  AssemblyDefinition,
+  GeneratedPart,
+  GeneratedSurface,
+  GenContext,
+  GenResult,
+} from '../types';
 
 const Pt = z.object({ x: z.number(), y: z.number() });
 
@@ -122,7 +128,22 @@ export function generateCeiling(p: CeilingParams, ctx: GenContext): GenResult {
   };
   if (p.tape) cover('tape', p.tape);
   if (p.compound) cover('compound', p.compound);
-  return { parts, diagnostics: [] };
+  // the underside of the drywall, facing down: turned over about x, so its y runs the other way
+  const flip = (q: { x: number; y: number }) => ({ x: q.x, y: -q.y });
+  const surfaces: GeneratedSurface[] = [
+    {
+      id: 'bottom',
+      label: 'Ceiling',
+      kind: 'ceiling',
+      side: 'bottom',
+      outline: {
+        outer: p.outline.outer.map(flip).reverse(),
+        ...(p.outline.holes ? { holes: p.outline.holes.map((h) => h.map(flip).reverse()) } : {}),
+      },
+      transform: { position: { x: 0, y: 0, z: -thickness }, rotation: { x: 1, y: 0, z: 0, w: 0 } },
+    },
+  ];
+  return { parts, diagnostics: [], surfaces };
 }
 
 export const ceilingDefinition: AssemblyDefinition<CeilingParams> = {
