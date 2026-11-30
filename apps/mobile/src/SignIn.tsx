@@ -14,7 +14,11 @@ export function SignIn() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
-    const r = await requestCode(getCloud(), email);
+    const r = await requestCode(
+      getCloud(),
+      email,
+      window.location.origin + window.location.pathname,
+    );
     setBusy(false);
     if (r.ok) setSent(true);
     else setMessage(r.message);
@@ -46,14 +50,17 @@ export function SignIn() {
             />
           </label>
           <button type="submit" disabled={busy} data-testid="send-code">
-            Email me a code
+            Email me a sign-in link
           </button>
         </form>
       ) : (
         <form onSubmit={(e) => void verify(e)}>
-          <p>We sent a six-digit code to {email}.</p>
+          <p>
+            We emailed {email}. Tap the link in that email to sign in, or type the six-digit code if
+            the email shows one.
+          </p>
           <label>
-            Code
+            Code (only if the email has one)
             <input
               inputMode="numeric"
               autoComplete="one-time-code"

@@ -21,13 +21,20 @@ export function friendly(message: string): string {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Emails a six-digit code (creating the account the first time). */
-export async function requestCode(cloud: Cloud, email: string): Promise<AuthResult> {
+/**
+ * Emails a sign-in message (creating the account the first time). The message has a link back to `redirectTo`
+ * and, when the project's email template includes it, a six-digit code.
+ */
+export async function requestCode(
+  cloud: Cloud,
+  email: string,
+  redirectTo?: string,
+): Promise<AuthResult> {
   const e = email.trim();
   if (!EMAIL.test(e)) return { ok: false, message: 'Enter a valid email address' };
   const { error } = await cloud.auth.signInWithOtp({
     email: e,
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, ...(redirectTo ? { emailRedirectTo: redirectTo } : {}) },
   });
   return error ? fail(error) : { ok: true, value: undefined };
 }

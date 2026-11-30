@@ -33,7 +33,9 @@ CI does this on merges to `main` that touch `supabase/migrations/**` (task P8-08
 `apps/mobile` Playwright tests run against `supabase start` (mailpit at :54324 supplies the code): `E2E_SUPABASE_ANON_KEY=<anon key> pnpm --filter @homecad/mobile e2e`.
 
 ## Dashboard settings (manual, one-time)
-- Auth → Providers → Email: enable. Authentication → Emails: paste `templates/magic_link.html` and `templates/confirmation.html` (they show `{{ .Token }}`; without it the app gets no code).
+- Auth → Providers → Email: enable.
+- Email templates cannot be changed on the free tier with Supabase's built-in sender, so the hosted project sends its default sign-in email: the app works from the link in it. If you add a custom SMTP provider later, paste `templates/magic_link.html` and `templates/confirmation.html` (Authentication → Emails) to also show the six-digit code. The local stack already uses them.
+- The built-in sender only mails addresses on your Supabase team and allows only a few emails an hour.
 - Auth → URL Configuration: Site URL = the mobile PWA URL (Render). Add it to the redirect URLs.
 - Sign-in is email code only (personal use: no Google, no sharing).
 
