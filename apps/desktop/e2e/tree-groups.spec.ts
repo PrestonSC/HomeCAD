@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { open, pickTool } from './helpers';
 
-const type = async (page: import('@playwright/test').Page, text: string) => {
+const type = async (page: Page, text: string) => {
   await page.getByTestId('command-line').fill(text);
   await page.keyboard.press('Enter');
 };

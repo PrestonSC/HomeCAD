@@ -92,5 +92,7 @@ export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void 
       const when = localHourToUtcMs(siteView.sun.date, siteView.sun.hour, loc.lon);
       bridge.setSun(sunDirection(sunPosition(when, loc.lat, loc.lon), doc.site.trueNorthAngle));
     } else bridge.setSun(null);
-  }, [doc.site, app, bridge, siteView]);
+    // the holes come from floors and levels: only those, not every edit, redraw the ground
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc.site, doc.assemblies, doc.levels, app, bridge, siteView]);
 }
