@@ -84,3 +84,7 @@ interface PoolParams {
 
 ## Standing on the ground
 Assemblies hosted on the site are lifted to the terrain when they are built (`packages/assemblies/src/lib/ground.ts`): trees, stairs and footings at the ground under their origin; slabs, patios, lawns and beds, pools, walkways and masonry walls at the average ground under them (a level pad, so cut and fill balance). Decks, fences, grading pads and retaining walls follow the terrain themselves, and anything on a level (a house) or on another assembly is left where it is, so a house can have a basement. On flat ground nothing moves. Known limit: a big lawn or path on a steep slope is one level pad, not draped over the ground, so its edges float or sink.
+
+## Importing PDFs and IFC (as built)
+- **PDF underlays:** Site tab → Underlay accepts a PDF. pdf.js (loaded only then) draws page 1 to a picture up to 2,400 px across; it becomes an ordinary picture underlay and the PDF itself is not kept. Calibrate it like any picture. Only page 1; no page chooser yet.
+- **IFC import:** Site tab → Import IFC reads walls (IfcWall, IfcWallStandardCase) and slabs (IfcSlab) with web-ifc, as massing: a wall becomes a straight `wall` run along the long side of its footprint at its height; a slab becomes its convex-hull outline with its thickness; all on the site at the `massing` level of detail, in one undo step. Everything else is counted and left out. `examples/sample-house.ifc` (four walls and a floor slab) is the test file.

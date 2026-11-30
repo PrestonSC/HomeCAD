@@ -234,6 +234,12 @@ export function createBrowserAdapter(env: BrowserEnv): PlatformAdapter {
       return env.confirm(message);
     },
 
+    async openExternal(url) {
+      if (!url.startsWith('https://'))
+        throw new PlatformError('UNSUPPORTED', 'Only https links can be opened');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
+
     async setWindowTitle(title) {
       env.setTitle(title);
     },

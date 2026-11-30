@@ -34,6 +34,7 @@ function fakeDeps(
       files.set(p, bytes);
       log.push(`save:${p}:${backup ? 'bak' : 'nobak'}`);
     },
+    openUrl: async (u) => void log.push(`open:${u}`),
     launchPaths: async () => opts.launch ?? [],
     onOpenPath: async (handler) => {
       openHandlers.add(handler);

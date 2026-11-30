@@ -19,7 +19,7 @@ export interface Menu {
   readonly entries: readonly MenuEntry[];
 }
 
-const MENU_ORDER: readonly MenuName[] = ['File', 'Edit', 'View', 'Tools'];
+const MENU_ORDER: readonly MenuName[] = ['File', 'Edit', 'View', 'Tools', 'Help'];
 
 /**
  * The menus as data, built from the action list, the current keymap (so remapped shortcuts show up) and the current state.

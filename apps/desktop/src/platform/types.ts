@@ -70,6 +70,9 @@ export interface PlatformAdapter {
   removeRecent(id: string): Promise<void>;
   clearRecents(): Promise<void>;
 
+  /** Opens a web page in the person's own browser. Only https links. */
+  openExternal(url: string): Promise<void>;
+
   /** The window's title bar (the page title in a browser). */
   setWindowTitle(title: string): Promise<void>;
 
