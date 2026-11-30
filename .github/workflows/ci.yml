@@ -120,17 +120,48 @@ jobs:
       SUPABASE_CLI: supabase@3.4.0
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The phone tests pull a dozen container images, which is slow and sometimes refused by the image registry's rate limit,
+      # so they run only when something the phone app depends on changed (a run by hand or on main always runs them).
+      - name: Did anything the phone app uses change?
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BASE...HEAD" | grep -qE '^(apps/mobile/|packages/(sync|ui|units)/|supabase/|pnpm-lock\.yaml|\.github/workflows/ci\.yml)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing the phone app uses changed: skipping its tests"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v4
+        if: steps.changed.outputs.run == 'true'
       - uses: actions/setup-node@v4
+        if: steps.changed.outputs.run == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - if: steps.changed.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.changed.outputs.run == 'true'
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/mobile
       - name: Start local Supabase (auth, API, mail catcher)
-        run: npx --yes $SUPABASE_CLI start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          # the registry sometimes refuses pulls for a while ("data limit exceeded"): try a few times
+          for attempt in 1 2 3; do
+            if npx --yes $SUPABASE_CLI start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta; then exit 0; fi
+            echo "Attempt $attempt failed; waiting before the next"
+            npx --yes $SUPABASE_CLI stop --no-backup || true
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Run the phone tests
+        if: steps.changed.outputs.run == 'true'
         working-directory: apps/mobile
         run: |
           export E2E_SUPABASE_ANON_KEY=$(npx --yes $SUPABASE_CLI status -o json | python3 -c "import sys,json;print(json.load(sys.stdin)['ANON_KEY'])")
