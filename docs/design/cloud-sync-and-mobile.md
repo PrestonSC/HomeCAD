@@ -91,3 +91,10 @@ and add the mobile URL to the redirect allow-list (for Google OAuth).
 `render.yaml` defines a static site `homecad-lists`: build `pnpm install --frozen-lockfile && pnpm --filter @homecad/mobile build`,
 publish `apps/mobile/dist`, an SPA rewrite `/* → /index.html`, long cache headers for `/assets/*`, and `no-cache` for `index.html`
 and `sw.js`. Env vars `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are declared with `sync: false` (entered in the Render dashboard). Preview environments for PRs are optional.
+
+## As built (Phase 8, batch 1)
+- Personal use: sign-in is an emailed six-digit code only. No Google, no sharing; the invite tables exist but nothing uses them (P8-06 skipped).
+- `packages/sync`: `createCloud`, `requestCode`/`verifyCode`/`signOut`, `publishMaterialList` (calls `publish_material_list`, passing `p_list_id: null` for a first publish), `fetchPurchaseStatus`.
+- `apps/mobile`: hash routes (`#/`, `#/lists/:id`); screens SignIn, Lists, ListDetail. A tick or ± updates the screen at once and reverts if the server refuses. Items added on the phone use `line_key` `mobile:<uuid>` and survive a republish from the desktop.
+- Tests: `model.test.ts` (grouping, progress, partial quantities); Playwright on a Pixel 7 profile against `supabase start`, reading the code from the local mail catcher.
+- Still to do: offline queue (P8-05), desktop sign-in and Publish dialog (P8-07), hosted deploy (P8-08).

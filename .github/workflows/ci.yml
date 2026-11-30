@@ -93,26 +93,46 @@ jobs:
           '
 
   supabase-sql:
-    name: Supabase migration + scenario tests
+    name: Supabase migrations, scenarios and pgTAP
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    timeout-minutes: 15
     env:
-      PGHOST: localhost
-      PGUSER: postgres
-      PGPASSWORD: postgres
+      SUPABASE_CLI: supabase@3.4.0
+      DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
     steps:
       - uses: actions/checkout@v4
-      - name: Stub Supabase auth schema and roles
-        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/stub_supabase.sql
-      - name: Apply migrations
-        run: for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the real Supabase Postgres image (not a stub): the migrations are applied the way `supabase db reset` applies them
+      - name: Start the local database and apply the migrations
+        run: npx --yes $SUPABASE_CLI db start
       - name: Scenario tests
-        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/material_lists_scenarios.sql
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f supabase/tests/material_lists_scenarios.sql
+      - name: pgTAP tests (fail if a row-level security policy is removed)
+        run: npx --yes $SUPABASE_CLI test db supabase/tests/database
+
+  mobile-e2e:
+    name: Mobile e2e (Playwright, local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_CLI: supabase@3.4.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/mobile
+      - name: Start local Supabase (auth, API, mail catcher)
+        run: npx --yes $SUPABASE_CLI start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Run the phone tests
+        working-directory: apps/mobile
+        run: |
+          export E2E_SUPABASE_ANON_KEY=$(npx --yes $SUPABASE_CLI status -o json | python3 -c "import sys,json;print(json.load(sys.stdin)['ANON_KEY'])")
+          export VITE_SUPABASE_ANON_KEY=$E2E_SUPABASE_ANON_KEY
+          pnpm e2e
