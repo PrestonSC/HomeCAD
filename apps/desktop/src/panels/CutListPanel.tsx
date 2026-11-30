@@ -12,9 +12,7 @@ export function CutListPanel() {
   const built = state.built;
   return (
     <div className="panel-body bom" data-testid="panel-cutlist" data-status={state.status}>
-      <ScopeBar />
-      <div className="bom-bar">
-        <span className="spacer" />
+      <ScopeBar>
         <button
           type="button"
           data-testid="cut-export-csv"
@@ -23,7 +21,7 @@ export function CutListPanel() {
         >
           CSV
         </button>
-      </div>
+      </ScopeBar>
       {!built ? (
         <p className="muted">Building the list…</p>
       ) : built.cuts.length === 0 && built.sheets.length === 0 ? (
