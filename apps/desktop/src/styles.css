@@ -1527,3 +1527,9 @@ input[type='color'] {
   padding: var(--s2) 0;
   border-bottom: 1px solid var(--border, #e5e7eb);
 }
+
+.tree-actions {
+  display: flex;
+  gap: var(--s2);
+  margin: var(--s1) 0;
+}

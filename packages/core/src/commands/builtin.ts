@@ -1166,10 +1166,16 @@ export const scopeDelete = defineCommand({
 const isDefinition = (g: { meta?: Record<string, unknown> | undefined }): boolean =>
   g.meta?.['component'] === 'definition';
 
+/** A group's members are parts or assemblies. */
 function requireUngrouped(d: Doc, ids: readonly string[]): void {
   for (const id of ids) {
-    const p = requirePart(d, id);
-    if (p.groupId) throw new CommandError('INVALID_STATE', `Part ${id} is already in a group`);
+    const a = d.assemblies[id];
+    const item = a ?? requirePart(d, id);
+    if (item.groupId)
+      throw new CommandError(
+        'INVALID_STATE',
+        `${a ? 'Assembly' : 'Part'} ${id} is already in a group`,
+      );
   }
 }
 
@@ -1178,12 +1184,12 @@ export const groupCreate = defineCommand({
   payload: z.strictObject({
     group: Group.refine((g) => g.memberIds.length > 0, 'a group needs members'),
   }),
-  label: (p) => `Group ${p.group.memberIds.length} parts`,
+  label: (p) => `Group ${p.group.memberIds.length} items`,
   apply(d, { group }) {
     requireNew(d.groups[group.id] !== undefined, 'Group', group.id);
     checkBase(d, group);
     requireUngrouped(d, group.memberIds);
-    for (const id of group.memberIds) d.parts[id]!.groupId = group.id;
+    for (const id of group.memberIds) (d.assemblies[id] ?? d.parts[id]!).groupId = group.id;
     d.groups[group.id] = group;
   },
 });
@@ -1200,7 +1206,10 @@ export const groupUngroup = defineCommand({
         'INVALID_STATE',
         'A component definition cannot be ungrouped; delete the component instead',
       );
-    for (const m of g.memberIds) if (d.parts[m]?.groupId === id) delete d.parts[m]!.groupId;
+    for (const m of g.memberIds) {
+      const member = d.assemblies[m] ?? d.parts[m];
+      if (member?.groupId === id) delete member.groupId;
+    }
     delete d.groups[id];
   },
 });

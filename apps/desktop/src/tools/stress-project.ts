@@ -228,6 +228,43 @@ export function buildStressProject(assets: StressAssets): {
     { name: 'House foundation' },
   );
 
+  // a basement under the house: its floor is well below the ground, so the hillside is dug out for it
+  const basement = h.env().ids();
+  run({
+    type: 'level.create',
+    payload: {
+      level: {
+        id: basement,
+        name: 'Basement',
+        structureId: house,
+        phaseCreatedId: fresh,
+        elevation: ft(-6),
+        height: ft(9),
+        defaultWallHeight: ft(9),
+      },
+    },
+  } as Command);
+  h.state.activeLevelId = basement;
+  draw(
+    'wall',
+    [
+      [hx0, hy0],
+      [hx1, hy0],
+      [hx1, hy1],
+      [hx0, hy1],
+      [hx0, hy0],
+    ],
+    { name: 'Basement wall', finish: false },
+  );
+  draw(
+    'floor',
+    [
+      [hx0, hy0],
+      [hx1, hy1],
+    ],
+    { name: 'Basement floor' },
+  );
+
   h.state.activeLevelId = main;
   const outline = [
     [hx0, hy0],

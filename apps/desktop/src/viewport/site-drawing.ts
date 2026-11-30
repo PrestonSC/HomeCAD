@@ -1,4 +1,6 @@
 import type { Site, Vec3 } from '@homecad/core';
+import type { Polygon } from '@homecad/geometry';
+import { cutContours, cutTerrain } from './excavation';
 import { buildableArea, type TerrainQuery } from '@homecad/site';
 
 /** A picture to trace over, lying on the ground: its corner, and how many millimetres a pixel covers. */
@@ -56,6 +58,8 @@ export function siteDrawing(
     contourInterval: number | null;
     underlay?: Float32Array;
     images?: readonly ImageDrawing[];
+    /** Places dug out below the ground (a basement): the terrain and contours stop at their edge. */
+    holes?: readonly Polygon[];
   } = { contourInterval: 500 },
 ): SiteDrawing {
   const boundary = site.boundary?.polygon ?? null;
@@ -65,12 +69,14 @@ export function siteDrawing(
       : [];
   const drawn = site.terrain.kind !== 'flat';
   const area = boundary ? boundsOf(boundary, 3000) : undefined;
-  const mesh = drawn ? terrain.mesh(area) : null;
+  const holes = opts.holes ?? [];
+  const mesh = drawn ? cutTerrain(terrain.mesh(area), holes, terrain) : null;
   const contourLines =
     drawn && opts.contourInterval ? terrain.contours(opts.contourInterval, area) : [];
   const flat: number[] = [];
   for (const line of contourLines)
     for (const [a, b] of line.segments) flat.push(a.x, a.y, b.x, b.y, line.elevation);
+  const contours = cutContours(flat, holes);
   const spots = site.terrain.kind === 'tin' ? site.terrain.points : [];
   const b = boundary ? boundsOf(boundary, 0) : null;
   const north = b
@@ -85,7 +91,7 @@ export function siteDrawing(
     boundary,
     buildable,
     terrain: mesh,
-    contours: Float32Array.from(flat),
+    contours: Float32Array.from(contours),
     spots,
     underlay: opts.underlay ?? new Float32Array(0),
     images: opts.images ?? [],

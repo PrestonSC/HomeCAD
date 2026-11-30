@@ -1,6 +1,7 @@
+import { excavationsOf } from './excavation';
 import type { ProjectDocument } from '@homecad/core';
 import { phasedParts } from '../app/phase-view';
-import { selectedIds } from '../app/selected-parts';
+import { assemblyGroupsOf, selectedIds } from '../app/selected-parts';
 import { fastenerInstances, type ResolvedPart } from '@homecad/geometry';
 import { localHourToUtcMs, sunDirection, sunPosition } from '@homecad/site';
 import { siteDrawing } from './site-drawing';
@@ -30,7 +31,9 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
             ...fastenersFor(
               shown,
               app,
-              fasteners === 'all' ? null : selectedIds(selection.items, shown),
+              fasteners === 'all'
+                ? null
+                : selectedIds(selection.items, shown, assemblyGroupsOf(doc)),
             ),
           ],
     );
@@ -81,6 +84,7 @@ export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void 
         contourInterval: siteView.contourInterval,
         underlay: app.underlaySegments(),
         images: app.imageUnderlays(),
+        holes: excavationsOf(doc, app.terrain()).map((e) => e.outline),
       }),
     );
     const loc = doc.site.location;

@@ -226,6 +226,8 @@ export const Assembly = z.strictObject({
   overrides: z.record(RoleKey, PartOverride),
   orphanedOverrides: z.record(RoleKey, PartOverride).optional(),
   lod: Lod.optional(),
+  /** The group this assembly belongs to (a way to select, hide and tidy assemblies together). */
+  groupId: IdSchema.nullable().optional(),
 });
 
 export const Part = z.strictObject({
