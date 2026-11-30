@@ -70,3 +70,9 @@ Same as a plan cut, but with an arbitrary plane: slice → cut poché; beyond-th
 - Sheets: `layoutSheet` returns one drawing in paper millimetres (border, title block, viewports scaled and placed, view name and scale under each). `SHEET_SIZES` and `SCALES` hold the standard sizes and scales.
 - PDF: `renderPdf` writes one vector page per sheet at true size. `rulerPage()` makes a page with a 100 mm and a 4 inch line to check a print with a ruler. DXF: `renderDxf` writes R12 ASCII with one layer per drawing layer.
 - Still to do: the screens (views panel, marker tool, sheet editor, export buttons), elevation dimensions, viewport crops, drafting tools (P9-06), BSP refinement (P9-09).
+
+## 9. As built (P9 batch 3)
+- Wall bands: with `wallBands` (views at 1/4" = 1' or smaller) each wall is one hatched rectangle, the footprint of all its parts in the wall's frame, instead of every stud.
+- Terrain: `groundAt(x, y)` makes an elevation draw the ground as a profile line (along the face nearest the viewer) with earth hatch under it; without it a flat line at z = 0.
+- Drafting: line, hatched region and note tools create `leader` (no text), `region` and `text` annotations on the active level. Plans of that level draw them; regions take their hatch from the Views panel.
+- Not built: arcs, BSP refinement for interpenetrating parts (P9-09), marker placing by clicking in the plan.

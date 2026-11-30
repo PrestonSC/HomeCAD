@@ -25,11 +25,20 @@ import {
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
 import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
+import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
 export type ToolId =
-  'place' | 'fastener' | 'plane' | 'component' | 'spot' | BuildToolId | TransformMode | OpMode;
+  | 'place'
+  | 'fastener'
+  | 'plane'
+  | 'component'
+  | 'spot'
+  | DraftMode
+  | BuildToolId
+  | TransformMode
+  | OpMode;
 
 export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   place: 'Place part',
@@ -51,6 +60,10 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-window': 'Put in a window',
   'build-floor': 'Draw floor',
   'build-foundation': 'Draw foundation',
+  'build-masonryWall': 'Draw masonry wall',
+  'build-retainingWall': 'Draw retaining wall',
+  'build-pool': 'Draw pool',
+  ...DRAFT_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
 };
@@ -215,6 +228,10 @@ export class ToolManager {
         });
       case 'spot':
         return new SpotTool(env);
+      case 'draft-line':
+      case 'draft-region':
+      case 'draft-text':
+        return new DraftTool(env, id);
       case 'component':
         return new ComponentTool(env, this.argument ?? '');
       case 'miter':

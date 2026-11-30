@@ -77,7 +77,7 @@ export function LeftPanel({
     case 'site':
       return <SitePanel tools={tools} />;
     case 'views':
-      return <ViewsPanel />;
+      return <ViewsPanel tools={tools} />;
   }
 }
 

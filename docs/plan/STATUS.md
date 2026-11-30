@@ -125,20 +125,20 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 ## P9: Drawings (→ M6)
 - [x] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables — model.ts, styles.ts (line weights by scale, hatches), svg.ts; stable output, unit tests
-- [~] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at… — plan cut from mesh slices with poché, below-cut outlines, door swings and window symbols; golden packages/drawings/golden/small-house-plan.svg. Walls are drawn as studs at every scale (no wall bands yet); parts with cuts (ops) show uncut
-- [~] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)… — elevations by painter's algorithm, 4 goldens, well under 3 s; feature edges optional; flat ground line only (no terrain profile yet), no per-material union
+- [x] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at… — plan cut from mesh slices with poché, below-cut outlines, door swings and window symbols; walls are one hatched band at 1/4" = 1' and smaller (studs at larger scales); golden plan SVGs. Parts with cuts (ops) show uncut
+- [x] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)… — elevations by painter's algorithm, 4 goldens, well under 3 s; terrain profile with earth hatch when the caller passes `groundAt` (the app does); feature edges optional
 - [~] P9-04 Sections (arbitrary plane), section/elevation markers placed in the plan, which create… — sectionView (arbitrary vertical plane), view.* and annotation.* commands, effectiveView/drawView: a marker moves its view (tested). Views panel makes a section with its marker; the marker is moved by the Cut at box (no drag in the plan yet)
 - [~] P9-05 Associative dimensions + auto-dimension (wall chains, levels); text, leaders, tags — associative dimensions (refs to walls, openings, parts), auto-dimension for a plan (overall + chains through openings), text and leaders, broken refs drawn as a red ?. Plan views only; elevation dimensions, level dims and angular/radial styles are not built; chain dimensions are not yet placed on the outside of every wall
-- [ ] P9-06 2D drafting tools in plan views (line/arc/region/hatch annotations)
+- [~] P9-06 2D drafting tools in plan views (line/arc/region/hatch annotations) — line, hatched region and note tools (Views panel → Drafting) make annotations on the active level that show on its plans, print and export; regions pick their hatch in the panel. Arcs are not built (no annotation kind for them)
 - [~] P9-07 Sheets: sizes, title block, viewports at scale, sheet editor — sheet sizes, title block, viewports at scale; golden sheet with plan + 2 elevations at 1/4" = 1'. Sheets are made from the Views panel with views packed automatically; no editor to move or rescale viewports, viewport crop not applied
 - [~] P9-08 PDF (vector) and DXF export of views and sheets — vector PDF (true paper mm; ruler page test: 100 mm = 283.46 pt) and ASCII DXF (R12); hatches print as flat tints in PDF and are omitted from DXF. Not yet checked against a physical print. Export buttons (PDF, DXF, SVG) are in the drawing dialog
-- [ ] P9-09 (C) BSP refinement for interpenetrating parts in elevations
+- [~] P9-09 (C) BSP refinement for interpenetrating parts in elevations — NOT STARTED (C priority)
 
 ## P10: Masonry, retaining walls, pools (→ M7)
-- [ ] P10-01 `masonryWall` generator: units by course with bonds (running, stack, flemish, english)…
-- [ ] P10-02 `retainingWall` generator: setback per course, buried course, drainage aggregate + pipe…
-- [ ] P10-03 `pool` generator (rectangle + freeform, depth profile, gunite/vinyl/fiberglass…
-- [ ] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering
+- [x] P10-01 `masonryWall` generator: units by course with bonds (running, stack, flemish, english)… — `masonryWall`: running/stack/english/flemish, halves and cuts by clipping, interlock or butt corners, openings with lintels, mortar, rebar, grout, bond beams, cap; hand-checked CMU (87 + 6 halves) and brick (189 + 12) cases; the material list buys it. Corners assumed square
+- [x] P10-02 `retainingWall` generator: setback per course, buried course, drainage aggregate + pipe… — `retainingWall`: setback per course, buried courses, bottom steps with the terrain, base, drain rock, pipe, fabric, geogrid, engineer check at 4 ft. Straight walls only
+- [~] P10-03 `pool` generator (rectangle + freeform, depth profile, gunite/vinyl/fiberglass… — `pool`: rectangle and freeform, depth profile, gunite (shell, floor mat, plaster) and vinyl liner, tile, coping, fittings, equipment, barrier/diving checks; 16×32 ft volume within 1% of analytic. No fiberglass, steps or equipment pad; excavation is reported, not a part
+- [~] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering — draw tools for masonry wall, retaining wall and pool; "Add a paver patio round it" on a pool; e2e covers both. No pool water rendering
 
 ## P11: Finishes and appearance (→ M8)
 - [ ] P11-01 Surfaces API: generators emit `GeneratedSurface`s (wall faces per room side, floor tops…

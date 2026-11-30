@@ -51,19 +51,28 @@ const sideOf = (look: { x: number; y: number }): Side =>
       : 'east';
 
 /** The drawing for a saved view, or `null` for kinds that are not drawings (3D views). */
+export interface DrawContext {
+  /** Ground height at a world point; elevations then show the terrain profile. */
+  readonly groundAt?: (x: number, y: number) => number;
+}
+
 export function drawView(
   doc: ProjectDocument,
   parts: readonly ResolvedPart[],
   lookup: ItemLookup,
   saved: SavedView,
+  ctx: DrawContext = {},
 ): Drawing2D | null {
   const view = effectiveView(doc, saved);
   const filter = (p: ResolvedPart): boolean => view.hiddenEntityIds?.includes(p.id) !== true;
+  const ground = ctx.groundAt ? { groundAt: ctx.groundAt } : {};
   switch (view.kind) {
     case 'plan': {
       const level = view.levelId ? doc.levels[view.levelId] : undefined;
       const plan = planView(doc, parts, lookup, {
         cutZ: (level?.elevation ?? 0) + (view.cutHeight ?? 1219.2),
+        // at 1/4" = 1' and smaller a wall is one band, not every stud
+        wallBands: (view.scale ?? 1 / 48) <= 1 / 48 + 1e-9,
         ...(view.viewDepth !== undefined ? { depth: view.viewDepth } : {}),
         filter,
       });
@@ -79,7 +88,7 @@ export function drawView(
       // along a cardinal direction use the named side; at any other angle use the exact axes
       const cardinal = Math.abs(look.x) < 1e-6 || Math.abs(look.y) < 1e-6;
       return cardinal
-        ? elevation(parts, lookup, { side: sideOf(look), filter })
+        ? elevation(parts, lookup, { side: sideOf(look), filter, ...ground })
         : elevation(parts, lookup, {
             axes: {
               right: { x: look.y, y: -look.x, z: 0 },

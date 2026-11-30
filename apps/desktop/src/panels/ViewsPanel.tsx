@@ -1,4 +1,4 @@
-import { arrangeViewports, autoDimensionPlan, AUTO_DIMENSION } from '@homecad/drawings';
+import { arrangeViewports, autoDimensionPlan, AUTO_DIMENSION, HATCHES } from '@homecad/drawings';
 import { useState } from 'react';
 import { useApp, useAppState } from '../app/app-context';
 import {
@@ -12,6 +12,7 @@ import {
   sectionFor,
   type Side,
 } from '../app/drawings';
+import type { ToolManager } from '../tools/tool-manager';
 import { appIds } from '../app/project-session';
 import { DrawingDialog } from '../dialogs/DrawingDialog';
 import { readLength, showLength } from './fields';
@@ -20,9 +21,9 @@ import { TextField } from './TextField';
 const SIDES: readonly Side[] = ['south', 'east', 'north', 'west'];
 
 /** Saved plans, elevations and sections, and the sheets they go on. */
-export function ViewsPanel() {
+export function ViewsPanel({ tools }: { readonly tools: ToolManager }) {
   const app = useApp();
-  const { doc } = useAppState();
+  const { doc, activeLevelId } = useAppState();
   const [open, setOpen] = useState<{ kind: 'view' | 'sheet'; id: string } | null>(null);
   const [side, setSide] = useState<Side>('south');
   const [looking, setLooking] = useState<Side>('north');
@@ -32,6 +33,11 @@ export function ViewsPanel() {
     ['plan', 'elevation', 'section'].includes(v.kind),
   );
   const sheets = Object.values(doc.sheets);
+  const drafts = Object.values(doc.annotations).filter(
+    (a) =>
+      (a.kind === 'text' || a.kind === 'region' || (a.kind === 'leader' && !a.text)) &&
+      (!activeLevelId || a.levelId === activeLevelId),
+  );
   const levels = Object.values(doc.levels).sort((a, b) => a.elevation - b.elevation);
 
   const dispatch = (c: unknown): string | null => {
@@ -201,6 +207,74 @@ export function ViewsPanel() {
             </li>
           );
         })}
+      </ul>
+      <h4>Drafting</h4>
+      <p className="muted">Drawn on the active level, so it shows on every plan of that level.</p>
+      <div className="views-row">
+        <button type="button" data-testid="draft-line" onClick={() => tools.activate('draft-line')}>
+          Line
+        </button>
+        <button
+          type="button"
+          data-testid="draft-region"
+          onClick={() => tools.activate('draft-region')}
+        >
+          Region
+        </button>
+        <button type="button" data-testid="draft-text" onClick={() => tools.activate('draft-text')}>
+          Note
+        </button>
+      </div>
+      <ul className="views-list" data-testid="draft-list">
+        {drafts.map((a) => (
+          <li key={a.id} data-testid="draft-row" data-kind={a.kind}>
+            {a.kind === 'text' ? (
+              <TextField
+                label="Note"
+                value={a.text ?? ''}
+                testId={`note-${a.id}`}
+                onCommit={(t) =>
+                  dispatch({
+                    type: 'annotation.update',
+                    payload: { annotation: { ...a, text: t } },
+                  })
+                }
+              />
+            ) : a.kind === 'region' ? (
+              <label className="views-name">
+                <span>Region</span>
+                <select
+                  aria-label="Hatch"
+                  value={a.hatch ?? 'concrete'}
+                  onChange={(e) =>
+                    fail(
+                      dispatch({
+                        type: 'annotation.update',
+                        payload: { annotation: { ...a, hatch: e.target.value } },
+                      }),
+                    )
+                  }
+                >
+                  {Object.keys(HATCHES).map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <span>Line</span>
+            )}
+            <button
+              type="button"
+              className="link"
+              aria-label={`Delete ${a.kind}`}
+              onClick={() => fail(dispatch({ type: 'annotation.delete', payload: { id: a.id } }))}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
       </ul>
       <h4>Sheets</h4>
       <button type="button" data-testid="add-sheet" onClick={makeSheet}>

@@ -33,9 +33,47 @@ export function planAnnotationLayer(
         anchor: 'start',
         ref: a.id,
       });
-    else if (a.kind === 'leader' && a.points && a.points.length >= 2) {
+    else if (a.kind === 'region' && a.polygon && a.polygon.outer.length >= 3) {
+      const ring = (r: readonly { x: number; y: number }[]) => r.map((p) => ({ x: p.x, y: p.y }));
+      items.push({
+        t: 'poly',
+        pts: ring(a.polygon.outer),
+        closed: true,
+        stroke: { cls: 'visible' },
+        ...(a.hatch ? { hatch: a.hatch } : {}),
+        zOrder: 2,
+        ref: a.id,
+      });
+      for (const h of a.polygon.holes ?? [])
+        items.push({
+          t: 'poly',
+          pts: ring(h),
+          closed: true,
+          stroke: { cls: 'visible' },
+          fill: { color: '#fff' },
+          zOrder: 3,
+          ref: a.id,
+        });
+      if (a.label)
+        items.push({
+          t: 'text',
+          at: ring(a.polygon.outer)[0]!,
+          text: a.label,
+          size: textSize,
+          rotation: 0,
+          anchor: 'start',
+          ref: a.id,
+        });
+    } else if (a.kind === 'leader' && a.points && a.points.length >= 2) {
       const pts = a.points.map((p) => ({ x: p.x, y: p.y }));
-      items.push({ t: 'poly', pts, closed: false, stroke: { cls: 'dim' }, zOrder: 5, ref: a.id });
+      items.push({
+        t: 'poly',
+        pts,
+        closed: false,
+        stroke: { cls: a.text ? 'dim' : 'visible' },
+        zOrder: 5,
+        ref: a.id,
+      });
       if (a.text)
         items.push({
           t: 'text',

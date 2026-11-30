@@ -1,7 +1,9 @@
 import { worldTransformOf } from '@homecad/assemblies';
 import {
+  invertTransform,
   mat4FromTranslationRotation,
   mat4TransformPoint,
+  transformPoint,
   type ProjectDocument,
   type Vec3,
 } from '@homecad/core';
@@ -25,6 +27,8 @@ export interface PlanOptions {
   readonly depth?: number;
   /** Draw door swings and window symbols. Default true. */
   readonly openings?: boolean;
+  /** Draw each wall as one hatched band the thickness of its frame, instead of every stud: for small scales. */
+  readonly wallBands?: boolean;
   /** Only parts passing this are drawn (a level, a phase, an option). */
   readonly filter?: (p: ResolvedPart) => boolean;
 }
@@ -67,8 +71,11 @@ export function planView(
   const below: { z: number; items: DrawItem[] }[] = [];
   const cut: DrawItem[] = [];
 
+  const banded = o.wallBands ? wallBandItems(doc, parts, o.cutZ, o.filter) : null;
+  if (banded) cut.push(...banded.items);
   for (const part of parts) {
     if (!part.drawn || (o.filter && !o.filter(part))) continue;
+    if (banded && part.assemblyId && banded.walls.has(part.assemblyId)) continue;
     const { min, max } = part.bbox;
     if (min.z > o.cutZ || max.z < o.cutZ - depth) continue;
     const wm = meshes.of(part);
@@ -121,6 +128,60 @@ function topOutline(verts: readonly Vec3[], tris: readonly Vec3[]): Polygon[] {
     t.push({ outer: area > 0 ? p : p.reverse() });
   }
   return t.length ? union(t) : [];
+}
+
+/** A wall as one rectangle: the footprint of all its parts in the wall's own frame, put back in the plan. */
+function wallBandItems(
+  doc: ProjectDocument,
+  parts: readonly ResolvedPart[],
+  cutZ: number,
+  filter: ((p: ResolvedPart) => boolean) | undefined,
+): { items: DrawItem[]; walls: Set<string> } {
+  const items: DrawItem[] = [];
+  const walls = new Set<string>();
+  const byWall = new Map<string, ResolvedPart[]>();
+  for (const p of parts) {
+    const a = p.assemblyId ? doc.assemblies[p.assemblyId] : undefined;
+    if (!a || a.type !== 'wall' || !p.drawn || (filter && !filter(p))) continue;
+    byWall.set(a.id, [...(byWall.get(a.id) ?? []), p]);
+  }
+  for (const [id, own] of byWall) {
+    if (!own.some((p) => p.bbox.min.z <= cutZ && p.bbox.max.z >= cutZ)) continue;
+    const t = worldTransformOf(doc, doc.assemblies[id]!);
+    const inv = invertTransform(t);
+    let x0 = Infinity,
+      x1 = -Infinity,
+      y0 = Infinity,
+      y1 = -Infinity;
+    for (const p of own) {
+      const { min, max } = p.localBounds;
+      for (const cx of [min.x, max.x])
+        for (const cy of [min.y, max.y])
+          for (const cz of [min.z, max.z]) {
+            const w = mat4TransformPoint(p.worldTransform, { x: cx, y: cy, z: cz });
+            const l = transformPoint(inv, w);
+            x0 = Math.min(x0, l.x);
+            x1 = Math.max(x1, l.x);
+            y0 = Math.min(y0, l.y);
+            y1 = Math.max(y1, l.y);
+          }
+    }
+    const corner = (x: number, y: number): Vec2 => {
+      const w = transformPoint(t, { x, y, z: 0 });
+      return { x: w.x, y: w.y };
+    };
+    items.push({
+      t: 'poly',
+      pts: [corner(x0, y0), corner(x1, y0), corner(x1, y1), corner(x0, y1)],
+      closed: true,
+      stroke: { cls: 'cut' },
+      hatch: 'wood',
+      zOrder: 0,
+      ref: id,
+    });
+    walls.add(id);
+  }
+  return { items, walls };
 }
 
 const WALL_THICKNESS = 140;
