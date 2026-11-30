@@ -42,4 +42,4 @@ jobs:
             "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             -H "Content-Type: application/json" \
-            --data @/tmp/auth.json > /dev/null
+            --data @/tmp/auth.json
