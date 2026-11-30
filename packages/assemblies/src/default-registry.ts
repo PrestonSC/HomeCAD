@@ -22,6 +22,7 @@ import { wallDefinition } from './wall/generate';
 import { yardZoneDefinition } from './yard-zone/generate';
 import { treeDefinition } from './tree/generate';
 import { footingDefinition } from './footing/generate';
+import { fixtureDefinition, pipeRunDefinition } from './plumbing/generate';
 import { AssemblyRegistry } from './registry';
 import { slabDefinition } from './slab/generate';
 
@@ -52,5 +53,7 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(tileDefinition)
     .register(trimRunDefinition)
     .register(cabinetRunDefinition)
+    .register(fixtureDefinition)
+    .register(pipeRunDefinition)
     .register(treeDefinition);
 }

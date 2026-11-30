@@ -23330,6 +23330,2911 @@
         "department": "Hardware - Fasteners"
       },
       "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.toilet",
+      "name": "Toilet, 1.28 gpf elongated two-piece",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "bathroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 430,
+          "y": 700,
+          "z": 780
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.lavatory",
+      "name": "Bathroom vanity sink 24\" with faucet",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "bathroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 460,
+          "z": 850
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 279,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#ece9e2",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.kitchen-sink",
+      "name": "Kitchen sink, double bowl 33\" stainless, with faucet",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 840,
+          "y": 560,
+          "z": 230
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.tub",
+      "name": "Alcove bathtub 60\" x 30\" with tub/shower valve",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "bathroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1520,
+          "y": 760,
+          "z": 400
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 429,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.shower",
+      "name": "Shower base 36\" x 36\" with valve and head",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "bathroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 915,
+          "y": 915,
+          "z": 2000
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 519,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e9e9",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.washer-box",
+      "name": "Washing machine outlet box (supply valves and 2\" standpipe)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.water-heater",
+      "name": "Water heater 50 gal gas, 40,000 BTU",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "utility"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 560,
+          "y": 560,
+          "z": 1520
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 689,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.dishwasher",
+      "name": "Dishwasher 24\" (needs a supply, an air gap and a drain)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 600,
+          "z": 850
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.pex-1in",
+      "name": "PEX tubing 1\" (per ft)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 25.4,
+        "wall": 2.9
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "100 ft coil",
+          "length": 30480,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 118,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cc3333",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.pex-1_2in-blue",
+      "name": "PEX tubing 1/2\" blue (cold)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply",
+        "cold"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 15.875,
+        "wall": 1.778
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "100 ft coil",
+          "length": 30480,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.pex-1_2in-red",
+      "name": "PEX tubing 1/2\" red (hot)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply",
+        "hot"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 15.875,
+        "wall": 1.778
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "100 ft coil",
+          "length": 30480,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cc3333",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.pex-3_4in-blue",
+      "name": "PEX tubing 3/4\" blue (cold)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply",
+        "cold"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 22.2,
+        "wall": 2.4
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "100 ft coil",
+          "length": 30480,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.pex-3_4in-red",
+      "name": "PEX tubing 3/4\" red (hot)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply",
+        "hot"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 22.2,
+        "wall": 2.4
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "100 ft coil",
+          "length": 30480,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cc3333",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.copper-1_2in",
+      "name": "Copper pipe type L 1/2\" x 10 ft",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "supply"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 15.875,
+        "wall": 1.0
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b87333",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.abs-1_5in",
+      "name": "ABS DWV pipe 1-1/2\" x 10 ft",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "drain"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 48.3,
+        "wall": 3.7
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.abs-2in",
+      "name": "ABS DWV pipe 2\" x 10 ft",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "drain"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 60.3,
+        "wall": 3.9
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.abs-3in",
+      "name": "ABS DWV pipe 3\" x 10 ft",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "drain"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 88.9,
+        "wall": 5.5
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 23,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.abs-4in",
+      "name": "ABS DWV pipe 4\" x 10 ft",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "drain"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 114.3,
+        "wall": 6.0
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow-1_5in",
+      "name": "DWV 1-1/2\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 62.400000000000006,
+          "y": 62.400000000000006,
+          "z": 62.400000000000006
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow45-1_5in",
+      "name": "DWV 1-1/2\" 45° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 62.400000000000006,
+          "y": 62.400000000000006,
+          "z": 62.400000000000006
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-tee-1_5in",
+      "name": "DWV 1-1/2\" sanitary tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 62.400000000000006,
+          "y": 62.400000000000006,
+          "z": 62.400000000000006
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.04,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-wye-1_5in",
+      "name": "DWV 1-1/2\" wye",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 62.400000000000006,
+          "y": 62.400000000000006,
+          "z": 62.400000000000006
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-coupling-1_5in",
+      "name": "DWV 1-1/2\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 62.400000000000006,
+          "y": 62.400000000000006,
+          "z": 62.400000000000006
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.33,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow-2in",
+      "name": "DWV 2\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 78.0,
+          "y": 78.0,
+          "z": 78.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow45-2in",
+      "name": "DWV 2\" 45° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 78.0,
+          "y": 78.0,
+          "z": 78.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-tee-2in",
+      "name": "DWV 2\" sanitary tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 78.0,
+          "y": 78.0,
+          "z": 78.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.84,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-wye-2in",
+      "name": "DWV 2\" wye",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 78.0,
+          "y": 78.0,
+          "z": 78.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-coupling-2in",
+      "name": "DWV 2\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 78.0,
+          "y": 78.0,
+          "z": 78.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow-3in",
+      "name": "DWV 3\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 115.7,
+          "y": 115.7,
+          "z": 115.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow45-3in",
+      "name": "DWV 3\" 45° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 115.7,
+          "y": 115.7,
+          "z": 115.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-tee-3in",
+      "name": "DWV 3\" sanitary tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 115.7,
+          "y": 115.7,
+          "z": 115.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-wye-3in",
+      "name": "DWV 3\" wye",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 115.7,
+          "y": 115.7,
+          "z": 115.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 13.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-coupling-3in",
+      "name": "DWV 3\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 115.7,
+          "y": 115.7,
+          "z": 115.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.55,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow-4in",
+      "name": "DWV 4\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 148.20000000000002,
+          "y": 148.20000000000002,
+          "z": 148.20000000000002
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-elbow45-4in",
+      "name": "DWV 4\" 45° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 148.20000000000002,
+          "y": 148.20000000000002,
+          "z": 148.20000000000002
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-tee-4in",
+      "name": "DWV 4\" sanitary tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 148.20000000000002,
+          "y": 148.20000000000002,
+          "z": 148.20000000000002
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 15.68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-wye-4in",
+      "name": "DWV 4\" wye",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 148.20000000000002,
+          "y": 148.20000000000002,
+          "z": 148.20000000000002
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.dwv-coupling-4in",
+      "name": "DWV 4\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 148.20000000000002,
+          "y": 148.20000000000002,
+          "z": 148.20000000000002
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.86,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-elbow-1_2in",
+      "name": "PEX 1/2\" brass 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-tee-1_2in",
+      "name": "PEX 1/2\" brass tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-coupling-1_2in",
+      "name": "PEX 1/2\" brass coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.63,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-stub-elbow-1_2in",
+      "name": "PEX 1/2\" brass drop-ear elbow (fixture stub)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-clamp-1_2in",
+      "name": "PEX stainless clamp ring 1/2\" (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 20,
+          "y": 20,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-elbow-3_4in",
+      "name": "PEX 3/4\" brass 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-tee-3_4in",
+      "name": "PEX 3/4\" brass tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-coupling-3_4in",
+      "name": "PEX 3/4\" brass coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-stub-elbow-3_4in",
+      "name": "PEX 3/4\" brass drop-ear elbow (fixture stub)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-clamp-3_4in",
+      "name": "PEX stainless clamp ring 3/4\" (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 20,
+          "y": 20,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-elbow-1in",
+      "name": "PEX 1\" brass 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-tee-1in",
+      "name": "PEX 1\" brass tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-coupling-1in",
+      "name": "PEX 1\" brass coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.82,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-stub-elbow-1in",
+      "name": "PEX 1\" brass drop-ear elbow (fixture stub)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.pex-clamp-1in",
+      "name": "PEX stainless clamp ring 1\" (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 20,
+          "y": 20,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.trap.p-trap-1_5in",
+      "name": "P-trap 1-1/2\" ABS with union",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "trap",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 110,
+          "y": 110,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.trap.p-trap-2in",
+      "name": "P-trap 2\" ABS (kitchen sink, washer)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "trap",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 130,
+          "y": 130,
+          "z": 170
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.flange.closet-3in",
+      "name": "Toilet closet flange 3\" x 4\" ABS with ring",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 150,
+          "y": 150,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.wax-ring",
+      "name": "Toilet wax ring with bolts",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 110,
+          "y": 110,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0d6a8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.supply.braided-3_8in",
+      "name": "Braided supply line 3/8\" x 20\" (fixture)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 15,
+          "y": 15,
+          "z": 500
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.stop-quarter-turn",
+      "name": "Quarter-turn angle stop 1/2\" x 3/8\"",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "supply"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.ball-1_2in",
+      "name": "Full-port ball valve 1/2\" PEX",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "supply"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 45,
+          "y": 25,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.ball-1in",
+      "name": "Full-port ball valve 1\" PEX (main shut-off)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "supply"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 35,
+          "z": 35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.vent.air-admittance-2in",
+      "name": "Air admittance valve 2\" (studor)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "vent",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 110
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.vent.roof-flashing-2in",
+      "name": "Plumbing vent roof flashing 2\" (with boot)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "vent",
+        "roof"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 250,
+          "y": 250,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.cleanout-3in",
+      "name": "Cleanout fitting 3\" with plug",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "drain"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 110,
+          "y": 110,
+          "z": 90
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.cement.abs",
+      "name": "ABS solvent cement 8 oz (with dauber)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2c200",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.cement.pvc-primer",
+      "name": "PVC primer and cement kit 8 oz",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a4ad6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.hanger.pex-clip-1_2in",
+      "name": "PEX pipe clip / J-hook 1/2\" (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "hanger",
+        "supply"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 15,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.hanger.strap-2in",
+      "name": "Pipe hanger strap 1-1/2\"–3\" with screws (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "hanger",
+        "drain"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 15,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.hanger.riser-clamp-2in",
+      "name": "Riser clamp 2\" (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "hanger",
+        "drain"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 40,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.expansion-tank",
+      "name": "Water heater expansion tank 2 gal",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fixture",
+        "utility"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 200,
+          "y": 200,
+          "z": 330
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a6fa5",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe-insulation-1_2in",
+      "name": "Foam pipe insulation 1/2\" x 6 ft (hot lines)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "insulation",
+        "supply"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 30,
+          "y": 30,
+          "z": 1830
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
     }
   ]
 }
