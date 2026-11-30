@@ -19,6 +19,11 @@ export interface CommandBusOptions {
    * it invalid (rolled back, `INVALID_DOCUMENT`). Costly on big projects: use it in tests and dev builds.
    */
   readonly validate?: 'off' | 'full';
+  /**
+   * Looks at every command before it runs; a message refuses it (`LOCKED`), `null` lets it through. For rules that belong to
+   * the application rather than the document, such as "existing construction is not edited unless asked".
+   */
+  readonly guard?: (command: Command, doc: ProjectDocument) => string | null;
 }
 
 interface HistoryEntry {
@@ -57,6 +62,7 @@ export class CommandBus {
   private savedTop: HistoryEntry | undefined = undefined;
   private readonly maxHistory: number;
   private readonly validate: 'off' | 'full';
+  private readonly guard: CommandBusOptions['guard'];
 
   constructor(
     private readonly store: DocumentStore,
@@ -64,6 +70,7 @@ export class CommandBus {
   ) {
     this.maxHistory = options.maxHistory ?? 500;
     this.validate = options.validate ?? 'off';
+    this.guard = options.guard;
   }
 
   // ───────────────────────────── registration ─────────────────────────────
@@ -291,6 +298,8 @@ export class CommandBus {
   ): { next: ProjectDocument; patches: Patch[]; inverse: Patch[]; label: string } {
     const def = this.defs.get(command.type);
     if (!def) throw new CommandError('UNKNOWN_COMMAND', `Unknown command '${command.type}'`);
+    const blocked = this.guard?.(command, doc);
+    if (blocked) throw new CommandError('LOCKED', blocked);
     const parsed = def.payload.safeParse(command.payload);
     if (!parsed.success) {
       const first = parsed.error.issues[0];

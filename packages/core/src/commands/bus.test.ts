@@ -5,6 +5,9 @@ import { CommandBus } from './bus';
 import { defineCommand, type Command } from './types';
 import { DocumentStore, type DocumentChange } from '../store/document-store';
 import { at, makeAssembly, makePart, setup, unwrapOk } from './test-helpers';
+import { builtinCommands } from './builtin';
+import { createEmptyProject } from '../project/create';
+import { createIdGenerator } from '../ids';
 
 const rename = (name: string): Command => ({ type: 'project.rename', payload: { name } });
 
@@ -531,5 +534,25 @@ describe('history listing', () => {
     expect(h.bus.redoSteps(10)).toBe(3);
     expect(h.doc().name).toBe('C');
     expect(h.bus.redoSteps(1)).toBe(0);
+  });
+});
+
+describe('guard', () => {
+  it('refuses a command with a message and leaves the document alone', () => {
+    const store = new DocumentStore(
+      createEmptyProject({
+        name: 'T',
+        ids: createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.5 }),
+        now: '2026-11-30T00:00:00Z',
+      }),
+    );
+    const bus = new CommandBus(store, {
+      guard: (c) => (c.type === 'project.rename' ? 'Not now' : null),
+    }).registerAll(builtinCommands);
+    const r = bus.dispatch({ type: 'project.rename', payload: { name: 'Other' } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatchObject({ code: 'LOCKED', message: 'Not now' });
+    expect(store.getDoc().name).toBe('T');
+    expect(bus.dispatch({ type: 'settings.update', payload: { patch: {} } }).ok).toBe(true);
   });
 });

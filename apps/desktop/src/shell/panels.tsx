@@ -8,6 +8,8 @@ import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
+import { PhasesPanel } from '../panels/PhasesPanel';
+import { OptionsPanel } from '../panels/OptionsPanel';
 import { ViewsPanel } from '../panels/ViewsPanel';
 import { SitePanel } from '../panels/SitePanel';
 import { LevelsPanel } from '../panels/LevelsPanel';
@@ -65,6 +67,8 @@ export function LeftPanel({
             </dd>
           </dl>
           <ProjectTree />
+          <PhasesPanel />
+          <OptionsPanel />
           <LevelsPanel />
           <ComponentsPanel tools={tools} />
         </div>

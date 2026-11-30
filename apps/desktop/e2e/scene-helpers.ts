@@ -14,7 +14,7 @@ export async function loadGrid(
   await page.evaluate(
     ({ count, cols, assemblyOf, zOf }) => {
       type Doc = {
-        phases: Array<{ id: string }>;
+        phases: Array<{ id: string; kind: string }>;
         parts: Record<string, unknown>;
         assemblies: Record<string, unknown>;
       };
@@ -24,7 +24,7 @@ export async function loadGrid(
         }
       ).__homecad;
       const doc = app.store.getDoc();
-      const phase = doc.phases[0]!.id;
+      const phase = doc.phases.find((p) => p.kind === 'new')!.id;
       const pad = (n: number): string => String(n).padStart(26, '0');
       const assemblies: Record<string, unknown> = {};
       const owner = new Function('i', `return (${assemblyOf})(i)`) as (i: number) => number | null;

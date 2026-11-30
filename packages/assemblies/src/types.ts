@@ -95,6 +95,10 @@ export interface GeneratedPart {
   readonly finish?: readonly FinishRef[];
   /** Which visibility layer the part belongs to: `framing`, `sheathing`, `finish`… */
   readonly layer?: string;
+  /** The phase this part was built in, when it is not the assembly's own (new framing in an existing wall). */
+  readonly phaseCreatedId?: string;
+  /** The phase that takes this part down (the stud a new opening removes). */
+  readonly phaseDemolishedId?: string | null;
 }
 
 /**

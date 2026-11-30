@@ -1309,3 +1309,289 @@ describe('sheets', () => {
     expect(h.doc().sheets[sheet.id]!.viewports).toHaveLength(0);
   });
 });
+
+describe('phases', () => {
+  const newPhase = (h: Harness, name = 'Phase 2') => ({
+    id: h.ids(),
+    name,
+    kind: 'new' as const,
+    order: 99,
+  });
+  it('adds a phase at the end, renames it, moves it, and undo restores it', () => {
+    const h = setup();
+    const a = newPhase(h, 'Deck');
+    const b = newPhase(h, 'Basement');
+    unwrapOk(run(h, { type: 'phase.create', payload: { phase: a } }));
+    unwrapOk(run(h, { type: 'phase.create', payload: { phase: b } }));
+    expect(h.doc().phases.map((p) => [p.name, p.order])).toEqual([
+      ['Existing', 0],
+      ['New Construction', 1],
+      ['Deck', 2],
+      ['Basement', 3],
+    ]);
+    unwrapOk(
+      run(h, {
+        type: 'phase.update',
+        payload: { id: a.id, patch: { name: 'Back deck', color: '#2a9d8f' } },
+      }),
+    );
+    expect(h.doc().phases.find((p) => p.id === a.id)).toMatchObject({
+      name: 'Back deck',
+      color: '#2a9d8f',
+    });
+    unwrapOk(run(h, { type: 'phase.move', payload: { id: b.id, to: 2 } }));
+    expect(h.doc().phases.map((p) => p.name)).toEqual([
+      'Existing',
+      'New Construction',
+      'Basement',
+      'Back deck',
+    ]);
+    h.bus.undo();
+    expect(h.doc().phases.find((p) => p.id === b.id)!.order).toBe(3);
+  });
+  it('keeps Existing first and does not allow a second one', () => {
+    const h = setup();
+    const existing = h.doc().phases.find((p) => p.kind === 'existing')!;
+    fails(h, { type: 'phase.move', payload: { id: existing.id, to: 2 } }, 'INVALID_REFERENCE');
+    fails(
+      h,
+      { type: 'phase.create', payload: { phase: { ...newPhase(h), kind: 'existing' } } },
+      'INVALID_REFERENCE',
+    );
+    const np = h.doc().phases.find((p) => p.kind === 'new')!;
+    unwrapOk(run(h, { type: 'phase.move', payload: { id: np.id, to: 0 } }));
+    expect(h.doc().phases[0]!.kind).toBe('existing');
+    expect(h.doc().phases.find((p) => p.id === np.id)!.order).toBe(1);
+  });
+  it('deleting a phase moves what was in it to the phase before, and the current phase too', () => {
+    const h = setup();
+    const p2 = newPhase(h, 'Deck');
+    unwrapOk(run(h, { type: 'phase.create', payload: { phase: p2 } }));
+    unwrapOk(run(h, { type: 'settings.update', payload: { patch: { currentPhaseId: p2.id } } }));
+    const partId = h.ids();
+    unwrapOk(
+      run(h, {
+        type: 'part.create',
+        payload: {
+          part: {
+            id: partId,
+            phaseCreatedId: p2.id,
+            catalogItemId: 'lumber.spf.2x4',
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            dims: { kind: 'linear', length: 1000 },
+            ops: [],
+          },
+        },
+      }),
+    );
+    unwrapOk(run(h, { type: 'phase.delete', payload: { id: p2.id } }));
+    const before = h.doc().phases.find((p) => p.kind === 'new')!.id;
+    expect(h.doc().parts[partId]!.phaseCreatedId).toBe(before);
+    expect(h.doc().settings.currentPhaseId).toBe(before);
+    fails(
+      h,
+      {
+        type: 'phase.delete',
+        payload: { id: h.doc().phases.find((p) => p.kind === 'existing')!.id },
+      },
+      'INVALID_REFERENCE',
+    );
+  });
+});
+
+describe('demolition', () => {
+  const addPart = (h: Harness, phaseId: string) => {
+    const id = h.ids();
+    unwrapOk(
+      run(h, {
+        type: 'part.create',
+        payload: {
+          part: {
+            id,
+            phaseCreatedId: phaseId,
+            catalogItemId: 'lumber.spf.2x4',
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            dims: { kind: 'linear', length: 1000 },
+            ops: [],
+          },
+        },
+      }),
+    );
+    return id;
+  };
+  it('demolishes a part in the new phase and restores it; both undo', () => {
+    const h = setup();
+    const existing = h.doc().phases.find((p) => p.kind === 'existing')!.id;
+    const nw = h.doc().phases.find((p) => p.kind === 'new')!.id;
+    const id = addPart(h, existing);
+    unwrapOk(
+      run(h, { type: 'entity.demolish', payload: { target: { kind: 'part', id }, phaseId: nw } }),
+    );
+    expect(h.doc().parts[id]!.phaseDemolishedId).toBe(nw);
+    h.bus.undo();
+    expect(h.doc().parts[id]!.phaseDemolishedId ?? null).toBeNull();
+    unwrapOk(
+      run(h, { type: 'entity.demolish', payload: { target: { kind: 'part', id }, phaseId: nw } }),
+    );
+    unwrapOk(run(h, { type: 'entity.restore', payload: { target: { kind: 'part', id } } }));
+    expect(h.doc().parts[id]!.phaseDemolishedId).toBeNull();
+  });
+  it('refuses to demolish something before it was made', () => {
+    const h = setup();
+    const existing = h.doc().phases.find((p) => p.kind === 'existing')!.id;
+    const nw = h.doc().phases.find((p) => p.kind === 'new')!.id;
+    const id = addPart(h, nw);
+    fails(
+      h,
+      { type: 'entity.demolish', payload: { target: { kind: 'part', id }, phaseId: existing } },
+      'INVALID_REFERENCE',
+    );
+  });
+  it('demolishes one part of an assembly by an override, and restoring removes the override', () => {
+    const h = setup();
+    const nw = h.doc().phases.find((p) => p.kind === 'new')!.id;
+    const aid = h.ids();
+    unwrapOk(
+      run(h, {
+        type: 'assembly.create',
+        payload: {
+          assembly: {
+            id: aid,
+            type: 'wall',
+            typeVersion: 1,
+            phaseCreatedId: h.existingPhaseId,
+            host: { kind: 'site' },
+            placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            params: {},
+            relations: [],
+            overrides: {},
+          },
+        },
+      }),
+    );
+    unwrapOk(
+      run(h, {
+        type: 'entity.demolish',
+        payload: {
+          target: { kind: 'generatedPart', assemblyId: aid, roleKey: 'studs/field/3' },
+          phaseId: nw,
+        },
+      }),
+    );
+    expect(h.doc().assemblies[aid]!.overrides['studs/field/3']).toEqual({ phaseDemolishedId: nw });
+    unwrapOk(
+      run(h, {
+        type: 'entity.restore',
+        payload: { target: { kind: 'generatedPart', assemblyId: aid, roleKey: 'studs/field/3' } },
+      }),
+    );
+    expect(h.doc().assemblies[aid]!.overrides['studs/field/3']).toBeUndefined();
+  });
+});
+
+describe('design options', () => {
+  const mkSet = (h: Harness) => {
+    const set = {
+      id: h.ids(),
+      name: 'Deck design',
+      optionIds: [h.ids(), h.ids()],
+      primaryOptionId: '',
+    };
+    set.primaryOptionId = set.optionIds[0]!;
+    const options = set.optionIds.map((id, i) => ({
+      id,
+      setId: set.id,
+      name: i === 0 ? 'Composite' : 'Cedar',
+    }));
+    return { set, options };
+  };
+  const addPart = (h: Harness, optionId: string | null) => {
+    const id = h.ids();
+    unwrapOk(
+      run(h, {
+        type: 'part.create',
+        payload: {
+          part: {
+            id,
+            phaseCreatedId: h.existingPhaseId,
+            optionId,
+            catalogItemId: 'lumber.spf.2x4',
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            dims: { kind: 'linear', length: 1000 },
+            ops: [],
+          },
+        },
+      }),
+    );
+    return id;
+  };
+  it('makes a set, switches between its options, and undo restores both', () => {
+    const h = setup();
+    const { set, options } = mkSet(h);
+    unwrapOk(run(h, { type: 'option.createSet', payload: { set, options } }));
+    unwrapOk(
+      run(h, { type: 'option.select', payload: { setId: set.id, optionId: set.optionIds[1]! } }),
+    );
+    expect(h.doc().settings.activeOptionSelection[set.id]).toBe(set.optionIds[1]);
+    h.bus.undo();
+    expect(h.doc().settings.activeOptionSelection[set.id]).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().optionSets[set.id]).toBeUndefined();
+  });
+  it('refuses a set whose options do not match', () => {
+    const h = setup();
+    const { set, options } = mkSet(h);
+    fails(
+      h,
+      { type: 'option.createSet', payload: { set: { ...set, primaryOptionId: h.ids() }, options } },
+      'INVALID_REFERENCE',
+    );
+    fails(
+      h,
+      {
+        type: 'option.createSet',
+        payload: { set, options: options.map((o) => ({ ...o, setId: h.ids() })) },
+      },
+      'INVALID_REFERENCE',
+    );
+  });
+  it('assigns things to an option; accepting one keeps its things, deletes the others, and removes the set', () => {
+    const h = setup();
+    const { set, options } = mkSet(h);
+    unwrapOk(run(h, { type: 'option.createSet', payload: { set, options } }));
+    const always = addPart(h, null);
+    const a = addPart(h, set.optionIds[0]!);
+    const b = addPart(h, set.optionIds[1]!);
+    unwrapOk(
+      run(h, { type: 'option.accept', payload: { setId: set.id, optionId: set.optionIds[1]! } }),
+    );
+    expect(h.doc().parts[always]).toBeDefined();
+    expect(h.doc().parts[a]).toBeUndefined();
+    expect(h.doc().parts[b]!.optionId).toBeNull();
+    expect(h.doc().optionSets[set.id]).toBeUndefined();
+    expect(Object.keys(h.doc().options)).toHaveLength(0);
+    h.bus.undo();
+    expect(h.doc().parts[a]).toBeDefined();
+    expect(h.doc().parts[b]!.optionId).toBe(set.optionIds[1]);
+  });
+  it('assign puts a part in an option and null takes it out', () => {
+    const h = setup();
+    const { set, options } = mkSet(h);
+    unwrapOk(run(h, { type: 'option.createSet', payload: { set, options } }));
+    const p = addPart(h, null);
+    unwrapOk(
+      run(h, {
+        type: 'option.assign',
+        payload: { target: { kind: 'part', id: p }, optionId: set.optionIds[0]! },
+      }),
+    );
+    expect(h.doc().parts[p]!.optionId).toBe(set.optionIds[0]);
+    unwrapOk(
+      run(h, {
+        type: 'option.assign',
+        payload: { target: { kind: 'part', id: p }, optionId: null },
+      }),
+    );
+    expect(h.doc().parts[p]!.optionId).toBeNull();
+  });
+});

@@ -10,11 +10,13 @@ async function placeParts(page: Page, count: number, startAt = 0): Promise<strin
   return page.evaluate(
     ({ count, startAt }) => {
       type App = {
-        store: { getDoc(): { phases: Array<{ id: string }>; parts: Record<string, unknown> } };
+        store: {
+          getDoc(): { phases: Array<{ id: string; kind: string }>; parts: Record<string, unknown> };
+        };
         bus: { dispatch(c: unknown): { ok: boolean; error?: { message: string } } };
       };
       const app = (window as unknown as { __homecad: App }).__homecad;
-      const phase = app.store.getDoc().phases[0]!.id;
+      const phase = app.store.getDoc().phases.find((p) => p.kind === 'new')!.id;
       const ids: string[] = [];
       for (let i = startAt; i < startAt + count; i++) {
         const id = String(i).padStart(26, '0'); // a valid ULID: 26 Crockford digits

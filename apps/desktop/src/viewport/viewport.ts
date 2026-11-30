@@ -440,6 +440,16 @@ export class Viewport3D {
     this.sunLight.target.updateMatrixWorld();
   }
 
+  /** The phase styles of what is drawn, for tests and the status line. */
+  setPhaseCounts(counts: Readonly<Record<string, number>>): void {
+    const c = this.container.dataset;
+    c['phaseNormal'] = String(counts['normal'] ?? 0);
+    c['phaseHighlight'] = String(counts['highlight'] ?? 0);
+    c['phaseGhost'] = String(counts['ghost'] ?? 0);
+    c['phaseDemolished'] = String(counts['demolished'] ?? 0);
+    c['phaseHidden'] = String(counts['hidden'] ?? 0);
+  }
+
   /** The realistic look: textures on what has one, and the sun casting shadows. */
   setRealistic(on: boolean): void {
     this.realistic = on;

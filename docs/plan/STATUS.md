@@ -150,11 +150,11 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P11-07 Cabinets/fixtures: catalog GLB fixtures, `cabinetRun` assembly with countertop — `cabinetRun`: base cabinets filled from the run length (or listed), optional wall cabinets, laminate countertop cut from 8 ft blanks, a pull on each door; cabinets and countertop added to the seed catalog. No GLB fixture models (no model files yet)
 
 ## P12: Remodel phasing and options (→ M9)
-- [ ] P12-01 Phase manager UI (add/reorder phases), phase selector, view phase filters, color-by-phase…
-- [ ] P12-02 Demolish tool (entity + per-part override); edit-existing lock
-- [ ] P12-03 Generators phase-aware: the "new opening in an existing wall" behavior per…
-- [ ] P12-04 Design options: option sets, switcher, edit-in-option mode, accept option
-- [ ] P12-05 Option compare: split view + material list diff + Δ cost
+- [x] P12-01 Phase manager UI (add/reorder phases), phase selector, view phase filters, color-by-phase… — `phase.create/update/move/delete`; Project tab has a Phases panel (working-in selector, view filter, colours, reorder, add, delete); the viewport draws existing grey and demolished red by the filter; e2e checks the four filters against the doc's table
+- [x] P12-02 Demolish tool (entity + per-part override); edit-existing lock — `entity.demolish`/`entity.restore` (assemblies, parts, groups, structures, and single generated parts by override), "Demolish selection" button (select, then press), undoable; existing construction is locked while working in a new phase until "Edit existing" is ticked (a `guard` on the command bus); the material list excludes demolished work and lists it for removal
+- [x] P12-03 Generators phase-aware: the "new opening in an existing wall" behavior per… — wall generator is phase-aware: an opening made in a later phase than its wall demolishes the studs it replaces and adds new framing in its phase, keeps the old finish layers and adds a patch of sheets round the opening; golden: existing wall + new window
+- [x] P12-04 Design options: option sets, switcher, edit-in-option mode, accept option — `option.createSet/add/select/assign/accept`; Design options panel: switch what shows, work inside an option (new work goes in it), put the selection in an option, accept (deletes the others, undoable)
+- [x] P12-05 Option compare: split view + material list diff + Δ cost — `diffMaterialLists` (added, removed, changed lines and Δ cost); Compare dialog shows both options from the south at one scale with the diff. Not a live split 3D view
 
 ## P13: Import/export, packaging, release (→ v1.0)
 - [ ] P13-01 Export GLB (instanced) and STL (selection)
