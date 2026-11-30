@@ -1,0 +1,1025 @@
+import type { ToolId } from '../tools/tool-manager';
+
+/** One piece of a help page. */
+export type Block =
+  | { readonly p: string }
+  | { readonly h: string }
+  | { readonly steps: readonly string[] }
+  | { readonly list: readonly string[] }
+  | { readonly tip: string }
+  /** A button that starts the tool, so the person can try it at once. */
+  | { readonly tryTool: ToolId; readonly label: string }
+  /** A button that opens an example project (an id from `public/examples/index.json`). */
+  | { readonly example: string; readonly label: string };
+
+export interface Topic {
+  readonly id: string;
+  readonly group: string;
+  readonly title: string;
+  /** One line shown under the title and used by the search. */
+  readonly summary: string;
+  readonly blocks: readonly Block[];
+}
+
+const tool = (
+  id: string,
+  group: string,
+  title: string,
+  summary: string,
+  tryTool: ToolId,
+  blocks: readonly Block[],
+  example?: string,
+): Topic => ({
+  id,
+  group,
+  title,
+  summary,
+  blocks: [
+    ...blocks,
+    { tryTool, label: `Try it: start ${title}` },
+    ...(example ? [{ example, label: 'See it in an example project' } as Block] : []),
+  ],
+});
+
+export const GROUPS: readonly string[] = [
+  'Getting started',
+  'Basic tools',
+  'Outdoor builds',
+  'Building a house',
+  'The site',
+  'Looks and finishes',
+  'Lists and prices',
+  'Drawings',
+  'Remodels',
+  'Files',
+  'Help',
+];
+
+export const TOPICS: readonly Topic[] = [
+  // ───────────────────────────── Getting started ─────────────────────────────
+  {
+    id: 'welcome',
+    group: 'Getting started',
+    title: 'Welcome to HomeCAD',
+    summary: 'What the program does and how the window is laid out.',
+    blocks: [
+      {
+        p: 'HomeCAD is for designing a house, deck, yard or remodel in 3D and getting what you need to build it: a shopping list, a cut list, and drawings. Everything is drawn in real sizes, so the lists are counted from the model, not guessed.',
+      },
+      { h: 'The window' },
+      {
+        list: [
+          'Top: the menus (File, Edit, View, Tools, Help), the project name and the undo and redo buttons.',
+          'Below that: the toolbar. Select is the arrow you come back to; Parts, Modify, Outdoor, Building and Cut are menus of tools.',
+          'Left panel: Project (what is in the file), Catalog (materials), Layers, Site and Views.',
+          'Middle: the 3D view, and a Plan tab for a top-down view of one floor.',
+          'Right panel: Properties of whatever is selected.',
+          'Bottom drawer: Material List, Cut List, Problems and History. Press Ctrl+J to show or hide it.',
+        ],
+      },
+      {
+        tip: 'Press Ctrl+K at any time to search every command, tool, thing in your project, and catalog item.',
+      },
+      { example: 'stress-test', label: 'Open the big example project and look around' },
+    ],
+  },
+  {
+    id: 'first-project',
+    group: 'Getting started',
+    title: 'Your first project',
+    summary: 'Make a new project, draw a deck, and see its shopping list.',
+    blocks: [
+      {
+        steps: [
+          'Choose File → New Project. Pick imperial or metric and a starting point: Blank is just the site; House and Shed also give you a building with a floor to draw on.',
+          'Open the Outdoor menu on the toolbar and choose Deck.',
+          "Click one corner of the deck in the 3D view, then the opposite corner. You can also type the size, like 16',12', and press Enter.",
+          'The deck appears with joists, beams, posts and decking, and the Properties panel shows its settings. Change the height there and watch it rebuild.',
+          'Press Ctrl+J, then choose Material List: every board, screw and bag of concrete is counted, with prices.',
+          'File → Save As keeps your work in a .hcad file you can open again.',
+        ],
+      },
+      {
+        tip: 'Made a mistake? Ctrl+Z undoes it. The History tab in the bottom drawer lists every step and you can click one to go back to it.',
+      },
+      { tryTool: 'build-deck', label: 'Try it: draw a deck' },
+      { example: 'deck-stairs-railing', label: 'Open the finished deck example' },
+    ],
+  },
+  {
+    id: 'moving-around',
+    group: 'Getting started',
+    title: 'Moving around the 3D view',
+    summary: 'Pan, orbit, zoom and the view cube.',
+    blocks: [
+      {
+        list: [
+          'Pan: with no tool active, drag with the left mouse button (a plain click still selects). Shift and middle-drag pans too.',
+          'Orbit: drag with the middle mouse button, or Alt and left-drag.',
+          'Zoom: the mouse wheel, toward the cursor.',
+          'Standard views: keys 1 to 6 for top, front, right, back, left and bottom, 0 for the isometric view; click a face of the view cube in the corner for the same.',
+          'F frames everything. O switches between perspective and orthographic.',
+          'No mouse? The arrow keys orbit, Shift and the arrow keys pan, and plus and minus zoom.',
+        ],
+      },
+      {
+        p: 'The Plan tab is a top-down view of one floor with a cut plane about 4 ft above it. Pick the floor from the Level list; you can pan and zoom there but not orbit.',
+      },
+    ],
+  },
+  {
+    id: 'selecting',
+    group: 'Getting started',
+    title: 'Selecting and changing things',
+    summary: 'Click to select, Tab to go inside, Properties to change.',
+    blocks: [
+      {
+        list: [
+          'Click a thing to select it. Click an assembly (a deck, a wall) and the whole thing is selected; press Tab to go inside it and select a single board, and Shift+Tab to come back out.',
+          'Shift-click adds to the selection. Escape clears it. The Project tree on the left selects too, and follows what you click in the 3D view.',
+          'The Properties panel shows what is selected. Every field is checked as you type, and every change can be undone.',
+          'Ctrl+G groups the selected things; Ctrl+Shift+G ungroups them.',
+          'Hidden and Locked checkboxes in Properties take things out of the way or stop them being changed.',
+        ],
+      },
+      {
+        tip: 'A generated board that you edit by hand (move it, cut it) keeps your edit when the assembly is rebuilt; the Problems panel tells you if an edit no longer fits.',
+      },
+    ],
+  },
+  {
+    id: 'exact-values',
+    group: 'Getting started',
+    title: 'Typing exact sizes, snaps and planes',
+    summary: 'The command line, units, snapping, axis lock and the working plane.',
+    blocks: [
+      {
+        p: 'Whenever a tool is waiting for a length, an angle or a point you can just start typing: a digit goes into the command line in the toolbar. Press Enter to accept it and Escape to cancel.',
+      },
+      {
+        list: [
+          'Lengths: 3\' 6", 3.5\', 42", 2.4m, 450mm, even 8\' - 3/4". A bare number is inches in an imperial project and millimetres in a metric one.',
+          "Points: 3',4' is an absolute point; @3',4' is relative to the last point.",
+          "Sizes: 4',8' is a width and a height.",
+          'Angles are in degrees, and roof pitch can be 6/12.',
+        ],
+      },
+      { h: 'Snaps' },
+      {
+        p: 'Corners, midpoints, centres, edges and the grid snap as you move: the tooltip says what you are on. Hold Ctrl to turn snapping off for a moment, hold Shift to lock to an axis, and use the Snaps menu on the toolbar to choose which kinds are on.',
+      },
+      { h: 'The working plane' },
+      {
+        p: 'Things are drawn on a plane: by default the floor of the level you are on. Use "Plane from face" on the toolbar and click a face to draw on it instead (the top of a deck, for example); "Floor" puts it back.',
+      },
+    ],
+  },
+
+  // ───────────────────────────── Basic tools ─────────────────────────────
+  {
+    id: 'tool-select',
+    group: 'Basic tools',
+    title: 'Select',
+    summary: 'The default tool: pick, drag to pan, Tab to go inside.',
+    blocks: [
+      {
+        p: 'Press V (or click Select) to stop using a tool and go back to picking things. With nothing else active, dragging pans the view.',
+      },
+      { tryTool: 'place', label: 'Try it: go to Place Part, then press V to come back' },
+    ],
+  },
+  tool(
+    'tool-place',
+    'Basic tools',
+    'Place Part',
+    'Put a single board, sheet or item where you click.',
+    'place',
+    [
+      {
+        steps: [
+          'Open the Catalog tab and search for what you want, like 2x4 or plywood. Click it, then "Use for placing".',
+          'Press P. For a board, click its start and its end, or click the start and type a length. For a sheet, click two corners or type its size. For a unit (a brick, a bag), just click.',
+          'A ghost shows what you are about to place. The part lands on the working plane and snaps to what is near.',
+        ],
+      },
+      { tip: 'Ctrl+K and typing a material name picks it for placing straight away.' },
+    ],
+  ),
+  tool(
+    'tool-fastener',
+    'Basic tools',
+    'Place Fastener',
+    'Drive a screw or nail into a part.',
+    'fastener',
+    [
+      {
+        steps: [
+          'Choose a fastener in the Catalog and "Use for placing".',
+          'Start the tool and click the face of a part where the fastener goes.',
+        ],
+      },
+      {
+        p: 'Fasteners can also be counted without drawing each one: select a part and add a fastening rule in Properties, like 2 screws per joint or 1 nail per inch. The Material List counts them.',
+      },
+    ],
+  ),
+  tool(
+    'tool-modify',
+    'Basic tools',
+    'Move, Copy, Rotate, Mirror',
+    'Change where things are: Move (M), Copy (C), Rotate (R), Mirror.',
+    'move',
+    [
+      {
+        p: 'Select the parts you want to change first (a single board inside an assembly is selected with Tab), then pick the tool from the Modify menu or press its key. These tools work on parts; to move a whole assembly such as a deck, change its Position in Properties.',
+      },
+      {
+        list: [
+          'Move (M): click a base point, then click where it goes, or type a distance or @x,y.',
+          'Copy (C): like Move, but leaves the original. Keep clicking to make more copies.',
+          'Rotate (R): click the centre, click a reference direction, then click the new direction or type an angle.',
+          'Mirror: click the first and second point of the mirror line. Hold Shift to replace the original.',
+        ],
+      },
+      { tip: 'With nothing selected the tool says so; select first and try again.' },
+    ],
+  ),
+  tool(
+    'tool-array',
+    'Basic tools',
+    'Array, Layout on Center and Polar Array',
+    'Repeat things in a line, at a spacing like 16 inches on center, or round a circle.',
+    'array',
+    [
+      {
+        list: [
+          'Array (A): select parts, click a first point, click a second point (the distance between copies), then type how many in all.',
+          'Layout on Center: click the start and the end of a line, then type the spacing on centre, like 16": studs or joists every 16 inches. One stud every 16 inches along an 8 ft line gives 7.',
+          'Polar Array: click the centre and type how many in all; the copies go round it.',
+        ],
+      },
+    ],
+  ),
+  tool(
+    'tool-cuts',
+    'Basic tools',
+    'Miter, Bevel, Hole, Notch, Trim and Extend',
+    'Cut the ends and faces of boards.',
+    'miter',
+    [
+      {
+        list: [
+          'Miter and Bevel: click a board near the end to cut, then type the angle in degrees.',
+          'Hole: click the face where the centre goes, then type the diameter, like 3/8" or 10mm.',
+          'Notch: click the face where the middle of the notch goes, then type the width and depth, like 1.5",0.75".',
+          'Trim to Face and Extend to Face: click the board near the end to change, then the face it should meet. The cut is exact, even against an angled board.',
+        ],
+      },
+      { p: 'A cut part is drawn with the cut, and the Cut List knows its true length and angles.' },
+    ],
+  ),
+  tool(
+    'tool-plane',
+    'Basic tools',
+    'Working Plane from Face',
+    'Draw on the top of a deck, the side of a wall, or any face.',
+    'plane',
+    [
+      {
+        steps: [
+          'Click "Plane from face" on the toolbar.',
+          'Click a face of any part. Its name appears next to the button: "Plane: top face".',
+          'Draw as usual: new things go on that face. Click "Floor" to go back to the level floor.',
+        ],
+      },
+      { tip: 'The deck railing in the deck example was put on the deck this way.' },
+    ],
+    'deck-stairs-railing',
+  ),
+
+  // ───────────────────────────── Outdoor builds ─────────────────────────────
+  tool(
+    'build-deck',
+    'Outdoor builds',
+    'Deck',
+    'A framed deck: footings, posts, beams, joists, hangers and decking.',
+    'build-deck',
+    [
+      {
+        steps: [
+          'Outdoor → Deck. Click one corner, then the opposite corner (or type the size).',
+          'Select it and use Properties: height above the ground, joist size and spacing, beam, post and decking choices, and whether it hangs from a ledger on the house.',
+        ],
+      },
+      {
+        p: 'The Problems panel checks joist spans and beam clearance. Under a sloping lot the deck follows the ground. Everything is counted in the Material List and cut to length in the Cut List.',
+      },
+    ],
+    'deck-stairs-railing',
+  ),
+  tool(
+    'build-stair',
+    'Outdoor builds',
+    'Stairs',
+    'Stairs with stringers and treads for a given rise.',
+    'build-stair',
+    [
+      {
+        steps: [
+          'Outdoor → Stairs. Click the foot of the stairs, then click the way they climb.',
+          'If a deck is selected, the rise is its height. Otherwise set Total rise in Properties.',
+        ],
+      },
+      {
+        tip: 'Start at the bottom and click toward the top. If they climb the wrong way, click the other end first.',
+      },
+    ],
+    'deck-stairs-railing',
+  ),
+  tool(
+    'build-railing',
+    'Outdoor builds',
+    'Railing',
+    'Posts, rails and balusters along a line.',
+    'build-railing',
+    [
+      {
+        steps: [
+          'Use "Plane from face" and click the top of the deck, so the railing stands on it.',
+          'Outdoor → Railing. Click the points along the edge, then press Enter.',
+          'Properties: post, rail and baluster choices, spacing, and the clearance gaps.',
+        ],
+      },
+    ],
+    'deck-stairs-railing',
+  ),
+  tool(
+    'build-fence',
+    'Outdoor builds',
+    'Fence',
+    'Posts, rails and pickets, with gates.',
+    'build-fence',
+    [
+      {
+        steps: [
+          'Outdoor → Fence. Click the corners along the fence line, then press Enter.',
+          'Properties: style (privacy, picket, shadowbox, panel), height, post spacing and concrete, gates.',
+        ],
+      },
+      {
+        p: 'The fence steps down a slope, or racks with it, depending on its Follow terrain setting.',
+      },
+    ],
+    'pool-and-patio',
+  ),
+  tool(
+    'build-patio',
+    'Outdoor builds',
+    'Patio',
+    'Pavers (or a slab) over a compacted base, with edge restraint.',
+    'build-patio',
+    [
+      {
+        steps: [
+          'Outdoor → Patio. Click two opposite corners.',
+          'Properties: the paver, the laying pattern and angle, the base layers and their thickness, edging, joint sand.',
+        ],
+      },
+      {
+        p: 'Whole and cut pavers are counted separately, so you buy what you need. The patio sits on the ground, tilted to follow it.',
+      },
+    ],
+    'patio-walk-and-lawn',
+  ),
+  tool(
+    'build-path',
+    'Outdoor builds',
+    'Walkway',
+    'A paver or slab path along a line, with a given width.',
+    'build-path',
+    [
+      {
+        steps: [
+          'Outdoor → Walkway. Click points along the middle of the path, then press Enter.',
+          'Set the width and surface in Properties.',
+        ],
+      },
+    ],
+    'patio-walk-and-lawn',
+  ),
+  tool(
+    'build-slab',
+    'Outdoor builds',
+    'Slab',
+    'A concrete slab with gravel base, mesh or rebar, and forms.',
+    'build-slab',
+    [
+      {
+        steps: [
+          'Outdoor → Slab. Click two corners.',
+          'Properties: thickness, thickened edge, base, reinforcement, finish.',
+        ],
+      },
+      {
+        p: 'The slab is laid along the slope of the ground, so a driveway meets the grade at both ends. Concrete is bought by the cubic yard in the Material List.',
+      },
+    ],
+    'patio-walk-and-lawn',
+  ),
+  tool(
+    'build-footing',
+    'Outdoor builds',
+    'Footing',
+    'A concrete pier with a form tube, below frost depth.',
+    'build-footing',
+    [
+      {
+        steps: [
+          'Outdoor → Footing, and click where it goes.',
+          'The hole depth starts at the project’s frost depth; change it in Properties.',
+        ],
+      },
+    ],
+    'deck-stairs-railing',
+  ),
+  tool(
+    'build-yardZone',
+    'Outdoor builds',
+    'Yard zone (lawn, bed, gravel)',
+    'An area of lawn, mulch, garden soil, gravel or groundcover, with edging and plants.',
+    'build-yardZone',
+    [
+      {
+        steps: [
+          'Outdoor → Yard zone. Click two corners.',
+          'Choose the kind in Properties. Sod and seed are counted by area; mulch, soil and gravel by the cubic yard.',
+        ],
+      },
+    ],
+    'patio-walk-and-lawn',
+  ),
+  tool(
+    'build-groundPaint',
+    'Outdoor builds',
+    'Ground paint',
+    'Paint a driveway, court or parking pad straight onto the ground.',
+    'build-groundPaint',
+    [
+      {
+        steps: [
+          'Outdoor → Ground paint. Click two corners of the area.',
+          'Properties: pick the colour. The paint is drawn lying on the ground and follows its slope.',
+        ],
+      },
+      {
+        p: 'Nothing is built: only the paint or sealer is counted, by the area and number of coats, as gallons in the Material List.',
+      },
+    ],
+    'patio-walk-and-lawn',
+  ),
+  tool(
+    'build-masonryWall',
+    'Outdoor builds',
+    'Masonry wall',
+    'Brick or block laid course by course in a bond, with mortar, ties and caps.',
+    'build-masonryWall',
+    [
+      {
+        steps: [
+          'Outdoor → Masonry wall. Click the start, then the end.',
+          'Properties: the unit, bond (running, stack, Flemish, English), height in courses, hollow and reinforced, cap.',
+        ],
+      },
+    ],
+    'masonry-and-retaining',
+  ),
+  tool(
+    'build-retainingWall',
+    'Outdoor builds',
+    'Retaining wall',
+    'Stacked block that holds back a slope, with base and drainage.',
+    'build-retainingWall',
+    [
+      {
+        steps: [
+          'Outdoor → Retaining wall. Click the start, then the end. The face you see is on the right as you draw.',
+          'Properties: block, height, setback per course, base and drainage.',
+        ],
+      },
+      {
+        p: 'The wall follows the ground. The Problems panel tells you about wall heights that need an engineer.',
+      },
+    ],
+    'masonry-and-retaining',
+  ),
+  tool(
+    'build-pool',
+    'Outdoor builds',
+    'Pool',
+    'A gunite or vinyl pool with a depth profile, coping, tile and fittings.',
+    'build-pool',
+    [
+      {
+        steps: [
+          'Outdoor → Pool. Click two corners.',
+          'Properties: depth shallow to deep and where it changes, shell and plaster, tile, coping, fittings.',
+          'Use "Add a paver patio round it" in Properties to make the surround.',
+        ],
+      },
+      {
+        p: 'The water volume and the dig are reported in Problems. Most codes need a barrier fence at least 48 inches high; choose yours in the pool’s Properties to clear the warning.',
+      },
+    ],
+    'pool-and-patio',
+  ),
+  tool(
+    'build-tree',
+    'Outdoor builds',
+    'Tree or shrub',
+    'Shade, ornamental, evergreen and columnar trees, and shrubs, at planted or mature size.',
+    'build-tree',
+    [
+      {
+        steps: [
+          'Outdoor → Tree or shrub, and click where it stands.',
+          'Properties: the kind, a species name, and "Show mature" to see it fully grown.',
+        ],
+      },
+      {
+        p: 'Trees stand on the ground. The nursery plant is counted in the Material List. A tree that is already there can be put in the Existing phase and demolished to take it out.',
+      },
+    ],
+    'lot-and-trees',
+  ),
+
+  // ───────────────────────────── Building a house ─────────────────────────────
+  {
+    id: 'levels',
+    group: 'Building a house',
+    title: 'Buildings and levels',
+    summary: 'Make a building with floors to draw walls and floors on.',
+    blocks: [
+      {
+        steps: [
+          'In the Project tab, open Levels and choose Add building. Add more levels to it (an upper floor, a basement) and set each one’s height above the ground.',
+          'Click a level to draw on it: the working plane, new walls and floors, and the Plan tab all follow it. Hide a level to take what is on it out of the view.',
+        ],
+      },
+      {
+        tip: 'A basement is just a level below zero. The house does not have to sit on top of the ground.',
+      },
+      { example: 'house-with-roof', label: 'See a two-storey house' },
+    ],
+  },
+  tool(
+    'build-wall',
+    'Building a house',
+    'Walls',
+    'Framed walls with studs, plates, headers and sheathing, drywall and insulation layers.',
+    'build-wall',
+    [
+      {
+        steps: [
+          'Pick a level, then Building → Wall.',
+          'Click the corners one after another (counter-clockwise puts the inside on the left). Click the first corner again to close a room, or press Enter to stop. Type a length at any point.',
+          'Walls join at the corners and to walls already there. Properties: stud size and spacing, plates, and the layers on each side.',
+        ],
+      },
+    ],
+    'room-with-finishes',
+  ),
+  tool(
+    'build-door',
+    'Building a house',
+    'Doors and windows',
+    'Openings with king and jack studs, headers, sills, and casing.',
+    'build-door',
+    [
+      {
+        steps: [
+          'Building → Door (or Window), then click the wall where it goes.',
+          'Properties: the offset along the wall, width, height, sill height and header.',
+        ],
+      },
+      { p: 'The wall frames around the opening, and drywall and sheathing are cut for it.' },
+    ],
+    'room-with-finishes',
+  ),
+  tool(
+    'build-floor',
+    'Building a house',
+    'Floor framing',
+    'Joists, rim, blocking, beams and subfloor sheets.',
+    'build-floor',
+    [
+      {
+        steps: [
+          'Building → Floor. Click two corners.',
+          'Properties: joist size and spacing, direction, blocking, beams, subfloor.',
+        ],
+      },
+      { p: 'The Problems panel checks the joist span against a table.' },
+    ],
+    'house-with-roof',
+  ),
+  tool(
+    'build-foundation',
+    'Building a house',
+    'Foundation',
+    'A stem wall or strip footing with rebar and anchor bolts.',
+    'build-foundation',
+    [
+      {
+        steps: [
+          'Building → Foundation. Click two corners.',
+          'Properties: footing width and depth, stem wall height, rebar and anchor bolts.',
+        ],
+      },
+    ],
+    'house-with-roof',
+  ),
+  tool(
+    'build-cabinetRun',
+    'Building a house',
+    'Cabinets',
+    'A run of base cabinets filled to length, with a countertop.',
+    'build-cabinetRun',
+    [
+      {
+        steps: [
+          'Building → Cabinets. Click the start and end of the run along a wall; the fronts face the right as you draw.',
+          'Properties: choose the cabinets, add wall cabinets, the countertop and pulls.',
+        ],
+      },
+    ],
+    'room-with-finishes',
+  ),
+  {
+    id: 'roof-ceiling',
+    group: 'Building a house',
+    title: 'Roofs and ceilings',
+    summary: 'Gable, hip and shed roofs, and ceiling joists and drywall.',
+    blocks: [
+      {
+        p: 'A roof is a rafter-framed gable, hip or shed over a rectangle. In the example it was placed on top of the upper walls; select it and change the pitch (rise in 12), overhangs, rafter size and fascia in Properties.',
+      },
+      {
+        p: 'The ceiling covers a room outline with furring or joists and drywall, with taped joints.',
+      },
+      { example: 'house-with-roof', label: 'See a house with a roof' },
+    ],
+  },
+  {
+    id: 'components-groups',
+    group: 'Building a house',
+    title: 'Groups and components',
+    summary: 'Treat several parts as one, or make a part you can insert again.',
+    blocks: [
+      {
+        list: [
+          'Group: select parts and press Ctrl+G. They move and select together.',
+          'Component: in the Project tab, Components, select parts, type a name and Save. Insert places another copy wherever you click. Edit changes every copy at once.',
+        ],
+      },
+    ],
+  },
+
+  // ───────────────────────────── The site ─────────────────────────────
+  {
+    id: 'site-boundary',
+    group: 'The site',
+    title: 'Property boundary and survey',
+    summary: 'Enter the lot from its survey calls, with setbacks.',
+    blocks: [
+      {
+        steps: [
+          "Open the Site tab. Under Property boundary type one call per line, like N12-30-15E 125.40' or CURVE R=100' L=50' RIGHT.",
+          'The closure error shows as you type. Click Draw boundary to make the lot.',
+          'Under Setbacks give a distance for each edge. The buildable area appears in green, and the Problems panel warns about anything outside it.',
+        ],
+      },
+      { example: 'lot-and-trees', label: 'See a lot with setbacks' },
+    ],
+  },
+  {
+    id: 'site-terrain',
+    group: 'The site',
+    title: 'Terrain and contours',
+    summary: 'Flat, a plane slope, or a surveyed surface from spot elevations.',
+    blocks: [
+      {
+        steps: [
+          'Site tab → Terrain. Choose Flat, a 5% slope, or "Spot elevations".',
+          'For a surveyed surface, paste survey points (x, y, z on a line) or use the Spot elevations tool to click a place and type its height.',
+          'Contours draw every 250 mm to 2 m, or off, under View.',
+        ],
+      },
+      {
+        p: 'Things on the site stand on the terrain: trees, footings and stairs at the ground under them, and slabs, patios, lawns and paths laid along the slope. Decks, fences and retaining walls follow it as they are built.',
+      },
+      { tryTool: 'spot', label: 'Try it: spot elevations' },
+      { example: 'masonry-and-retaining', label: 'See walls on a slope' },
+    ],
+  },
+  {
+    id: 'site-grading',
+    group: 'The site',
+    title: 'Grading pad and cut and fill',
+    summary: 'Level a pad for the house and see how much soil moves.',
+    blocks: [
+      {
+        p: 'A grading pad is a level area at a chosen elevation. It buys the fill it needs and reports the cut to haul away in Problems. Use it under a house or a slab on a slope.',
+      },
+      { example: 'lot-and-trees', label: 'See a grading pad' },
+    ],
+  },
+  {
+    id: 'site-sun',
+    group: 'The site',
+    title: 'Sun and shadows',
+    summary: 'Light the model from the right direction for a date and time.',
+    blocks: [
+      {
+        p: 'Set the lot’s latitude and longitude and the true-north angle in the Site tab, then turn on Sun and choose a date and hour. The model is lit from where the sun is, and the Realistic look draws shadows.',
+      },
+    ],
+  },
+  {
+    id: 'site-underlays',
+    group: 'The site',
+    title: 'Underlays: plats, plans and photos',
+    summary: 'Trace over a DXF, PDF or picture, and calibrate it to scale.',
+    blocks: [
+      {
+        steps: [
+          'Site tab → Underlay → choose a DXF (a surveyor’s drawing), a PDF, or a PNG or JPEG.',
+          'A DXF comes in at true size. A PDF is drawn to a picture of its first page. A picture comes in about 30 m wide: use the Opacity slider, then Calibrate.',
+          "Calibrate: click two places on the picture whose real distance you know (a property line), then type the distance, like 100'. The picture is rescaled about the first point.",
+        ],
+      },
+      {
+        tip: 'Calibrate is one undo step. Remove deletes the underlay and its file from the project.',
+      },
+    ],
+  },
+  {
+    id: 'site-ifc',
+    group: 'The site',
+    title: 'Importing an IFC model',
+    summary: 'Bring walls and slabs in from another program.',
+    blocks: [
+      {
+        p: 'Site tab → Import IFC. Walls become straight massing walls and slabs become outlines with their thickness, all on the site at the height they have in the model. Everything else is counted and left out. Use them to build on or trace over.',
+      },
+    ],
+  },
+
+  // ───────────────────────────── Looks and finishes ─────────────────────────────
+  {
+    id: 'finishes',
+    group: 'Looks and finishes',
+    title: 'Paint, flooring, tile and baseboard',
+    summary: 'Finishes go on the faces of walls, floors and ceilings.',
+    blocks: [
+      {
+        steps: [
+          'Select a wall, floor or ceiling. In Properties, open Surfaces.',
+          'Choose Paint, Flooring, Tile or Baseboard for a surface and set the product, coats and colour.',
+          'The Material List counts gallons of paint (and primer), boxes of flooring, tile and grout, and lengths of trim, with waste.',
+        ],
+      },
+      { example: 'room-with-finishes', label: 'See a room with finishes' },
+    ],
+  },
+  {
+    id: 'realistic',
+    group: 'Looks and finishes',
+    title: 'The Realistic look',
+    summary: 'Textures and shadows on the 3D view.',
+    blocks: [
+      {
+        p: 'Click the "Shaded" button in the corner of the 3D view to switch to Realistic: wood grain, brick, drywall and other textures drawn on the surfaces, with shadows from the sun. It is only how the view looks; nothing in the project changes.',
+      },
+    ],
+  },
+  {
+    id: 'layers',
+    group: 'Looks and finishes',
+    title: 'Layers and visibility',
+    summary: 'Hide whole groups of things.',
+    blocks: [
+      {
+        p: 'In the Layers tab, add a layer and give things to it from Properties. Hiding or locking a layer hides or locks everything on it. Things with no layer are always shown.',
+      },
+    ],
+  },
+
+  // ───────────────────────────── Lists and prices ─────────────────────────────
+  {
+    id: 'material-list',
+    group: 'Lists and prices',
+    title: 'The Material List',
+    summary: 'Everything to buy, with quantities and prices.',
+    blocks: [
+      {
+        list: [
+          'Open it from the bottom drawer (Ctrl+J). Choose a Scope: the whole project, a level, selected things, a phase, or a saved scope.',
+          'Group by category, department, assembly or phase. The Filter box finds an item.',
+          'Waste is added for each material; change it per line. Pick another Variant (a different package size) to see the price change.',
+          'Export CSV, JSON or PDF, or send the list to your phone.',
+        ],
+      },
+      { example: 'deck-stairs-railing', label: 'Open an example and look at its list' },
+    ],
+  },
+  {
+    id: 'cut-list',
+    group: 'Lists and prices',
+    title: 'The Cut List',
+    summary: 'How to cut boards and sheets from stock with the least waste.',
+    blocks: [
+      {
+        p: 'The Cut List shows each board of stock with the pieces to cut from it, the kerf, and what is left over, and nests sheets on full sheets. Click a piece to select the part in the model.',
+      },
+    ],
+  },
+  {
+    id: 'prices',
+    group: 'Lists and prices',
+    title: 'Prices and the catalog',
+    summary: 'Set your local prices, search materials, favourites.',
+    blocks: [
+      {
+        list: [
+          'Catalog tab: search by name, narrow by category, click a star to make a favourite.',
+          'Click an item to see its sizes and variants. Type a price in the "This project" column to override it for this project only; clear it to go back to the built-in price.',
+          'Built-in prices are placeholders: put in what your store charges.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'phone',
+    group: 'Lists and prices',
+    title: 'Shopping list on your phone',
+    summary: 'Send the list to the phone app and tick items off in the store.',
+    blocks: [
+      {
+        p: 'From the Material List, choose Send to phone. Sign in with the same account on the phone app and the list is there, with the quantity still needed. Items you tick off sync back, and the list works offline in the store.',
+      },
+    ],
+  },
+
+  // ───────────────────────────── Drawings ─────────────────────────────
+  {
+    id: 'views-sheets',
+    group: 'Drawings',
+    title: 'Plans, elevations, sections and sheets',
+    summary: 'Make drawings to scale and lay them out on a sheet.',
+    blocks: [
+      {
+        steps: [
+          'Views tab: add a plan for the current level, an elevation (north, south, east or west) or a section.',
+          'Add a sheet from your views: they are placed at scale (1/4" = 1\' is typical) with a title block.',
+          'Export the view or the sheet as PDF (true size) or DXF.',
+        ],
+      },
+      {
+        p: 'Drafting tools (Line, Region, Note) draw on the active level. Auto-dimension adds dimension chains to a plan; dimensions follow the model when it changes.',
+      },
+      { example: 'drawings-and-sheets', label: 'See views and a sheet' },
+    ],
+  },
+
+  // ───────────────────────────── Remodels ─────────────────────────────
+  {
+    id: 'phases',
+    group: 'Remodels',
+    title: 'Existing, demolition and new work',
+    summary: 'Model what is there, what comes out, and what is new.',
+    blocks: [
+      {
+        steps: [
+          'Project tab → Phases. "Existing" is what stands now; "New Construction" is what you are adding. Choose which phase you are working in.',
+          'Draw the existing building in the Existing phase. Switch to New Construction and draw the new work.',
+          'To take something out, select it and press Demolish selection. It is drawn as coming out, and listed for removal rather than purchase.',
+          '"Show" chooses the view: Complete, Existing plus demolition, New only, or All phases.',
+        ],
+      },
+      {
+        tip: 'Existing things are locked against accidental edits. Tick "Edit existing construction" to change them on purpose.',
+      },
+      { example: 'remodel-phases-options', label: 'Open the remodel example' },
+    ],
+  },
+  {
+    id: 'options',
+    group: 'Remodels',
+    title: 'Design options',
+    summary: 'Compare two ways of doing something.',
+    blocks: [
+      {
+        steps: [
+          'Project tab → Design options → add a set (for example "Back deck") with two or more options.',
+          'Select things and assign them to an option. Only the chosen option is drawn and counted.',
+          'Choose the option to see in the panel. The compare dialog shows the difference in the material list and the cost between them.',
+        ],
+      },
+      { example: 'remodel-phases-options', label: 'Open the example with two options' },
+    ],
+  },
+
+  // ───────────────────────────── Files ─────────────────────────────
+  {
+    id: 'files',
+    group: 'Files',
+    title: 'Saving, opening and recovering',
+    summary: '.hcad files, autosave, and double-clicking a project.',
+    blocks: [
+      {
+        list: [
+          'File → Save (Ctrl+S) and Save As keep your project in one .hcad file, with the underlays inside it. Saving keeps the last version as a .bak copy.',
+          'File → Open (Ctrl+O) and Open Recent. In the desktop app you can also double-click a .hcad file.',
+          'HomeCAD keeps recovery copies as you work. If it closes with unsaved work, it offers to bring it back next time.',
+          'File → Export 3D model (GLB) and Export selection (STL) write models for other programs. The material lists export from their panel.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'updates',
+    group: 'Files',
+    title: 'Updates',
+    summary: 'Check for a newer version.',
+    blocks: [
+      {
+        p: 'Help → Check for Updates asks GitHub for the latest release and, if there is a newer one, opens its download page. Nothing is installed for you: download it and install it over the old one; your projects are not touched. You can also tick "Look for updates when HomeCAD starts".',
+      },
+    ],
+  },
+
+  // ───────────────────────────── Help ─────────────────────────────
+  {
+    id: 'examples',
+    group: 'Help',
+    title: 'Example projects',
+    summary: 'Ready-made projects for each part of the program.',
+    blocks: [
+      {
+        p: 'These open as new projects. Look around, change things, and press Ctrl+Z: nothing is saved to the example unless you choose Save As.',
+      },
+    ],
+  },
+  {
+    id: 'troubleshooting',
+    group: 'Help',
+    title: 'When something looks wrong',
+    summary: 'Common questions.',
+    blocks: [
+      { h: 'I cannot see what I drew' },
+      {
+        p: 'Press F to frame everything. Check the Layers tab and the phase “Show” setting; a hidden layer or the wrong phase view hides things. On the Plan tab, things above the cut plane are not drawn.',
+      },
+      { h: 'A wall or floor is below the ground' },
+      {
+        p: 'Things on a level are placed at the level’s height. Check the level’s elevation (Project tab, Levels) against the terrain; a house on a hillside usually needs its main floor raised to the ground there.',
+      },
+      { h: 'A drawing tool does nothing' },
+      {
+        p: 'The toolbar shows what the tool wants next. Escape steps back, and Select (V) leaves the tool. Typing a digit with the 3D view focused starts the command line.',
+      },
+      { h: 'The Problems tab has warnings' },
+      {
+        p: 'Click one to select what it is about. Warnings are advice (a barrier fence, a span over the table); errors mean something could not be built.',
+      },
+      { h: 'I lost work' },
+      {
+        p: 'Reopen HomeCAD: unsaved work is offered back. Saved projects also keep the previous version in a .bak file beside them.',
+      },
+    ],
+  },
+  {
+    id: 'about',
+    group: 'Help',
+    title: 'About HomeCAD',
+    summary: 'Version and where things live.',
+    blocks: [
+      {
+        p: 'HomeCAD is a personal home design tool. Projects are local .hcad files; nothing leaves your computer unless you choose to send a shopping list to your phone. Source and releases: github.com/PrestonSC/HomeCAD.',
+      },
+    ],
+  },
+];
+
+/** The text of a block, for searching. */
+export function blockText(b: Block): string {
+  if ('p' in b) return b.p;
+  if ('h' in b) return b.h;
+  if ('tip' in b) return b.tip;
+  if ('steps' in b) return b.steps.join(' ');
+  if ('list' in b) return b.list.join(' ');
+  return b.label;
+}
+
+export const topicText = (t: Topic): string =>
+  `${t.title} ${t.summary} ${t.blocks.map(blockText).join(' ')}`;

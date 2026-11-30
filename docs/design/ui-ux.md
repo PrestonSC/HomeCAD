@@ -207,3 +207,6 @@ Ideas not built: fuzzy matching and typo tolerance, recent searches, searching p
 
 ## Dragging in the viewport
 With no tool active, dragging the left button pans the view (after 4 pixels of movement, so a plain click still selects). Middle-drag orbits, Shift+middle-drag pans, Alt+left-drag orbits. While a tool is active, a left click belongs to the tool.
+
+## Help (as built)
+Help → Help and Guides (F1) opens a window: topics on the left in groups (Getting started, Basic tools, Outdoor builds, Building a house, The site, Looks and finishes, Lists and prices, Drawings, Remodels, Files, Help), a search box, and the page on the right. Tool pages have "Try it", which closes Help and starts the tool, and links to example projects. Help → Keyboard Shortcuts lists every shortcut as currently set. Help → Example Projects lists the examples in `public/examples/index.json`; choosing one opens it as a new, unsaved project. The text is in `src/help/content.ts`; add a topic there when a tool is added.

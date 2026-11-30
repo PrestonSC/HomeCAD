@@ -311,10 +311,10 @@
   "total": 3237.11,
   "unpricedLines": 0,
   "assemblies": {
-    "Back deck": 88,
-    "Stair landing pad": 146,
+    "Back deck": 94,
+    "Stair landing pad": 148,
     "Deck stairs": 11,
     "Deck railing": 59,
-    "Bed along deck": 2
+    "Bed along deck": 3
   }
 }

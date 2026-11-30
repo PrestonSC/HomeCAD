@@ -1,0 +1,577 @@
+import type { Assembly, Command, ProjectDocument } from '@homecad/core';
+import { arrangeViewports } from '@homecad/drawings';
+import type { ResolvedPart } from '@homecad/geometry';
+import { patioAroundPool } from '../app/pool-patio';
+import { elevationViewFor, newSheet, planViewFor, type Side } from '../app/drawings';
+import { finishAssembly, type FinishKind } from '../app/finishes';
+import { AssemblyEngine } from '@homecad/assemblies';
+import { createBuilder, ft, IN } from './project-builder';
+
+export interface ExampleInfo {
+  readonly id: string;
+  readonly title: string;
+  /** What it shows, and what to try with it. */
+  readonly description: string;
+}
+
+type Builder = ReturnType<typeof createBuilder>;
+type Build = (b: Builder) => void;
+
+const DECK_TOP = ft(3) + 42;
+
+/** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
+function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
+  const { h, run, doc, draw, opening } = b;
+  const fresh = doc().settings.currentPhaseId;
+  const structure = h.env().ids();
+  run({
+    type: 'structure.create',
+    payload: {
+      structure: {
+        id: structure,
+        name: 'House',
+        kind: 'house',
+        phaseCreatedId: fresh,
+        transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+        levelIds: [],
+      },
+    },
+  } as Command);
+  const level = h.env().ids();
+  run({
+    type: 'level.create',
+    payload: {
+      level: {
+        id: level,
+        name: 'Main floor',
+        structureId: structure,
+        phaseCreatedId: fresh,
+        elevation: 0,
+        height: ft(8),
+        defaultWallHeight: ft(8),
+      },
+    },
+  } as Command);
+  h.state.activeLevelId = level;
+  draw(
+    'wall',
+    [
+      [x0, y0],
+      [x0 + w, y0],
+      [x0 + w, y0 + d],
+      [x0, y0 + d],
+      [x0, y0],
+    ],
+    { name: 'Room wall', finish: false },
+  );
+  const walls = Object.values(doc().assemblies).filter((a) => a.type === 'wall');
+  opening(walls[0]!, 'door', ft(5), 36 * IN, 'Door');
+  opening(walls[1]!, 'window', ft(6), ft(4), 'Window');
+  opening(walls[2]!, 'window', ft(8), ft(3), 'Window 2');
+  draw(
+    'floor',
+    [
+      [x0, y0],
+      [x0 + w, y0 + d],
+    ],
+    { name: 'Floor framing' },
+  );
+  h.state.activeLevelId = null;
+  return { level, walls };
+}
+
+function finish(b: Builder, kind: FinishKind, ids: string[], name: string, params = {}) {
+  if (ids.length === 0) return;
+  const a = finishAssembly(b.doc(), kind, ids, b.h.env().ids);
+  b.run({
+    type: 'assembly.create',
+    payload: { assembly: { ...a, name, params: { ...a.params, ...params } } },
+  });
+}
+
+export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
+  {
+    id: 'deck-stairs-railing',
+    title: 'Deck, stairs and railing',
+    description:
+      'A 16 × 12 ft deck on footings with stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
+    build: (b) => {
+      const { draw, run } = b;
+      const deck = draw(
+        'deck',
+        [
+          [0, 0],
+          [ft(16), ft(12)],
+        ],
+        { name: 'Deck', params: { height: ft(3) } },
+      );
+      const rail = draw(
+        'railing',
+        [
+          [0, ft(12)],
+          [ft(16), ft(12)],
+          [ft(16), 0],
+        ],
+        { name: 'Railing' },
+      );
+      run({
+        type: 'assembly.place',
+        payload: {
+          id: rail.id,
+          placement: { ...rail.placement, position: { ...rail.placement.position, z: DECK_TOP } },
+        },
+      });
+      draw(
+        'stair',
+        [
+          [ft(6), ft(17)],
+          [ft(6), ft(12)],
+        ],
+        { name: 'Stairs', params: { totalRise: DECK_TOP } },
+      );
+      for (const [x, y] of [
+        [ft(2), ft(10)],
+        [ft(14), ft(10)],
+      ] as const)
+        draw('footing', [[x, y]], { name: 'Footing' });
+      void deck;
+    },
+  },
+  {
+    id: 'patio-walk-and-lawn',
+    title: 'Patio, walkway, lawn and painted drive',
+    description:
+      'A paver patio with a walkway, a mulch bed and a lawn, a concrete slab, and a driveway painted straight onto the ground. Try Outdoor → Ground paint, and change the patio paver in Properties.',
+    build: (b) => {
+      const { draw } = b;
+      draw(
+        'patio',
+        [
+          [0, 0],
+          [ft(14), ft(12)],
+        ],
+        { name: 'Paver patio' },
+      );
+      draw(
+        'path',
+        [
+          [ft(7), ft(12)],
+          [ft(7), ft(22)],
+          [ft(20), ft(30)],
+        ],
+        { name: 'Walkway' },
+      );
+      draw(
+        'yardZone',
+        [
+          [ft(16), ft(0)],
+          [ft(40), ft(18)],
+        ],
+        { name: 'Lawn', params: { kind: 'lawnSod' } },
+      );
+      draw(
+        'yardZone',
+        [
+          [ft(-10), ft(0)],
+          [ft(-2), ft(14)],
+        ],
+        { name: 'Mulch bed', params: { kind: 'mulch' } },
+      );
+      draw(
+        'slab',
+        [
+          [ft(-14), ft(20)],
+          [ft(-2), ft(34)],
+        ],
+        { name: 'Concrete pad' },
+      );
+      draw(
+        'groundPaint',
+        [
+          [ft(24), ft(22)],
+          [ft(44), ft(40)],
+        ],
+        { name: 'Painted drive', params: { color: '#44586b' } },
+      );
+    },
+  },
+  {
+    id: 'pool-and-patio',
+    title: 'Pool with patio and barrier fence',
+    description:
+      'A gunite pool with coping, a paver patio round it (Properties → Add a paver patio round it) and a fence. Problems shows the barrier-fence check; Material List shows shell, plaster, tile and coping.',
+    build: (b) => {
+      const { draw, doc, run, h } = b;
+      const pool = draw(
+        'pool',
+        [
+          [0, 0],
+          [ft(32), ft(16)],
+        ],
+        { name: 'Pool' },
+      );
+      const patio = patioAroundPool(doc(), pool, h.env().ids, ft(8));
+      if (patio) run({ type: 'assembly.create', payload: { assembly: patio } });
+      const fence = draw(
+        'fence',
+        [
+          [ft(-12), ft(-12)],
+          [ft(44), ft(-12)],
+          [ft(44), ft(28)],
+          [ft(-12), ft(28)],
+          [ft(-12), ft(-12)],
+        ],
+        { name: 'Barrier fence', params: { height: 48 * IN } },
+      );
+      run({
+        type: 'assembly.updateParams',
+        payload: { id: pool.id, patch: { fenceId: fence.id } },
+      });
+    },
+  },
+  {
+    id: 'masonry-and-retaining',
+    title: 'Brick wall and retaining wall on a slope',
+    description:
+      'A running-bond brick wall, a block retaining wall with drainage, and a hillside they stand on. The retaining wall follows the ground; check the Problems panel for the heights it reports.',
+    build: (b) => {
+      const { draw, run } = b;
+      const pts = [];
+      for (let i = 0; i <= 6; i++)
+        for (let j = 0; j <= 6; j++)
+          pts.push({ x: ft(-10 + i * 10), y: ft(-10 + j * 10), z: ft(j * 0.8) });
+      run({ type: 'site.update', payload: { terrain: { kind: 'tin', points: pts } } });
+      draw(
+        'masonryWall',
+        [
+          [0, ft(5)],
+          [ft(30), ft(5)],
+        ],
+        { name: 'Garden wall' },
+      );
+      draw(
+        'retainingWall',
+        [
+          [0, ft(30)],
+          [ft(40), ft(30)],
+        ],
+        { name: 'Retaining wall' },
+      );
+    },
+  },
+  {
+    id: 'room-with-finishes',
+    title: 'Room with kitchen and finishes',
+    description:
+      'A framed room with a door, windows, floor framing, a run of cabinets with a countertop, and paint, flooring, tile and baseboard. Select a wall and use Finishes in Properties; the Material List shows paint by the gallon.',
+    build: (b) => {
+      const { draw, h, doc, registry } = b;
+      room(b);
+      draw(
+        'cabinetRun',
+        [
+          [ft(1), ft(11)],
+          [ft(14), ft(11)],
+        ],
+        { name: 'Kitchen cabinets' },
+      );
+      const surfaces = new AssemblyEngine(registry).resolve(doc(), h.resolver).surfaces;
+      const of = (k: string) => surfaces.filter((s) => s.kind === k).map((s) => s.id);
+      finish(b, 'paint', of('wall'), 'Wall paint', { color: '#cfd8dc', colorName: 'Mist' });
+      finish(b, 'paint', of('ceiling'), 'Ceiling paint', {});
+      finish(b, 'flooring', of('floor').slice(0, 1), 'Floor', { color: '#a67c52' });
+      finish(b, 'trimRun', of('wall'), 'Baseboard', {});
+    },
+  },
+  {
+    id: 'house-with-roof',
+    title: 'Two-storey house with roof and stairs',
+    description:
+      'A foundation, two floors of walls with doors and windows, floors and ceilings, a gable roof and a stair. Use the Plan tab to move between levels; Views → Elevation makes a drawing.',
+    build: (b) => {
+      const { draw, h, run, doc, opening, make, at } = b;
+      const fresh = doc().settings.currentPhaseId;
+      const x1 = ft(40);
+      const y1 = ft(28);
+      draw(
+        'foundation',
+        [
+          [0, 0],
+          [x1, y1],
+        ],
+        { name: 'Foundation' },
+      );
+      const structure = h.env().ids();
+      run({
+        type: 'structure.create',
+        payload: {
+          structure: {
+            id: structure,
+            name: 'House',
+            kind: 'house',
+            phaseCreatedId: fresh,
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            levelIds: [],
+          },
+        },
+      } as Command);
+      const levels: string[] = [];
+      for (const [name, elevation] of [
+        ['Main floor', 0],
+        ['Upper floor', ft(9)],
+      ] as const) {
+        const id = h.env().ids();
+        levels.push(id);
+        run({
+          type: 'level.create',
+          payload: {
+            level: {
+              id,
+              name,
+              structureId: structure,
+              phaseCreatedId: fresh,
+              elevation,
+              height: ft(8),
+              defaultWallHeight: ft(8),
+            },
+          },
+        } as Command);
+      }
+      for (const [i, id] of levels.entries()) {
+        h.state.activeLevelId = id;
+        const before = new Set(Object.keys(doc().assemblies));
+        draw(
+          'wall',
+          [
+            [0, 0],
+            [x1, 0],
+            [x1, y1],
+            [0, y1],
+            [0, 0],
+          ],
+          { name: i === 0 ? 'Main wall' : 'Upper wall', finish: false },
+        );
+        const walls = Object.values(doc().assemblies).filter(
+          (a) => !before.has(a.id) && a.type === 'wall',
+        );
+        if (i === 0) {
+          opening(walls[0]!, 'door', ft(8), 36 * IN, 'Front door');
+          opening(walls[0]!, 'window', ft(20), ft(4), 'Window');
+          opening(walls[2]!, 'door', ft(14), ft(6), 'Back door');
+        } else opening(walls[0]!, 'window', ft(12), ft(4), 'Bedroom window');
+        draw(
+          'floor',
+          [
+            [0, 0],
+            [x1, y1],
+          ],
+          { name: i === 0 ? 'Main floor framing' : 'Upper floor framing' },
+        );
+      }
+      h.state.activeLevelId = null;
+      draw(
+        'stair',
+        [
+          [ft(30), ft(4)],
+          [ft(38), ft(4)],
+        ],
+        { name: 'Stair', params: { totalRise: ft(9) + 12 * IN } },
+      );
+      make(
+        'ceiling',
+        'Ceiling',
+        {
+          outline: {
+            outer: [
+              { x: 0, y: 0 },
+              { x: x1, y: 0 },
+              { x: x1, y: y1 },
+              { x: 0, y: y1 },
+            ],
+          },
+        },
+        { host: { kind: 'level', levelId: levels[1]! }, placement: at(0, 0, ft(8)) },
+      );
+      make(
+        'roof',
+        'Gable roof',
+        { form: 'gable', width: x1, depth: y1, pitch: 6 },
+        { placement: at(0, 0, ft(18)) },
+      );
+    },
+  },
+  {
+    id: 'lot-and-trees',
+    title: 'Sloping lot with setbacks, grading and trees',
+    description:
+      'A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on "Show mature" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.',
+    build: (b) => {
+      const { run, make, at, draw } = b;
+      run({
+        type: 'site.update',
+        payload: {
+          boundary: {
+            polygon: [
+              { x: 0, y: 0 },
+              { x: ft(100), y: 0 },
+              { x: ft(100), y: ft(80) },
+              { x: 0, y: ft(80) },
+            ],
+            source: 'drawn',
+          },
+          setbacks: [
+            { edgeIndex: 0, distance: ft(20), label: 'Front' },
+            { edgeIndex: 1, distance: ft(8), label: 'Side' },
+            { edgeIndex: 2, distance: ft(25), label: 'Rear' },
+            { edgeIndex: 3, distance: ft(8), label: 'Side' },
+          ],
+          location: { lat: 39.74, lon: -104.99 },
+          trueNorthAngle: 0.2,
+        },
+      });
+      const pts = [];
+      for (let i = 0; i <= 5; i++)
+        for (let j = 0; j <= 4; j++) pts.push({ x: ft(i * 20), y: ft(j * 20), z: ft(5 - j * 1.2) });
+      run({ type: 'site.update', payload: { terrain: { kind: 'tin', points: pts } } });
+      make(
+        'gradingPad',
+        'House pad',
+        {
+          outline: {
+            outer: [
+              { x: ft(30), y: ft(25) },
+              { x: ft(70), y: ft(25) },
+              { x: ft(70), y: ft(55) },
+              { x: ft(30), y: ft(55) },
+            ],
+          },
+          elevation: ft(3),
+        },
+        {},
+      );
+      draw(
+        'slab',
+        [
+          [ft(60), ft(2)],
+          [ft(80), ft(24)],
+        ],
+        { name: 'Driveway' },
+      );
+      const kinds = ['shade', 'ornamental', 'evergreen', 'columnar', 'shrub'] as const;
+      kinds.forEach((kind, i) =>
+        make('tree', `${kind} tree`, { kind }, { placement: at(ft(8 + i * 8), ft(70)) }),
+      );
+      kinds.forEach((kind, i) =>
+        make(
+          'tree',
+          `Mature ${kind}`,
+          { kind, showMature: true },
+          { placement: at(ft(10 + i * 16), ft(76)) },
+        ),
+      );
+    },
+  },
+  {
+    id: 'remodel-phases-options',
+    title: 'Remodel: existing, demolition, new work and options',
+    description:
+      'An existing room with a wall taken out and a new addition, in the Existing and New Construction phases, with two design options for the addition. Try Show → Existing plus demo, Options panel, and Material List → Include existing.',
+    build: (b) => {
+      const { draw, h, run, doc, phases, inPhase, newest } = b;
+      const { existing, fresh } = phases();
+      inPhase(existing);
+      room(b);
+      inPhase(fresh);
+      const walls = Object.values(doc().assemblies).filter((a) => a.type === 'wall');
+      run({
+        type: 'entity.demolish',
+        payload: { target: { kind: 'assembly', id: walls[1]!.id }, phaseId: fresh },
+      });
+      const a = draw(
+        'deck',
+        [
+          [ft(16), 0],
+          [ft(28), ft(12)],
+        ],
+        { name: 'Addition A: deck', params: { height: ft(1.5) } },
+      );
+      const bOpt = draw(
+        'deck',
+        [
+          [ft(16), 0],
+          [ft(34), ft(8)],
+        ],
+        { name: 'Addition B: long deck', params: { height: ft(1.5) } },
+      );
+      const set = h.env().ids();
+      const oa = h.env().ids();
+      const ob = h.env().ids();
+      run({
+        type: 'option.createSet',
+        payload: {
+          set: { id: set, name: 'Addition', optionIds: [oa, ob], primaryOptionId: oa },
+          options: [
+            { id: oa, setId: set, name: 'A: square', description: '12 × 12 ft' },
+            { id: ob, setId: set, name: 'B: long', description: '18 × 8 ft' },
+          ],
+        },
+      });
+      run({
+        type: 'option.assign',
+        payload: { target: { kind: 'assembly', id: a.id }, optionId: oa },
+      });
+      run({
+        type: 'option.assign',
+        payload: { target: { kind: 'assembly', id: bOpt.id }, optionId: ob },
+      });
+      void newest;
+    },
+  },
+  {
+    id: 'drawings-and-sheets',
+    title: 'Plans, elevations and a drawing sheet',
+    description:
+      'A small house with plan and elevation views already made and laid out on a sheet. Open the Views tab, then Export PDF or DXF; try Auto-dimension and the drafting tools (Line, Region, Note).',
+    build: (b) => {
+      const { h, run, doc } = b;
+      room(b, 0, 0, ft(24), ft(16));
+      const ids = h.env().ids;
+      const level = Object.keys(doc().levels)[0]!;
+      const centre = { x: ft(12), y: ft(8) };
+      const views = [
+        planViewFor(doc(), level, ids),
+        ...(['south', 'east'] as Side[]).map((s) => elevationViewFor(doc(), s, centre, ids)),
+      ];
+      for (const view of views) run({ type: 'view.create', payload: { view } });
+      const parts: ResolvedPart[] = [...h.env().parts.values()];
+      const sheet = newSheet(
+        doc(),
+        arrangeViewports(
+          doc(),
+          parts,
+          (id) => h.resolver.get(id),
+          Object.keys(doc().views),
+          'arch-d',
+          'landscape',
+        ),
+        ids,
+      );
+      run({
+        type: 'sheet.create',
+        payload: { sheet: { ...sheet, titleBlock: { project: 'Drawing example' } } },
+      });
+    },
+  },
+];
+
+/** Builds one example project (the document only: examples have no attached files). */
+export function buildExample(id: string): ProjectDocument {
+  const e = EXAMPLES.find((x) => x.id === id);
+  if (!e) throw new Error(`No example '${id}'`);
+  const b = createBuilder();
+  b.run({ type: 'project.rename', payload: { name: e.title } } as Command);
+  e.build(b);
+  return b.doc();
+}
+
+export type { Assembly };

@@ -1,3 +1,4 @@
+import { displayLayer, type DisplayKind } from '../lib/display';
 import { TRANSFORM_IDENTITY, type PartDims } from '@homecad/core';
 import {
   bounds,
@@ -18,7 +19,15 @@ const Polygon2 = z.object({
   holes: z.array(z.array(Pt).min(3)).optional(),
 });
 
-export const YARD_KINDS = ['lawnSod', 'lawnSeed', 'bed', 'mulch', 'gravel', 'groundcover'] as const;
+export const YARD_KINDS = [
+  'lawnSod',
+  'lawnSeed',
+  'bed',
+  'mulch',
+  'gravel',
+  'groundcover',
+  'groundPaint',
+] as const;
 
 /** What each kind of zone is made of, and how deep, unless told otherwise. */
 const KIND_DEFAULTS: Record<(typeof YARD_KINDS)[number], { item: string; depth: number | null }> = {
@@ -28,12 +37,19 @@ const KIND_DEFAULTS: Record<(typeof YARD_KINDS)[number], { item: string; depth: 
   mulch: { item: 'landscape.mulch.hardwood', depth: 3 * IN },
   gravel: { item: 'aggregate.gravel.clean-3_4', depth: 2 * IN },
   groundcover: { item: 'landscape.mulch.hardwood', depth: 2 * IN },
+  /** Paint or sealer on the ground itself (a driveway, a court): no fill, only the coating's area. */
+  groundPaint: { item: 'paint.ground.traffic', depth: null },
 };
 
 /** A lawn, bed, mulch or gravel area. Frame: z = 0 is the ground; fill goes above it. */
 export const YardZoneParams = z.object({
   outline: Polygon2,
   kind: z.enum(YARD_KINDS).default('mulch'),
+  /** The colour a ground paint is drawn in. */
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   /** Leave out to use the usual material for the kind. */
   surfaceItem: z.string().optional(),
   depth: z.number().positive().optional(),
@@ -102,6 +118,22 @@ export function generateYardZone(p: YardZoneParams, ctx: GenContext): GenResult 
       dims: bulk(area * (depth ?? defaults.depth)),
       layer: 'surface',
     });
+  if (p.kind === 'groundPaint')
+    parts.push(
+      displayLayer('surface', 'paint', p.outline, 5, 8, 'surface', p.color ?? '#6e6e70', item),
+    );
+  else {
+    const kind: DisplayKind =
+      p.kind === 'lawnSod' || p.kind === 'lawnSeed'
+        ? 'lawn'
+        : p.kind === 'gravel'
+          ? 'gravel'
+          : p.kind === 'mulch' || p.kind === 'groundcover'
+            ? 'mulch'
+            : 'soil';
+    const thick = Math.max(25, depth ?? defaults.depth ?? 50);
+    parts.push(displayLayer('surface', kind, p.outline, 0, thick, 'surface'));
+  }
   if (p.underlay)
     parts.push({
       roleKey: 'underlay',

@@ -177,11 +177,14 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'view.showPlan', title: t('Plan View'), menu: 'View', group: 1, shortcuts: ['Mod+2'] },
   ...VIEW_ACTIONS,
   ...TOOL_ACTIONS,
+  { id: 'help.guide', title: t('Help and Guides'), menu: 'Help', group: 0, shortcuts: ['F1'] },
+  { id: 'help.examples', title: t('Example Projects…'), menu: 'Help', group: 0, shortcuts: [] },
+  { id: 'help.shortcuts', title: t('Keyboard Shortcuts'), menu: 'Help', group: 0, shortcuts: [] },
   {
     id: 'help.checkUpdates',
     title: t('Check for Updates…'),
     menu: 'Help',
-    group: 0,
+    group: 1,
     shortcuts: [],
   },
   { id: 'view.resetLayout', title: t('Reset Layout'), menu: 'View', group: 2, shortcuts: [] },
@@ -215,7 +218,9 @@ export interface ActionDeps {
   /** Activates a tool (`null`: back to selecting) or resets the working plane. */
   readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
   /** Opens one of the app's dialogs. */
-  readonly showDialog: (name: 'new' | 'recent' | 'search' | 'updates') => void;
+  readonly showDialog: (
+    name: 'new' | 'recent' | 'search' | 'updates' | 'help' | 'help:examples' | 'help:shortcuts',
+  ) => void;
   /** Puts the project name field into edit mode. */
   readonly focusProjectName: () => void;
 }
@@ -226,6 +231,12 @@ export function runAction(id: string, deps: ActionDeps): boolean {
   switch (id) {
     case 'file.new':
       return (deps.showDialog('new'), true);
+    case 'help.guide':
+      return (deps.showDialog('help'), true);
+    case 'help.examples':
+      return (deps.showDialog('help:examples'), true);
+    case 'help.shortcuts':
+      return (deps.showDialog('help:shortcuts'), true);
     case 'help.checkUpdates':
       return (deps.showDialog('updates'), true);
     case 'edit.search':

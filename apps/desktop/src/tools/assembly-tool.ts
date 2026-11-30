@@ -39,6 +39,7 @@ export type AssemblyKind =
   | 'footing'
   | 'tree'
   | 'yardZone'
+  | 'groundPaint'
   | 'path'
   | 'wall'
   | 'floor'
@@ -60,6 +61,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'footing', label: 'Footing' },
   { kind: 'tree', label: 'Tree or shrub' },
   { kind: 'yardZone', label: 'Yard zone' },
+  { kind: 'groundPaint', label: 'Ground paint' },
   { kind: 'path', label: 'Walkway' },
   { kind: 'wall', label: 'Wall' },
   { kind: 'door', label: 'Door' },
@@ -71,6 +73,8 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'pool', label: 'Pool' },
   { kind: 'cabinetRun', label: 'Cabinets' },
 ];
+
+const labelOf = (k: AssemblyKind): string => ASSEMBLY_KINDS.find((x) => x.kind === k)?.label ?? k;
 
 export const buildToolId = (k: AssemblyKind) => `build-${k}` as const;
 export type BuildToolId = ReturnType<typeof buildToolId>;
@@ -93,6 +97,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   footing: 'point',
   tree: 'point',
   yardZone: 'rect',
+  groundPaint: 'rect',
   path: 'path',
   wall: 'walls',
   floor: 'rect',
@@ -107,7 +112,7 @@ const MODE: Record<AssemblyKind, Mode> = {
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
-  k === 'door' || k === 'window' ? 'opening' : k;
+  k === 'door' || k === 'window' ? 'opening' : k === 'groundPaint' ? 'yardZone' : k;
 
 /** A wall as a line on the ground: where it starts, and where its centre line ends. */
 function wallLine(a: Assembly): WallLine {
@@ -124,7 +129,6 @@ function wallLine(a: Assembly): WallLine {
 /** What belongs to a floor of a building rather than to the site. */
 const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set(['wall', 'floor', 'foundation']);
 
-const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
   masonryWall: 'Masonry wall',
   retainingWall: 'Retaining wall (the exposed face is on the right as you draw)',
@@ -149,7 +153,7 @@ export class AssemblyTool implements Tool {
     readonly kind: AssemblyKind,
   ) {
     this.id = buildToolId(kind);
-    this.name = `Draw ${kind}`;
+    this.name = `Draw ${labelOf(kind).toLowerCase()}`;
     this.mode = MODE[kind];
     this.def = registry.get(typeOf(kind));
   }
@@ -159,22 +163,22 @@ export class AssemblyTool implements Tool {
     switch (this.mode) {
       case 'rect':
         return n === 0
-          ? `${cap(this.kind)}: click a corner`
-          : `${cap(this.kind)}: click the opposite corner, or type width,depth`;
+          ? `${labelOf(this.kind)}: click a corner`
+          : `${labelOf(this.kind)}: click the opposite corner, or type width,depth`;
       case 'host':
-        return `${cap(this.kind)}: click on a wall where it goes`;
+        return `${labelOf(this.kind)}: click on a wall where it goes`;
       case 'walls':
         return n === 0
           ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
           : 'Wall: click the next corner, or type a length; click the start again to close, Enter to finish';
       case 'path':
         return n === 0
-          ? `${cap(this.kind)}: click the start`
-          : `${cap(this.kind)}: click the next point, or type a length; Enter to finish`;
+          ? `${labelOf(this.kind)}: click the start`
+          : `${labelOf(this.kind)}: click the next point, or type a length; Enter to finish`;
       case 'line':
         return n === 0
-          ? `${LINE_NAMES[this.kind] ?? cap(this.kind)}: click the start`
-          : `${LINE_NAMES[this.kind] ?? cap(this.kind)}: click the end, or type a length`;
+          ? `${LINE_NAMES[this.kind] ?? labelOf(this.kind)}: click the start`
+          : `${LINE_NAMES[this.kind] ?? labelOf(this.kind)}: click the end, or type a length`;
       case 'stair':
         return n === 0
           ? 'Stairs: click the foot of the stairs'
@@ -367,7 +371,7 @@ export class AssemblyTool implements Tool {
           ],
         },
       },
-      {},
+      this.kind === 'groundPaint' ? { kind: 'groundPaint' } : {},
     );
   }
 
@@ -555,7 +559,7 @@ export class AssemblyTool implements Tool {
     const assembly: Assembly = {
       id,
       type: 'opening',
-      name: `${cap(this.kind)} ${n + 1}`,
+      name: `${labelOf(this.kind)} ${n + 1}`,
       typeVersion: def.version,
       phaseCreatedId: env.doc.settings.currentPhaseId,
       host: { kind: 'assembly', assemblyId: wall.id },
@@ -613,7 +617,7 @@ export class AssemblyTool implements Tool {
     const assembly: Assembly = {
       id,
       type,
-      name: `${cap(this.kind)} ${n + 1}`,
+      name: `${labelOf(this.kind)} ${n + 1}`,
       typeVersion: def.version,
       phaseCreatedId: env.doc.settings.currentPhaseId,
       host: extra.host ?? { kind: 'site' },

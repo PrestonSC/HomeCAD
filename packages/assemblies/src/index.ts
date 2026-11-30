@@ -47,3 +47,4 @@ export * from './ceiling/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';
 export * from './lib/ground';
+export * from './lib/display';

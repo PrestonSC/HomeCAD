@@ -22386,6 +22386,399 @@
         "department": "Garden - Plants"
       },
       "source": "seed"
+    },
+    {
+      "id": "landscape.display.concrete",
+      "name": "Concrete (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a9a9a4",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.gunite",
+      "name": "Gunite shell (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8e979c",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.gravel",
+      "name": "Gravel or crushed stone (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8478",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.sand",
+      "name": "Sand (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cdb98a",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.soil",
+      "name": "Soil (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4f36",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.mulch",
+      "name": "Mulch (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3a22",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.lawn",
+      "name": "Lawn (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f8a3a",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.asphalt",
+      "name": "Asphalt (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#38383b",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.plaster",
+      "name": "Pool plaster (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9fd2e8",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "landscape.display.paint",
+      "name": "Ground paint (drawn only, never bought)",
+      "category": "landscape",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 2400.0,
+        "length": 2400.0,
+        "thickness": 12.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a9a",
+        "roughness": 0.9
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.ground.traffic",
+      "name": "Driveway and traffic paint or sealer, 5 gal",
+      "category": "paint",
+      "kind": "coverage",
+      "tags": [
+        "paint",
+        "exterior",
+        "ground"
+      ],
+      "variants": [
+        {
+          "id": "5gal",
+          "label": "5 gallon (~400 sq ft/coat)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 119.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 37161216.0
+          },
+          "default": true
+        },
+        {
+          "id": "1gal",
+          "label": "1 gallon",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 32.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 7432243.2
+          }
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 2
+      },
+      "appearance": {
+        "color": "#6e6e70",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
     }
   ]
 }

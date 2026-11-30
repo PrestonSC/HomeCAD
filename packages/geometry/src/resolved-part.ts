@@ -144,7 +144,9 @@ export function resolvePart(part: Part, item: CatalogItem | undefined): Resolved
   const local = localBoundsOf(part.dims, item);
   const drawn = local !== null;
   const worldTransform = transformToMat4(part.transform);
-  const color = item?.appearance?.color ?? FALLBACK_COLOR;
+  // a finish with a colour of its own (a painted driveway) wins over the item's
+  const color =
+    part.finish?.find((f) => f.color)?.color ?? item?.appearance?.color ?? FALLBACK_COLOR;
   const roughness = item?.appearance?.roughness ?? 0.8;
   const metalness = item?.appearance?.metalness ?? 0;
   return {

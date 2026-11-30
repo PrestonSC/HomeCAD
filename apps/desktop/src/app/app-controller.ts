@@ -854,6 +854,19 @@ export class AppController {
     if (opened) await this.adopt(opened.ref, opened.bytes);
   });
 
+  /** An example project from Help: opens as a new, unsaved project (Save As keeps a copy). */
+  openExample = this.guarded(async (name: string, bytes: Uint8Array) => {
+    if (!(await this.okToReplace())) return;
+    const r = decodeProject(bytes);
+    if (!r.ok) return this.say('error', r.message);
+    this.replace(r.value.doc, null, r.value.assets);
+    this.say(
+      'info',
+      `Opened the example "${r.value.doc.name}". Use Save As to keep your own copy.`,
+    );
+    void name;
+  });
+
   /** A file the OS asked us to open (double-click): asks about unsaved work first, like any other open. */
   openLaunched = this.guarded(async (opened: { ref: FileRef; bytes: Uint8Array }) => {
     if (!(await this.okToReplace())) return;

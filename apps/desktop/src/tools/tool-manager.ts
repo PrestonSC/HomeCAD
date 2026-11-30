@@ -57,6 +57,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-patio': 'Draw patio',
   'build-slab': 'Draw slab',
   'build-footing': 'Draw footing',
+  'build-groundPaint': 'Paint a driveway or other area onto the ground',
   'build-tree': 'Place a tree or shrub',
   'build-yardZone': 'Draw yard zone',
   'build-path': 'Draw walkway',
