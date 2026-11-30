@@ -146,3 +146,72 @@ export function layoutSheet(
     drawing: { ...makeDrawing(layers), bounds: { x0: 0, y0: 0, x1: width, y1: height } },
   };
 }
+
+type Viewport = DrawingSheet['viewports'][number];
+
+const FIT_SCALES = [1 / 24, 1 / 48, 1 / 96, 1 / 192];
+const GAP = 12; // mm between views (room for the label)
+const LABEL = 14; // mm under a view for its name and scale
+
+/**
+ * Places views on a sheet: rows from the top left, the biggest scale from `FIT_SCALES` at which every view fits above the
+ * title block. Views that cannot be drawn (3D views) are skipped.
+ */
+export function arrangeViewports(
+  doc: ProjectDocument,
+  parts: readonly ResolvedPart[],
+  lookup: ItemLookup,
+  viewIds: readonly string[],
+  size: DrawingSheet['size'],
+  orientation: DrawingSheet['orientation'],
+): Viewport[] {
+  const base = SHEET_SIZES[size];
+  const width = orientation === 'landscape' ? base.w : base.h;
+  const height = orientation === 'landscape' ? base.h : base.w;
+  const left = MARGIN + 8;
+  const right = width - MARGIN - 8;
+  const top = height - MARGIN - 8;
+  const bottom = MARGIN + 50; // keep clear of the title block
+  const sized: { id: string; w: number; h: number }[] = [];
+  for (const id of viewIds) {
+    const view = doc.views[id];
+    const drawn = view ? drawView(doc, parts, lookup, view) : null;
+    if (!drawn) continue;
+    sized.push({ id, w: drawn.bounds.x1 - drawn.bounds.x0, h: drawn.bounds.y1 - drawn.bounds.y0 });
+  }
+  const place = (s: number): Viewport[] | null => {
+    const out: Viewport[] = [];
+    let x = left;
+    let rowTop = top;
+    let rowH = 0;
+    for (const v of sized) {
+      const w = v.w * s;
+      const h = v.h * s + LABEL;
+      if (x + w > right + 1e-6 && x > left) {
+        x = left;
+        rowTop -= rowH + GAP;
+        rowH = 0;
+      }
+      if (x + w > right + 1e-6 || rowTop - h < bottom - 1e-6) return null;
+      out.push({
+        viewId: v.id,
+        position: { x: x + w / 2, y: rowTop - h + LABEL + (v.h * s) / 2 },
+        scale: s,
+      });
+      x += w + GAP;
+      rowH = Math.max(rowH, h);
+    }
+    return out;
+  };
+  for (const s of FIT_SCALES) {
+    const placed = place(s);
+    if (placed) return placed;
+  }
+  // nothing fits even at the smallest scale: stack them at that scale and let the person move them
+  const s = FIT_SCALES[FIT_SCALES.length - 1]!;
+  return sized.map((v, i) => ({
+    viewId: v.id,
+    position: { x: width / 2, y: height / 2 - i * 5 },
+    scale: s,
+  }));
+}

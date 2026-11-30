@@ -950,3 +950,44 @@ button.link {
   fill: var(--text);
   font-size: 11px;
 }
+
+.views h4 {
+  margin: 8px 0 4px;
+}
+.views-add,
+.views-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.views-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border, #ccc);
+}
+.views-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.views-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.drawing-preview {
+  max-width: min(88vw, 1400px);
+  max-height: 70vh;
+  overflow: auto;
+  background: #fff;
+}
+.drawing-preview svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
