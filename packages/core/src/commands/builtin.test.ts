@@ -1184,3 +1184,77 @@ describe('sync.published', () => {
     expect(run(h, { type: 'sync.published', payload: payload(0) }).ok).toBe(false);
   });
 });
+
+describe('views and annotations', () => {
+  const view = (h: Harness) => ({
+    id: h.ids(),
+    name: 'South',
+    kind: 'elevation' as const,
+    camera: {
+      position: { x: 0, y: -10000, z: 1500 },
+      target: { x: 0, y: 0, z: 1500 },
+      up: { x: 0, y: 0, z: 1 },
+    },
+    phaseId: h.existingPhaseId,
+    optionSelection: {},
+    style: 'hiddenLine' as const,
+  });
+  const marker = (h: Harness, viewId: string) => ({
+    id: h.ids(),
+    kind: 'elevationMarker' as const,
+    viewId,
+    position: { x: 0, y: -5000, z: 0 },
+    direction: { x: 0, y: 1, z: 0 },
+    phaseCreatedId: h.existingPhaseId,
+  });
+
+  it('creates, edits and deletes a view, and undo restores it', () => {
+    const h = setup();
+    const v = view(h);
+    unwrapOk(run(h, { type: 'view.create', payload: { view: v } }));
+    unwrapOk(run(h, { type: 'view.update', payload: { view: { ...v, name: 'South elevation' } } }));
+    expect(h.doc().views[v.id]!.name).toBe('South elevation');
+    unwrapOk(run(h, { type: 'view.delete', payload: { id: v.id } }));
+    expect(h.doc().views[v.id]).toBeUndefined();
+    h.bus.undo();
+    expect(h.doc().views[v.id]!.name).toBe('South elevation');
+  });
+
+  it('deleting a view removes the markers that make it', () => {
+    const h = setup();
+    const v = view(h);
+    unwrapOk(run(h, { type: 'view.create', payload: { view: v } }));
+    const m = marker(h, v.id);
+    unwrapOk(run(h, { type: 'annotation.create', payload: { annotation: m } }));
+    expect(h.doc().annotations[m.id]).toBeDefined();
+    unwrapOk(run(h, { type: 'view.delete', payload: { id: v.id } }));
+    expect(h.doc().annotations[m.id]).toBeUndefined();
+  });
+
+  it('refuses a marker for a view that does not exist, and unknown ids', () => {
+    const h = setup();
+    fails(
+      h,
+      { type: 'annotation.create', payload: { annotation: marker(h, h.ids()) } },
+      'NOT_FOUND',
+    );
+    fails(h, { type: 'view.update', payload: { view: view(h) } }, 'NOT_FOUND');
+    fails(h, { type: 'view.delete', payload: { id: h.ids() } }, 'NOT_FOUND');
+    fails(h, { type: 'annotation.delete', payload: { id: h.ids() } }, 'NOT_FOUND');
+  });
+
+  it('moves a marker', () => {
+    const h = setup();
+    const v = view(h);
+    unwrapOk(run(h, { type: 'view.create', payload: { view: v } }));
+    const m = marker(h, v.id);
+    unwrapOk(run(h, { type: 'annotation.create', payload: { annotation: m } }));
+    unwrapOk(
+      run(h, {
+        type: 'annotation.update',
+        payload: { annotation: { ...m, position: { x: 100, y: -5000, z: 0 } } },
+      }),
+    );
+    expect(h.doc().annotations[m.id]!.position!.x).toBe(100);
+  });
+});

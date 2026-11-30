@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useApp, useAppState, useBom } from '../app/app-context';
 import { exportMaterialList } from './bom-export';
 import { arrangeLines, money, type GroupBy, type SortKey } from './material-model';
+import { usePhoneStatus } from '../app/cloud';
 import { PublishDialog } from '../dialogs/PublishDialog';
 import { ScopeBar } from './ScopeBar';
 
@@ -26,6 +27,8 @@ export function MaterialListPanel() {
   const [dir, setDir] = useState<'asc' | 'desc'>('asc');
   const [open, setOpen] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const published = doc.sync.publishedLists[state.scope.id];
+  const phone = usePhoneStatus(published?.remoteListId);
   const list = state.built?.list;
   const groupBy = state.scope.groupBy as GroupBy;
   const groups = useMemo(
@@ -102,6 +105,17 @@ export function MaterialListPanel() {
           PDF
         </button>
       </div>
+      {published && (
+        <p className="muted" data-testid="phone-status">
+          On your phone as version {published.revision}
+          {phone.byLine.size > 0 &&
+            ` · ${[...phone.byLine.values()].filter((p) => p.status === 'done' || p.status === 'extra').length} of ${[...phone.byLine.values()].filter((p) => p.status !== 'removed' && p.origin === 'desktop').length} lines bought`}
+          {phone.error && ` · ${phone.error}`}{' '}
+          <button type="button" className="link" onClick={phone.refresh}>
+            Refresh
+          </button>
+        </p>
+      )}
       {publishing && state.built && (
         <PublishDialog
           built={state.built}
@@ -163,6 +177,13 @@ export function MaterialListPanel() {
                     </td>
                     <td data-testid="bom-qty">
                       {l.quantity} <span className="muted">{l.purchaseUnit}</span>
+                      {phone.byLine.get(l.lineKey) &&
+                        phone.byLine.get(l.lineKey)!.purchasedQty > 0 && (
+                          <span className="muted" data-testid="bom-bought">
+                            {' '}
+                            · bought {phone.byLine.get(l.lineKey)!.purchasedQty}
+                          </span>
+                        )}
                     </td>
                     <td>{l.unitPrice === undefined ? '—' : money(l.unitPrice, list.currency)}</td>
                     <td>{l.extPrice === undefined ? '—' : money(l.extPrice, list.currency)}</td>

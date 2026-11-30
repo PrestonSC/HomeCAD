@@ -20,6 +20,8 @@ import {
   Structure,
   TransformSchema,
   Timestamp,
+  SavedView,
+  Annotation,
   FasteningSpec,
   FinishRef,
   type ProjectDocument,
@@ -635,6 +637,80 @@ export const siteUpdate = defineCommand({
   },
 });
 
+// ───────────────────────────── saved views and annotations ─────────────────────────────
+
+export const viewCreate = defineCommand({
+  type: 'view.create',
+  payload: z.strictObject({ view: SavedView }),
+  label: (p) => `Add view ${quote(p.view.name, '')}`.trim(),
+  apply(d, { view }) {
+    requireNew(d.views[view.id] !== undefined, 'View', view.id);
+    d.views[view.id] = view;
+  },
+});
+
+export const viewUpdate = defineCommand({
+  type: 'view.update',
+  payload: z.strictObject({ view: SavedView }),
+  label: (p) => `Edit view ${quote(p.view.name, '')}`.trim(),
+  apply(d, { view }) {
+    if (!d.views[view.id]) throw new CommandError('NOT_FOUND', `View ${view.id} does not exist`);
+    d.views[view.id] = view;
+  },
+});
+
+/** Deletes a view, the markers that point at it, and its viewports on sheets. */
+export const viewDelete = defineCommand({
+  type: 'view.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete view',
+  apply(d, p) {
+    if (!d.views[p.id]) throw new CommandError('NOT_FOUND', `View ${p.id} does not exist`);
+    delete d.views[p.id];
+    for (const [id, a] of Object.entries(d.annotations))
+      if (a.viewId === p.id && (a.kind === 'sectionMarker' || a.kind === 'elevationMarker'))
+        delete d.annotations[id];
+    for (const sheet of Object.values(d.sheets))
+      sheet.viewports = sheet.viewports.filter((v) => v.viewId !== p.id);
+  },
+});
+
+export const annotationCreate = defineCommand({
+  type: 'annotation.create',
+  payload: z.strictObject({ annotation: Annotation }),
+  label: (p) => `Add ${p.annotation.kind}`,
+  apply(d, { annotation }) {
+    requireNew(d.annotations[annotation.id] !== undefined, 'Annotation', annotation.id);
+    if (annotation.viewId && !d.views[annotation.viewId])
+      throw new CommandError('NOT_FOUND', `View ${annotation.viewId} does not exist`);
+    d.annotations[annotation.id] = annotation;
+  },
+});
+
+export const annotationUpdate = defineCommand({
+  type: 'annotation.update',
+  payload: z.strictObject({ annotation: Annotation }),
+  label: (p) => `Edit ${p.annotation.kind}`,
+  apply(d, { annotation }) {
+    if (!d.annotations[annotation.id])
+      throw new CommandError('NOT_FOUND', `Annotation ${annotation.id} does not exist`);
+    if (annotation.viewId && !d.views[annotation.viewId])
+      throw new CommandError('NOT_FOUND', `View ${annotation.viewId} does not exist`);
+    d.annotations[annotation.id] = annotation;
+  },
+});
+
+export const annotationDelete = defineCommand({
+  type: 'annotation.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete annotation',
+  apply(d, p) {
+    if (!d.annotations[p.id])
+      throw new CommandError('NOT_FOUND', `Annotation ${p.id} does not exist`);
+    delete d.annotations[p.id];
+  },
+});
+
 // ───────────────────────────── cloud publishing ─────────────────────────────
 
 /** Records that a scope's material list is on the phone: which remote list it is, and which revision. */
@@ -992,6 +1068,12 @@ export const builtinCommands = [
   scopeUpdate,
   scopeDelete,
   syncPublished,
+  viewCreate,
+  viewUpdate,
+  viewDelete,
+  annotationCreate,
+  annotationUpdate,
+  annotationDelete,
   catalogSetPrice,
   catalogClearPrice,
   groupCreate,

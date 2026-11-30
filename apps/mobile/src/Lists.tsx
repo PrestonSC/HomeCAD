@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { goTo } from './route';
 import { getCloud } from './cloud';
 import { fetchLists } from './data';
+import { clearAll, loadLists, saveLists } from './storage';
 import { money, type ListSummary } from './model';
 
 const FILTERS: ReadonlyArray<ListSummary['status']> = ['active', 'completed', 'archived'];
@@ -17,8 +18,15 @@ export function Lists({ email }: { readonly email: string }) {
     let live = true;
     void fetchLists(getCloud()).then((r) => {
       if (!live) return;
-      if (r.ok) setLists(r.value);
-      else setError(r.message);
+      if (r.ok) {
+        setLists(r.value);
+        saveLists(r.value);
+      } else {
+        // no connection: show what was saved last time
+        const saved = loadLists();
+        if (saved) setLists(saved);
+        else setError(r.message);
+      }
     });
     return () => {
       live = false;
@@ -36,7 +44,7 @@ export function Lists({ email }: { readonly email: string }) {
         <button
           type="button"
           className="link"
-          onClick={() => void signOut(getCloud())}
+          onClick={() => void signOut(getCloud()).then(clearAll)}
           data-testid="sign-out"
           aria-label={`Sign out ${email}`}
         >

@@ -27,8 +27,8 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@homecad/bom": "workspace:*",
     "@homecad/assemblies": "workspace:*",
+    "@homecad/bom": "workspace:*",
     "@homecad/catalog": "workspace:*",
     "@homecad/core": "workspace:*",
     "@homecad/file-format": "workspace:*",
@@ -43,6 +43,7 @@
     "fake-indexeddb": "6.2.8",
     "manifold-3d": "3.5.5",
     "pdf-lib": "1.17.1",
+    "qrcode-generator": "1.4.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "0.187.0",

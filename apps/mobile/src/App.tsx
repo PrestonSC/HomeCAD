@@ -1,8 +1,10 @@
 import { currentUser } from '@homecad/sync';
 import { useEffect, useState } from 'react';
 import { configured, getCloud } from './cloud';
+import { Banner } from './Banner';
 import { ListDetail } from './ListDetail';
 import { Lists } from './Lists';
+import { queue } from './queue';
 import { parseRoute, type Route } from './route';
 import { SignIn } from './SignIn';
 
@@ -19,7 +21,10 @@ export function App() {
   useEffect(() => {
     if (!configured()) return;
     const cloud = getCloud();
-    void currentUser(cloud).then(setUser);
+    void currentUser(cloud).then((u) => {
+      setUser(u);
+      if (u) void queue.flush();
+    });
     const { data } = cloud.auth.onAuthStateChange((_event, session) =>
       setUser(session?.user ? { userId: session.user.id, email: session.user.email ?? '' } : null),
     );
@@ -43,5 +48,10 @@ export function App() {
       </main>
     );
   if (user === null) return <SignIn />;
-  return route.name === 'list' ? <ListDetail id={route.id} /> : <Lists email={user.email} />;
+  return (
+    <>
+      <Banner />
+      {route.name === 'list' ? <ListDetail id={route.id} /> : <Lists email={user.email} />}
+    </>
+  );
 }

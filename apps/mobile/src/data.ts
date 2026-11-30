@@ -89,7 +89,7 @@ export async function setNotes(
 export async function addAdHoc(
   cloud: Cloud,
   listId: string,
-  item: { name: string; quantity: number; unit?: string },
+  item: { name: string; quantity: number; unit?: string; purchasedQty?: number; note?: string },
   newKey: () => string,
 ): Promise<Result<undefined>> {
   const name = item.name.trim();
@@ -103,6 +103,10 @@ export async function addAdHoc(
     quantity: item.quantity,
     purchase_unit: item.unit ?? null,
     sort_order: 10_000,
+    ...(item.purchasedQty
+      ? { purchased_qty: item.purchasedQty, purchased_at: new Date().toISOString() }
+      : {}),
+    ...(item.note && item.note.trim() !== '' ? { user_notes: item.note.trim() } : {}),
   });
   return error ? fail(error.message) : { ok: true, value: undefined };
 }

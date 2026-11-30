@@ -209,3 +209,16 @@ form label input {
   margin-top: 24px;
   text-align: center;
 }
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 16px;
+  background: #92400e;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+}
+.banner[data-online='true'] {
+  background: var(--accent);
+}

@@ -118,16 +118,16 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P8-02 Convert `supabase/tests/material_lists_scenarios.sql` into pgTAP (`supabase test db`); CI… — `supabase/tests/database/rls.test.sql`; CI runs it on the real Supabase image
 - [x] P8-03 `packages/sync`: typed client (`database.types.ts` generated), auth helpers (OTP)… — `packages/sync`: client, OTP auth, publish, purchase status
 - [x] P8-04 `apps/mobile`: auth screens, lists screen, list detail (group/check/partial… — `apps/mobile` screens + Playwright against a local Supabase (sign-in by real emailed code)
-- [~] P8-05 Mobile offline: Workbox precache, TanStack Query persistence, mutation queue replay… — NOT STARTED (offline queue still to do)
+- [x] P8-05 Mobile offline — own small queue instead of TanStack Query: changes saved on the phone and sent on reconnect (`outbox.ts`), last lists cached, Workbox precache; e2e: offline tick 3 + add → online → server has all
 - [~] P8-06 Sharing: create invite (owner), `/invite/:token` accept flow, member list, leave list… — SKIPPED: personal use only (no sharing); invite tables stay unused
-- [~] P8-07 Desktop: sign-in dialog (OTP), session storage (secure), Publish dialog (scope, name), QR… — Send to phone dialog, `sync.published` command, password sign-in on the desktop (set from the phone app). QR code and purchase-status badges still to do
-- [~] P8-08 Deploy: Render static site from `render.yaml` (set Supabase env vars in dashboard), GitHub Action for `supabase db… — workflow `supabase-deploy.yml` written; first run and the Render deploy happen after the mobile app is on main
+- [x] P8-07 Desktop: Send to phone dialog (password sign-in, session in local storage not the keychain), QR code, `sync.published`, bought counts in the Material List panel
+- [x] P8-08 Deploy: `supabase-deploy.yml` applies migrations (ran green); Render static site from `render.yaml`
 
 ## P9: Drawings (→ M6)
-- [ ] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables
-- [ ] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at…
-- [ ] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)…
-- [ ] P9-04 Sections (arbitrary plane), section/elevation markers placed in the plan, which create…
+- [x] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables — model.ts, styles.ts (line weights by scale, hatches), svg.ts; stable output, unit tests
+- [~] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at… — plan cut from mesh slices with poché, below-cut outlines, door swings and window symbols; golden packages/drawings/golden/small-house-plan.svg. Walls are drawn as studs at every scale (no wall bands yet); parts with cuts (ops) show uncut
+- [~] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)… — elevations by painter's algorithm, 4 goldens, well under 3 s; feature edges optional; flat ground line only (no terrain profile yet), no per-material union
+- [~] P9-04 Sections (arbitrary plane), section/elevation markers placed in the plan, which create… — sectionView (arbitrary vertical plane), view.* and annotation.* commands, effectiveView/drawView: a marker moves its view (tested). No UI to place markers yet
 - [ ] P9-05 Associative dimensions + auto-dimension (wall chains, levels); text, leaders, tags
 - [ ] P9-06 2D drafting tools in plan views (line/arc/region/hatch annotations)
 - [ ] P9-07 Sheets: sizes, title block, viewports at scale, sheet editor
