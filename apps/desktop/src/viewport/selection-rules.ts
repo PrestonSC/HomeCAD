@@ -45,7 +45,11 @@ export function owningGroup(rawId: string, doc: Doc): string | undefined {
 export function clickItem(rawId: string, doc: Doc): SelectionItem {
   const partId = baseIdOf(rawId);
   const asm = owningAssembly(partId, doc);
-  if (asm) return { kind: 'assembly', id: asm };
+  if (asm) {
+    const gid = doc.assemblies[asm]?.groupId;
+    if (gid && doc.groups[gid]) return { kind: 'group', id: gid };
+    return { kind: 'assembly', id: asm };
+  }
   const group = owningGroup(partId, doc);
   return group ? { kind: 'group', id: group } : partItem(partId);
 }
@@ -66,6 +70,10 @@ export function drillIn(
   if (pickedPartId) {
     if (assemblies.has(owningAssembly(pickedPartId, doc) ?? '')) return partItem(pickedPartId);
     if (groups.has(owningGroup(pickedPartId, doc) ?? '')) return partItem(pickedPartId);
+    // a group of assemblies: go in to the assembly under the cursor
+    const inside = owningAssembly(pickedPartId, doc);
+    const ag = inside ? doc.assemblies[inside]?.groupId : undefined;
+    if (inside && ag && groups.has(ag)) return { kind: 'assembly', id: inside };
   }
   const first = parts.find(
     (p) =>

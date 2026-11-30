@@ -524,7 +524,8 @@
         "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
         "overrides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/partOverride" } },
         "orphanedOverrides": { "type": "object", "additionalProperties": { "$ref": "#/$defs/partOverride" } },
-        "lod": { "enum": ["massing", "framing", "full"] }
+        "lod": { "enum": ["massing", "framing", "full"] },
+        "groupId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
       }
     },
     "part": {

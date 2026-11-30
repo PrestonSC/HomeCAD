@@ -102,57 +102,81 @@ export function ProjectTree() {
   };
 
   if (rows.length === 0) return <p className="muted">Nothing here yet.</p>;
+  const picked = selection.items.filter((i) => i.kind === 'assembly' || i.kind === 'part').length;
+  const groupsPicked = selection.items.filter((i) => i.kind === 'group').length;
   return (
-    <div
-      role="tree"
-      aria-label="Project tree"
-      aria-multiselectable="true"
-      className="tree"
-      data-testid="project-tree"
-      onKeyDown={onKeyDown}
-    >
-      {rows.map(({ node, depth, expanded: open }) => {
-        const selected = node.item !== null && selectedKeys.has(selectionKey(node.item));
-        return (
-          <div
-            key={node.key}
-            ref={(el) => {
-              if (el) refs.current.set(node.key, el);
-              else refs.current.delete(node.key);
-            }}
-            role="treeitem"
-            aria-level={depth + 1}
-            aria-selected={node.item ? selected : undefined}
-            aria-expanded={node.children.length > 0 ? open : undefined}
-            tabIndex={node.key === focusKey ? 0 : -1}
-            className="tree-row"
-            data-kind={node.kind}
-            data-selected={selected}
-            data-hidden={node.hidden ? 'true' : undefined}
-            data-testid={`tree-${node.key}`}
-            style={{ paddingLeft: 6 + depth * 14 }}
-            onFocus={() => setFocusKey(node.key)}
-            onClick={(e) => {
-              setFocusKey(node.key);
-              if (node.item) choose(node.item, e.shiftKey || e.ctrlKey || e.metaKey);
-              else if (node.kind !== 'more') toggle(node.key);
-            }}
-          >
-            <span
-              className="tree-twisty"
-              aria-hidden="true"
+    <>
+      <div className="tree-actions" role="group" aria-label="Group">
+        <button
+          type="button"
+          data-testid="tree-group"
+          disabled={picked < 2}
+          title="Group the selected things (Ctrl+G). Shift-click rows to select several."
+          onClick={() => app.groupSelection()}
+        >
+          Group
+        </button>
+        <button
+          type="button"
+          data-testid="tree-ungroup"
+          disabled={groupsPicked === 0}
+          title="Break the selected group up (Ctrl+Shift+G)"
+          onClick={() => app.ungroupSelection()}
+        >
+          Ungroup
+        </button>
+      </div>
+      <div
+        role="tree"
+        aria-label="Project tree"
+        aria-multiselectable="true"
+        className="tree"
+        data-testid="project-tree"
+        onKeyDown={onKeyDown}
+      >
+        {rows.map(({ node, depth, expanded: open }) => {
+          const selected = node.item !== null && selectedKeys.has(selectionKey(node.item));
+          return (
+            <div
+              key={node.key}
+              ref={(el) => {
+                if (el) refs.current.set(node.key, el);
+                else refs.current.delete(node.key);
+              }}
+              role="treeitem"
+              aria-level={depth + 1}
+              aria-selected={node.item ? selected : undefined}
+              aria-expanded={node.children.length > 0 ? open : undefined}
+              tabIndex={node.key === focusKey ? 0 : -1}
+              className="tree-row"
+              data-kind={node.kind}
+              data-selected={selected}
+              data-hidden={node.hidden ? 'true' : undefined}
+              data-testid={`tree-${node.key}`}
+              style={{ paddingLeft: 6 + depth * 14 }}
+              onFocus={() => setFocusKey(node.key)}
               onClick={(e) => {
-                e.stopPropagation();
-                if (node.children.length > 0) toggle(node.key);
+                setFocusKey(node.key);
+                if (node.item) choose(node.item, e.shiftKey || e.ctrlKey || e.metaKey);
+                else if (node.kind !== 'more') toggle(node.key);
               }}
             >
-              {node.children.length > 0 ? (open ? '▾' : '▸') : ''}
-            </span>
-            <span className="tree-label">{node.label}</span>
-            {node.hidden ? <span className="tree-badge">hidden</span> : null}
-          </div>
-        );
-      })}
-    </div>
+              <span
+                className="tree-twisty"
+                aria-hidden="true"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (node.children.length > 0) toggle(node.key);
+                }}
+              >
+                {node.children.length > 0 ? (open ? '▾' : '▸') : ''}
+              </span>
+              <span className="tree-label">{node.label}</span>
+              {node.hidden ? <span className="tree-badge">hidden</span> : null}
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

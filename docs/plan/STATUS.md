@@ -176,6 +176,10 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 - [x] REL-01 Automatic releases: every merge to main that changes the app is the next patch version (first: 0.0.1); `[minor]` / `[major]` / `[skip release]` in the PR title; Windows and Linux installers (macOS on request); version stamped at build time. First run untested
 
+- [x] P14-01 Group assemblies (and parts) from the Project tab: select rows with Shift/Ctrl, Group / Ungroup buttons (also Ctrl+G); a grouped assembly is listed under its group and selects as one; `Assembly.groupId`
+- [x] P14-02 Ground is cut out under floors below grade (basements): the terrain and contours stop at the excavation (floor outline + 450 mm); Problems reports the dig in cubic yards. The stress-test house now has a basement
+- [ ] P14-03 Flat pool and retaining wall round a cut bank; P14-04 shingle roof; P14-05..10 plumbing (see the plan)
+
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching

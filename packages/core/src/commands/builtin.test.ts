@@ -1650,3 +1650,58 @@ describe('underlay.update', () => {
     expect(run(h, { type: 'underlay.update', payload: { id: 'nope', scale: 2 } }).ok).toBe(false);
   });
 });
+
+describe('grouping assemblies', () => {
+  it('groups assemblies with parts, sets groupId on each, and ungroup and delete tidy up', () => {
+    const h = setup();
+    const phase = h.doc().settings.currentPhaseId;
+    const make = (id: string) =>
+      unwrapOk(
+        run(h, {
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'deck',
+              typeVersion: 1,
+              phaseCreatedId: phase,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {},
+              relations: [],
+              overrides: {},
+            },
+          },
+        }),
+      );
+    const a = h.ids();
+    const b = h.ids();
+    make(a);
+    make(b);
+    const g = h.ids();
+    unwrapOk(
+      run(h, {
+        type: 'group.create',
+        payload: { group: { id: g, name: 'Yard', phaseCreatedId: phase, memberIds: [a, b] } },
+      }),
+    );
+    expect(h.doc().assemblies[a]!.groupId).toBe(g);
+    // an assembly can only be in one group
+    fails(
+      h,
+      {
+        type: 'group.create',
+        payload: {
+          group: { id: h.ids(), name: 'Again', phaseCreatedId: phase, memberIds: [a] },
+        },
+      },
+      'INVALID_STATE',
+    );
+    h.bus.undo();
+    h.bus.redo();
+    unwrapOk(run(h, { type: 'assembly.delete', payload: { id: b } }));
+    expect(h.doc().groups[g]!.memberIds).toEqual([a]);
+    unwrapOk(run(h, { type: 'group.ungroup', payload: { id: g } }));
+    expect(h.doc().assemblies[a]!.groupId).toBeUndefined();
+  });
+});

@@ -73,6 +73,8 @@ export function buildTree(
   const childAssemblies = new Map<string, string[]>();
   const assembliesByHost = new Map<string, string[]>();
   for (const a of Object.values(doc.assemblies)) {
+    // a grouped assembly is listed under its group, not also where it is built
+    if (a.groupId && doc.groups[a.groupId]) continue;
     const h = a.host;
     if (h.kind === 'assembly' && doc.assemblies[h.assemblyId]) {
       const list = childAssemblies.get(h.assemblyId) ?? [];

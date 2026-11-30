@@ -19,7 +19,7 @@ import {
 import { createProject, type NewProjectOptions } from './new-project';
 import { existingLock } from './existing-lock';
 import { phasedParts } from './phase-view';
-import { selectedIds } from './selected-parts';
+import { assemblyGroupsOf, selectedIds } from './selected-parts';
 import { safeName } from './file-names';
 import { exportGlb, exportStl } from '@homecad/geometry';
 import { sha256Hex } from '@homecad/file-format';
@@ -428,7 +428,7 @@ export class AppController {
     const doc = this.store.getDoc();
     const { shown } = phasedParts(doc, this.parts().parts, this.phaseFilterState);
     const chosen = this.selection.selection.items;
-    const only = chosen.length > 0 ? selectedIds(chosen, shown) : null;
+    const only = chosen.length > 0 ? selectedIds(chosen, shown, assemblyGroupsOf(doc)) : null;
     const parts = only ? shown.filter((p) => only.has(p.id)) : shown;
     if (parts.length === 0) {
       this.say('info', 'There is nothing to export yet.');
@@ -668,27 +668,49 @@ export class AppController {
 
   // ───────────────────────────── groups and components ─────────────────────────────
 
+  /** The selected parts and assemblies that are not in a group yet (an assembly's own parts go with it). */
+  private freeSelected(): string[] {
+    const doc = this.store.getDoc();
+    const items = this.selection.selection.items;
+    const assemblies = new Set(items.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
+    const out: string[] = [];
+    for (const i of items) {
+      if (i.kind === 'assembly') {
+        const a = doc.assemblies[i.id];
+        if (a && !a.groupId) out.push(i.id);
+      } else if (i.kind === 'part') {
+        const p = doc.parts[i.id];
+        if (p && !p.groupId && !(p.ownerAssemblyId && assemblies.has(p.ownerAssemblyId)))
+          out.push(i.id);
+      }
+    }
+    return out;
+  }
+
   /** The selected parts that are not in a group yet. */
   private freeSelectedParts(): string[] {
     const doc = this.store.getDoc();
-    return this.selection.selection.items.flatMap((i) =>
-      i.kind === 'part' && doc.parts[i.id] && !doc.parts[i.id]!.groupId ? [i.id] : [],
-    );
+    return this.freeSelected().filter((id) => doc.parts[id]);
   }
 
-  /** Groups the selected parts so they select and move as one. */
+  /** Groups the selected parts and assemblies so they select, show and hide as one. */
   groupSelection(): void {
-    const ids = this.freeSelectedParts();
+    const ids = this.freeSelected();
     if (ids.length < 2)
-      return this.say('error', 'Select two or more parts that are not in a group yet');
+      return this.say(
+        'error',
+        'Select two or more things that are not in a group yet (Shift-click in the project tree)',
+      );
     const id = appIds();
+    const doc = this.store.getDoc();
+    const n = Object.values(doc.groups).filter((g) => g.meta?.['component'] === undefined).length;
     const r = this.bus.dispatch({
       type: 'group.create',
       payload: {
         group: {
           id,
-          name: 'Group',
-          phaseCreatedId: this.store.getDoc().settings.currentPhaseId,
+          name: `Group ${n + 1}`,
+          phaseCreatedId: doc.settings.currentPhaseId,
           memberIds: ids,
         },
       },
@@ -697,13 +719,14 @@ export class AppController {
     this.selection.select([{ kind: 'group', id }], 'replace');
   }
 
-  /** Breaks the selected groups (and component instances) back into loose parts. */
+  /** Breaks the selected groups (and component instances) back into loose parts and assemblies. */
   ungroupSelection(): void {
     const groups = this.selection.selection.items.flatMap((i) =>
       i.kind === 'group' ? [i.id] : [],
     );
     if (groups.length === 0) return this.say('error', 'Select a group first');
-    const members = groups.flatMap((g) => this.store.getDoc().groups[g]?.memberIds ?? []);
+    const doc = this.store.getDoc();
+    const members = groups.flatMap((g) => doc.groups[g]?.memberIds ?? []);
     const r = this.bus.transaction(
       groups.length === 1 ? 'Ungroup' : `Ungroup ${groups.length} groups`,
       (tx) => {
@@ -712,7 +735,9 @@ export class AppController {
     );
     if (!r.ok) return this.say('error', r.error.message);
     this.selection.select(
-      members.map((id) => ({ kind: 'part' as const, id })),
+      members.map((id) =>
+        doc.assemblies[id] ? { kind: 'assembly' as const, id } : { kind: 'part' as const, id },
+      ),
       'replace',
     );
   }
