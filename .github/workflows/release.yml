@@ -103,11 +103,12 @@ jobs:
           # find the release by its tag among all of them: a draft is not returned by the tag lookup
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"v$VERSION\") | .id" | head -n1)
           if [ -z "$id" ]; then
-            # a draft, so nobody is offered it before its installers are attached
-            gh release create "v$VERSION" --draft --generate-notes --title "HomeCAD $VERSION" --verify-tag
-            id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"v$VERSION\") | .id" | head -n1)
+            # a draft, so nobody is offered it before its installers are attached. (A draft's tag is "untagged-…" until it is
+            # published, so it cannot be found by tag afterwards: take the id from the reply.)
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="v$VERSION" -f target_commitish="$GITHUB_SHA" \
+              -f name="HomeCAD $VERSION" -F draft=true -F generate_release_notes=true --jq .id)
           fi
-          if [ -z "$id" ]; then echo "Could not find the release for v$VERSION"; exit 1; fi
+          if [ -z "$id" ]; then echo "Could not make the release for v$VERSION"; exit 1; fi
           echo "release_id=$id" >> "$GITHUB_OUTPUT"
 
   installers:
