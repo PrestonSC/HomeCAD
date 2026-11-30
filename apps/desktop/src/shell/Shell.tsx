@@ -25,11 +25,14 @@ import {
   RightPanel,
 } from './panels';
 import { ProjectName } from './ProjectName';
-import { isTypingTarget } from './shortcuts';
+import { formatShortcut, isTypingTarget } from './shortcuts';
+import { builderEntries, projectEntries, searchEntries, type SearchEntry } from './search-model';
+import { resolverForProject } from '@homecad/catalog';
 import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
+import { SearchDialog } from '../dialogs/SearchDialog';
 import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
 import { useDiagnostics } from '../panels/use-diagnostics';
@@ -88,7 +91,7 @@ export function Shell() {
       ),
     [problems.length],
   );
-  const [dialog, setDialog] = useState<'new' | 'recent' | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'recent' | 'search' | null>(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
   const [renameRequest, setRenameRequest] = useState(0);
@@ -114,6 +117,50 @@ export function Shell() {
     ctxRef.current = ctx;
   });
   const run = useCallback((id: string) => void runAction(id, depsRef.current), []);
+
+  // ── search palette ──
+  const resolver = useMemo(() => resolverForProject(app.doc), [app.doc]);
+  const searchEntriesAll = useMemo(() => {
+    const commands: SearchEntry[] = ACTIONS.filter((a) => a.id !== 'edit.search').map((a) => {
+      const first = keymap.byAction.get(a.id)?.[0];
+      return {
+        key: `action:${a.id}`,
+        group: 'Commands' as const,
+        title: a.title(ctx),
+        detail: first ? formatShortcut(first, IS_MAC) : a.menu,
+        target: { type: 'action' as const, id: a.id },
+        disabled: !isEnabled(a, ctx),
+      };
+    });
+    return [...commands, ...builderEntries(), ...projectEntries(app.doc)];
+  }, [ctx, keymap, app.doc]);
+  const searchFor = useCallback(
+    (q: string) => searchEntries(searchEntriesAll, q),
+    [searchEntriesAll],
+  );
+  const catalogFor = useCallback(
+    (q: string): SearchEntry[] =>
+      resolver.search(q, {}, 8).map((i) => ({
+        key: `catalog:${i.id}`,
+        group: 'Catalog' as const,
+        title: i.name,
+        detail: 'place this',
+        target: { type: 'catalog' as const, id: i.id },
+      })),
+    [resolver],
+  );
+  const chooseResult = (e: SearchEntry): void => {
+    setDialog(null);
+    const t = e.target;
+    if (t.type === 'action') run(t.id);
+    else if (t.type === 'tool') tools.activate(t.id);
+    else if (t.type === 'select') controller.selection.select([t.item], 'replace');
+    else {
+      controller.setActiveCatalogItem(t.id);
+      update((s) => setPanelTab(s, 'left', 'catalog'));
+      tools.activate('place');
+    }
+  };
 
   // ── native menu (Tauri) ──
   const nativeMenu = useRef<Promise<NativeMenuHandle | null> | null>(null);
@@ -440,6 +487,14 @@ export function Shell() {
             setDialog(null);
             void controller.newProject(options);
           }}
+        />
+      ) : null}
+      {dialog === 'search' ? (
+        <SearchDialog
+          entries={searchFor}
+          moreFor={catalogFor}
+          onClose={() => setDialog(null)}
+          onChoose={chooseResult}
         />
       ) : null}
       {dialog === 'recent' ? (

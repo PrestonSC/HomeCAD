@@ -138,6 +138,13 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'edit.group', title: t('Group'), menu: 'Edit', group: 2, shortcuts: ['Mod+G'] },
   { id: 'edit.ungroup', title: t('Ungroup'), menu: 'Edit', group: 2, shortcuts: ['Mod+Shift+G'] },
   {
+    id: 'edit.search',
+    title: t('Search…'),
+    menu: 'Edit',
+    group: 3,
+    shortcuts: ['Mod+K'],
+  },
+  {
     id: 'edit.renameProject',
     title: t('Rename Project…'),
     menu: 'Edit',
@@ -201,7 +208,7 @@ export interface ActionDeps {
   /** Activates a tool (`null`: back to selecting) or resets the working plane. */
   readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
   /** Opens one of the app's dialogs. */
-  readonly showDialog: (name: 'new' | 'recent') => void;
+  readonly showDialog: (name: 'new' | 'recent' | 'search') => void;
   /** Puts the project name field into edit mode. */
   readonly focusProjectName: () => void;
 }
@@ -212,6 +219,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
   switch (id) {
     case 'file.new':
       return (deps.showDialog('new'), true);
+    case 'edit.search':
+      return (deps.showDialog('search'), true);
     case 'file.openRecent':
       return (deps.showDialog('recent'), true);
     case 'file.open':

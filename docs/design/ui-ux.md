@@ -197,3 +197,10 @@ See `cloud-sync-and-mobile.md` §6.
 ## Views panel (as built)
 The left **Views** tab lists saved plans, elevations and sections and the sheets. Add a plan per level, an elevation for any side, or a section looking any way (it comes with its marker; the **Cut at** box slides it). **Dimension** makes the level's automatic dimensions again (replacing the earlier ones). Tick views and press **Sheet** to pack them on a new sheet at the biggest scale that fits; with nothing ticked all views go on it. **Open** shows a view or sheet in a dialog with PDF, DXF and SVG export. Drawings are made on the main thread when the dialog opens (fast for houses; a worker comes later for big projects).
 Not built: marker tools in the plan, dragging viewports, drafting tools.
+
+## Search palette (as built)
+Ctrl+K (Edit → Search…) opens a palette over the app. One box finds four kinds of thing, listed in this order: **Commands** (every menu action, with its shortcut; unavailable ones are dimmed), **Tools** (the assembly builders, as "Draw deck", "Draw wall"…), **In this project** (assemblies, and parts someone named by hand; choosing one selects it) and **Catalog** (items matching the text; choosing one makes it the part to place and starts the Place Part tool). Up/Down move, Enter does it, Escape closes. With nothing typed, it lists a few commands and tools to browse.
+
+Matching is by words: every word typed must appear in the title or kind; the start of a title beats the start of a word, which beats the middle of one; shorter titles win ties. The model (`shell/search-model.ts`) is pure and unit-tested; `dialogs/SearchDialog.tsx` is only the list and the keys.
+
+Ideas not built: fuzzy matching and typo tolerance, recent searches, searching part names inside generated assemblies, and settings (keybindings) as results.
