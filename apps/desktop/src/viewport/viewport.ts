@@ -171,7 +171,14 @@ export class Viewport3D {
   private dirty = true;
   private disposed = false;
   private anim: { from: ViewState; to: ViewState; start: number; ms: number } | null = null;
-  private drag: { mode: Exclude<DragMode, null>; x: number; y: number; id: number } | null = null;
+  private drag: {
+    mode: Exclude<DragMode, null>;
+    x: number;
+    y: number;
+    id: number;
+    /** A plain left-drag in select mode: it pans, but only once the pointer has really moved (so a click still selects). */
+    soft?: { x: number; y: number };
+  } | null = null;
   private readonly reduced: boolean;
   private readonly onViewChange: ((s: ViewState) => void) | undefined;
   private readonly cleanup: Array<() => void> = [];
@@ -755,6 +762,13 @@ export class Viewport3D {
 
     this.on(el, 'pointerdown', (e) => {
       let mode = dragMode(e);
+      // selecting (no tool): dragging on the scene pans it, like a map; a click without movement still selects
+      const soft = !mode && e.button === 0 && !e.altKey && !this.tools?.active();
+      if (soft && this.cubeNdc(this.local(e))) return; // the view cube takes its own clicks
+      // buttons and fields laid over the scene (the Realistic toggle) get their own clicks
+      if (soft && (e.target as Element | null)?.closest?.('button, input, select, a, label'))
+        return;
+      if (soft) mode = 'pan';
       if (!mode) return;
       if (this.mode === 'plan') mode = 'pan'; // there is nothing to orbit in a plan
       e.preventDefault();
@@ -762,8 +776,14 @@ export class Viewport3D {
       el.setPointerCapture(e.pointerId);
       this.anim = null;
       this.dragged = false;
-      this.drag = { mode, x: e.clientX, y: e.clientY, id: e.pointerId };
-      el.dataset['dragging'] = mode;
+      this.drag = {
+        mode,
+        x: e.clientX,
+        y: e.clientY,
+        id: e.pointerId,
+        ...(soft ? { soft: { x: e.clientX, y: e.clientY } } : {}),
+      };
+      if (!soft) el.dataset['dragging'] = mode;
     });
 
     this.on(el, 'pointerdown', (e) => {
@@ -776,6 +796,12 @@ export class Viewport3D {
     this.on(el, 'pointermove', (e) => {
       const d = this.drag;
       if (d && e.pointerId === d.id) {
+        if (d.soft) {
+          if (Math.hypot(e.clientX - d.soft.x, e.clientY - d.soft.y) <= 4) return;
+          delete d.soft; // really dragging now: pan from where the button went down
+          el.dataset['dragging'] = d.mode;
+          el.style.cursor = 'grabbing';
+        }
         this.dragged = true;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
@@ -810,6 +836,7 @@ export class Viewport3D {
       if (this.drag && e.pointerId === this.drag.id) {
         this.drag = null;
         delete el.dataset['dragging'];
+        if (el.style.cursor === 'grabbing') el.style.cursor = '';
         if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
       }
     };

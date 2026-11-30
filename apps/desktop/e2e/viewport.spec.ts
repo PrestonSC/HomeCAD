@@ -75,15 +75,19 @@ test.describe('3D viewport', () => {
       .toBeGreaterThan(Number(t0!.split(',')[0]));
   });
 
-  test('middle-drag orbits, shift+middle-drag pans, left-drag does nothing', async ({ page }) => {
+  test('middle-drag orbits, shift+middle-drag pans, left-drag pans while selecting', async ({
+    page,
+  }) => {
     await open(page);
     const { x, y } = await centre(page);
     const yaw0 = await num(page, 'data-yaw');
     await page.mouse.move(x, y);
+    const t00 = await vp(page).getAttribute('data-target');
     await page.mouse.down({ button: 'left' });
-    await page.mouse.move(x + 80, y);
+    await page.mouse.move(x + 80, y, { steps: 4 });
     await page.mouse.up({ button: 'left' });
-    expect(await num(page, 'data-yaw')).toBe(yaw0);
+    expect(await num(page, 'data-yaw')).toBe(yaw0); // it pans, it does not orbit
+    expect(await vp(page).getAttribute('data-target')).not.toBe(t00);
 
     await page.mouse.move(x, y);
     await page.mouse.down({ button: 'middle' });

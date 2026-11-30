@@ -1,3 +1,4 @@
+import { groundOffset, liftResult } from './lib/ground';
 import {
   composeTransforms,
   DependencyGraph,
@@ -328,7 +329,15 @@ export class AssemblyEngine {
             mode: opts.mode,
             phaseOf: (id) => doc.assemblies[id]?.phaseCreatedId,
           };
-          const result = def.generate(parsed.data, ctx);
+          const result = liftResult(
+            def.generate(parsed.data, ctx),
+            groundOffset(
+              assembly.type,
+              parsed.data as Record<string, unknown>,
+              ctx,
+              assembly.host.kind === 'site',
+            ),
+          );
           generated = { ...result, footprint: def.footprint?.(parsed.data) } as GenResult;
         }
       } catch (e) {

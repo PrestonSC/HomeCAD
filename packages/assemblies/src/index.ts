@@ -46,3 +46,4 @@ export * from './roof/generate';
 export * from './ceiling/generate';
 
 export const PACKAGE_NAME = '@homecad/assemblies';
+export * from './lib/ground';
