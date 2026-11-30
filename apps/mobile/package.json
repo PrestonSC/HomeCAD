@@ -8,10 +8,12 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview --port 4174 --strictPort",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "e2e": "playwright test --trace off",
+    "test": "vitest run --passWithNoTests --dir src"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*",
+    "@playwright/test": "1.65.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
@@ -22,6 +24,7 @@
     "workbox-window": "7.4.1"
   },
   "dependencies": {
+    "@homecad/sync": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
