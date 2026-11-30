@@ -1,4 +1,5 @@
-import { TRANSFORM_IDENTITY, type Diagnostic } from '@homecad/core';
+import { TRANSFORM_IDENTITY, type Diagnostic, type PartOp } from '@homecad/core';
+import { displayLayer, rectOutline } from '../lib/display';
 import { z } from 'zod';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
 import { stairCalc } from '../lib/stairs';
@@ -43,8 +44,26 @@ export const StairParams = z.object({
   tread: z
     .object({ item: z.string().default('decking.pt.5_4x6'), gap: z.number().min(0).default(6.35) })
     .default({ item: 'decking.pt.5_4x6', gap: 6.35 }),
-  riser: z.object({ item: z.string() }).nullable().default(null),
+  /** Closed risers: boards across the front of each step. Leave out for open risers (not allowed over 30" with a gap of 4" or more). */
+  riser: z.object({ item: z.string() }).nullable().default({ item: 'pt-lumber.gc.1x8' }),
   kicker: z.string().nullable().default('pt-lumber.gc.2x4'),
+  /** What holds the foot of the stringers: where they bear on the ground. A concrete landing pad, or `null` for none. */
+  pad: z
+    .object({
+      depth: z
+        .number()
+        .positive()
+        .default(36 * IN),
+      thickness: z
+        .number()
+        .positive()
+        .default(4 * IN),
+      item: z.string().default('concrete.mix.general'),
+    })
+    .nullable()
+    .default({ depth: 36 * IN, thickness: 4 * IN, item: 'concrete.mix.general' }),
+  /** Hardware that ties the top of each stringer to the deck's outermost joist. */
+  connector: z.string().nullable().default('hardware.stringer-connector'),
   /**
    * For stairs that climb through a floor: how far from the foot the opening in the floor above begins (the floor covers the stairs up to there), and how thick that floor
    * is (framing and subfloor). The headroom there is checked against 6'8". Leave out for stairs in the open.
@@ -107,41 +126,85 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
   const cos = Math.cos(alpha);
   const sin = Math.sin(alpha);
 
-  // stringers: the board's top edge follows the line of the tread noses, from (0, riser) to (total run, total rise)
+  // The stringers are cut ("notched") boards. Their top edge runs through the underside of the treads, from the first seat (one
+  // riser up, less the tread's thickness) to the deck's joist level at the top; each tread's seat and riser cut is a right-angled
+  // triangle (the riser and the tread) taken out of that edge, which leaves a throat of solid board under every notch.
   const count =
     p.stringer.count === 'auto'
       ? Math.max(2, Math.ceil(p.width / (16 * IN)) + 1)
       : p.stringer.count;
   const ys = layoutOnCenter(p.width - st, (p.width - st) / (count - 1)).map((y) => y + st / 2);
-  const lineStart = { x: 0, z: riser };
-  const lineEnd = { x: calc.totalRun, z: p.totalRise };
-  // the board hangs below the nose line by half its width, measured square to the slope
-  const dx = (sw / 2) * sin;
-  const dz = -(sw / 2) * cos;
+  const lineStart = { x: 0, z: riser - tt };
+  const lineEnd = { x: calc.totalRun, z: p.totalRise - tt };
+  // the board hangs below that line by its whole width, measured square to the slope
+  const dx = sw * sin;
+  const dz = -sw * cos;
   const length = Math.hypot(lineEnd.x - lineStart.x, lineEnd.z - lineStart.z);
+  const throat = sw - (riser * run) / Math.hypot(riser, run);
+  if (throat < 3.5 * IN - 1)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'STAIR_THROAT',
+      message: `Cutting the notches leaves ${(throat / IN).toFixed(1)}" of solid board under them; at least 3-1/2" is needed: use a wider stringer`,
+    });
   if (length > longestStock(stringerItem))
     diagnostics.push({
       severity: 'error',
       code: 'STAIR_STRINGER_TOO_LONG',
       message: 'The stringer is longer than the boards come: use a landing or shorten the rise',
     });
+  const notches: PartOp[] = [];
+  for (let i = 1; i <= treads; i++) {
+    const to = (i * run) / cos;
+    notches.push({
+      op: 'wedge',
+      edge: 'y+',
+      from: ((i - 1) * run) / cos,
+      to,
+      apexAt: to - riser * sin,
+      depth: riser * cos,
+    });
+  }
+  // the top end is cut plumb against the deck's rim, the foot level on the ground
+  const ends: PartOp[] = [
+    { op: 'miter', end: 'end', angle: alpha, axis: 'width' },
+    { op: 'miter', end: 'start', angle: -(Math.PI / 2 - alpha), axis: 'width' },
+  ];
   ys.forEach((y, k) => {
-    const a = { x: lineStart.x + dx, y, z: lineStart.z + dz };
-    const b = { x: a.x + length * cos, y, z: a.z + length * sin };
+    const a = { x: lineStart.x + (dx / 2) * 0 + dx, y, z: lineStart.z + dz };
+    void a;
+    // the board's centre line is half its width below the top edge
+    const c0 = { x: lineStart.x + (sw / 2) * sin, y, z: lineStart.z - (sw / 2) * cos };
+    const c1 = { x: c0.x + length * cos, y, z: c0.z + length * sin };
     parts.push({
       roleKey: `stringers/${k}`,
       catalogItemId: p.stringer.item,
-      transform: placeLinear(a, b, { roll: Math.PI / 2 }).transform,
+      transform: placeLinear(c0, c1, { roll: Math.PI / 2 }).transform,
       dims: { kind: 'linear', length },
+      ops: [...notches, ...ends],
       layer: 'framing',
     });
+    if (p.connector)
+      parts.push({
+        roleKey: `connectors/${k}`,
+        catalogItemId: p.connector,
+        transform: {
+          position: { x: calc.totalRun, y: y - 0, z: p.totalRise - tt - 60 },
+          rotation: TRANSFORM_IDENTITY.rotation,
+        },
+        dims: { kind: 'unit' },
+        layer: 'hardware',
+      });
   });
 
-  // treads: boards across the full width, the first one overhanging the riser by the nosing
+  // closed risers stand against the plumb face of each notch; each tread sits on its seat, butted to the riser behind it and
+  // overhanging the riser in front by the nosing
+  const rItem = p.riser ? ctx.catalog.get(p.riser.item) : undefined;
+  const [rw, rt] = rItem ? profileSize(rItem) : [0, 0];
   const pitch = tw + p.tread.gap;
   const perTread = Math.max(1, Math.ceil((run + p.nosing + p.tread.gap) / pitch - 1e-9));
   for (let i = 1; i <= treads; i++) {
-    const front = (i - 1) * run - p.nosing;
+    const front = (i - 1) * run - rt - p.nosing;
     for (let b = 0; b < perTread; b++) {
       const x = front + tw / 2 + b * pitch;
       parts.push({
@@ -157,11 +220,11 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
     }
   }
   if (p.riser) {
-    const [rw, rt] = profileSize(ctx.catalog.get(p.riser.item));
-    for (let i = 1; i <= risers; i++) {
-      const h = riser - (i === 1 ? 0 : tt);
-      const x = (i - 1) * run + rt / 2;
-      const zc = i === 1 ? h / 2 : (i - 1) * riser + h / 2;
+    // the top riser is the deck's own rim, so the boards stop one short
+    for (let i = 1; i <= risers - 1; i++) {
+      const h = i === 1 ? riser - tt : riser;
+      const x = (i - 1) * run - rt / 2;
+      const zc = i === 1 ? h / 2 : (i - 1) * riser - tt + h / 2;
       parts.push({
         roleKey: `risers/${i}`,
         catalogItemId: p.riser.item,
@@ -171,16 +234,46 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
         layer: 'finish',
       });
     }
+  } else if (p.totalRise > 30 * IN && riser - tt > 4 * IN)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'STAIR_OPEN_RISERS',
+      message: `With open risers a 4" sphere must not pass between the treads (IRC R311.7.5.1): the opening is ${((riser - tt) / IN).toFixed(1)}". Add risers`,
+    });
+  // the foot: a concrete pad, and a treated 2x4 kicker lying on it that the stringers bear against
+  const footX = sw * sin;
+  if (p.pad) {
+    const x0 = -p.pad.depth;
+    const x1 = footX + 4 * IN;
+    const area = (x1 - x0) * (p.width + 4 * IN);
+    parts.push({
+      roleKey: 'pad',
+      catalogItemId: p.pad.item,
+      transform: {
+        position: { x: 0, y: 0, z: -p.pad.thickness },
+        rotation: TRANSFORM_IDENTITY.rotation,
+      },
+      dims: { kind: 'bulk', volume: { mode: 'explicit', mm3: area * p.pad.thickness } },
+      layer: 'concrete',
+    });
+    parts.push(
+      displayLayer(
+        'pad',
+        'concrete',
+        rectOutline(x0, -2 * IN, x1, p.width + 2 * IN),
+        -p.pad.thickness,
+        p.pad.thickness,
+        'concrete',
+      ),
+    );
   }
   if (p.kicker) {
-    const [kw] = profileSize(ctx.catalog.get(p.kicker));
+    const [kw, kt] = profileSize(ctx.catalog.get(p.kicker));
+    const x = footX + kw / 2;
     parts.push({
       roleKey: 'kicker',
       catalogItemId: p.kicker,
-      transform: placeLinear(
-        { x: -kw / 2 - 50, y: 0, z: 19 },
-        { x: -kw / 2 - 50, y: p.width, z: 19 },
-      ).transform,
+      transform: placeLinear({ x, y: 0, z: kt / 2 }, { x, y: p.width, z: kt / 2 }).transform,
       dims: { kind: 'linear', length: p.width },
       layer: 'framing',
     });

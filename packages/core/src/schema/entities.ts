@@ -99,6 +99,19 @@ export const PartOp = z.discriminatedUnion('op', [
     seatDepth: pos,
     plumbAngle: z.number(),
   }),
+  /**
+   * A triangle taken out of one long edge, right through the thickness: its base runs along the edge from `from` to `to`
+   * (measured from the board's start) and its tip is `depth` into the board at `apexAt`. `y+` and `y-` are the board's two
+   * edges across its width. This is the notch of a cut stair stringer.
+   */
+  z.strictObject({
+    op: z.literal('wedge'),
+    edge: z.enum(['y+', 'y-']),
+    from: z.number(),
+    to: z.number(),
+    apexAt: z.number(),
+    depth: pos,
+  }),
   z.strictObject({
     op: z.literal('hole'),
     center: Vec2Schema,

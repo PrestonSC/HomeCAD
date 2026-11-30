@@ -22779,6 +22779,123 @@
         "department": "Paint"
       },
       "source": "seed"
+    },
+    {
+      "id": "pt-lumber.gc.1x8",
+      "name": "1x8 Pressure Treated board (ground contact), stair risers",
+      "category": "pt-lumber",
+      "kind": "linear",
+      "nominal": "1x8",
+      "spec": {
+        "species": "SYP",
+        "grade": "#2",
+        "treatment": "MCA ground contact"
+      },
+      "tags": [
+        "deck",
+        "stair",
+        "riser"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 184.15,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5.28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.92,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "18ft",
+          "label": "18 ft",
+          "length": 5486.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11.88,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#a39b6c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Treated"
+      },
+      "source": "seed"
     }
   ]
 }

@@ -177,6 +177,19 @@ describe('applyOps', () => {
         1e-3,
       );
     });
+    it('a wedge takes a triangle off the chosen edge through the thickness', () => {
+      // base 40 on the top (y+) edge, tip 30 deep: ½ · 40 · 30 = 600 mm² × the 50 thickness
+      within(
+        run([{ op: 'wedge', edge: 'y+', from: 200, to: 240, apexAt: 240, depth: 30 }]).part.volume,
+        V - 600 * T,
+        1e-3,
+      );
+      within(
+        run([{ op: 'wedge', edge: 'y-', from: 240, to: 200, apexAt: 240, depth: 30 }]).part.volume,
+        V - 600 * T,
+        1e-3,
+      );
+    });
     it('a birdsmouth with an impossible angle is skipped, not guessed', () => {
       const r = run([{ op: 'birdsmouth', at: 300, seatDepth: 20, plumbAngle: 0 }]);
       expect(r.skipped).toHaveLength(1);

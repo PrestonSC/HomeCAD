@@ -247,6 +247,31 @@ function birdsmouthTool(
   }));
 }
 
+/** A triangle off one long edge, through the whole thickness: the notch of a cut stair stringer. */
+function wedgeTool(wasm: Wasm, box: Box3, op: Extract<PartOp, { op: 'wedge' }>): Manifold | null {
+  if (!(op.depth > 0) || Math.abs(op.to - op.from) < 1e-6) return null;
+  const y = op.edge === 'y+' ? box.max.y : box.min.y;
+  const inward = op.edge === 'y+' ? -1 : 1;
+  const x0 = box.min.x;
+  // the triangle is wound counter-clockwise whichever way round it is given
+  const pts = [
+    { x: x0 + op.from, y },
+    { x: x0 + op.to, y },
+    { x: x0 + op.apexAt, y: y + inward * op.depth },
+  ];
+  const area2 =
+    (pts[1]!.x - pts[0]!.x) * (pts[2]!.y - pts[0]!.y) -
+    (pts[1]!.y - pts[0]!.y) * (pts[2]!.x - pts[0]!.x);
+  if (area2 < 0) pts.reverse();
+  // stick out past the edge a little so the cut leaves no skin
+  const grown = pts.map((q, i) => (i < 2 ? { x: q.x, y: q.y - inward * EPS } : q));
+  return prismTool(wasm, { outer: grown }, box.min.z - EPS, box.max.z + EPS, (u, v, w) => ({
+    x: u,
+    y: v,
+    z: w,
+  }));
+}
+
 function taperTools(wasm: Wasm, box: Box3, op: Extract<PartOp, { op: 'taper' }>): Manifold[] {
   const x0 = box.min.x + op.from;
   const x1 = box.min.x + op.to;
@@ -324,6 +349,12 @@ export function applyOps(
           const tool = birdsmouthTool(wasm, box, op);
           if (tool) minus(tool);
           else skipped.push({ op, reason: 'the plumb angle must be between 0° and 90°' });
+          break;
+        }
+        case 'wedge': {
+          const tool = wedgeTool(wasm, box, op);
+          if (tool) minus(tool);
+          else skipped.push({ op, reason: 'the wedge has no size' });
           break;
         }
         case 'hole':

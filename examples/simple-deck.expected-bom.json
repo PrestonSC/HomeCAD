@@ -50,10 +50,10 @@
       "lineKey": "concrete.mix.general|bag-80lb",
       "name": "Concrete mix (4000 psi)",
       "variant": "80 lb bag (0.60 cu ft)",
-      "quantity": 12,
-      "net": 10.471975511965978,
+      "quantity": 21,
+      "net": 18.768657610731406,
       "unit": "bag",
-      "extPrice": 73.2
+      "extPrice": 128.1
     },
     {
       "lineKey": "decking.composite.1x6|12ft",
@@ -153,6 +153,15 @@
       "net": 2,
       "unit": "bundle",
       "extPrice": 12
+    },
+    {
+      "lineKey": "hardware.stringer-connector|pair",
+      "name": "Stair stringer connector (pair)",
+      "variant": "pair",
+      "quantity": 4,
+      "net": 4,
+      "unit": "each",
+      "extPrice": 33.6
     },
     {
       "lineKey": "landscape.fabric.weed-barrier|roll-3x50",
@@ -308,12 +317,12 @@
       "extPrice": 32.5
     }
   ],
-  "total": 3237.11,
+  "total": 3325.61,
   "unpricedLines": 0,
   "assemblies": {
     "Back deck": 94,
     "Stair landing pad": 148,
-    "Deck stairs": 11,
+    "Deck stairs": 17,
     "Deck railing": 59,
     "Bed along deck": 3
   }

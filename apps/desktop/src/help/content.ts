@@ -321,17 +321,20 @@ export const TOPICS: readonly Topic[] = [
     'build-stair',
     'Outdoor builds',
     'Stairs',
-    'Stairs with stringers and treads for a given rise.',
+    'Cut stringers, treads, risers, a concrete pad, and handrails.',
     'build-stair',
     [
       {
         steps: [
-          'Outdoor → Stairs. Click the foot of the stairs, then click the way they climb.',
-          'If a deck is selected, the rise is its height. Otherwise set Total rise in Properties.',
+          'Select the deck the stairs go to, then Outdoor → Stairs. Click the foot of the stairs on the ground, then click toward the deck. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
+          'The foot is the first click and the stairs run out from the deck by their own length (about 10 inches per step), so click that far from the deck edge: the stairs end against the deck’s rim.',
         ],
       },
       {
-        tip: 'Start at the bottom and click toward the top. If they climb the wrong way, click the other end first.',
+        p: 'Stringers are 2x12s cut with a notch for every tread, no more than 16 inches apart, with at least 3-1/2 inches of solid board left under each notch (a warning says if the board is too narrow). Each tread is two decking boards over a seat; risers are closed boards, as the code requires for stairs this high (open risers need gaps under 4 inches). The top of each stringer is tied to the deck’s rim with a connector, and the foot bears on a treated 2x4 kicker on a concrete pad.',
+      },
+      {
+        p: 'Stairs with four or more risers get a handrail on each side: a railing bolted to the outside of each outer stringer. Change or delete them in the Project tree.',
       },
     ],
     'deck-stairs-railing',
@@ -340,15 +343,21 @@ export const TOPICS: readonly Topic[] = [
     'build-railing',
     'Outdoor builds',
     'Railing',
-    'Posts, rails and balusters along a line.',
+    'A guard bolted to the deck framing: posts, rails and balusters.',
     'build-railing',
     [
       {
         steps: [
-          'Use "Plane from face" and click the top of the deck, so the railing stands on it.',
-          'Outdoor → Railing. Click the points along the edge, then press Enter.',
-          'Properties: post, rail and baluster choices, spacing, and the clearance gaps.',
+          'Select the deck, then Outdoor → Railing. Click along the deck’s edges, one click at each corner, then press Enter.',
+          'The railing is moved onto the inside face of the outermost joist: each 4x4 post stands against that face and is through-bolted with two 1/2" bolts, reaching down alongside the joist. Posts are no more than 6 feet apart; the top is 36 inches above the decking.',
+          'Properties: post, rail and baluster choices, spacing, and the gaps. Balusters never leave a gap a 4-inch sphere can pass through.',
         ],
+      },
+      {
+        tip: 'Leave a gap in the path where the stairs arrive: click along the edges but not across the stair opening.',
+      },
+      {
+        p: 'On site the decking is notched around each post; here the post is simply drawn through the boards.',
       },
     ],
     'deck-stairs-railing',

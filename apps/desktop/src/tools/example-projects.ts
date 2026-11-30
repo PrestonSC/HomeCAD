@@ -17,9 +17,8 @@ export interface ExampleInfo {
 type Builder = ReturnType<typeof createBuilder>;
 type Build = (b: Builder) => void;
 
-const DECK_TOP = ft(3) + 42;
 /** How far out from the deck stairs for this rise reach (five risers of about 7.5 in, four treads of 10 in, and the nosing). */
-const STAIR_RUN = 1189;
+const STAIR_RUN = 1016;
 
 /** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
 function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
@@ -98,7 +97,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     description:
       'A 16 × 12 ft freestanding deck with posts on footings, stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
     build: (b) => {
-      const { draw, run } = b;
+      const { draw } = b;
       const deck = draw(
         'deck',
         [
@@ -107,8 +106,8 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         ],
         { name: 'Deck', params: { height: ft(3) } },
       );
-      // a U of railing, open on the south side where the stairs arrive
-      const rail = draw(
+      // a guard along three sides, bolted to the inside of the outermost joists; open on the south where the stairs arrive
+      draw(
         'railing',
         [
           [0, 0],
@@ -116,23 +115,16 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
           [ft(16), ft(12)],
           [ft(16), 0],
         ],
-        { name: 'Railing' },
+        { name: 'Guard', select: [deck.id] },
       );
-      run({
-        type: 'assembly.place',
-        payload: {
-          id: rail.id,
-          placement: { ...rail.placement, position: { ...rail.placement.position, z: DECK_TOP } },
-        },
-      });
-      // the first click is the foot of the stairs, the second says which way they climb
+      // with the deck selected, the stairs take its height as their rise; the first click is the foot, the second says which way up
       draw(
         'stair',
         [
           [ft(7), -STAIR_RUN],
           [ft(7), 0],
         ],
-        { name: 'Stairs', params: { totalRise: DECK_TOP } },
+        { name: 'Stairs', select: [deck.id] },
       );
       void deck;
     },

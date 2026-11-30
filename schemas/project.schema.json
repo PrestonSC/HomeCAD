@@ -351,7 +351,7 @@
     "partOp": {
       "type": "object", "required": ["op"],
       "properties": {
-        "op": { "enum": ["miter", "bevel", "compound", "notch", "dado", "rabbet", "birdsmouth", "hole", "taper", "cutPlane", "subtractSolid"] }
+        "op": { "enum": ["miter", "bevel", "compound", "notch", "dado", "rabbet", "birdsmouth", "wedge", "hole", "taper", "cutPlane", "subtractSolid"] }
       },
       "allOf": [
         {
@@ -389,6 +389,17 @@
           "then": {
             "required": ["at", "seatDepth", "plumbAngle"],
             "properties": { "op": true, "at": { "type": "number" }, "seatDepth": { "type": "number", "exclusiveMinimum": 0 }, "plumbAngle": { "type": "number" } },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": { "properties": { "op": { "const": "wedge" } } },
+          "then": {
+            "required": ["edge", "from", "to", "apexAt", "depth"],
+            "properties": {
+              "op": true, "edge": { "enum": ["y+", "y-"] }, "from": { "type": "number" }, "to": { "type": "number" },
+              "apexAt": { "type": "number" }, "depth": { "type": "number", "exclusiveMinimum": 0 }
+            },
             "additionalProperties": false
           }
         },
