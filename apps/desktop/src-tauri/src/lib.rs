@@ -84,6 +84,39 @@ fn save_atomic(app: AppHandle, request: Request<'_>) -> Result<(), String> {
     atomic_write(&path, data, backup).map_err(|e| format!("{}: {}", path.display(), e))
 }
 
+// ───────────────────────────── opening a file from the OS ─────────────────────────────
+
+/// A path the OS handed us (double-click, "Open with", the command line) if it is an existing `.hcad` file; it is added to the
+/// fs scope, as a file picked in a dialog would be, so it can be read now and saved back to later.
+fn accept_launch_path(app: &AppHandle, path: PathBuf) -> Option<String> {
+    let is_project = path
+        .extension()
+        .map(|e| e.eq_ignore_ascii_case("hcad"))
+        .unwrap_or(false);
+    if !is_project || !path.is_file() {
+        return None;
+    }
+    app.fs_scope().allow_file(&path).ok()?;
+    Some(path.display().to_string())
+}
+
+/// Files the OS handed to the running app before the page was ready to hear about them (macOS cold start).
+#[derive(Default)]
+struct PendingOpens(std::sync::Mutex<Vec<String>>);
+
+/// The project files this process was started with, for the page to open when it loads.
+#[tauri::command]
+fn launch_files(app: AppHandle) -> Vec<String> {
+    let mut files: Vec<String> = std::env::args_os()
+        .skip(1)
+        .filter_map(|a| accept_launch_path(&app, PathBuf::from(a)))
+        .collect();
+    if let Ok(mut pending) = app.state::<PendingOpens>().0.lock() {
+        files.append(&mut pending);
+    }
+    files
+}
+
 // ───────────────────────── developer harnesses (P2-01 benchmark, P2-02 self-test) ─────────────────────────
 
 fn env_parse<T: std::str::FromStr>(name: &str) -> Option<T> {
@@ -145,19 +178,38 @@ fn selftest_report(app: AppHandle, report: String, passed: bool) -> Result<(), S
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(PendingOpens::default())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         // Remembers files the user picked in dialogs, so "Open recent" keeps working after a restart. Must come after fs.
         .plugin(tauri_plugin_persisted_scope::init())
         .invoke_handler(tauri::generate_handler![
             save_atomic,
+            launch_files,
             bench_mode,
             bench_report,
             selftest_mode,
             selftest_report
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running HomeCAD");
+        .build(tauri::generate_context!())
+        .expect("error while building HomeCAD")
+        .run(|_app, _event| {
+            // macOS hands a double-clicked file to the running app as an event, not as an argument
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                use tauri::Emitter;
+                for url in urls {
+                    if let Ok(path) = url.to_file_path() {
+                        if let Some(p) = accept_launch_path(_app, path) {
+                            if let Ok(mut pending) = _app.state::<PendingOpens>().0.lock() {
+                                pending.push(p.clone());
+                            }
+                            let _ = _app.emit("open-file", p);
+                        }
+                    }
+                }
+            }
+        });
 }
 
 #[cfg(test)]

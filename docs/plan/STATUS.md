@@ -162,10 +162,12 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P13-03 (C) IFC import of walls/slabs as massing assemblies (web-ifc) — NOT STARTED (C priority)
 - [~] P13-04 Installers: Tauri bundles for macOS (signed + notarized), Windows (signed MSI/NSIS)… — `.github/workflows/release.yml` builds macOS (both chips), Linux and Windows installers from a version tag into a draft release; signing needs your accounts (docs/release.md). Never run, so the first tag is the test
 - [~] P13-05 Auto-update (Tauri updater with a signed manifest hosted on GitHub Releases) — NOT BUILT: needs a signing key you generate; steps in docs/release.md
-- [~] P13-06 File association for `.hcad`, thumbnails, recent-files OS integration — the `.hcad` file type is registered in the installer config; opening the app by double-clicking a file does not yet load that file
+- [~] P13-06 File association for `.hcad`, thumbnails, recent-files OS integration — the `.hcad` file type is registered in the installer config, and a double-clicked or "Open with" file now opens when the app starts (Windows, Linux: command line; macOS: open-file event, also kept for a cold start); asks about unsaved work first. A second double-click while the app is open starts a second window on Windows and Linux (no single-instance plugin); thumbnails not done. Needs a check on real Windows/macOS installs
 - [x] P13-07 User docs (`docs/user/`): getting started, deck tutorial, phone shopping — docs/user/ (getting started, deck tutorial, phone shopping, remodels/options/drawings/finishes); needs your review
 - [~] P13-08 Performance pass against NFR-1 on the reference hardware; fix regressions — NOT DONE: needs the reference hardware
 - [~] P13-09 Accessibility pass (keyboard-only flows, contrast, mobile touch targets) — automated checks only: every control in the main panels has a name, the page has a title and language, Tab moves through the app; the phone app has 44 px targets. No screen-reader or contrast audit
+
+- [x] EX-01 `examples/stress-test.hcad`: a large project that exercises most features, for trying the app. Building it found and fixed a wall bug (two pieces of one drywall or sheathing sheet cut by an opening shared a role key)
 
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)

@@ -335,3 +335,28 @@ describe('wall corners and joins', () => {
     expect(roles.some((k) => k.startsWith(lad) && k.includes('blocking/ladder/'))).toBe(true);
   });
 });
+
+describe('a sheet cut by an opening', () => {
+  it('gives every piece its own role key', () => {
+    const p = project([wallDefinition as never, openingDefinition as never]);
+    const wall = p.addAssembly('wall', {
+      length: 13411.2,
+      layers: [
+        { kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior', orientation: 'vertical' },
+      ],
+    });
+    // the openings of a real back wall: a slider to the floor, then two windows
+    for (const [kind, offset, width, sillHeight, roughHeight] of [
+      ['door', 12 * FT, 6 * FT, 0, 82 * IN],
+      ['window', 26 * FT, 4 * FT, 36 * IN, 48 * IN],
+      ['window', 36 * FT, 4 * FT, 36 * IN, 48 * IN],
+    ] as const)
+      p.addAssembly(
+        'opening',
+        { kind, offset, sillHeight, roughWidth: width, roughHeight },
+        { host: { kind: 'assembly', assemblyId: wall } },
+      );
+    const r = p.resolve();
+    expect(r.diagnostics.filter((d) => d.code === 'DUPLICATE_ROLE_KEY')).toEqual([]);
+  });
+});

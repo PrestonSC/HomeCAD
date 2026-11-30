@@ -94,6 +94,18 @@ export function Shell() {
   const [dialog, setDialog] = useState<'new' | 'recent' | 'search' | null>(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
+  // a project double-clicked in the file manager: open it at start, and again whenever the OS hands us another
+  useEffect(() => {
+    let cancelled = false;
+    void platform.launchFile?.().then((f) => {
+      if (f && !cancelled) void controller.openLaunched(f);
+    });
+    const off = platform.onOpenFile?.((f) => void controller.openLaunched(f));
+    return () => {
+      cancelled = true;
+      off?.();
+    };
+  }, [platform, controller]);
   const [renameRequest, setRenameRequest] = useState(0);
 
   const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);

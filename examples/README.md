@@ -14,3 +14,6 @@ Notes
 - `catalog.items` is empty because everything references the seed catalog. A file saved by the app would contain snapshots (`materials-catalog.md` §6).
 - Assembly `params` follow the TS interfaces in `docs/design/parametric-assemblies.md`. The JSON Schema leaves them open, and the generators' zod schemas validate them (P5).
 
+
+## stress-test.hcad
+A big project for trying the app, made by `apps/desktop/src/tools/stress-project.ts` (it draws with the same tools the app has): a sloping lot with setbacks, a two-storey house with a roof, stairs, kitchen cabinets, paint, flooring, tile and baseboard, a deck with railing, stairs and footings, a patio, a pool, masonry and retaining walls, a fence, paths, a grading pad, about 140 trees and shrubs, an old garage and old trees that are demolished, two design options for the deck, a component, a group, layers, a price override, saved material lists, drawing sheets, and two underlays (a DXF and a picture). Open it with File → Open (or double-click it in the desktop app). To rebuild it after changing the generator: `HOMECAD_WRITE_EXAMPLES=1 pnpm --filter @homecad/desktop exec vitest run src/tools/stress-project`.

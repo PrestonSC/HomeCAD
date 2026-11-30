@@ -793,6 +793,12 @@ export class AppController {
     if (opened) await this.adopt(opened.ref, opened.bytes);
   });
 
+  /** A file the OS asked us to open (double-click): asks about unsaved work first, like any other open. */
+  openLaunched = this.guarded(async (opened: { ref: FileRef; bytes: Uint8Array }) => {
+    if (!(await this.okToReplace())) return;
+    await this.adopt(opened.ref, opened.bytes);
+  });
+
   openRecent = this.guarded(async (ref: FileRef) => {
     if (!(await this.okToReplace())) return;
     const opened = await this.platform.openRecent(ref);

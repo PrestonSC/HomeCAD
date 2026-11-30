@@ -28,6 +28,10 @@ export interface TauriDeps {
     message: string,
     options?: { title?: string; okLabel?: string; cancelLabel?: string },
   ): Promise<boolean>;
+  /** Project files the app was started with (double-clicked in the file manager, "Open with…"). */
+  launchPaths(): Promise<string[]>;
+  /** Calls `handler` when the OS asks the running app to open a file (macOS). Returns the unregister function. */
+  onOpenPath(handler: (path: string) => void): Promise<() => void>;
   /** The native window's title bar. */
   setWindowTitle(title: string): Promise<void>;
   /** Registers a handler for the window's close button; it may veto the close. Returns the unregister function. */
@@ -83,6 +87,29 @@ export function createTauriAdapter(deps: TauriDeps): PlatformAdapter {
     async openProject() {
       const path = await deps.pickOpen();
       return path === null ? null : read(path);
+    },
+
+    async launchFile() {
+      for (const path of await deps.launchPaths().catch(() => [])) {
+        try {
+          return await read(path);
+        } catch {
+          // a file that cannot be read is not worth stopping the app starting for; the rest of the list may be fine
+        }
+      }
+      return null;
+    },
+
+    onOpenFile(handler) {
+      let off: (() => void) | null = null;
+      let stopped = false;
+      void deps
+        .onOpenPath((path) => void read(path).then(handler, () => undefined))
+        .then((un) => (stopped ? un() : (off = un)));
+      return () => {
+        stopped = true;
+        off?.();
+      };
     },
 
     async openRecent(ref) {
