@@ -87,9 +87,54 @@
       "name": "#10 x 2-1/2\" composite deck screw (color-match)",
       "variant": "350 ct box",
       "quantity": 1,
-      "net": 0.011428571428571429,
+      "net": 0.32285714285714284,
       "unit": "box",
       "extPrice": 44
+    },
+    {
+      "lineKey": "fastener.screw.deck-2_0in|box-1lb",
+      "name": "#9 x 2.0\" coated deck screw",
+      "variant": "1 lb box",
+      "quantity": 3,
+      "net": 1.84,
+      "unit": "box",
+      "extPrice": 34.5
+    },
+    {
+      "lineKey": "fastener.screw.deck-3_0in|box-1lb",
+      "name": "#9 x 3.0\" coated deck screw",
+      "variant": "1 lb box",
+      "quantity": 1,
+      "net": 0.45714285714285713,
+      "unit": "box",
+      "extPrice": 11.5
+    },
+    {
+      "lineKey": "fastener.nail.hanger-10d|box-5lb",
+      "name": "10d joist hanger nail 1-1/2\" x .148",
+      "variant": "5 lb box",
+      "quantity": 1,
+      "net": 0.6036363636363636,
+      "unit": "box",
+      "extPrice": 29
+    },
+    {
+      "lineKey": "fastener.nail.galv-16d|box-1lb",
+      "name": "16d hot-dip galvanized nail 3.5\"",
+      "variant": "1 lb box",
+      "quantity": 3,
+      "net": 2.1333333333333333,
+      "unit": "box",
+      "extPrice": 24
+    },
+    {
+      "lineKey": "fastener.screw.concrete-3_25in|box-75",
+      "name": "3/16\" x 3-1/4\" concrete screw (Tapcon-type)",
+      "variant": "75 ct box",
+      "quantity": 1,
+      "net": 0.04,
+      "unit": "box",
+      "extPrice": 29
     },
     {
       "lineKey": "fastener.screw.structural-ledger-5in|box-12",
@@ -101,6 +146,42 @@
       "extPrice": 75
     },
     {
+      "lineKey": "fastener.anchor.foundation-bolt-1_2x10|each",
+      "name": "Anchor bolt (J-bolt) 1/2 x 10\"",
+      "variant": "each",
+      "quantity": 4,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 14.4
+    },
+    {
+      "lineKey": "fastener.washer.flat-1_2|each",
+      "name": "Flat washer 1/2\" galvanized",
+      "variant": "each",
+      "quantity": 4,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 1.4
+    },
+    {
+      "lineKey": "fastener.lag.hex-3_8x3|each",
+      "name": "Hex lag screw 3/8 x 3\" galvanized",
+      "variant": "each",
+      "quantity": 22,
+      "net": 20,
+      "unit": "each",
+      "extPrice": 18.7
+    },
+    {
+      "lineKey": "fastener.nut.hex-1_2|each",
+      "name": "Hex nut 1/2\" galvanized",
+      "variant": "each",
+      "quantity": 4,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 1.2
+    },
+    {
       "lineKey": "fastener.clip.hidden-deck|box-90",
       "name": "Hidden deck clip (with screws)",
       "variant": "90 ct (~50 sq ft)",
@@ -110,6 +191,42 @@
       "extPrice": 144
     },
     {
+      "lineKey": "fastener.clip.hidden-deck-start|box-90",
+      "name": "Hidden deck fastener start/end clip (perimeter boards, with screws)",
+      "variant": "90 ct box",
+      "quantity": 1,
+      "net": 0.28888888888888886,
+      "unit": "box",
+      "extPrice": 34
+    },
+    {
+      "lineKey": "fastener.plug.composite|pack-100",
+      "name": "Screw-hole plugs for composite decking (color-match, with face screws)",
+      "variant": "100 ct pack",
+      "quantity": 2,
+      "net": 1.09,
+      "unit": "box",
+      "extPrice": 28
+    },
+    {
+      "lineKey": "fastener.screw.sd-9x1_5|box-100",
+      "name": "Strong-Drive SD9 x 1-1/2\" connector screw (hot-dip galvanized; for joist hangers, post bases, stringer connectors)",
+      "variant": "100 ct box",
+      "quantity": 1,
+      "net": 0.32,
+      "unit": "box",
+      "extPrice": 24
+    },
+    {
+      "lineKey": "fastener.screw.structural-3in|box-1lb",
+      "name": "Structural screw #10 x 3\"",
+      "variant": "1 lb box",
+      "quantity": 2,
+      "net": 1.3428571428571427,
+      "unit": "box",
+      "extPrice": 48
+    },
+    {
       "lineKey": "hardware.postbase.6x6|each",
       "name": "Adjustable post base 6x6 (ABU66-type)",
       "variant": "each",
@@ -117,6 +234,15 @@
       "net": 3,
       "unit": "each",
       "extPrice": 73.5
+    },
+    {
+      "lineKey": "hardware.hurricane-tie|each",
+      "name": "Hurricane tie (H2.5A-type)",
+      "variant": "each",
+      "quantity": 13,
+      "net": 13,
+      "unit": "each",
+      "extPrice": 12.35
     },
     {
       "lineKey": "hardware.hanger.2x8|each",
@@ -137,6 +263,15 @@
       "extPrice": 16.6
     },
     {
+      "lineKey": "hardware.stringer-connector-lsc|each",
+      "name": "LSC adjustable stair stringer connector (ZMAX), one per stringer",
+      "variant": "each",
+      "quantity": 4,
+      "net": 4,
+      "unit": "each",
+      "extPrice": 18.4
+    },
+    {
       "lineKey": "hardware.edge-restraint.paver|8ft",
       "name": "Paver edge restraint 8 ft",
       "variant": "8 ft",
@@ -155,13 +290,22 @@
       "extPrice": 12
     },
     {
-      "lineKey": "hardware.stringer-connector|pair",
-      "name": "Stair stringer connector (pair)",
-      "variant": "pair",
-      "quantity": 4,
-      "net": 4,
+      "lineKey": "hardware.postcap.6x6-3ply|each",
+      "name": "Post cap 6x6 to 3-ply beam (BCS-type)",
+      "variant": "each",
+      "quantity": 3,
+      "net": 3,
       "unit": "each",
-      "extPrice": 33.6
+      "extPrice": 66
+    },
+    {
+      "lineKey": "hardware.railing.post-bracket|each",
+      "name": "Railing post mounting bracket",
+      "variant": "each",
+      "quantity": 5,
+      "net": 5,
+      "unit": "each",
+      "extPrice": 55
     },
     {
       "lineKey": "landscape.fabric.weed-barrier|roll-3x50",
@@ -317,13 +461,13 @@
       "extPrice": 32.5
     }
   ],
-  "total": 3325.61,
+  "total": 3741.46,
   "unpricedLines": 0,
   "assemblies": {
-    "Back deck": 94,
+    "Back deck": 113,
     "Stair landing pad": 148,
     "Deck stairs": 17,
-    "Deck railing": 59,
+    "Deck railing": 64,
     "Bed along deck": 3
   }
 }

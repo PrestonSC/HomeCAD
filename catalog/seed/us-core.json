@@ -8967,19 +8967,10 @@
       "id": "hardware.joist-tape",
       "name": "Joist protection tape 1-5/8\" x 75' (roll)",
       "category": "hardware",
-      "kind": "unit",
+      "kind": "coverage",
       "tags": [
         "deck"
       ],
-      "unit": {
-        "shape": "box",
-        "size": {
-          "x": 41.275,
-          "y": 76.2,
-          "z": 76.2
-        },
-        "insertion": "bottomCenter"
-      },
       "variants": [
         {
           "id": "roll",
@@ -8991,7 +8982,10 @@
             "asOf": "2026-11",
             "source": "placeholder"
           },
-          "default": true
+          "default": true,
+          "yield": {
+            "area": 943546.5
+          }
         }
       ],
       "appearance": {
@@ -9001,7 +8995,10 @@
       "store": {
         "department": "Hardware - Flashing"
       },
-      "source": "seed"
+      "source": "seed",
+      "coverage": {
+        "coatsDefault": 1
+      }
     },
     {
       "id": "hardware.paver.edge-spike-10in",
@@ -22894,6 +22891,269 @@
       },
       "store": {
         "department": "Lumber - Treated"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.sd-9x1_5",
+      "name": "Strong-Drive SD9 x 1-1/2\" connector screw (hot-dip galvanized; for joist hangers, post bases, stringer connectors)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "structural"
+      ],
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 9.0,
+          "y": 9.0,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 38.1,
+          "diameter": 4.7,
+          "head": "flat"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-100",
+          "label": "100 ct box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 24.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        },
+        {
+          "id": "box-500",
+          "label": "500 ct bucket",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 95.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 500
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#8d9298",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.clip.hidden-deck-start",
+      "name": "Hidden deck fastener start/end clip (perimeter boards, with screws)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "deck",
+        "composite"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 12.7,
+          "z": 10.16
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-90",
+          "label": "90 ct box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 34.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 90
+          },
+          "default": true
+        },
+        {
+          "id": "bucket-900",
+          "label": "900 ct bucket",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 270.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 900
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Decking - Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.plug.composite",
+      "name": "Screw-hole plugs for composite decking (color-match, with face screws)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "deck",
+        "composite"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 8.0,
+          "y": 8.0,
+          "z": 6.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack-100",
+          "label": "100 ct pack",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 14.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        },
+        {
+          "id": "pack-416",
+          "label": "416 ct pack",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 416
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#8a7456",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Decking - Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.stringer-connector-lsc",
+      "name": "LSC adjustable stair stringer connector (ZMAX), one per stringer",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "stair"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 38.1,
+          "z": 127.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.railing.handrail-bracket",
+      "name": "Handrail bracket (galvanized), for a graspable 2x2 stair handrail",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "stair",
+        "railing"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.0,
+          "y": 50.0,
+          "z": 60.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Railing"
       },
       "source": "seed"
     }

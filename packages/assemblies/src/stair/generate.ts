@@ -1,4 +1,9 @@
-import { TRANSFORM_IDENTITY, type Diagnostic, type PartOp } from '@homecad/core';
+import {
+  TRANSFORM_IDENTITY,
+  type Diagnostic,
+  type FasteningSpec,
+  type PartOp,
+} from '@homecad/core';
 import { displayLayer, rectOutline } from '../lib/display';
 import { z } from 'zod';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
@@ -7,6 +12,20 @@ import { longestStock, profileSize } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
 const IN = 25.4;
+
+const nails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } => ({
+  fastening: {
+    rules: rules.map(([catalogItemId, value]) => ({ catalogItemId, pattern: 'count', value })),
+  } as FasteningSpec,
+});
+/** Screws for a tread: composite boards take color-match screws and a plug in each hole, wood boards plain deck screws. */
+const treadScrews = (item: string, n: number): Array<[string, number]> =>
+  item.includes('composite')
+    ? [
+        ['fastener.screw.composite-2_5in', n],
+        ['fastener.plug.composite', n],
+      ]
+    : [['fastener.screw.deck-2_5in', n]];
 
 /**
  * A straight stair. Frame: the stair climbs along +X from x = 0 (the face of the first riser, on the ground) to the top riser at
@@ -63,7 +82,7 @@ export const StairParams = z.object({
     .nullable()
     .default({ depth: 36 * IN, thickness: 4 * IN, item: 'concrete.mix.general' }),
   /** Hardware that ties the top of each stringer to the deck's outermost joist. */
-  connector: z.string().nullable().default('hardware.stringer-connector'),
+  connector: z.string().nullable().default('hardware.stringer-connector-lsc'),
   /**
    * For stairs that climb through a floor: how far from the foot the opening in the floor above begins (the floor covers the stairs up to there), and how thick that floor
    * is (framing and subfloor). The headroom there is checked against 6'8". Leave out for stairs in the open.
@@ -182,6 +201,8 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
       transform: placeLinear(c0, c1, { roll: Math.PI / 2 }).transform,
       dims: { kind: 'linear', length },
       ops: [...notches, ...ends],
+      // the foot is toe-screwed to the kicker
+      ...nails(['fastener.screw.structural-3in', 2]),
       layer: 'framing',
     });
     if (p.connector)
@@ -193,6 +214,8 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
           rotation: TRANSFORM_IDENTITY.rotation,
         },
         dims: { kind: 'unit' },
+        // eight connector screws (SD9 x 1-1/2") per connector: half into the deck's rim, half into the stringer
+        ...nails(['fastener.screw.sd-9x1_5', 8]),
         layer: 'hardware',
       });
   });
@@ -215,6 +238,8 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
           { x, y: p.width, z: i * riser - tt / 2 },
         ).transform,
         dims: { kind: 'linear', length: p.width },
+        // two screws into every stringer (composite treads: color-match screws with a plug in each hole)
+        ...nails(...treadScrews(p.tread.item, 2 * count)),
         layer: 'finish',
       });
     }
@@ -231,6 +256,7 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
         transform: placeLinear({ x, y: 0, z: zc }, { x, y: p.width, z: zc }, { roll: Math.PI / 2 })
           .transform,
         dims: { kind: 'linear', length: p.width, ...(h < rw ? { ripWidth: h } : {}) },
+        ...nails(['fastener.screw.deck-2_0in', 2 * count]),
         layer: 'finish',
       });
     }
@@ -275,6 +301,8 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
       catalogItemId: p.kicker,
       transform: placeLinear({ x, y: 0, z: kt / 2 }, { x, y: p.width, z: kt / 2 }).transform,
       dims: { kind: 'linear', length: p.width },
+      // anchored to the pad with concrete screws, and against the pad with a bead of construction adhesive (not counted)
+      ...nails(['fastener.screw.concrete-3_25in', Math.max(3, Math.ceil(p.width / (16 * IN)))]),
       layer: 'framing',
     });
   }

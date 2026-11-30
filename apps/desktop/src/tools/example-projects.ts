@@ -95,7 +95,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     id: 'deck-stairs-railing',
     title: 'Deck, stairs and railing',
     description:
-      'A 16 × 12 ft freestanding deck with posts on footings, stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
+      'A 16 × 12 ft freestanding deck: composite boards with hidden clips and a picture-frame border, posts on post bases anchored to concrete footings, the guard bolted to the inside of the outer joists, and stairs with notched stringers and handrails. The Material List has every connector and fastener. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
     build: (b) => {
       const { draw } = b;
       const deck = draw(
@@ -104,7 +104,27 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
           [0, 0],
           [ft(16), ft(12)],
         ],
-        { name: 'Deck', params: { height: ft(3) } },
+        {
+          name: 'Deck',
+          params: {
+            height: ft(3),
+            // protective tape on the tops of the joists, under composite decking
+            joists: { tape: 'hardware.joist-tape' },
+            // composite decking with hidden clips in the grooves, a picture-frame border screwed through the face with plugs, and a fascia
+            decking: {
+              item: 'decking.composite.5_4x6-gray',
+              gap: 6.35,
+              pattern: 'pictureFrame',
+              fastening: {
+                kind: 'hiddenClips',
+                item: 'fastener.clip.hidden-deck',
+                perJoistCrossing: 1,
+              },
+              overhang: 19.05,
+            },
+            fascia: { item: 'decking.composite.fascia-1x12' },
+          },
+        },
       );
       // a guard along three sides, bolted to the inside of the outermost joists; open on the south where the stairs arrive
       draw(
@@ -124,7 +144,11 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
           [ft(7), -STAIR_RUN],
           [ft(7), 0],
         ],
-        { name: 'Stairs', select: [deck.id] },
+        {
+          name: 'Stairs',
+          select: [deck.id],
+          params: { tread: { item: 'decking.composite.5_4x6-gray', gap: 6.35 } },
+        },
       );
       void deck;
     },

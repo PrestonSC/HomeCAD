@@ -587,7 +587,14 @@ export class AssemblyTool implements Tool {
     const sw = stringer?.profile?.type === 'rect' ? stringer.profile.width : 11.25 * IN;
     const st = stringer?.profile?.type === 'rect' ? stringer.profile.thickness : 1.5 * IN;
     const cos = Math.cos(calc.angle);
-    const drop = sw / cos; // the stringer's depth, straight down
+    const drop = sw / cos; // the stringer's depth, straight down from the nose line
+    // under the notches the board is solid from this depth down (the notch is a right triangle: riser by tread)
+    const notchDown = (calc.riser * calc.tread) / Math.hypot(calc.riser, calc.tread) / cos;
+    const solid = drop - notchDown;
+    // posts stand over solid board: not at the very foot (the stringer's tip) or the very top
+    const x0 = sw * Math.sin(calc.angle) + 3.5 * IN;
+    const x1 = Math.max(x0 + 1, calc.totalRun - 6 * IN);
+    const zOn = (x: number): number => calc.riser * (1 + x / calc.tread);
     const base = railDef.defaults({
       settings: this.env.doc.settings,
       catalog: this.env.resolver,
@@ -607,15 +614,18 @@ export class AssemblyTool implements Tool {
         params: {
           ...base,
           path: [
-            { x: 0, y, z: calc.riser },
-            { x: calc.totalRun, y, z: p.totalRise },
+            { x: x0, y, z: zOn(x0) },
+            { x: x1, y, z: zOn(x1) },
           ],
+          // a graspable handrail (a 2x2: 6" round the edge) at 36" over the noses; the posts are bolted to the outside of the
+          // outer stringers, two bolts each, both through solid board under the notches
+          topRail: 'pt-lumber.gc.2x2',
           mount: {
             kind: 'bolted',
             side,
             memberThickness: st,
-            postBottom: -0.75 * drop,
-            boltZ: [-0.25 * drop, -0.55 * drop],
+            postBottom: -(drop - 12.7),
+            boltZ: [-(notchDown + 0.3 * solid), -(notchDown + 0.75 * solid)],
           },
         },
         relations: [],

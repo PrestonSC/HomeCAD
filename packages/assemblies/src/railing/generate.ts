@@ -1,10 +1,16 @@
-import { quatFromBasis, type Diagnostic } from '@homecad/core';
+import { quatFromBasis, type Diagnostic, type FasteningSpec } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
 const IN = 25.4;
+
+const nails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } => ({
+  fastening: {
+    rules: rules.map(([catalogItemId, value]) => ({ catalogItemId, pattern: 'count', value })),
+  } as FasteningSpec,
+});
 const SPHERE = 4 * IN;
 const Pt3 = z.object({ x: z.number(), y: z.number(), z: z.number().default(0) });
 
@@ -125,6 +131,19 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
   ): void => {
     const known = posts.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 1);
     const key = posts.findIndex((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 1);
+    if (!known && !bolted)
+      // standing on the walking surface: a base bracket, lag-screwed down into the framing
+      parts.push({
+        roleKey: `brackets/${postIndex}`,
+        catalogItemId: 'hardware.railing.post-bracket',
+        transform: {
+          position: { x: pt.x, y: pt.y, z: pt.z },
+          rotation: quatFromBasis({ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }),
+        },
+        dims: { kind: 'unit' },
+        ...nails(['fastener.lag.hex-3_8x3', 4]),
+        layer: 'hardware',
+      });
     if (!known) {
       posts.push(pt);
       parts.push({
@@ -195,6 +214,8 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           catalogItemId: p.topRail,
           transform: placeLinear(at(s0 + s / len, topZ), at(s0 + e / len, topZ)).transform,
           dims: { kind: 'linear', length: e - s },
+          // two 3" screws driven through each end of the rail into the post
+          ...nails(['fastener.screw.deck-3_0in', 4]),
           layer: 'framing',
         });
       });
@@ -205,6 +226,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           catalogItemId: p.bottomRail,
           transform: placeLinear(at(s0, z), at(s1, z)).transform,
           dims: { kind: 'linear', length: clear },
+          ...nails(['fastener.screw.deck-3_0in', 4]),
           layer: 'framing',
         });
       }
@@ -226,6 +248,8 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
             catalogItemId: p.infill.item,
             transform: placeLinear(base, { ...base, z: at(t, top).z }).transform,
             dims: { kind: 'linear', length: top - bottomZ },
+            // two screws at each end, through the baluster into the rails
+            ...nails(['fastener.screw.deck-2_0in', 4]),
             layer: 'infill',
           });
         }

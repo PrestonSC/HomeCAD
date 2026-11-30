@@ -7,7 +7,13 @@ import {
   type Transform,
   type Vec2,
 } from '@homecad/core';
-import { bounds, clipSegment, offsetPolygons, type Polygon } from '@homecad/geometry';
+import {
+  bounds,
+  clipSegment,
+  offsetPolygons,
+  pointInPolygon,
+  type Polygon,
+} from '@homecad/geometry';
 import type { z } from 'zod';
 import { generateFooting } from '../footing/generate';
 import { boardRuns } from '../lib/fill';
@@ -258,6 +264,7 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           catalogItemId: hangerItem,
           transform: at(...xyz(frame.P(a, v, zJoistC))),
           dims: { kind: 'unit' },
+          ...withNails([HANGER_NAIL, NAILS_PER_HANGER]),
           layer: 'hardware',
         });
     });
@@ -283,6 +290,8 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           roll: Math.PI / 2,
         }).transform,
         dims: { kind: 'linear', length: e - s },
+        // three 3" structural screws through the rim into the end of every joist it holds
+        ...(i === 0 ? withNails(['fastener.screw.structural-3in', 3 * joistVs.length]) : {}),
         layer: 'framing',
       });
     });
@@ -304,11 +313,29 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
             { roll: Math.PI / 2 },
           ).transform,
           dims: { kind: 'linear', length: len },
+          // two 16d nails through each joist into the end of the block
+          ...withNails(['fastener.nail.galv-16d', 4]),
           layer: 'framing',
         });
       }
     }
   }
+
+  // ── hurricane ties where the joists sit on a beam ──
+  if (full && !massing)
+    beamUs.forEach((bu, b) =>
+      joistVs.forEach((jv, j) => {
+        if (!pointIn(framing, bu, jv)) return;
+        parts.push({
+          roleKey: `ties/${b}/${j}`,
+          catalogItemId: 'hardware.hurricane-tie',
+          transform: at(...xyz(frame.P(bu, jv, zJoistC))),
+          dims: { kind: 'unit' },
+          ...withNails([HANGER_NAIL, NAILS_PER_TIE]),
+          layer: 'hardware',
+        });
+      }),
+    );
 
   // ── beams, posts, footings ──
   const beamMax = longestStock(beamItem);
@@ -346,6 +373,10 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
               { roll: Math.PI / 2 },
             ).transform,
             dims: { kind: 'linear', length: e - s },
+            // the plies are nailed together: two rows of 16d every 16" (counted on the plies after the first)
+            ...(k > 0
+              ? withNails(['fastener.nail.galv-16d', Math.ceil(((e - s) / 25.4) * (2 / 16))])
+              : {}),
             layer: 'framing',
           });
         });
@@ -374,12 +405,38 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           dims: { kind: 'linear', length },
           layer: 'framing',
         });
-        if (p.posts.base)
+        if (p.posts.base) {
+          // the base is bolted to the footing with an anchor cast into the concrete (nut and washer on top) and nailed to the post
           parts.push({
             roleKey: `postBases/${key}`,
             catalogItemId: p.posts.base,
             transform: at(loc.x, loc.y, ground),
             dims: { kind: 'unit' },
+            ...withNails(
+              [HANGER_NAIL, NAILS_PER_BASE],
+              ['fastener.nut.hex-1_2', 1],
+              ['fastener.washer.flat-1_2', 1],
+            ),
+            layer: 'hardware',
+          });
+          if (!massing)
+            parts.push({
+              roleKey: `anchors/${key}`,
+              catalogItemId: 'fastener.anchor.foundation-bolt-1_2x10',
+              transform: at(loc.x, loc.y, ground - 178),
+              dims: { kind: 'unit' },
+              layer: 'hardware',
+            });
+        }
+        // a cap ties the beam to the top of the post (a 6x6 takes a cap sized for the plies of the beam)
+        if (!massing && p.posts.item.includes('6x6') && p.beams.plies <= 3)
+          parts.push({
+            roleKey: `postCaps/${key}`,
+            catalogItemId:
+              p.beams.plies === 3 ? 'hardware.postcap.6x6-3ply' : 'hardware.postcap.6x6',
+            transform: at(loc.x, loc.y, zBeamBottom - 64),
+            dims: { kind: 'unit' },
+            ...withNails([HANGER_NAIL, NAILS_PER_CAP]),
             layer: 'hardware',
           });
         if (!massing) {
@@ -449,6 +506,11 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
             { roll: Math.PI / 2 },
           ).transform,
           dims: { kind: 'linear', length: t - s },
+          // face screws every 16" top and bottom, each with a plug in the hole
+          ...withNails(
+            ['fastener.screw.composite-2_5in', Math.max(2, Math.ceil(((t - s) / 25.4) * (2 / 16)))],
+            ['fastener.plug.composite', Math.max(2, Math.ceil(((t - s) / 25.4) * (2 / 16)))],
+          ),
           layer: 'finish',
         });
       });
@@ -457,7 +519,24 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
   return { parts, diagnostics };
 }
 
+const pointIn = (poly: Polygon, x: number, y: number): boolean => pointInPolygon({ x, y }, poly);
+
 const xyz = (p: { x: number; y: number; z: number }): [number, number, number] => [p.x, p.y, p.z];
+
+/** Fasteners that go with a part, counted in the material list: `[item, how many]` pairs. */
+const withNails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } => ({
+  fastening: {
+    rules: rules.map(([catalogItemId, value]) => ({ catalogItemId, pattern: 'count', value })),
+  } as FasteningSpec,
+});
+
+// Typical installation schedules (a manufacturer's sheet for the exact connector has the final say): a single-face joist
+// hanger takes 10 hanger nails or SD9 screws, a post base 12, a post cap 12, a hurricane tie 10.
+const HANGER_NAIL = 'fastener.nail.hanger-10d';
+const NAILS_PER_HANGER = 10;
+const NAILS_PER_BASE = 12;
+const NAILS_PER_CAP = 12;
+const NAILS_PER_TIE = 10;
 
 function generateDecking(
   p: DeckParams,
@@ -480,6 +559,15 @@ function generateDecking(
       ? 'fastener.clip.hidden-deck'
       : 'fastener.screw.deck-2_5in');
   const pitch = dw + p.decking.gap;
+  const clips = p.decking.fastening.kind === 'hiddenClips';
+  // a hidden clip sits in the grooves of a board at every joist it crosses: one each, not two (the count is for screws)
+  const perCrossing = clips ? 1 : p.decking.fastening.perJoistCrossing;
+  const startClip = 'fastener.clip.hidden-deck-start';
+  const plug = 'fastener.plug.composite';
+  const faceScrew =
+    p.decking.fastening.item && !clips
+      ? p.decking.fastening.item
+      : 'fastener.screw.composite-2_5in';
 
   const emit = (
     roleBase: string,
@@ -487,6 +575,7 @@ function generateDecking(
     b: { u: number; v: number },
     rowIndex: number,
     rip?: number,
+    kind: 'field' | 'edge' | 'border' = 'field',
   ): void => {
     const du = b.u - a.u;
     const dv = b.v - a.v;
@@ -520,13 +609,24 @@ function generateDecking(
         transform: placeLinear(from, to).transform,
         dims,
         fastening: {
-          rules: [
-            {
-              catalogItemId: fastenItem,
-              pattern: 'count',
-              value: Math.max(2, crossings * p.decking.fastening.perJoistCrossing),
-            },
-          ],
+          rules: (() => {
+            // boards along the joists (a picture frame's long sides) are screwed down every 16" instead
+            const along = Math.abs(dv) < 1e-9;
+            const n = along
+              ? Math.max(2, Math.ceil((e - s) / p.joists.spacing) + 1)
+              : Math.max(2, crossings);
+            if (kind === 'border' && clips)
+              // a border board cannot take a clip: it is screwed through the face, and every hole gets a plug
+              return [
+                { catalogItemId: faceScrew, pattern: 'count', value: n * 2 },
+                { catalogItemId: plug, pattern: 'count', value: n * 2 },
+              ];
+            const rules = [{ catalogItemId: fastenItem, pattern: 'count', value: n * perCrossing }];
+            // the boards at the edges of the field take start clips on their outside edge
+            if (clips && kind === 'edge')
+              rules.push({ catalogItemId: startClip, pattern: 'count', value: n });
+            return rules;
+          })(),
         } as FasteningSpec,
         layer: 'finish',
       });
@@ -562,17 +662,58 @@ function generateDecking(
       ],
     };
     const c = dw / 2;
-    emit('border/0', { u: sb.x0, v: sb.y0 + c }, { u: sb.x1, v: sb.y0 + c }, 0);
-    emit('border/1', { u: sb.x0, v: sb.y1 - c }, { u: sb.x1, v: sb.y1 - c }, 1);
-    emit('border/2', { u: sb.x0 + c, v: sb.y0 + pitch }, { u: sb.x0 + c, v: sb.y1 - pitch }, 2);
-    emit('border/3', { u: sb.x1 - c, v: sb.y0 + pitch }, { u: sb.x1 - c, v: sb.y1 - pitch }, 3);
-    for (const r of boardRuns(inner, { width: dw, gap: p.decking.gap, angle: Math.PI / 2 }))
-      emit(`decking/${r.row}/${r.seg}`, { u: r.a.x, v: r.a.y }, { u: r.b.x, v: r.b.y }, r.row);
+    emit(
+      'border/0',
+      { u: sb.x0, v: sb.y0 + c },
+      { u: sb.x1, v: sb.y0 + c },
+      0,
+      undefined,
+      'border',
+    );
+    emit(
+      'border/1',
+      { u: sb.x0, v: sb.y1 - c },
+      { u: sb.x1, v: sb.y1 - c },
+      1,
+      undefined,
+      'border',
+    );
+    emit(
+      'border/2',
+      { u: sb.x0 + c, v: sb.y0 + pitch },
+      { u: sb.x0 + c, v: sb.y1 - pitch },
+      2,
+      undefined,
+      'border',
+    );
+    emit(
+      'border/3',
+      { u: sb.x1 - c, v: sb.y0 + pitch },
+      { u: sb.x1 - c, v: sb.y1 - pitch },
+      3,
+      undefined,
+      'border',
+    );
+    const field = boardRuns(inner, { width: dw, gap: p.decking.gap, angle: Math.PI / 2 });
+    const lo = Math.min(...field.map((r) => r.row));
+    const hi = Math.max(...field.map((r) => r.row));
+    for (const r of field)
+      emit(
+        `decking/${r.row}/${r.seg}`,
+        { u: r.a.x, v: r.a.y },
+        { u: r.b.x, v: r.b.y },
+        r.row,
+        undefined,
+        r.row === lo || r.row === hi ? 'edge' : 'field',
+      );
     return;
   }
 
   const angle = pattern === 'diagonal45' ? Math.PI / 4 : Math.PI / 2;
-  for (const r of boardRuns(surface, { width: dw, gap: p.decking.gap, angle })) {
+  const runs = boardRuns(surface, { width: dw, gap: p.decking.gap, angle });
+  const firstRow = Math.min(...runs.map((r) => r.row));
+  const lastRow = Math.max(...runs.map((r) => r.row));
+  for (const r of runs) {
     let a = { u: r.a.x, v: r.a.y };
     let b = { u: r.b.x, v: r.b.y };
     let rip: number | undefined;
@@ -591,7 +732,14 @@ function generateDecking(
         b = { u: cu, v: b.v };
       }
     }
-    emit(`decking/${r.row}/${r.seg}`, a, b, r.row, rip);
+    emit(
+      `decking/${r.row}/${r.seg}`,
+      a,
+      b,
+      r.row,
+      rip,
+      r.row === firstRow || r.row === lastRow ? 'edge' : 'field',
+    );
   }
 }
 

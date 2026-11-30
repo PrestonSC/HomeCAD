@@ -362,6 +362,31 @@ export const TOPICS: readonly Topic[] = [
     ],
     'deck-stairs-railing',
   ),
+  {
+    id: 'deck-hardware',
+    group: 'Outdoor builds',
+    title: 'Deck hardware and fasteners',
+    summary: 'What holds a deck together, and what the Material List counts for it.',
+    blocks: [
+      {
+        p: 'Every connector, bolt, screw, nail and plug is a line in the Material List, counted from the model, so the list is what you buy. The counts follow typical installation schedules: check the sheet that comes with the exact connector you buy, and your local code.',
+      },
+      {
+        list: [
+          'Footings: a 1/2" J-bolt anchor cast in the concrete (with its nut and washer), an adjustable post base on top, nailed to the post.',
+          'Posts and beams: a post cap under each beam; a hurricane tie where each joist sits on a beam; joist hangers at a ledger; structural screws through the rim into the joist ends; nails in the beam plies and blocking.',
+          'Composite decking: hidden clips in the grooves of every board at every joist, start clips on the outside boards. A picture-frame border and the fascia are screwed through the face, with a plug in every hole.',
+          'Wood decking: two deck screws at every joist crossing.',
+          'Guard: each 4x4 post is bolted to the inside of the outermost joist with two 1/2" through-bolts.',
+          'Stairs: a connector at the top of every stringer with SD screws, screws through every tread and riser, a kicker anchored to the concrete pad.',
+        ],
+      },
+      {
+        example: 'deck-stairs-railing',
+        label: 'Open the deck example and look at its Material List',
+      },
+    ],
+  },
   tool(
     'build-fence',
     'Outdoor builds',

@@ -127,6 +127,42 @@
       "extPrice": 93
     },
     {
+      "lineKey": "fastener.screw.deck-2_0in|box-5lb",
+      "name": "#9 x 2.0\" coated deck screw",
+      "variant": "5 lb box",
+      "quantity": 1,
+      "net": 0.648,
+      "unit": "box",
+      "extPrice": 42
+    },
+    {
+      "lineKey": "fastener.screw.deck-3_0in|box-1lb",
+      "name": "#9 x 3.0\" coated deck screw",
+      "variant": "1 lb box",
+      "quantity": 1,
+      "net": 0.8,
+      "unit": "box",
+      "extPrice": 11.5
+    },
+    {
+      "lineKey": "fastener.nail.hanger-10d|box-5lb",
+      "name": "10d joist hanger nail 1-1/2\" x .148",
+      "variant": "5 lb box",
+      "quantity": 1,
+      "net": 0.6036363636363636,
+      "unit": "box",
+      "extPrice": 29
+    },
+    {
+      "lineKey": "fastener.nail.galv-16d|box-1lb",
+      "name": "16d hot-dip galvanized nail 3.5\"",
+      "variant": "1 lb box",
+      "quantity": 2,
+      "net": 1.6,
+      "unit": "box",
+      "extPrice": 16
+    },
+    {
       "lineKey": "fastener.screw.structural-ledger-5in|box-12",
       "name": "5\" structural ledger screw (LedgerLOK-type)",
       "variant": "12 ct",
@@ -148,10 +184,37 @@
       "lineKey": "fastener.anchor.foundation-bolt-1_2x10|each",
       "name": "Anchor bolt (J-bolt) 1/2 x 10\"",
       "variant": "each",
-      "quantity": 25,
-      "net": 22,
+      "quantity": 28,
+      "net": 25,
       "unit": "each",
-      "extPrice": 90
+      "extPrice": 100.8
+    },
+    {
+      "lineKey": "fastener.washer.flat-1_2|each",
+      "name": "Flat washer 1/2\" galvanized",
+      "variant": "each",
+      "quantity": 4,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 1.4
+    },
+    {
+      "lineKey": "fastener.lag.hex-3_8x3|each",
+      "name": "Hex lag screw 3/8 x 3\" galvanized",
+      "variant": "each",
+      "quantity": 36,
+      "net": 32,
+      "unit": "each",
+      "extPrice": 30.6
+    },
+    {
+      "lineKey": "fastener.nut.hex-1_2|each",
+      "name": "Hex nut 1/2\" galvanized",
+      "variant": "each",
+      "quantity": 4,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 1.2
     },
     {
       "lineKey": "fastener.clip.hidden-deck|box-90",
@@ -163,6 +226,24 @@
       "extPrice": 144
     },
     {
+      "lineKey": "fastener.clip.hidden-deck-start|box-90",
+      "name": "Hidden deck fastener start/end clip (perimeter boards, with screws)",
+      "variant": "90 ct box",
+      "quantity": 1,
+      "net": 0.28888888888888886,
+      "unit": "box",
+      "extPrice": 34
+    },
+    {
+      "lineKey": "fastener.screw.structural-3in|box-1lb",
+      "name": "Structural screw #10 x 3\"",
+      "variant": "1 lb box",
+      "quantity": 2,
+      "net": 1.1142857142857143,
+      "unit": "box",
+      "extPrice": 48
+    },
+    {
       "lineKey": "hardware.postbase.6x6|each",
       "name": "Adjustable post base 6x6 (ABU66-type)",
       "variant": "each",
@@ -170,6 +251,15 @@
       "net": 3,
       "unit": "each",
       "extPrice": 73.5
+    },
+    {
+      "lineKey": "hardware.hurricane-tie|each",
+      "name": "Hurricane tie (H2.5A-type)",
+      "variant": "each",
+      "quantity": 13,
+      "net": 13,
+      "unit": "each",
+      "extPrice": 12.35
     },
     {
       "lineKey": "hardware.hanger.2x8|each",
@@ -188,6 +278,24 @@
       "net": 2,
       "unit": "piece",
       "extPrice": 16.6
+    },
+    {
+      "lineKey": "hardware.postcap.6x6|each",
+      "name": "Post cap/tie 6x6",
+      "variant": "each",
+      "quantity": 3,
+      "net": 3,
+      "unit": "each",
+      "extPrice": 36
+    },
+    {
+      "lineKey": "hardware.railing.post-bracket|each",
+      "name": "Railing post mounting bracket",
+      "variant": "each",
+      "quantity": 8,
+      "net": 8,
+      "unit": "each",
+      "extPrice": 88
     },
     {
       "lineKey": "insulation.batt.r13|bag",
@@ -559,7 +667,7 @@
       "extPrice": 390
     }
   ],
-  "total": 17732.11,
+  "total": 18092.96,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
@@ -576,7 +684,7 @@
     "West window": 4,
     "Ceiling": 26,
     "Roof": 158,
-    "Back deck": 90,
-    "Deck railing": 103
+    "Back deck": 109,
+    "Deck railing": 111
   }
 }
