@@ -907,6 +907,13 @@ export class AppController {
   save = this.guarded(async () => this.write(false));
   saveAs = this.guarded(async () => this.write(true));
 
+  /** Told when a different project has been opened, so views can frame it. */
+  private readonly loadedListeners = new Set<(doc: ProjectDocument) => void>();
+  onProjectLoaded(fn: (doc: ProjectDocument) => void): () => void {
+    this.loadedListeners.add(fn);
+    return () => void this.loadedListeners.delete(fn);
+  }
+
   private replace(
     doc: ProjectDocument,
     file: FileRef | null,
@@ -921,6 +928,7 @@ export class AppController {
     this.bus.load(doc); // clears undo history and counts as saved
     this.selection.clear();
     this.refresh();
+    for (const l of this.loadedListeners) l(doc);
   }
 
   private async adopt(ref: FileRef, bytes: Uint8Array): Promise<void> {

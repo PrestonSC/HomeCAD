@@ -82,6 +82,8 @@ function outlineBox(points: ReadonlyArray<{ x: number; y: number }>): {
 
 /** The box a part occupies in its own frame, or `null` for things that are not drawn as solids (bulk volumes, coverage). */
 export function localBoundsOf(dims: PartDims, item: CatalogItem | undefined): Box3 | null {
+  // bought but not drawn (the nursery plant of a tree, which the tree draws itself)
+  if (item?.tags?.includes('nodraw')) return null;
   switch (dims.kind) {
     case 'linear': {
       const p = item?.profile;

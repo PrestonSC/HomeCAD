@@ -376,7 +376,10 @@ function AssemblyEditor({
   readonly doc: ProjectDocument;
   readonly app: AppController;
 }) {
-  const owned = Object.values(doc.parts).filter((p) => p.ownerAssemblyId === assembly.id).length;
+  // everything the assembly builds (and any part of it that was edited by hand and now stands on its own)
+  const owned =
+    app.parts().parts.filter((p) => p.id.startsWith(`${assembly.id}#`)).length +
+    Object.values(doc.parts).filter((p) => p.ownerAssemblyId === assembly.id).length;
   return (
     <div data-testid="properties-assembly">
       <h3>{assembly.name || assembly.type}</h3>

@@ -26,6 +26,8 @@ export interface SiteDrawing {
   readonly buildable: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>;
   /** The ground surface as triangles (x, y, z per vertex), or `null` for flat ground. */
   readonly terrain: { positions: Float32Array; indices: Uint32Array } | null;
+  /** The ground is flat (drawn only to show what is buried): fainter. */
+  readonly flatGround?: boolean;
   /** Contour segments, four numbers each: x0, y0, x1, y1, with the elevation as a fifth. */
   readonly contours: Float32Array;
   /** Surveyed points, for spot markers. */
@@ -60,6 +62,8 @@ export function siteDrawing(
     images?: readonly ImageDrawing[];
     /** Places dug out below the ground (a basement): the terrain and contours stop at their edge. */
     holes?: readonly Polygon[];
+    /** Draw flat ground too (normally it is not drawn): when parts go below it, so that they are seen to be buried. */
+    showFlatGround?: boolean;
   } = { contourInterval: 500 },
 ): SiteDrawing {
   const boundary = site.boundary?.polygon ?? null;
@@ -67,7 +71,7 @@ export function siteDrawing(
     boundary && site.setbacks.length > 0
       ? buildableArea(boundary, site.setbacks).map((p) => p.outer.map((q) => ({ x: q.x, y: q.y })))
       : [];
-  const drawn = site.terrain.kind !== 'flat';
+  const drawn = site.terrain.kind !== 'flat' || opts.showFlatGround === true;
   const area = boundary ? boundsOf(boundary, 3000) : undefined;
   const holes = opts.holes ?? [];
   const mesh = drawn ? cutTerrain(terrain.mesh(area), holes, terrain) : null;
@@ -91,6 +95,7 @@ export function siteDrawing(
     boundary,
     buildable,
     terrain: mesh,
+    flatGround: site.terrain.kind === 'flat',
     contours: Float32Array.from(contours),
     spots,
     underlay: opts.underlay ?? new Float32Array(0),

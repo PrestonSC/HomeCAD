@@ -81,7 +81,8 @@ export class SiteLayer {
     });
   }
 
-  update(d: SiteDrawing): void {
+  /** `plan`: a top-down drawing, where a ground surface over everything would only hide it (contours and the lot still draw). */
+  update(d: SiteDrawing, plan = false): void {
     this.clear();
     this.generation++;
     this.loaded = 0;
@@ -95,7 +96,7 @@ export class SiteLayer {
     const add = (o: { geometry: BufferGeometry; material: { dispose(): void } }): void => {
       this.owned.push(o.geometry, o.material);
     };
-    if (d.terrain) {
+    if (d.terrain && !plan) {
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(d.terrain.positions, 3));
       g.setIndex(new BufferAttribute(d.terrain.indices, 1));
@@ -104,7 +105,7 @@ export class SiteLayer {
         color: new Color(0x9fb48a),
         side: DoubleSide,
         transparent: true,
-        opacity: 0.55,
+        opacity: d.flatGround ? 0.25 : 0.55,
         depthWrite: false,
       });
       const mesh = new Mesh(g, m);

@@ -18,6 +18,8 @@ type Builder = ReturnType<typeof createBuilder>;
 type Build = (b: Builder) => void;
 
 const DECK_TOP = ft(3) + 42;
+/** How far out from the deck stairs for this rise reach (five risers of about 7.5 in, four treads of 10 in, and the nosing). */
+const STAIR_RUN = 1189;
 
 /** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
 function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
@@ -94,7 +96,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     id: 'deck-stairs-railing',
     title: 'Deck, stairs and railing',
     description:
-      'A 16 × 12 ft deck on footings with stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
+      'A 16 × 12 ft freestanding deck with posts on footings, stairs and a railing. Select the deck and change its height or size in Properties; open the Material List and Cut List to see every board counted.',
     build: (b) => {
       const { draw, run } = b;
       const deck = draw(
@@ -105,9 +107,11 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         ],
         { name: 'Deck', params: { height: ft(3) } },
       );
+      // a U of railing, open on the south side where the stairs arrive
       const rail = draw(
         'railing',
         [
+          [0, 0],
           [0, ft(12)],
           [ft(16), ft(12)],
           [ft(16), 0],
@@ -121,19 +125,15 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
           placement: { ...rail.placement, position: { ...rail.placement.position, z: DECK_TOP } },
         },
       });
+      // the first click is the foot of the stairs, the second says which way they climb
       draw(
         'stair',
         [
-          [ft(6), ft(17)],
-          [ft(6), ft(12)],
+          [ft(7), -STAIR_RUN],
+          [ft(7), 0],
         ],
         { name: 'Stairs', params: { totalRise: DECK_TOP } },
       );
-      for (const [x, y] of [
-        [ft(2), ft(10)],
-        [ft(14), ft(10)],
-      ] as const)
-        draw('footing', [[x, y]], { name: 'Footing' });
       void deck;
     },
   },
@@ -396,7 +396,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         'roof',
         'Gable roof',
         { form: 'gable', width: x1, depth: y1, pitch: 6 },
-        { placement: at(0, 0, ft(18)) },
+        { placement: at(0, 0, ft(17)) },
       );
     },
   },

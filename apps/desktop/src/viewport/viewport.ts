@@ -279,7 +279,7 @@ export class Viewport3D {
 
   /** The lot, ground, contours and north arrow. */
   setSite(drawing: SiteDrawing): void {
-    this.siteLayer.update(drawing);
+    this.siteLayer.update(drawing, this.mode === 'plan');
     this.container.dataset['siteBoundary'] = String(drawing.boundary?.length ?? 0);
     this.container.dataset['siteContours'] = String(drawing.contours.length / 5);
     this.container.dataset['siteTerrain'] = drawing.terrain ? 'on' : 'off';

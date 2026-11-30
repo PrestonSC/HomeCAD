@@ -100,6 +100,15 @@ export function Shell() {
   >(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
+  useEffect(
+    () =>
+      controller.onProjectLoaded((doc) =>
+        bridge.frameNewProject(
+          Object.keys(doc.assemblies).length + Object.keys(doc.parts).length > 0,
+        ),
+      ),
+    [controller, bridge],
+  );
   // a project double-clicked in the file manager: open it at start, and again whenever the OS hands us another
   useEffect(() => {
     let cancelled = false;

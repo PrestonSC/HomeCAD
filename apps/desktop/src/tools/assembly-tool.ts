@@ -370,9 +370,41 @@ export class AssemblyTool implements Tool {
             { x: 0, y: h },
           ],
         },
+        ...(this.kind === 'deck' ? { attachment: this.deckAttachment(origin, w, h) } : {}),
       },
       this.kind === 'groundPaint' ? { kind: 'groundPaint' } : {},
     );
+  }
+
+  /** A deck hangs from a ledger on a wall it touches; with no wall beside it, it stands on its own beams. */
+  private deckAttachment(origin: Vec3, w: number, h: number): Record<string, unknown> {
+    const corners = [
+      { x: origin.x, y: origin.y },
+      { x: origin.x + w, y: origin.y },
+      { x: origin.x + w, y: origin.y + h },
+      { x: origin.x, y: origin.y + h },
+    ];
+    let best: { edge: number; d: number } | null = null;
+    for (const a of Object.values(this.env.doc.assemblies)) {
+      if (a.type !== 'wall') continue;
+      const wl = wallLine(a);
+      const sx = wl.end.x - wl.start.x;
+      const sy = wl.end.y - wl.start.y;
+      const len2 = sx * sx + sy * sy || 1;
+      corners.forEach((c, i) => {
+        const e = corners[(i + 1) % 4]!;
+        const mid = { x: (c.x + e.x) / 2, y: (c.y + e.y) / 2 };
+        const t = Math.max(
+          0,
+          Math.min(1, ((mid.x - wl.start.x) * sx + (mid.y - wl.start.y) * sy) / len2),
+        );
+        const d = Math.hypot(mid.x - (wl.start.x + sx * t), mid.y - (wl.start.y + sy * t));
+        if (d < 450 && (!best || d < best.d)) best = { edge: i, d };
+      });
+    }
+    return best
+      ? { kind: 'ledger', edgeIndex: (best as { edge: number }).edge }
+      : { kind: 'freestanding', joistAngle: Math.PI / 2 };
   }
 
   /** A masonry or retaining wall: a straight run from the first click to the second, built along its own x axis. */

@@ -1,4 +1,5 @@
 import { createDefaultRegistry } from '@homecad/assemblies';
+import { levelPlane } from '@homecad/geometry';
 import {
   TRANSFORM_IDENTITY,
   type Assembly,
@@ -45,10 +46,12 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     clicks: ReadonlyArray<readonly [number, number]>,
     options: { finish?: boolean; name?: string; params?: Record<string, unknown> } = {},
   ): Assembly => {
-    const tool = new AssemblyTool(h.env(), kind);
-    let step;
     // on a level, the clicks are at the level's height, as they are in the app
     const z = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    // the working plane follows the level, as it does in the app
+    h.state.plane = levelPlane(z);
+    const tool = new AssemblyTool(h.env(), kind);
+    let step;
     for (const [x, y] of clicks) step = tool.click(h.point(x, y, z)) ?? step;
     if (!step?.commands?.length && options.finish !== false) step = tool.confirm();
     if (step?.error) throw new Error(`${kind}: ${step.error}`);

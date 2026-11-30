@@ -180,6 +180,9 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P14-02 Ground is cut out under floors below grade (basements): the terrain and contours stop at the excavation (floor outline + 450 mm); Problems reports the dig in cubic yards. The stress-test house now has a basement
 - [ ] P14-03 Flat pool and retaining wall round a cut bank; P14-04 shingle roof; P14-05..10 plumbing (see the plan)
 
+- [x] REV-01 Review pass: opening a project or example frames it (the camera stayed at the empty home view, 67 m away); minimum zoom distance 300 mm (was 20 mm); decks are freestanding unless a wall is beside them (they were always ledger-attached); plant parts of trees are no longer drawn as 3 × 3 × 4 m boxes; example and sample houses were drawn at the wrong height (the harness ignored the level's working plane): upper floors are now upstairs; stairs reach the deck (foot/top mix-up); railing is open where the stairs arrive; flat ground is drawn faintly when parts go below it; the plan view no longer has a ground sheet over it; Parts counts include generated parts
+- Known and not done: the stair tool takes the foot as the first click (its run is set by the rise), a preview of where it ends would help; interior paint colours are not drawn on walls; the plan view draws only the parts the cut plane crosses
+
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching
