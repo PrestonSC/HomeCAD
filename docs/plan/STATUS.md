@@ -128,10 +128,10 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at… — plan cut from mesh slices with poché, below-cut outlines, door swings and window symbols; golden packages/drawings/golden/small-house-plan.svg. Walls are drawn as studs at every scale (no wall bands yet); parts with cuts (ops) show uncut
 - [~] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)… — elevations by painter's algorithm, 4 goldens, well under 3 s; feature edges optional; flat ground line only (no terrain profile yet), no per-material union
 - [~] P9-04 Sections (arbitrary plane), section/elevation markers placed in the plan, which create… — sectionView (arbitrary vertical plane), view.* and annotation.* commands, effectiveView/drawView: a marker moves its view (tested). No UI to place markers yet
-- [ ] P9-05 Associative dimensions + auto-dimension (wall chains, levels); text, leaders, tags
+- [~] P9-05 Associative dimensions + auto-dimension (wall chains, levels); text, leaders, tags — associative dimensions (refs to walls, openings, parts), auto-dimension for a plan (overall + chains through openings), text and leaders, broken refs drawn as a red ?. Plan views only; elevation dimensions, level dims and angular/radial styles are not built; chain dimensions are not yet placed on the outside of every wall
 - [ ] P9-06 2D drafting tools in plan views (line/arc/region/hatch annotations)
-- [ ] P9-07 Sheets: sizes, title block, viewports at scale, sheet editor
-- [ ] P9-08 PDF (vector) and DXF export of views and sheets
+- [~] P9-07 Sheets: sizes, title block, viewports at scale, sheet editor — sheet sizes, title block, viewports at scale; golden sheet with plan + 2 elevations at 1/4" = 1'. No sheet editor UI, viewport crop not applied
+- [~] P9-08 PDF (vector) and DXF export of views and sheets — vector PDF (true paper mm; ruler page test: 100 mm = 283.46 pt) and ASCII DXF (R12); hatches print as flat tints in PDF and are omitted from DXF. Not yet checked against a physical print
 - [ ] P9-09 (C) BSP refinement for interpenetrating parts in elevations
 
 ## P10: Masonry, retaining walls, pools (→ M7)

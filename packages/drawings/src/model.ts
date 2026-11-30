@@ -16,6 +16,8 @@ export type LineClass =
 
 export interface StrokeStyle {
   readonly cls: LineClass;
+  /** Plotted weight in paper millimetres. Left out, the renderer picks it from the class and the drawing's scale. */
+  readonly weight?: number;
 }
 export interface FillStyle {
   /** A CSS colour, or `none`. */
@@ -44,6 +46,9 @@ export type DrawItem =
       readonly size: number;
       readonly rotation: number;
       readonly anchor: 'start' | 'middle' | 'end';
+      /** A CSS colour; default black. */
+      readonly color?: string;
+      readonly ref?: string;
     };
 
 export interface DrawLayer {

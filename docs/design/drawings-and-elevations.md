@@ -62,3 +62,11 @@ Same as a plan cut, but with an arbitrary plane: slice → cut poché; beyond-th
 - `effectiveView` takes a section/elevation marker's position and direction for its view, so moving the marker moves the view. `view.*` and `annotation.*` commands store them.
 - Goldens: `packages/drawings/golden/*.svg`; rewrite with `HOMECAD_WRITE_EXAMPLES=1`.
 - Not built yet: wall bands at small scales, terrain profile and earth hatch, dimensions, text and leaders, 2D drafting tools, sheets, PDF and DXF export, the UI (views panel, marker tool).
+
+## 8. As built (P9 batch 2)
+- Dimensions: `dimensions.ts` resolves a `GeomRef` to a plan point (wall start/end/mid, opening centre, a part's centre or ends, or a free point). A dimension is its two refs, a style and an offset; its text is measured each time it is drawn, in drafting style (`12'-3 5/8"`). A ref whose target is gone makes a "broken" dimension, drawn as a red `?`.
+- `autoDimensionPlan` makes the overall width and depth and a chain along each wall through its openings, as refs. The caller dispatches `annotation.create` for each.
+- Plan views draw the dimensions, text and leaders that belong to them (`planAnnotationLayer`).
+- Sheets: `layoutSheet` returns one drawing in paper millimetres (border, title block, viewports scaled and placed, view name and scale under each). `SHEET_SIZES` and `SCALES` hold the standard sizes and scales.
+- PDF: `renderPdf` writes one vector page per sheet at true size. `rulerPage()` makes a page with a 100 mm and a 4 inch line to check a print with a ruler. DXF: `renderDxf` writes R12 ASCII with one layer per drawing layer.
+- Still to do: the screens (views panel, marker tool, sheet editor, export buttons), elevation dimensions, viewport crops, drafting tools (P9-06), BSP refinement (P9-09).
