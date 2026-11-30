@@ -161,3 +161,17 @@ describe('other constructions and shapes', () => {
     expect(m.roles).toContain('shell');
   });
 });
+
+describe('a pool cut into a bank', () => {
+  const run = (site: { elevationAt(x: number, y: number): number }) => {
+    const p = project([poolDefinition as never]);
+    p.addAssembly('pool', {});
+    return p.resolve({ site }).diagnostics.map((d) => d.code);
+  };
+  it('warns when the ground beside it is higher than the coping, and not on flat ground', () => {
+    expect(run({ elevationAt: () => 0 })).not.toContain('POOL_BANK_ABOVE_COPING');
+    expect(run({ elevationAt: (_x, y) => Math.max(0, y) * 0.3 })).toContain(
+      'POOL_BANK_ABOVE_COPING',
+    );
+  });
+});

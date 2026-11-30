@@ -65,8 +65,10 @@ export function HelpDialog({
   }, [query, topics]);
   const topic = topics.find((t) => t.id === topicId) ?? topics[0]!;
   const body = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     body.current?.scrollTo?.({ top: 0 });
+    nav.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest' });
   }, [topicId]);
   const open = (id: string): void => setTopicId(id);
 
@@ -154,7 +156,7 @@ export function HelpDialog({
         </button>
       </header>
       <div className="help-layout">
-        <nav className="help-nav" aria-label="Help topics">
+        <nav className="help-nav" aria-label="Help topics" ref={nav}>
           {matches ? (
             matches.length === 0 ? (
               <p className="muted">Nothing found for “{query}”.</p>

@@ -78,7 +78,7 @@ describe('assembly drawing tool', () => {
     expect((rail.params['path'] as Array<{ z: number }>)[0]!.z).toBe(deck.params['height']);
   });
 
-  it('stairs take their rise from the selected deck and climb the way the second click points', () => {
+  it('stairs: the first click is the middle of the top step, the second says which way they go down', () => {
     const h = harness();
     const d = new AssemblyTool(h.env(), 'deck');
     d.click(h.point(0, 0));
@@ -86,11 +86,17 @@ describe('assembly drawing tool', () => {
     const deck = Object.values(h.doc().assemblies)[0]!;
     h.state.selection = [{ kind: 'assembly', id: deck.id }];
     const s = new AssemblyTool(h.env(), 'stair');
-    s.click(h.point(1000, 5000));
-    h.run(s.click(h.point(1000, 3000))); // toward -y
+    s.click(h.point(1000, 3000)); // the top step, at the deck's north edge
+    h.run(s.click(h.point(1000, 4000))); // they go down toward +y
     const stair = Object.values(h.doc().assemblies).find((a) => a.type === 'stair')!;
     expect(stair.params['totalRise']).toBe(deck.params['height']);
+    // the stair's x axis climbs from the foot to the top: back toward -y
     expect(stair.placement.rotation.z).toBeCloseTo(-Math.SQRT1_2, 6);
+    // the foot is a stair-run out from the click, however long that is: the top lands on the deck's edge
+    const treads = Math.ceil(Number(deck.params['height']) / 196.85 - 1e-9) - 1;
+    expect(stair.placement.position.y).toBeCloseTo(3000 + treads * 254, 3);
+    // and the middle of the stair is under the click
+    expect(stair.placement.position.x).toBeCloseTo(1000 - Number(stair.params['width']) / 2, 3);
     const bad = new AssemblyTool(h.env(), 'stair');
     bad.click(h.point(0, 0));
     expect(bad.click(h.point(0, 0))!.error).toBeDefined();

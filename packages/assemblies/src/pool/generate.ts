@@ -1,4 +1,10 @@
-import { TRANSFORM_IDENTITY, type Diagnostic, type PartDims, type Vec3 } from '@homecad/core';
+import {
+  TRANSFORM_IDENTITY,
+  transformPoint,
+  type Diagnostic,
+  type PartDims,
+  type Vec3,
+} from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
 import { displayLayer, rectOutline } from '../lib/display';
@@ -144,6 +150,43 @@ export function poolRing(p: PoolParams): Array<{ x: number; y: number }> {
     : p.shape.outline.map((q) => ({ x: q.x, y: q.y }));
 }
 
+/** A bank this much higher than the coping is nothing to worry about, mm. */
+export const BANK_TOLERANCE = 6 * IN;
+/** How far from the coping the ground is looked at for a bank, mm. */
+export const BANK_REACH = 4 * FT;
+
+/**
+ * Where the pool's level is (the average ground under it, as the pool is laid flat there) and how far the ground a few feet round it
+ * stands above that. Both are in the pool's own frame, measured from its origin height.
+ */
+export function poolBank(p: PoolParams, ctx: GenContext): { level: number; rise: number } {
+  const ring = poolRing(p);
+  const at = (q: { x: number; y: number }): number => {
+    const w = transformPoint(ctx.world, { x: q.x, y: q.y, z: 0 });
+    return ctx.site.elevationAt(w.x, w.y) - ctx.world.position.z;
+  };
+  const cx = ring.reduce((a, q) => a + q.x, 0) / ring.length;
+  const cy = ring.reduce((a, q) => a + q.y, 0) / ring.length;
+  const mine = [...ring, { x: cx, y: cy }];
+  const level = mine.reduce((a, q) => a + at(q), 0) / mine.length;
+  const { x0, y0, x1, y1 } = bboxOf(ring);
+  const m = (p.coping?.width ?? 0) + BANK_REACH;
+  let top = level;
+  const n = 12;
+  for (let i = 0; i <= n; i++) {
+    const x = x0 - m + ((x1 - x0 + 2 * m) * i) / n;
+    const y = y0 - m + ((y1 - y0 + 2 * m) * i) / n;
+    for (const q of [
+      { x, y: y0 - m },
+      { x, y: y1 + m },
+      { x: x0 - m, y },
+      { x: x1 + m, y },
+    ])
+      top = Math.max(top, at(q));
+  }
+  return { level, rise: top - level };
+}
+
 export interface PoolVolumes {
   /** mm³ of water. */
   readonly water: number;
@@ -283,6 +326,13 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         message: `The barrier fence is ${(h / IN).toFixed(0)} in high: pool barriers must be at least 48 in`,
       });
   }
+  const bank = poolBank(p, ctx);
+  if (bank.rise > BANK_TOLERANCE)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'POOL_BANK_ABOVE_COPING',
+      message: `The ground beside the pool rises ${(bank.rise / IN).toFixed(0)} in above its coping, so the bank would cave in on it. A pool is level: hold the bank back with a retaining wall (select the pool and use “Add a retaining wall”)`,
+    });
   diagnostics.push({
     severity: 'info',
     code: 'POOL_VOLUMES',

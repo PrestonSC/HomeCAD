@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from 'react';
 import { explodeCommand } from '@homecad/assemblies';
 import { appIds } from '../app/project-session';
 import { patioAroundPool } from '../app/pool-patio';
+import { retainingAroundPool } from '../app/pool-retaining';
 import {
   FINISH_LABELS,
   finishAssembly,
@@ -492,6 +493,30 @@ function PoolActions({
         }}
       >
         Add a paver patio round it
+      </button>
+      <button
+        type="button"
+        data-testid="pool-retaining"
+        title="A pool is flat: where the ground beside it is higher than the coping, a wall holds the bank back"
+        onClick={() => {
+          const walls = retainingAroundPool(doc, assembly, app.terrain(), appIds);
+          if (walls.length === 0) {
+            app.notify(
+              'info',
+              'The ground beside this pool is not higher than its coping, so it needs no retaining wall.',
+            );
+            return;
+          }
+          const made: SelectionItem[] = [];
+          for (const wall of walls) {
+            const r = app.bus.dispatch({ type: 'assembly.create', payload: { assembly: wall } });
+            if (r.ok) made.push({ kind: 'assembly', id: wall.id });
+            else app.notify('error', r.error.message);
+          }
+          if (made.length > 0) app.selection.select(made, 'replace');
+        }}
+      >
+        Add a retaining wall where it cuts into the bank
       </button>
     </div>
   );

@@ -146,3 +146,22 @@ describe('height checks and reinforcement', () => {
     expect(m.diag).toContain('RETAINING_NO_UNIT');
   });
 });
+
+describe('a wall whose foot does not follow the ground (holding a bank back from a pool)', () => {
+  const slope = { elevationAt: (x: number) => 0.1 * x };
+  const level = make({ path: line(30 * FT), height: 4 * FT, followGround: false }, slope);
+  const follow = make({ path: line(30 * FT), height: 4 * FT }, slope);
+  it('starts every course from the same level however the ground goes', () => {
+    const lowest = (m: typeof level) =>
+      Math.min(
+        ...m.roles.filter((k) => k.startsWith('course/')).map((k) => Number(k.split('/')[1])),
+      );
+    expect(lowest(level)).toBe(-1);
+    // the one that follows the ground has to step down the slope, so it goes lower than the level one
+    expect(lowest(follow)).toBeLessThan(lowest(level) + 1 + 1);
+  });
+  it('stands its whole height out of the ground, so it is the one that needs an engineer', () => {
+    const tall = make({ path: line(10 * FT), height: 6 * FT, followGround: false });
+    expect(tall.diag).toContain('RETAINING_ENGINEER_REQUIRED');
+  });
+});

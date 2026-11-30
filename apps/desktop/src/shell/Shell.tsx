@@ -174,7 +174,23 @@ export function Shell() {
     depsRef.current = deps;
     ctxRef.current = ctx;
   });
-  const run = useCallback((id: string) => void runAction(id, depsRef.current), []);
+  // A shortcut may reach us twice on the desktop: through the native menu's accelerator and as a key event. Either may be the only
+  // one (the native accelerators do not always fire while the page has focus), so both are handled, and an action asked for twice
+  // within a few milliseconds runs once.
+  const lastRun = useRef<{ id: string; at: number; from: 'key' | 'menu' }>({
+    id: '',
+    at: 0,
+    from: 'key',
+  });
+  const runFrom = useCallback((id: string, from: 'key' | 'menu') => {
+    const now = performance.now();
+    const last = lastRun.current;
+    // only the two routes are told apart: the same route asking again (a key pressed twice) is a real second request
+    if (last.id === id && last.from !== from && now - last.at < 80) return;
+    lastRun.current = { id, at: now, from };
+    void runAction(id, depsRef.current);
+  }, []);
+  const run = useCallback((id: string) => runFrom(id, 'menu'), [runFrom]);
 
   // ── help ──
   const [examples, setExamples] = useState<readonly ExampleEntry[] | 'loading' | 'unavailable'>(
@@ -279,25 +295,12 @@ export function Shell() {
     void next.then((h) => setNativeActive(h !== null));
   }, [platform.kind, menuModel, run]);
 
-  /** Shortcuts the native menu already handles: handling them here too would run them twice. */
-  const nativeOwned = useMemo(() => {
-    const owned = new Set<string>();
-    if (!nativeActive) return owned;
-    for (const m of menuModel)
-      for (const e of m.entries)
-        if (e.type === 'action' && e.accelerator) {
-          const first = keymap.byAction.get(e.id)?.[0];
-          if (first) owned.add(first);
-        }
-    return owned;
-  }, [nativeActive, menuModel, keymap]);
-
   // ── keyboard shortcuts ──
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.isComposing) return;
       const hit = keymap.bindingFor(e, IS_MAC);
-      if (!hit || nativeOwned.has(hit.shortcut)) return;
+      if (!hit) return;
       const typing = isTypingTarget(e.target as Element | null);
       // While typing, plain keys belong to the text field, and undo/redo to its own text history.
       if (
@@ -308,11 +311,11 @@ export function Shell() {
       e.preventDefault();
       const def = ACTIONS.find((a) => a.id === hit.action);
       if (def && !isEnabled(def, ctxRef.current)) return;
-      runAction(hit.action, depsRef.current);
+      runFrom(hit.action, 'key');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [keymap, nativeOwned]);
+  }, [keymap, runFrom]);
 
   // ── warn before closing the tab with unsaved work (the desktop app asks in its own dialog, P2-08) ──
   useEffect(() => {

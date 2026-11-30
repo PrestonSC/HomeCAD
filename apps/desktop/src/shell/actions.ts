@@ -102,6 +102,13 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'file.new', title: t('New Project…'), menu: 'File', group: 0, shortcuts: ['Mod+N'] },
   { id: 'file.open', title: t('Open…'), menu: 'File', group: 0, shortcuts: ['Mod+O'] },
   { id: 'file.openRecent', title: t('Open Recent…'), menu: 'File', group: 0, shortcuts: [] },
+  {
+    id: 'file.openExample',
+    title: t('Open Example Project…'),
+    menu: 'File',
+    group: 0,
+    shortcuts: [],
+  },
   { id: 'file.save', title: t('Save'), menu: 'File', group: 1, shortcuts: ['Mod+S'] },
   { id: 'file.saveAs', title: t('Save As…'), menu: 'File', group: 1, shortcuts: ['Mod+Shift+S'] },
   {
@@ -233,6 +240,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.showDialog('new'), true);
     case 'help.guide':
       return (deps.showDialog('help'), true);
+    case 'file.openExample':
+      return (deps.showDialog('help:examples'), true);
     case 'help.examples':
       return (deps.showDialog('help:examples'), true);
     case 'help.shortcuts':

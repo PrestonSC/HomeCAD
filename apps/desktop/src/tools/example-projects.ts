@@ -17,9 +17,6 @@ export interface ExampleInfo {
 type Builder = ReturnType<typeof createBuilder>;
 type Build = (b: Builder) => void;
 
-/** How far out from the deck stairs for this rise reach (five risers of about 7.5 in, four treads of 10 in, and the nosing). */
-const STAIR_RUN = 1016;
-
 /** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
 function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
   const { h, run, doc, draw, opening } = b;
@@ -137,12 +134,13 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         ],
         { name: 'Guard', select: [deck.id] },
       );
-      // with the deck selected, the stairs take its height as their rise; the first click is the foot, the second says which way up
+      // with the deck selected, the stairs take its height as their rise. The first click is the middle of the top step, at the deck's
+      // edge; the second says which way they go down. They reach out as far as their rise needs.
       draw(
         'stair',
         [
-          [ft(7), -STAIR_RUN],
-          [ft(7), 0],
+          [ft(8), 0],
+          [ft(8), -ft(1)],
         ],
         {
           name: 'Stairs',

@@ -473,13 +473,12 @@ export function buildStressProject(assets: StressAssets): {
     ],
     { name: 'Deck railing', select: [deck.id] },
   );
-  // the stair starts on the ground and climbs toward the deck: the first click is its foot, the second says which way it goes;
-  // with the deck selected its height is the rise
+  // the stairs: the first click is the middle of the top step at the deck's edge, the second says which way they go down
   draw(
     'stair',
     [
-      [deckX + ft(8), hy1 + ft(14) + 1016],
       [deckX + ft(8), hy1 + ft(14)],
+      [deckX + ft(8), hy1 + ft(15)],
     ],
     { name: 'Deck stair', select: [deck.id] },
   );

@@ -160,7 +160,7 @@ const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
 
 /**
  * Draws a new assembly (ui-ux.md §2). A deck, slab or patio takes two corners (or a typed width and depth); a fence or railing
- * takes points along its path (Enter finishes); stairs take the foot and the direction they climb; a footing takes a click.
+ * takes points along its path (Enter finishes); stairs take the middle of the top step and the direction they go down; a footing takes a click.
  * A railing drawn with a deck selected stands on that deck, and stairs take their rise from it.
  */
 export class AssemblyTool implements Tool {
@@ -204,8 +204,8 @@ export class AssemblyTool implements Tool {
           : `${LINE_NAMES[this.kind] ?? labelOf(this.kind)}: click the end, or type a length`;
       case 'stair':
         return n === 0
-          ? 'Stairs: click the foot of the stairs'
-          : 'Stairs: click the direction they climb';
+          ? 'Stairs: click the middle of the top step, where they meet the deck or floor'
+          : 'Stairs: click the way they go down (they reach as far as their rise needs)';
       case 'point':
         return 'Footing: click where it goes';
     }
@@ -307,11 +307,58 @@ export class AssemblyTool implements Tool {
         label: `${Math.round(Math.abs(p1.x - p0.x))} × ${Math.round(Math.abs(p1.y - p0.y))} mm`,
       };
     }
+    if (this.mode === 'stair' && this.points.length === 1 && this.cursor) {
+      const lay = this.stairLayout(this.points[0]!, this.cursor);
+      if (lay)
+        return {
+          boxes: [],
+          lines: lay.corners.map((q, i) => [q, lay.corners[(i + 1) % 4]!] as const),
+          markers: [this.points[0]!],
+          label: `${lay.calc.risers} risers of ${(lay.calc.riser / IN).toFixed(2)}" · ${(lay.calc.tread / IN).toFixed(0)}" treads · reaches ${(lay.calc.totalRun / IN).toFixed(0)}" out`,
+        };
+    }
     return {
       boxes: [],
       lines: pts.slice(1).map((q, i) => [pts[i]!, q] as const),
       markers: this.points,
     };
+  }
+
+  /**
+   * Where stairs go: the first click is the middle of the top step, at the deck or floor, and the second says which way they go
+   * down. They reach out as far as their rise needs, so the person never has to guess the length.
+   */
+  private stairLayout(top: Vec3, toward: Vec3) {
+    const dx = toward.x - top.x;
+    const dy = toward.y - top.y;
+    const l = Math.hypot(dx, dy);
+    if (l < 1 || !this.def) return null;
+    const deck = this.selectedDeck();
+    const rise = deck ? Number(deck.params['height'] ?? 30 * IN) : (this.riseOverride ?? undefined);
+    const base = this.def.defaults({
+      settings: this.env.doc.settings,
+      catalog: this.env.resolver,
+    }) as Record<string, number>;
+    const totalRise = rise ?? base['totalRise']!;
+    const width = base['width']!;
+    const calc = stairCalc(totalRise, base['maxRiser']!, base['minTread']!);
+    // the stair's own x axis climbs from the foot to the top, so it points back toward the click point's side
+    const ux = -dx / l;
+    const uy = -dy / l;
+    const yx = -uy;
+    const yy = ux;
+    const origin = {
+      x: top.x - calc.totalRun * ux - (width / 2) * yx,
+      y: top.y - calc.totalRun * uy - (width / 2) * yy,
+      z: top.z,
+    };
+    const at = (x: number, y: number): Vec3 => ({
+      x: origin.x + x * ux + y * yx,
+      y: origin.y + x * uy + y * yy,
+      z: top.z,
+    });
+    const corners = [at(0, 0), at(calc.totalRun, 0), at(calc.totalRun, width), at(0, width)];
+    return { origin, ux, uy, totalRise, calc, corners, rise };
   }
 
   // ───────────────────────────── building the assembly ─────────────────────────────
@@ -550,19 +597,16 @@ export class AssemblyTool implements Tool {
   }
 
   private finishStair(a: Vec3, b: Vec3): ToolStep {
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    if (Math.hypot(dx, dy) < 1) {
+    const lay = this.stairLayout(a, b);
+    if (!lay) {
       this.points = [];
-      return err('Click a second point to show which way the stairs climb');
+      return err('Click a second point to show which way the stairs go down');
     }
-    const deck = this.selectedDeck();
-    const rise = deck ? Number(deck.params['height'] ?? 30 * IN) : (this.riseOverride ?? undefined);
     const step = this.create(
-      a,
-      rise ? { totalRise: rise } : {},
+      lay.origin,
+      lay.rise ? { totalRise: lay.rise } : {},
       {},
-      { rotation: quatRotationZ(Math.atan2(dy, dx)) },
+      { rotation: quatRotationZ(Math.atan2(lay.uy, lay.ux)) },
     );
     return this.withStairRails(step);
   }

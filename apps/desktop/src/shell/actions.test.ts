@@ -186,6 +186,7 @@ describe('menu model', () => {
       'New Project…',
       'Open…',
       'Open Recent…',
+      'Open Example Project…',
       '—',
       'Save',
       'Save As…',

@@ -326,8 +326,8 @@ export const TOPICS: readonly Topic[] = [
     [
       {
         steps: [
-          'Select the deck the stairs go to, then Outdoor → Stairs. Click the foot of the stairs on the ground, then click toward the deck. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
-          'The foot is the first click and the stairs run out from the deck by their own length (about 10 inches per step), so click that far from the deck edge: the stairs end against the deck’s rim.',
+          'Select the deck the stairs go to, then Outdoor → Stairs. Click the middle of the top step, right at the deck edge, then click the way the stairs go down. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
+          'The stairs always start exactly where you first clicked and run out for as many steps as the rise needs (about 10 inches each), so there is no need to guess where the foot lands. A preview shows the footprint and step count.',
         ],
       },
       {
@@ -558,6 +558,7 @@ export const TOPICS: readonly Topic[] = [
           'Outdoor → Pool. Click two corners.',
           'Properties: depth shallow to deep and where it changes, shell and plaster, tile, coping, fittings.',
           'Use "Add a paver patio round it" in Properties to make the surround.',
+          'A pool is always flat. If the ground beside it is higher than the coping, Problems says so: use "Add a retaining wall where it cuts into the bank" in Properties to build a wall along each side the ground rises on, as high as the bank.',
         ],
       },
       {
