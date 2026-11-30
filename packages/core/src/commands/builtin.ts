@@ -23,6 +23,9 @@ import {
   SavedView,
   Annotation,
   DrawingSheet,
+  Phase,
+  OptionSet,
+  DesignOption,
   FasteningSpec,
   FinishRef,
   type ProjectDocument,
@@ -638,6 +641,309 @@ export const siteUpdate = defineCommand({
   },
 });
 
+// ───────────────────────────── phases, demolition and design options ─────────────────────────────
+
+/** Everything that stands in a phase: each has a creation phase, maybe a demolition phase, maybe an option. */
+type Staged = {
+  phaseCreatedId: string;
+  phaseDemolishedId?: string | null | undefined;
+  optionId?: string | null | undefined;
+};
+function staged(d: Doc): Staged[] {
+  const out: Staged[] = [
+    ...Object.values(d.assemblies),
+    ...Object.values(d.parts),
+    ...Object.values(d.structures),
+    ...Object.values(d.levels),
+    ...Object.values(d.groups),
+    ...Object.values(d.annotations),
+  ];
+  for (const a of Object.values(d.assemblies))
+    for (const o of Object.values(a.overrides))
+      if (o.phaseCreatedId || o.phaseDemolishedId) out.push(o as Staged);
+  return out;
+}
+const phaseOrder = (d: Doc, id: string): number =>
+  d.phases.find((p) => p.id === id)?.order ?? Infinity;
+
+export const phaseCreate = defineCommand({
+  type: 'phase.create',
+  payload: z.strictObject({ phase: Phase }),
+  label: (p) => `Add phase ${quote(p.phase.name, '')}`.trim(),
+  apply(d, { phase }) {
+    requireNew(
+      d.phases.some((x) => x.id === phase.id),
+      'Phase',
+      phase.id,
+    );
+    if (phase.kind === 'existing')
+      throw new CommandError(
+        'INVALID_REFERENCE',
+        'A project has one Existing phase; add a new-construction phase',
+      );
+    // new phases go at the end, whatever order they came with
+    d.phases.push({ ...phase, order: d.phases.length });
+  },
+});
+
+export const phaseUpdate = defineCommand({
+  type: 'phase.update',
+  payload: z.strictObject({
+    id: IdSchema,
+    patch: z.strictObject({
+      name: z.string().min(1).optional(),
+      color: z.string().nullable().optional(),
+    }),
+  }),
+  label: () => 'Edit phase',
+  apply(d, { id, patch }) {
+    const ph = d.phases.find((x) => x.id === id);
+    if (!ph) throw new CommandError('NOT_FOUND', `Phase ${id} does not exist`);
+    if (patch.name !== undefined) ph.name = patch.name;
+    if (patch.color === null) delete ph.color;
+    else if (patch.color !== undefined) ph.color = patch.color;
+  },
+});
+
+/** Moves a new-construction phase to position `to` (0-based among all phases). Existing stays first. */
+export const phaseMove = defineCommand({
+  type: 'phase.move',
+  payload: z.strictObject({ id: IdSchema, to: z.number().int().min(0) }),
+  label: () => 'Reorder phases',
+  apply(d, { id, to }) {
+    const sorted = [...d.phases].sort((a, b) => a.order - b.order);
+    const from = sorted.findIndex((x) => x.id === id);
+    if (from < 0) throw new CommandError('NOT_FOUND', `Phase ${id} does not exist`);
+    if (sorted[from]!.kind === 'existing')
+      throw new CommandError('INVALID_REFERENCE', 'The Existing phase always comes first');
+    const target = Math.min(Math.max(1, to), sorted.length - 1);
+    const [moved] = sorted.splice(from, 1);
+    sorted.splice(target, 0, moved!);
+    sorted.forEach((ph, i) => {
+      d.phases.find((x) => x.id === ph.id)!.order = i;
+    });
+    d.phases.sort((a, b) => a.order - b.order);
+  },
+});
+
+/**
+ * Deletes a new-construction phase. Everything made or demolished in it moves to the phase before it, so nothing is lost;
+ * the current phase and saved views that pointed at it move too.
+ */
+export const phaseDelete = defineCommand({
+  type: 'phase.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete phase',
+  apply(d, { id }) {
+    const sorted = [...d.phases].sort((a, b) => a.order - b.order);
+    const at = sorted.findIndex((x) => x.id === id);
+    if (at < 0) throw new CommandError('NOT_FOUND', `Phase ${id} does not exist`);
+    if (sorted[at]!.kind === 'existing')
+      throw new CommandError('INVALID_REFERENCE', 'The Existing phase cannot be deleted');
+    const into = sorted[at - 1]!.id;
+    for (const e of staged(d)) {
+      if (e.phaseCreatedId === id) e.phaseCreatedId = into;
+      if (e.phaseDemolishedId === id) e.phaseDemolishedId = into;
+    }
+    for (const v of Object.values(d.views)) if (v.phaseId === id) v.phaseId = into;
+    if (d.settings.currentPhaseId === id) d.settings.currentPhaseId = into;
+    d.phases = d.phases.filter((x) => x.id !== id);
+    d.phases.sort((a, b) => a.order - b.order).forEach((ph, i) => (ph.order = i));
+  },
+});
+
+const DemolishTarget = z.union([
+  z.strictObject({ kind: z.enum(['assembly', 'part', 'group', 'structure']), id: IdSchema }),
+  z.strictObject({ kind: z.literal('generatedPart'), assemblyId: IdSchema, roleKey: RoleKey }),
+]);
+type DemolishTargetT = z.infer<typeof DemolishTarget>;
+
+function stagedTarget(d: Doc, t: DemolishTargetT): Staged | null {
+  switch (t.kind) {
+    case 'assembly':
+      return requireAssembly(d, t.id);
+    case 'part':
+      return requirePart(d, t.id);
+    case 'group': {
+      const g = d.groups[t.id];
+      if (!g) throw new CommandError('NOT_FOUND', `Group ${t.id} does not exist`);
+      return g;
+    }
+    case 'structure': {
+      const s = d.structures[t.id];
+      if (!s) throw new CommandError('NOT_FOUND', `Structure ${t.id} does not exist`);
+      return s;
+    }
+    case 'generatedPart':
+      return null;
+  }
+}
+
+/** Tears something down in a phase: it is still drawn in earlier phases, and is a demolition line in this one. */
+export const entityDemolish = defineCommand({
+  type: 'entity.demolish',
+  payload: z.strictObject({ target: DemolishTarget, phaseId: IdSchema }),
+  label: () => 'Demolish',
+  apply(d, { target, phaseId }) {
+    requirePhase(d, phaseId);
+    if (target.kind === 'generatedPart') {
+      const a = requireAssembly(d, target.assemblyId);
+      a.overrides[target.roleKey] = {
+        ...(a.overrides[target.roleKey] ?? {}),
+        phaseDemolishedId: phaseId,
+      };
+      return;
+    }
+    const e = stagedTarget(d, target)!;
+    if (phaseOrder(d, phaseId) < phaseOrder(d, e.phaseCreatedId))
+      throw new CommandError(
+        'INVALID_REFERENCE',
+        'It cannot be demolished in a phase before it was made',
+      );
+    e.phaseDemolishedId = phaseId;
+  },
+});
+
+/** Takes the demolition back. */
+export const entityRestore = defineCommand({
+  type: 'entity.restore',
+  payload: z.strictObject({ target: DemolishTarget }),
+  label: () => 'Restore',
+  apply(d, { target }) {
+    if (target.kind === 'generatedPart') {
+      const a = requireAssembly(d, target.assemblyId);
+      const o = a.overrides[target.roleKey];
+      if (!o) return;
+      const { phaseDemolishedId: _gone, ...rest } = o;
+      if (Object.keys(rest).length === 0) delete a.overrides[target.roleKey];
+      else a.overrides[target.roleKey] = rest;
+      return;
+    }
+    const e = stagedTarget(d, target)!;
+    e.phaseDemolishedId = null;
+  },
+});
+
+export const optionCreateSet = defineCommand({
+  type: 'option.createSet',
+  payload: z.strictObject({ set: OptionSet, options: z.array(DesignOption).min(2) }),
+  label: (p) => `Add option set ${quote(p.set.name, '')}`.trim(),
+  apply(d, { set, options }) {
+    requireNew(d.optionSets[set.id] !== undefined, 'Option set', set.id);
+    const ids = new Set(options.map((o) => o.id));
+    if (
+      ids.size !== options.length ||
+      set.optionIds.length !== ids.size ||
+      !set.optionIds.every((i) => ids.has(i))
+    )
+      throw new CommandError('INVALID_REFERENCE', 'The set must list exactly its options');
+    if (!ids.has(set.primaryOptionId))
+      throw new CommandError('INVALID_REFERENCE', 'The primary option must be one of the set');
+    for (const o of options) {
+      if (o.setId !== set.id)
+        throw new CommandError('INVALID_REFERENCE', 'An option names another set');
+      requireNew(d.options[o.id] !== undefined, 'Option', o.id);
+      d.options[o.id] = o;
+    }
+    d.optionSets[set.id] = set;
+  },
+});
+
+export const optionAdd = defineCommand({
+  type: 'option.add',
+  payload: z.strictObject({ option: DesignOption }),
+  label: (p) => `Add option ${quote(p.option.name, '')}`.trim(),
+  apply(d, { option }) {
+    const set = d.optionSets[option.setId];
+    if (!set) throw new CommandError('NOT_FOUND', `Option set ${option.setId} does not exist`);
+    requireNew(d.options[option.id] !== undefined, 'Option', option.id);
+    d.options[option.id] = option;
+    set.optionIds.push(option.id);
+  },
+});
+
+/** Chooses which option of a set the project shows and builds. */
+export const optionSelect = defineCommand({
+  type: 'option.select',
+  payload: z.strictObject({ setId: IdSchema, optionId: IdSchema }),
+  label: () => 'Switch design option',
+  apply(d, { setId, optionId }) {
+    const set = d.optionSets[setId];
+    if (!set) throw new CommandError('NOT_FOUND', `Option set ${setId} does not exist`);
+    if (!set.optionIds.includes(optionId))
+      throw new CommandError('INVALID_REFERENCE', 'That option is not in the set');
+    d.settings.activeOptionSelection[setId] = optionId;
+  },
+});
+
+/** Puts something in an option (or back in every option with `null`). */
+export const optionAssign = defineCommand({
+  type: 'option.assign',
+  payload: z.strictObject({ target: DemolishTarget, optionId: IdSchema.nullable() }),
+  label: () => 'Assign to design option',
+  apply(d, { target, optionId }) {
+    if (optionId && !d.options[optionId])
+      throw new CommandError('INVALID_REFERENCE', `Design option ${optionId} does not exist`);
+    if (target.kind === 'generatedPart')
+      throw new CommandError('INVALID_REFERENCE', 'An option applies to a whole assembly or part');
+    stagedTarget(d, target)!.optionId = optionId;
+  },
+});
+
+/**
+ * Chooses an option for good: what belongs to it becomes part of the project, what belongs to the set's other options is
+ * deleted, and the set goes away.
+ */
+export const optionAccept = defineCommand({
+  type: 'option.accept',
+  payload: z.strictObject({ setId: IdSchema, optionId: IdSchema }),
+  label: () => 'Accept design option',
+  apply(d, { setId, optionId }) {
+    const set = d.optionSets[setId];
+    if (!set) throw new CommandError('NOT_FOUND', `Option set ${setId} does not exist`);
+    if (!set.optionIds.includes(optionId))
+      throw new CommandError('INVALID_REFERENCE', 'That option is not in the set');
+    const others = new Set(set.optionIds.filter((i) => i !== optionId));
+    // what the other options made goes, with anything hosted on it or owned by it
+    const gone = new Set<string>();
+    for (const a of Object.values(d.assemblies))
+      if (a.optionId && others.has(a.optionId)) gone.add(a.id);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const a of Object.values(d.assemblies))
+        if (!gone.has(a.id) && a.host.kind === 'assembly' && gone.has(a.host.assemblyId)) {
+          gone.add(a.id);
+          grew = true;
+        }
+    }
+    for (const id of gone) delete d.assemblies[id];
+    for (const [id, pt] of Object.entries(d.parts))
+      if (
+        (pt.optionId && others.has(pt.optionId)) ||
+        (pt.ownerAssemblyId && gone.has(pt.ownerAssemblyId))
+      )
+        delete d.parts[id];
+    for (const [id, g] of Object.entries(d.groups))
+      if (g.optionId && others.has(g.optionId)) delete d.groups[id];
+    for (const [id, an] of Object.entries(d.annotations))
+      if (an.optionId && others.has(an.optionId)) delete d.annotations[id];
+    for (const [id, s] of Object.entries(d.structures))
+      if (s.optionId && others.has(s.optionId)) delete d.structures[id];
+    // relations that pointed at what is gone are dropped
+    for (const a of Object.values(d.assemblies))
+      a.relations = a.relations.filter(
+        (r) => !(r.otherId && gone.has(r.otherId)) && !(r.childId && gone.has(r.childId)),
+      );
+    // what the accepted option made is now plain project
+    for (const e of staged(d)) if (e.optionId === optionId) e.optionId = null;
+    for (const v of Object.values(d.views)) delete v.optionSelection[setId];
+    delete d.settings.activeOptionSelection[setId];
+    for (const o of set.optionIds) delete d.options[o];
+    delete d.optionSets[setId];
+  },
+});
+
 // ───────────────────────────── saved views and annotations ─────────────────────────────
 
 export const viewCreate = defineCommand({
@@ -1110,6 +1416,17 @@ export const builtinCommands = [
   viewUpdate,
   viewDelete,
   sheetCreate,
+  phaseCreate,
+  phaseUpdate,
+  phaseMove,
+  phaseDelete,
+  entityDemolish,
+  entityRestore,
+  optionCreateSet,
+  optionAdd,
+  optionSelect,
+  optionAssign,
+  optionAccept,
   sheetUpdate,
   sheetDelete,
   annotationCreate,

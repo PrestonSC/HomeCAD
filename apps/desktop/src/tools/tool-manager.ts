@@ -10,6 +10,7 @@ import {
 } from '@homecad/geometry';
 import type { AppController } from '../app/app-controller';
 import { appIds } from '../app/project-session';
+import { inOption } from '../app/options';
 import { FastenerTool } from './fastener-tool';
 import { parseEntry, type Expected } from './numeric-entry';
 import { PlaceTool } from './place-tool';
@@ -313,7 +314,10 @@ export class ToolManager {
     this.error = this.message = null;
     if (step?.error) this.error = step.error;
     else if (step?.commands?.length) {
-      const commands = step.commands as readonly Command[];
+      const commands = inOption(
+        step.commands as readonly Command[],
+        this.app.getSnapshot().editOption?.optionId ?? null,
+      );
       const r = this.app.bus.transaction(step.label ?? this.tool?.name ?? 'Tool', (tx) => {
         for (const c of commands) tx.dispatch(c);
       });

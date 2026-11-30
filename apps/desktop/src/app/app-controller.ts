@@ -6,6 +6,7 @@ import {
   DocumentStore,
   SelectionStore,
   builtinCommands,
+  type PhaseFilter,
   type ProjectDocument,
 } from '@homecad/core';
 import {
@@ -16,6 +17,7 @@ import {
   type RecentFile,
 } from '../platform/types';
 import { createProject, type NewProjectOptions } from './new-project';
+import { existingLock } from './existing-lock';
 import { BomController, type BomRunner } from './bom-controller';
 import { workerBomRunner } from './bom-runner';
 import { appIds, decodeProject, encodeProject, newProject, nowIso } from './project-session';
@@ -66,6 +68,12 @@ export interface AppSnapshot {
   readonly title: string;
   readonly fasteners: FastenerMode;
   readonly siteView: SiteView;
+  /** Which phases the viewport shows and how (a view setting). */
+  readonly phaseFilter: PhaseFilter;
+  /** Allow edits to construction made in the Existing phase while working in a new one. */
+  readonly editExisting: boolean;
+  /** The design option new work goes in, if the person is working inside one. */
+  readonly editOption: { readonly setId: string; readonly optionId: string } | null;
   /** The level new work is drawn on, and the plan shows (`null`: the ground). */
   readonly activeLevelId: string | null;
 }
@@ -108,6 +116,9 @@ export class AppController {
   private recovered = false;
   private activeCatalogItemId: string | null = null;
   private fastenerMode: FastenerMode = 'off';
+  private phaseFilterState: PhaseFilter = 'complete';
+  private editExistingState = false;
+  private editOptionState: { setId: string; optionId: string } | null = null;
   private siteViewState: SiteView = DEFAULT_SITE_VIEW;
   private activeLevel: string | null = null;
   private autosaveTimer: ReturnType<typeof setInterval> | undefined;
@@ -128,7 +139,9 @@ export class AppController {
     } = {},
   ) {
     this.store = new DocumentStore(newProject());
-    this.bus = new CommandBus(this.store).registerAll(builtinCommands);
+    this.bus = new CommandBus(this.store, {
+      guard: (command, doc) => existingLock(command, doc, this.editExistingState),
+    }).registerAll(builtinCommands);
     this.detach.push(
       this.selection.attach(this.store),
       this.store.subscribe(() => this.refresh()),
@@ -230,6 +243,9 @@ export class AppController {
       activeCatalogItemId: this.activeCatalogItemId,
       fasteners: this.fastenerMode,
       siteView: this.siteViewState,
+      phaseFilter: this.phaseFilterState,
+      editExisting: this.editExistingState,
+      editOption: this.editOptionState,
       activeLevelId: doc.levels[this.activeLevel ?? ''] ? this.activeLevel : null,
       notice: this.notice,
       title: windowTitle(doc.name, dirty),
@@ -258,6 +274,26 @@ export class AppController {
     } catch {
       /* a title is cosmetic: never let it break an action */
     }
+  }
+
+  /** Which phases the viewport shows (Complete, Existing + Demo, New only, All phases). */
+  setPhaseFilter(filter: PhaseFilter): void {
+    if (filter === this.phaseFilterState) return;
+    this.phaseFilterState = filter;
+    this.refresh();
+  }
+
+  /** Lets edits through to construction that already exists. */
+  setEditExisting(on: boolean): void {
+    if (on === this.editExistingState) return;
+    this.editExistingState = on;
+    this.refresh();
+  }
+
+  /** Work inside a design option: what is drawn from now on belongs to it. `null` to work on the plain project. */
+  setEditOption(option: { setId: string; optionId: string } | null): void {
+    this.editOptionState = option;
+    this.refresh();
   }
 
   /** Draw fasteners on parts that have fastening rules (a view setting, not part of the project). */

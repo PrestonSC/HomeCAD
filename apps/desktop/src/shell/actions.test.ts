@@ -29,6 +29,9 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   title: 't',
   fasteners: 'off',
   siteView: { contourInterval: 500, sun: { on: false, date: '2026-06-21', hour: 12 } },
+  phaseFilter: 'complete',
+  editExisting: false,
+  editOption: null,
   activeLevelId: null,
   ...over,
 });

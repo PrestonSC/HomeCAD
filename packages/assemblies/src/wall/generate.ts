@@ -86,7 +86,7 @@ const sheetFasteners: Record<string, FasteningSpec> = {
  * `opening:<id>/jack/<l|r>`, `opening:<id>/header/<k>`, `opening:<id>/sill`, `opening:<id>/cripple/<top|bottom>/<n>`,
  * `layer:<i>/sheet/<row>/<col>[.<k>]`, `layer:<i>/area` (coverage). The grid number n is the stud's distance from the wall's start over the spacing.
  */
-export function generateWall(p: WallParams, ctx: GenContext): GenResult {
+function buildWall(p: WallParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
   const diagnostics: Diagnostic[] = [];
   const item = (id: string) => ctx.catalog.get(id);
@@ -504,3 +504,125 @@ export const wallDefinition: AssemblyDefinition<WallParams> = {
     ],
   }),
 };
+
+const IN_MM = 25.4;
+/** How far past a new opening the drywall patch reaches. */
+const PATCH_MARGIN = 12 * IN_MM;
+
+const sameShape = (a: GeneratedPart, b: GeneratedPart): boolean =>
+  a.catalogItemId === b.catalogItemId &&
+  JSON.stringify(a.dims) === JSON.stringify(b.dims) &&
+  JSON.stringify(a.transform) === JSON.stringify(b.transform);
+
+/**
+ * A wall, and in a remodel the wall as it was plus what a new opening does to it (remodel-phasing-and-options.md §1). When an
+ * opening was made in a later phase than its wall, the framing is generated twice, without that opening and with it, and compared:
+ * what only the old framing has is demolished by the opening's phase, what only the new has is built in it, and what is the same
+ * stays existing. The finish layers stay as they were, with a patch (a coverage line) round each new opening.
+ */
+export function generateWall(p: WallParams, ctx: GenContext): GenResult {
+  const wallPhase = ctx.phaseOf(ctx.assemblyId);
+  const later = ctx.hosted.filter((h) => {
+    if (h.type !== 'opening') return false;
+    const ph = ctx.phaseOf(h.assemblyId);
+    return ph !== undefined && ph !== wallPhase;
+  });
+  if (later.length === 0) return buildWall(p, ctx);
+
+  const laterIds = new Set(later.map((h) => h.assemblyId));
+  const now = buildWall(p, ctx);
+  const was = buildWall(p, {
+    ...ctx,
+    hosted: ctx.hosted.filter((h) => !laterIds.has(h.assemblyId)),
+  });
+
+  // which new opening a part belongs to: the nearest along the wall
+  const offsetOf = (h: (typeof later)[number]): number =>
+    Number((h.params as { offset?: number }).offset ?? 0);
+  const phaseNear = (x: number): string => {
+    let best = later[0]!;
+    for (const h of later) if (Math.abs(offsetOf(h) - x) < Math.abs(offsetOf(best) - x)) best = h;
+    return ctx.phaseOf(best.assemblyId)!;
+  };
+
+  const parts: GeneratedPart[] = [];
+  const nowByKey = new Map(now.parts.map((q) => [q.roleKey, q]));
+  const wasByKey = new Map(was.parts.map((q) => [q.roleKey, q]));
+  for (const q of was.parts) {
+    if (q.layer !== 'framing') {
+      parts.push(q); // the existing finish layers, as they were
+      continue;
+    }
+    const n = nowByKey.get(q.roleKey);
+    if (n && sameShape(q, n)) parts.push(q);
+    else parts.push({ ...q, phaseDemolishedId: phaseNear(q.transform.position.x) });
+  }
+  for (const q of now.parts) {
+    if (q.layer !== 'framing') continue;
+    const w = wasByKey.get(q.roleKey);
+    if (w && sameShape(w, q)) continue;
+    const key = w ? `${q.roleKey}~new` : q.roleKey; // a member that is cut or moved keeps its old self as the demolished one
+    parts.push({ ...q, roleKey: key, phaseCreatedId: phaseNear(q.transform.position.x) });
+  }
+
+  // the patch: finish added back round each new opening, cut from sheets in the opening's phase
+  const sheetLayers = p.layers
+    .map((l, i) => ({ l, i }))
+    .filter(({ l }) => l.kind === 'drywall' || l.kind === 'sheathing');
+  for (const h of later) {
+    const o = OpeningParams.safeParse(h.params);
+    if (!o.success) continue;
+    const w = o.data.roughWidth;
+    const ht = o.data.roughHeight;
+    const x0 = o.data.offset - w / 2;
+    const z0 = (p.baseOffset ?? 0) + o.data.sillHeight;
+    const wallTop = (p.baseOffset ?? 0) + p.height;
+    const box = (a: number, b: number, c: number, d: number): Polygon => ({
+      outer: [
+        { x: a, y: b },
+        { x: c, y: b },
+        { x: c, y: d },
+        { x: a, y: d },
+      ],
+    });
+    // the ring round the opening, as four strips so each fits on a sheet
+    const ax0 = Math.max(0, x0 - PATCH_MARGIN);
+    const ax1 = Math.min(p.length, x0 + w + PATCH_MARGIN);
+    const ay0 = Math.max(p.baseOffset ?? 0, z0 - PATCH_MARGIN);
+    const ay1 = Math.min(wallTop, z0 + ht + PATCH_MARGIN);
+    const regions = [
+      box(ax0, ay0, ax1, z0), // below
+      box(ax0, z0 + ht, ax1, ay1), // above
+      box(ax0, z0, x0, z0 + ht), // left
+      box(x0 + w, z0, ax1, z0 + ht), // right
+    ].filter((r) => (r.outer[1]!.x - r.outer[0]!.x) * (r.outer[2]!.y - r.outer[0]!.y) > 100);
+    for (const { l, i } of sheetLayers) {
+      // the patch is a sheet cut to the ring, hung where that layer's sheets hang
+      const sample = was.parts.find((q) => q.roleKey.startsWith(`layer:${i}/sheet/`));
+      regions.forEach((region, k) =>
+        parts.push({
+          roleKey: `patch/${h.assemblyId}/${i}.${k}`,
+          catalogItemId: l.item,
+          transform: sample?.transform ?? { position: { x: 0, y: 0, z: 0 }, rotation: STAND_UP },
+          dims: {
+            kind: 'sheet',
+            outline: {
+              outer: region.outer.map((q) => ({ x: q.x, y: q.y })),
+              ...(region.holes
+                ? { holes: region.holes.map((hole) => hole.map((q) => ({ x: q.x, y: q.y }))) }
+                : {}),
+            },
+          },
+          ...(sample?.fastening ? { fastening: sample.fastening } : {}),
+          layer: l.kind === 'drywall' ? 'finish' : 'sheathing',
+          phaseCreatedId: ctx.phaseOf(h.assemblyId)!,
+        }),
+      );
+    }
+  }
+  return {
+    parts,
+    diagnostics: now.diagnostics,
+    ...(now.surfaces ? { surfaces: now.surfaces } : {}),
+  };
+}

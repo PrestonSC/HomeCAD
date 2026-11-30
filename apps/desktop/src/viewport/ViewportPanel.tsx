@@ -56,7 +56,14 @@ export class ViewportBridge {
     v.setSite(this.site);
     v.setSun(this.sun);
     v.setRealistic(this.realistic);
+    v.setPhaseCounts(this.counts);
     this.syncHighlights();
+  }
+  private counts: Record<string, number> = {};
+  /** How many parts are drawn in each phase style: exposed on the viewport for tests. */
+  setPhaseCounts(counts: Record<string, number>): void {
+    this.counts = counts;
+    this.current?.setPhaseCounts(counts);
   }
   /** The realistic look is the person's choice, kept across tab switches. */
   realistic = false;

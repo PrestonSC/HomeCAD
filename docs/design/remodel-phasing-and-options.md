@@ -45,3 +45,10 @@ Generators receive `ctx.phaseOf(entity)` and must assign phases to the parts the
 ## 3. Interaction with material lists
 The default scope for shopping is "New phase N, primary options". A published list records its phase and option selection in its
 `scope_description` (see the cloud doc) so the mobile user knows what they are buying for.
+
+## 4. As built (P12)
+- **Commands:** `phase.create|update|move|delete`, `entity.demolish|restore` (a generated part is demolished by an override), `option.createSet|add|select|assign|accept`. Deleting a phase moves what was in it to the phase before. Accepting an option keeps its things, deletes the other options' things (and what is hosted on them), and removes the set.
+- **Edit-existing lock:** the command bus takes an application `guard`. While the current phase is not Existing, commands that move, change or delete something made in Existing are refused (`LOCKED`) until "Edit existing" is ticked. Demolish, restore, option commands and creating are always allowed.
+- **Viewport:** `apps/desktop/src/app/phase-view.ts` applies the view's phase filter to every part, including per-part phases from generators and overrides; existing is grey, demolished red.
+- **Remodel generation:** `generateWall` builds the framing twice when an opening was made in a later phase than its wall, then compares by role key: only-old members are demolished by the opening's phase, only-new members are built in it, the rest stays existing. The finish layers stay as they were, with four strips of sheet round each new opening as the patch (rough opening plus 12").
+- **Not built:** demolishing by clicking in the 3D view (select, then press the button), a phase selector in the toolbar (it is in the Project tab), a live split-screen 3D compare, hatch or dashes for demolished work (red only), phase-aware generators other than walls.

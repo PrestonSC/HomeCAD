@@ -28,6 +28,7 @@ export type CommandErrorCode =
   | 'INVALID_STATE'
   | 'INVALID_DOCUMENT'
   | 'REENTRANT'
+  | 'LOCKED'
   | 'COMMAND_FAILED';
 
 export class CommandError extends Error {

@@ -8,3 +8,4 @@ export * from './diagrams';
 export * from './export';
 
 export const PACKAGE_NAME = '@homecad/bom';
+export * from './diff';

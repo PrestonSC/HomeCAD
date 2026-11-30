@@ -1,8 +1,5 @@
-import {
-  contextFromSettings,
-  createVisibilityEvaluator,
-  type ProjectDocument,
-} from '@homecad/core';
+import type { ProjectDocument } from '@homecad/core';
+import { phasedParts } from '../app/phase-view';
 import { fastenerInstances, type ResolvedPart } from '@homecad/geometry';
 import { localHourToUtcMs, sunDirection, sunPosition } from '@homecad/site';
 import { siteDrawing } from './site-drawing';
@@ -16,19 +13,14 @@ import type { ViewportBridge } from './ViewportPanel';
  */
 export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge): void {
   const app = useApp();
-  const { fasteners } = useAppState();
+  const { fasteners, phaseFilter } = useAppState();
   const { selection } = useSelectionState();
   useEffect(() => {
     const resolved = app.parts().parts;
-    // Hidden parts, parts on hidden layers and parts outside the current phase or option are not drawn.
-    const visible = createVisibilityEvaluator(doc, contextFromSettings(doc));
-    const shown = resolved.filter(
-      (p) =>
-        p.drawn &&
-        (p.source === 'generated' && p.assemblyId
-          ? visible.entity('assembly', p.assemblyId).visible
-          : visible.entity('part', p.id).visible),
-    );
+    // Hidden parts, parts on hidden layers, and parts outside the phase or option being viewed are not drawn; what is existing
+    // is grey and what comes down is red, by the view's phase filter.
+    const { shown, counts } = phasedParts(doc, resolved, phaseFilter);
+    bridge.setPhaseCounts(counts);
     bridge.setParts(
       fasteners === 'off'
         ? shown
@@ -56,6 +48,7 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
     bridge,
     fasteners,
     selection,
+    phaseFilter,
   ]);
 }
 
