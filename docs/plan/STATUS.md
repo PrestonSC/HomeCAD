@@ -121,7 +121,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P8-05 Mobile offline: Workbox precache, TanStack Query persistence, mutation queue replay… — NOT STARTED (offline queue still to do)
 - [~] P8-06 Sharing: create invite (owner), `/invite/:token` accept flow, member list, leave list… — SKIPPED: personal use only (no sharing); invite tables stay unused
 - [ ] P8-07 Desktop: sign-in dialog (OTP), session storage (secure), Publish dialog (scope, name), QR…
-- [ ] P8-08 Deploy: Render static site from `render.yaml` (set Supabase env vars in dashboard), GitHub Action for `supabase db…
+- [~] P8-08 Deploy: Render static site from `render.yaml` (set Supabase env vars in dashboard), GitHub Action for `supabase db… — workflow `supabase-deploy.yml` written; first run and the Render deploy happen after the mobile app is on main
 
 ## P9: Drawings (→ M6)
 - [ ] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables
