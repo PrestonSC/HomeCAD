@@ -27,7 +27,7 @@ supabase link --project-ref <ref>
 supabase db push
 ```
 CI does this on merges to `main` that touch `supabase/migrations/**` (task P8-08), using the `SUPABASE_ACCESS_TOKEN`,
-`SUPABASE_DB_PASSWORD`, and `SUPABASE_PROJECT_REF` secrets.
+`SUPABASE_DB_PASSWORD`, and `SUPABASE_PROJECT_ID` secrets.
 
 ## Mobile e2e
 `apps/mobile` Playwright tests run against `supabase start` (mailpit at :54324 supplies the code): `E2E_SUPABASE_ANON_KEY=<anon key> pnpm --filter @homecad/mobile e2e`.
