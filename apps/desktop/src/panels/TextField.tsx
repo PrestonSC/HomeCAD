@@ -7,6 +7,7 @@ export function TextField({
   onCommit,
   multiline = false,
   testId,
+  compact = false,
 }: {
   readonly label: string;
   readonly value: string;
@@ -14,6 +15,8 @@ export function TextField({
   readonly onCommit: (text: string) => string | null;
   readonly multiline?: boolean;
   readonly testId?: string;
+  /** No visible label (the field says what it is by its place); the name is still given to screen readers. */
+  readonly compact?: boolean;
 }) {
   const id = useId();
   const [text, setText] = useState(value);
@@ -37,6 +40,7 @@ export function TextField({
     id,
     value: text,
     'aria-invalid': error !== null,
+    ...(compact ? { 'aria-label': label } : {}),
     'aria-describedby': error ? `${id}-err` : undefined,
     'data-testid': testId,
     onChange: (e: { target: { value: string } }) => setText(e.target.value),
@@ -44,7 +48,7 @@ export function TextField({
   };
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      {compact ? null : <label htmlFor={id}>{label}</label>}
       {multiline ? (
         <textarea rows={3} {...common} />
       ) : (

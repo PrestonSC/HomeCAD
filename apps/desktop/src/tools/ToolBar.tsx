@@ -1,35 +1,157 @@
 import type { SnapKind } from '@homecad/geometry';
 import { ALL_SNAPS } from '@homecad/geometry';
-import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { ASSEMBLY_KINDS, buildToolId } from './assembly-tool';
 import { TOOL_NAMES, type ToolId, type ToolManager } from './tool-manager';
 
-const BUTTONS: ReadonlyArray<{ id: ToolId | null; label: string; key?: string }> = [
-  { id: null, label: 'Select', key: 'V' },
-  { id: 'place', label: 'Place', key: 'P' },
-  { id: 'fastener', label: 'Fastener' },
-  { id: 'move', label: 'Move', key: 'M' },
-  { id: 'copy', label: 'Copy', key: 'C' },
-  { id: 'rotate', label: 'Rotate', key: 'R' },
-  { id: 'mirror', label: 'Mirror' },
-  { id: 'array', label: 'Array', key: 'A' },
-  { id: 'layout', label: 'Layout' },
-  { id: 'polar', label: 'Polar' },
+interface ToolItem {
+  readonly id: ToolId;
+  readonly label: string;
+  readonly key?: string;
+}
+interface ToolGroup {
+  readonly id: string;
+  readonly label: string;
+  readonly items: readonly ToolItem[];
+}
+
+const build = (kinds: readonly string[]): ToolItem[] =>
+  ASSEMBLY_KINDS.filter((k) => kinds.includes(k.kind)).map((k) => ({
+    id: buildToolId(k.kind),
+    label: k.label,
+  }));
+
+/** The tools, in the menus they live in (ui-ux.md §1). Select is on its own: it is what you come back to. */
+const GROUPS: readonly ToolGroup[] = [
+  {
+    id: 'parts',
+    label: 'Parts',
+    items: [
+      { id: 'place', label: 'Place part', key: 'P' },
+      { id: 'fastener', label: 'Place fastener' },
+    ],
+  },
+  {
+    id: 'modify',
+    label: 'Modify',
+    items: [
+      { id: 'move', label: 'Move', key: 'M' },
+      { id: 'copy', label: 'Copy', key: 'C' },
+      { id: 'rotate', label: 'Rotate', key: 'R' },
+      { id: 'mirror', label: 'Mirror' },
+      { id: 'array', label: 'Array', key: 'A' },
+      { id: 'layout', label: 'Layout' },
+      { id: 'polar', label: 'Polar array' },
+    ],
+  },
+  {
+    id: 'outdoor',
+    label: 'Outdoor',
+    items: build([
+      'deck',
+      'stair',
+      'railing',
+      'fence',
+      'patio',
+      'slab',
+      'footing',
+      'yardZone',
+      'path',
+      'masonryWall',
+      'retainingWall',
+      'pool',
+    ]),
+  },
+  {
+    id: 'building',
+    label: 'Building',
+    items: build(['wall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
+  },
+  {
+    id: 'cut',
+    label: 'Cut',
+    items: [
+      { id: 'miter', label: 'Miter' },
+      { id: 'bevel', label: 'Bevel' },
+      { id: 'hole', label: 'Hole' },
+      { id: 'notch', label: 'Notch' },
+      { id: 'trim', label: 'Trim to face' },
+      { id: 'extend', label: 'Extend to face' },
+    ],
+  },
 ];
 
-const BUILD: ReadonlyArray<{ id: ToolId; label: string }> = ASSEMBLY_KINDS.map((k) => ({
-  id: buildToolId(k.kind),
-  label: k.label,
-}));
-
-const CUTS: ReadonlyArray<{ id: ToolId; label: string }> = [
-  { id: 'miter', label: 'Miter' },
-  { id: 'bevel', label: 'Bevel' },
-  { id: 'hole', label: 'Hole' },
-  { id: 'notch', label: 'Notch' },
-  { id: 'trim', label: 'Trim to face' },
-  { id: 'extend', label: 'Extend to face' },
-];
+/** A drop-down of tools: one button that opens a list, and says which of its tools is active. */
+function ToolMenu({
+  group,
+  active,
+  onPick,
+}: {
+  readonly group: ToolGroup;
+  readonly active: ToolId | null;
+  readonly onPick: (id: ToolId) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const current = group.items.find((i) => i.id === active);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent): void => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [open]);
+  return (
+    <div
+      className="tool-group"
+      data-tool-group={group.id}
+      ref={wrap}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation();
+          setOpen(false);
+          wrap.current?.querySelector('button')?.focus();
+        }
+      }}
+    >
+      <button
+        type="button"
+        className="tool-group-button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-pressed={current !== undefined}
+        data-testid={`tool-menu-${group.id}`}
+        onClick={() => setOpen(!open)}
+      >
+        {current ? `${group.label}: ${current.label}` : group.label}
+        <span aria-hidden="true" className="caret">
+          ▾
+        </span>
+      </button>
+      <div className="tool-menu" role="menu" aria-label={group.label} hidden={!open}>
+        {group.items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="menuitem"
+            className="tool-menu-item"
+            aria-checked={active === item.id}
+            data-testid={`tool-${item.id}`}
+            title={TOOL_NAMES[item.id]}
+            onClick={() => {
+              setOpen(false);
+              onPick(item.id);
+            }}
+          >
+            <span>{item.label}</span>
+            {item.key ? <kbd>{item.key}</kbd> : null}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const HINT: Record<string, string> = {
   length: 'Length, like 3\' 6" or 2.4m',
@@ -73,62 +195,38 @@ export function ToolBar({
   return (
     <div className="toolbar" role="toolbar" aria-label="Tools" data-testid="toolbar">
       <div className="toolbar-buttons">
-        {BUTTONS.map((b) => (
-          <button
-            key={b.label}
-            type="button"
-            aria-pressed={s.toolId === b.id}
-            data-testid={`tool-${b.id ?? 'select'}`}
-            title={b.key ? `${b.label} (${b.key})` : b.label}
-            onClick={() => tools.activate(b.id)}
-          >
-            {b.label}
-          </button>
-        ))}
-        <span className="toolbar-sep" aria-hidden="true" />
-        {BUILD.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={s.toolId === c.id}
-            data-testid={`tool-${c.id}`}
-            title={TOOL_NAMES[c.id]}
-            onClick={() => tools.activate(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
-        <span className="toolbar-sep" aria-hidden="true" />
-        {CUTS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={s.toolId === c.id}
-            data-testid={`tool-${c.id}`}
-            title={TOOL_NAMES[c.id]}
-            onClick={() => tools.activate(c.id)}
-          >
-            {c.label}
-          </button>
-        ))}
-        <span className="toolbar-sep" aria-hidden="true" />
         <button
           type="button"
-          aria-pressed={s.toolId === 'plane'}
-          data-testid="tool-plane"
-          title={TOOL_NAMES.plane}
-          onClick={() => tools.activate('plane')}
+          aria-pressed={s.toolId === null}
+          data-testid="tool-select"
+          title="Select (V)"
+          onClick={() => tools.activate(null)}
         >
-          Plane from face
+          Select
         </button>
-        <button
-          type="button"
-          data-testid="plane-reset"
-          title="Back to the level floor"
-          onClick={() => tools.resetPlane()}
-        >
-          Floor
-        </button>
+        {GROUPS.map((g) => (
+          <ToolMenu key={g.id} group={g} active={s.toolId} onPick={(id) => tools.activate(id)} />
+        ))}
+        <span className="toolbar-sep" aria-hidden="true" />
+        <div className="tool-group" data-tool-group="plane">
+          <button
+            type="button"
+            aria-pressed={s.toolId === 'plane'}
+            data-testid="tool-plane"
+            title={TOOL_NAMES.plane}
+            onClick={() => tools.activate('plane')}
+          >
+            Plane from face
+          </button>
+          <button
+            type="button"
+            data-testid="plane-reset"
+            title="Back to the level floor"
+            onClick={() => tools.resetPlane()}
+          >
+            Floor
+          </button>
+        </div>
         <span className="muted" data-testid="plane-label">
           Plane: {s.planeLabel}
         </span>

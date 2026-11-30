@@ -73,8 +73,8 @@ export function PhasesPanel() {
   };
 
   return (
-    <div className="phases" data-testid="panel-phases">
-      <h4>Phases</h4>
+    <details className="phases" data-testid="panel-phases" open>
+      <summary>Phases</summary>
       <label className="field">
         <span>Working in</span>
         <select
@@ -122,6 +122,7 @@ export function PhasesPanel() {
           <li key={p.id} data-testid="phase-row">
             <TextField
               label="Phase name"
+              compact
               value={p.name}
               testId={`phase-name-${i}`}
               onCommit={(t) =>
@@ -171,7 +172,7 @@ export function PhasesPanel() {
                   disabled={phases.filter((q) => q.kind === 'new').length <= 1}
                   onClick={() => send({ type: 'phase.delete', payload: { id: p.id } }, 'x')}
                 >
-                  Delete
+                  ✕
                 </button>
               </span>
             )}
@@ -199,6 +200,6 @@ export function PhasesPanel() {
           Restore
         </button>
       </div>
-    </div>
+    </details>
   );
 }

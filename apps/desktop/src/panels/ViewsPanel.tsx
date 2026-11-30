@@ -100,7 +100,7 @@ export function ViewsPanel({ tools }: { readonly tools: ToolManager }) {
   };
 
   return (
-    <div className="views" data-testid="panel-views">
+    <div className="views panel-body" data-testid="panel-views">
       <h4>Views</h4>
       <div className="views-add">
         {levels.map((l) => (

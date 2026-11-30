@@ -71,7 +71,7 @@ describe('fitLayout', () => {
   it('uses the stored sizes when there is room', () => {
     expect(
       fitLayout(resizePanel(togglePanel(DEFAULT_LAYOUT, 'bottom', false), 'bottom', 300), big),
-    ).toEqual({ left: 260, right: 300, bottom: 300 });
+    ).toEqual({ left: 300, right: 300, bottom: 300 });
   });
   it('collapsed panels take no space (side) or just the tab bar (bottom)', () => {
     const state = togglePanel(togglePanel(DEFAULT_LAYOUT, 'left', true), 'right', true);
@@ -83,8 +83,8 @@ describe('fitLayout', () => {
     expect(fit.left + fit.right).toBe(1100 - MIN_CENTER.width);
     expect(fit.left).toBeGreaterThanOrEqual(LIMITS.left.min);
     expect(fit.right).toBeGreaterThanOrEqual(LIMITS.right.min);
-    // 260 px must go; left has 320 px above its minimum and right 280, so they give 138.7 and 121.3
-    expect([fit.left, fit.right]).toEqual([361, 379]);
+    // 260 px must go; left has 300 px above its minimum (200) and right 280, so they give 134.5 and 125.5
+    expect([fit.left, fit.right]).toEqual([366, 374]);
   });
   it('takes from the panel that has more to give', () => {
     const fit = fitLayout(resizePanel(resizePanel(DEFAULT_LAYOUT, 'left', 520), 'right', 230), {

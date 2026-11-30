@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers';
+import { open, pickTool } from './helpers';
 import { vp } from './scene-helpers';
 
 const type = async (page: Page, text: string) => {
@@ -24,14 +24,14 @@ async function plain(page: Page): Promise<void> {
 test.describe('masonry, retaining walls and pools', () => {
   test('draw a block wall, then a retaining wall', async ({ page }) => {
     await plain(page);
-    await page.getByTestId('tool-build-masonryWall').click();
+    await pickTool(page, 'build-masonryWall');
     await type(page, '0,0');
     await type(page, "20'");
     await expect(page.getByTestId('properties-assembly')).toContainText('masonryWall');
     await expect.poll(() => parts(page), { timeout: 15_000 }).toBeGreaterThan(100);
     const wall = await parts(page);
 
-    await page.getByTestId('tool-build-retainingWall').click();
+    await pickTool(page, 'build-retainingWall');
     await type(page, "0,-10'");
     await type(page, "30'");
     await expect(page.getByTestId('properties-assembly')).toContainText('retainingWall');
@@ -40,7 +40,7 @@ test.describe('masonry, retaining walls and pools', () => {
 
   test('draw a pool and put a paver patio round it', async ({ page }) => {
     await plain(page);
-    await page.getByTestId('tool-build-pool').click();
+    await pickTool(page, 'build-pool');
     await type(page, '0,0');
     await type(page, "32',16'");
     await expect(page.getByTestId('properties-assembly')).toContainText('pool');
@@ -58,7 +58,7 @@ test.describe('masonry, retaining walls and pools', () => {
 
   test('place a 10 ft run of base cabinets with a countertop', async ({ page }) => {
     await plain(page);
-    await page.getByTestId('tool-build-cabinetRun').click();
+    await pickTool(page, 'build-cabinetRun');
     await type(page, '0,0');
     await type(page, "10'");
     await expect(page.getByTestId('properties-assembly')).toContainText('cabinetRun');

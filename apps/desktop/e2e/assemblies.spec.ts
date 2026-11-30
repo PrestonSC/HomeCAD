@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers';
+import { open, pickTool } from './helpers';
 
 const IN = 25.4;
 
@@ -133,7 +133,7 @@ test.describe('drawing assemblies', () => {
     });
 
     // a deck: two corners, typed
-    await page.getByTestId('tool-build-deck').click();
+    await pickTool(page, 'build-deck');
     await type(page, '0,0');
     await type(page, "16',12'");
     await expect(page.getByTestId('params-form')).toBeVisible();
@@ -149,7 +149,7 @@ test.describe('drawing assemblies', () => {
     await expect.poll(() => parts(page)).toBeGreaterThan(deckParts);
 
     // stairs take their rise from the selected deck
-    await page.getByTestId('tool-build-stair').click();
+    await pickTool(page, 'build-stair');
     await type(page, "17',2'");
     await type(page, "10'");
     await expect(page.getByTestId('properties-assembly')).toContainText('stair');
@@ -171,7 +171,7 @@ test.describe('drawing assemblies', () => {
       )![0];
       app.selection.select([{ kind: 'assembly', id: deck }], 'replace');
     });
-    await page.getByTestId('tool-build-railing').click();
+    await pickTool(page, 'build-railing');
     await type(page, "0,12'");
     await type(page, "17',12'");
     await page.evaluate(() =>
@@ -194,7 +194,7 @@ test.describe('drawing assemblies', () => {
 
   test('the tool prompts, refuses a tiny deck, and Escape leaves it', async ({ page }) => {
     await open(page, '/?testhooks');
-    await page.getByTestId('tool-build-deck').click();
+    await pickTool(page, 'build-deck');
     await expect(page.getByTestId('tool-prompt')).toContainText('click a corner');
     await type(page, '0,0');
     await expect(page.getByTestId('tool-prompt')).toContainText('opposite corner');
@@ -288,7 +288,7 @@ test.describe('walls', () => {
       await page.keyboard.press('Enter');
     };
     await open(page, '/?testhooks');
-    await page.getByTestId('tool-build-wall').click();
+    await pickTool(page, 'build-wall');
     for (const pt of ['0,0', "16',0", "16',12'", "0,12'", '0,0']) await type(pt);
     await expect
       .poll(async () => Number(await vp(page).getAttribute('data-parts')), { timeout: 15_000 })
@@ -312,7 +312,7 @@ test.describe('walls', () => {
       ['build-door', 2000],
       ['build-window', 3700],
     ] as const) {
-      await page.getByTestId(`tool-${tool}`).click();
+      await pickTool(page, tool);
       await page.evaluate(
         ({ wall, x }) => {
           (

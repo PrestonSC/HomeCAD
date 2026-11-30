@@ -56,3 +56,15 @@ export async function drag(page: Page, testId: string, dx: number, dy = 0): Prom
   await page.mouse.move(x + dx, y + dy, { steps: 4 });
   await page.mouse.up();
 }
+
+/**
+ * Chooses a tool: tools live in drop-down menus on the tool bar, so open the one that holds it first.
+ * `Select` is on the bar itself.
+ */
+export async function pickTool(page: Page, id: string): Promise<void> {
+  const item = page.getByTestId(`tool-${id}`);
+  if (!(await item.isVisible())) {
+    await page.locator('[data-tool-group]', { has: item }).locator('.tool-group-button').click();
+  }
+  await item.click();
+}

@@ -95,8 +95,8 @@ export function LevelsPanel() {
   );
 
   return (
-    <div className="levels" data-testid="panel-levels">
-      <h4>Levels</h4>
+    <details className="levels" data-testid="panel-levels" open>
+      <summary>Levels</summary>
       {structures.length === 0 && (
         <p className="muted">No building yet. Add one to draw walls and floors on its levels.</p>
       )}
@@ -182,6 +182,6 @@ export function LevelsPanel() {
           Draw on the ground
         </button>
       </div>
-    </div>
+    </details>
   );
 }
