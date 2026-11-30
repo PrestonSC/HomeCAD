@@ -19,6 +19,10 @@ on:
         type: choice
         options: [patch, minor, major]
         default: patch
+      version:
+        description: Build this version again (for example 0.0.1 to attach installers to a release that has none); leave empty for the next one
+        type: string
+        default: ''
       macos:
         description: Also build the macOS installers (these cost ten times the minutes of Linux)
         type: boolean
@@ -48,8 +52,14 @@ jobs:
         id: next
         env:
           INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            echo "Rebuilding $INPUT_VERSION"
+            echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
           bump=patch
           if [ -n "$INPUT_BUMP" ]; then bump="$INPUT_BUMP"
@@ -86,11 +96,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.next.outputs.version }}
         run: |
-          git tag "v$VERSION"
-          git push origin "v$VERSION"
-          # a draft, so nobody is offered it before its installers are attached
-          gh release create "v$VERSION" --draft --generate-notes --title "HomeCAD $VERSION" --verify-tag
-          echo "release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" --jq .id)" >> "$GITHUB_OUTPUT"
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+            git tag "v$VERSION"
+            git push origin "v$VERSION"
+          fi
+          # find the release by its tag among all of them: a draft is not returned by the tag lookup
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"v$VERSION\") | .id" | head -n1)
+          if [ -z "$id" ]; then
+            # a draft, so nobody is offered it before its installers are attached
+            gh release create "v$VERSION" --draft --generate-notes --title "HomeCAD $VERSION" --verify-tag
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"v$VERSION\") | .id" | head -n1)
+          fi
+          if [ -z "$id" ]; then echo "Could not find the release for v$VERSION"; exit 1; fi
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
 
   installers:
     name: ${{ matrix.name }}

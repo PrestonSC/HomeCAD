@@ -8,6 +8,7 @@ Releases are automatic. Every merge to `main` that changes more than documentati
 | A minor version (0.0.9 → 0.1.0) | put `[minor]` in the pull request title |
 | A major version (0.9.3 → 1.0.0) | put `[major]` in the pull request title, or run the Release workflow by hand and choose `major` |
 | No release for this merge | put `[skip release]` in the title |
+| Attach installers to a release that has none (v0.0.1) | run the Release workflow by hand and type the version, for example `0.0.1` |
 | Include macOS installers | run the Release workflow by hand and tick "macos" (macOS minutes cost ten times Linux's, so they are off for automatic releases) |
 
 The first release is 0.0.1. The workflow (`.github/workflows/release.yml`) picks the version from the latest `v*` tag, tags the merge commit, makes a draft release with generated notes (the merged pull requests), builds the Windows and Linux installers with the version stamped in (`package.json`, `tauri.conf.json`, `Cargo.toml` in the build only; nothing is committed back), attaches them, and then publishes the release. The release is a draft until its installers are attached, so Help → Check for Updates is never offered a release with nothing to download.
