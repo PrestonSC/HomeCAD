@@ -12,6 +12,8 @@ export interface SiteDrawing {
   readonly contours: Float32Array;
   /** Surveyed points, for spot markers. */
   readonly spots: readonly Vec3[];
+  /** Imported linework, four numbers a segment: x0, y0, x1, y1. */
+  readonly underlay: Float32Array;
   /** Where the north arrow stands and which way it points (project frame, radians from +y). */
   readonly north: { x: number; y: number; size: number; angle: number } | null;
 }
@@ -22,6 +24,7 @@ export const EMPTY_SITE: SiteDrawing = {
   terrain: null,
   contours: new Float32Array(0),
   spots: [],
+  underlay: new Float32Array(0),
   north: null,
 };
 
@@ -32,7 +35,7 @@ export const EMPTY_SITE: SiteDrawing = {
 export function siteDrawing(
   site: Site,
   terrain: TerrainQuery,
-  opts: { contourInterval: number | null } = { contourInterval: 500 },
+  opts: { contourInterval: number | null; underlay?: Float32Array } = { contourInterval: 500 },
 ): SiteDrawing {
   const boundary = site.boundary?.polygon ?? null;
   const buildable =
@@ -63,6 +66,7 @@ export function siteDrawing(
     terrain: mesh,
     contours: Float32Array.from(flat),
     spots,
+    underlay: opts.underlay ?? new Float32Array(0),
     north,
   };
 }

@@ -43,6 +43,7 @@ export function SitePanel({ tools }: { readonly tools: ToolManager }) {
       {site.boundary && <Setbacks dispatch={dispatch} />}
       <Terrain dispatch={dispatch} tools={tools} />
       <Location dispatch={dispatch} />
+      <Underlays />
       <details open>
         <summary>View</summary>
         <div className="field">
@@ -414,6 +415,51 @@ function Location({
           )}
         </>
       )}
+    </details>
+  );
+}
+
+/** Linework to trace over: a surveyor's DXF, kept inside the project file. */
+function Underlays() {
+  const app = useApp();
+  const { doc } = useAppState();
+  const list = doc.site.underlays;
+  return (
+    <details open data-testid="underlays">
+      <summary>Underlay (DXF)</summary>
+      <label className="field">
+        <span>Import a DXF to trace over</span>
+        <input
+          type="file"
+          accept=".dxf"
+          data-testid="underlay-file"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void f.arrayBuffer().then((b) => app.importDxf(f.name, new Uint8Array(b)));
+          }}
+        />
+      </label>
+      <ul className="views-list">
+        {list.map((u, i) => (
+          <li key={u.id} data-testid="underlay-row">
+            <span>
+              Underlay {i + 1} <span className="muted">({u.kind})</span>
+            </span>
+            <button
+              type="button"
+              className="link"
+              aria-label={`Remove underlay ${i + 1}`}
+              onClick={() => {
+                const r = app.bus.dispatch({ type: 'underlay.remove', payload: { id: u.id } });
+                if (!r.ok) app.notify('error', r.error.message);
+              }}
+            >
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
     </details>
   );
 }

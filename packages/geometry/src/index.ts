@@ -10,3 +10,4 @@ export * from './snap';
 export * from './fasteners';
 
 export const PACKAGE_NAME = '@homecad/geometry';
+export * from './export-gltf';

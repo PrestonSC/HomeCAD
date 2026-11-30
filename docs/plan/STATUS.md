@@ -157,15 +157,15 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P12-05 Option compare: split view + material list diff + Δ cost — `diffMaterialLists` (added, removed, changed lines and Δ cost); Compare dialog shows both options from the south at one scale with the diff. Not a live split 3D view
 
 ## P13: Import/export, packaging, release (→ v1.0)
-- [ ] P13-01 Export GLB (instanced) and STL (selection)
-- [ ] P13-02 DXF import as an underlay/trace layer (lines, polylines, arcs)
-- [ ] P13-03 (C) IFC import of walls/slabs as massing assemblies (web-ifc)
-- [ ] P13-04 Installers: Tauri bundles for macOS (signed + notarized), Windows (signed MSI/NSIS)…
-- [ ] P13-05 Auto-update (Tauri updater with a signed manifest hosted on GitHub Releases)
-- [ ] P13-06 File association for `.hcad`, thumbnails, recent-files OS integration
-- [ ] P13-07 User docs (`docs/user/`): getting started, deck tutorial, phone shopping
-- [ ] P13-08 Performance pass against NFR-1 on the reference hardware; fix regressions
-- [ ] P13-09 Accessibility pass (keyboard-only flows, contrast, mobile touch targets)
+- [x] P13-01 Export GLB (instanced) and STL (selection) — File → Export 3D model (GLB: shapes shared, metres, Y up, linear colours) and Export selection (STL: millimetres, Z up). Tests parse the GLB structure and check scale and orientation; not opened in Blender here, so try that. Cuts (notches, holes) are not applied
+- [~] P13-02 DXF import as an underlay/trace layer (lines, polylines, arcs) — `parseDxf` (LINE, LWPOLYLINE, POLYLINE with bulges, ARC, CIRCLE; units from the header) and Site tab → Underlay: the DXF is kept inside the .hcad and drawn grey under the model; sample plat in `examples/`. Image and PDF underlays and moving/scaling an underlay are not built; a recovery copy does not keep the DXF file
+- [~] P13-03 (C) IFC import of walls/slabs as massing assemblies (web-ifc) — NOT STARTED (C priority)
+- [~] P13-04 Installers: Tauri bundles for macOS (signed + notarized), Windows (signed MSI/NSIS)… — `.github/workflows/release.yml` builds macOS (both chips), Linux and Windows installers from a version tag into a draft release; signing needs your accounts (docs/release.md). Never run, so the first tag is the test
+- [~] P13-05 Auto-update (Tauri updater with a signed manifest hosted on GitHub Releases) — NOT BUILT: needs a signing key you generate; steps in docs/release.md
+- [~] P13-06 File association for `.hcad`, thumbnails, recent-files OS integration — the `.hcad` file type is registered in the installer config; opening the app by double-clicking a file does not yet load that file
+- [x] P13-07 User docs (`docs/user/`): getting started, deck tutorial, phone shopping — docs/user/ (getting started, deck tutorial, phone shopping, remodels/options/drawings/finishes); needs your review
+- [~] P13-08 Performance pass against NFR-1 on the reference hardware; fix regressions — NOT DONE: needs the reference hardware
+- [~] P13-09 Accessibility pass (keyboard-only flows, contrast, mobile touch targets) — automated checks only: every control in the main panels has a name, the page has a title and language, Tab moves through the app; the phone app has 44 px targets. No screen-reader or contrast audit
 
 ## Open questions (product owner)
 Record questions here with the default you chose, so work never blocks.

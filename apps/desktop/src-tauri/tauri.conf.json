@@ -11,9 +11,17 @@
   },
   "app": {
     "windows": [
-      { "title": "HomeCAD", "width": 1440, "height": 900, "minWidth": 960, "minHeight": 600 }
+      {
+        "title": "HomeCAD",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 600
+      }
     ],
-    "security": { "csp": null }
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
@@ -24,6 +32,18 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
+    ],
+    "shortDescription": "A home design and shopping-list tool",
+    "longDescription": "Design a house, deck, yard or remodel in 3D, and get the shopping list, cut list and drawings.",
+    "category": "Productivity",
+    "fileAssociations": [
+      {
+        "ext": ["hcad"],
+        "name": "HomeCAD project",
+        "description": "HomeCAD project",
+        "mimeType": "application/x-homecad",
+        "role": "Editor"
+      }
     ]
   }
 }

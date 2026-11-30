@@ -1595,3 +1595,37 @@ describe('design options', () => {
     expect(h.doc().parts[p]!.optionId).toBeNull();
   });
 });
+
+describe('underlays', () => {
+  const underlay = (h: Harness) => ({
+    id: h.ids(),
+    kind: 'dxf' as const,
+    assetPath: 'assets/abc.dxf',
+    transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+    scale: 1,
+    opacity: 0.6,
+    locked: false,
+  });
+  it('adds and removes an underlay; undo restores it', () => {
+    const h = setup();
+    const u = underlay(h);
+    unwrapOk(run(h, { type: 'underlay.add', payload: { underlay: u } }));
+    expect(h.doc().site.underlays).toEqual([u]);
+    unwrapOk(run(h, { type: 'underlay.remove', payload: { id: u.id } }));
+    expect(h.doc().site.underlays).toEqual([]);
+    h.bus.undo();
+    expect(h.doc().site.underlays).toHaveLength(1);
+  });
+  it('refuses the same id twice, an unknown id, and an asset path outside assets/', () => {
+    const h = setup();
+    const u = underlay(h);
+    unwrapOk(run(h, { type: 'underlay.add', payload: { underlay: u } }));
+    fails(h, { type: 'underlay.add', payload: { underlay: u } }, 'ALREADY_EXISTS');
+    fails(h, { type: 'underlay.remove', payload: { id: h.ids() } }, 'NOT_FOUND');
+    fails(
+      h,
+      { type: 'underlay.add', payload: { underlay: { ...underlay(h), assetPath: '../x.dxf' } } },
+      'INVALID_PAYLOAD',
+    );
+  });
+});

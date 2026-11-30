@@ -14,6 +14,7 @@ import type { SiteDrawing } from './site-drawing';
 
 const BOUNDARY = 0xd97706;
 const BUILDABLE = 0x16a34a;
+const UNDERLAY = 0x6b7280;
 const CONTOUR = 0x8b5e34;
 const SPOT = 0xb45309;
 const NORTH = 0xdc2626;
@@ -65,6 +66,24 @@ export class SiteLayer {
       g.setAttribute('position', new BufferAttribute(Float32Array.from(pos), 3));
       const m = new LineBasicMaterial({ color: CONTOUR });
       const lines = new LineSegments(g, m);
+      lines.frustumCulled = false;
+      this.group.add(lines);
+      add({ geometry: g, material: m });
+    }
+    if (d.underlay.length > 0) {
+      const pos: number[] = [];
+      for (let i = 0; i < d.underlay.length; i += 4)
+        pos.push(d.underlay[i]!, d.underlay[i + 1]!, 6, d.underlay[i + 2]!, d.underlay[i + 3]!, 6);
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(Float32Array.from(pos), 3));
+      const m = new LineBasicMaterial({
+        color: UNDERLAY,
+        transparent: true,
+        opacity: 0.8,
+        depthTest: false,
+      });
+      const lines = new LineSegments(g, m);
+      lines.renderOrder = 9;
       lines.frustumCulled = false;
       this.group.add(lines);
       add({ geometry: g, material: m });
