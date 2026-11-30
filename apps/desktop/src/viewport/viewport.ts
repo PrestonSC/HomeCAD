@@ -271,6 +271,7 @@ export class Viewport3D {
     this.container.dataset['siteBoundary'] = String(drawing.boundary?.length ?? 0);
     this.container.dataset['siteContours'] = String(drawing.contours.length / 5);
     this.container.dataset['siteTerrain'] = drawing.terrain ? 'on' : 'off';
+    this.container.dataset['siteUnderlay'] = String(drawing.underlay.length / 4);
     this.invalidate();
   }
 

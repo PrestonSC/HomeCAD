@@ -14,14 +14,8 @@ const encode = (s: string): Uint8Array => new TextEncoder().encode(s);
 // A byte-order mark makes Excel read the file as UTF-8.
 const BOM = '﻿';
 
-/** A file name made from the project's name: letters, digits, dashes. */
-export function safeName(name: string): string {
-  const s = name
-    .normalize('NFKD')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return s || 'project';
-}
+export { safeName } from '../app/file-names';
+import { safeName } from '../app/file-names';
 
 const money = (n: number | undefined, currency: string): string =>
   n === undefined ? '' : new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(n);

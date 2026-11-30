@@ -72,6 +72,8 @@ function fakeDeps() {
       openFile: async () => void calls.push('open'),
       save: async () => void calls.push('save'),
       saveAs: async () => void calls.push('saveAs'),
+      exportGlb: async () => (calls.push('glb'), true),
+      exportStl: async () => (calls.push('stl'), true),
       undo: () => void calls.push('undo'),
       redo: () => void calls.push('redo'),
       groupSelection: () => void calls.push('group'),
@@ -101,6 +103,8 @@ describe('running actions', () => {
     ['file.open', 'open'],
     ['file.save', 'save'],
     ['file.saveAs', 'saveAs'],
+    ['file.exportGlb', 'glb'],
+    ['file.exportStl', 'stl'],
     ['edit.undo', 'undo'],
     ['edit.redo', 'redo'],
     ['edit.renameProject', 'rename'],
@@ -185,6 +189,9 @@ describe('menu model', () => {
       '—',
       'Save',
       'Save As…',
+      '—',
+      'Export 3D model (GLB)…',
+      'Export selection (STL)…',
     ]);
   });
   it('every action appears exactly once', () => {

@@ -104,6 +104,20 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'file.openRecent', title: t('Open Recent…'), menu: 'File', group: 0, shortcuts: [] },
   { id: 'file.save', title: t('Save'), menu: 'File', group: 1, shortcuts: ['Mod+S'] },
   { id: 'file.saveAs', title: t('Save As…'), menu: 'File', group: 1, shortcuts: ['Mod+Shift+S'] },
+  {
+    id: 'file.exportGlb',
+    title: t('Export 3D model (GLB)…'),
+    menu: 'File',
+    group: 2,
+    shortcuts: [],
+  },
+  {
+    id: 'file.exportStl',
+    title: t('Export selection (STL)…'),
+    menu: 'File',
+    group: 2,
+    shortcuts: [],
+  },
 
   {
     id: 'edit.undo',
@@ -169,6 +183,8 @@ export interface ActionDeps {
     openFile(): Promise<void>;
     save(): Promise<void>;
     saveAs(): Promise<void>;
+    exportGlb(): Promise<boolean>;
+    exportStl(): Promise<boolean>;
     undo(): void;
     redo(): void;
     groupSelection(): void;
@@ -204,6 +220,10 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (void deps.app.save(), true);
     case 'file.saveAs':
       return (void deps.app.saveAs(), true);
+    case 'file.exportGlb':
+      return (void deps.app.exportGlb(), true);
+    case 'file.exportStl':
+      return (void deps.app.exportStl(), true);
     case 'edit.undo':
       return (deps.app.undo(), true);
     case 'edit.redo':

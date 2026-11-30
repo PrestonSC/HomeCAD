@@ -1,5 +1,6 @@
 import type { ProjectDocument } from '@homecad/core';
 import { phasedParts } from '../app/phase-view';
+import { selectedIds } from '../app/selected-parts';
 import { fastenerInstances, type ResolvedPart } from '@homecad/geometry';
 import { localHourToUtcMs, sunDirection, sunPosition } from '@homecad/site';
 import { siteDrawing } from './site-drawing';
@@ -70,33 +71,16 @@ function fastenersFor(
   return out;
 }
 
-/** The ids of the parts that are selected, directly or through an assembly or group. */
-function selectedIds(
-  items: readonly { kind: string; id?: string; assemblyId?: string; roleKey?: string }[],
-  parts: readonly ResolvedPart[],
-): Set<string> {
-  const ids = new Set<string>();
-  const assemblies = new Set<string>();
-  const groups = new Set<string>();
-  for (const i of items) {
-    if (i.kind === 'part' && i.id) ids.add(i.id);
-    else if (i.kind === 'assembly' && i.id) assemblies.add(i.id);
-    else if (i.kind === 'group' && i.id) groups.add(i.id);
-    else if (i.kind === 'generatedPart' && i.assemblyId) ids.add(`${i.assemblyId}#${i.roleKey}`);
-  }
-  for (const p of parts)
-    if ((p.assemblyId && assemblies.has(p.assemblyId)) || (p.groupId && groups.has(p.groupId)))
-      ids.add(p.id);
-  return ids;
-}
-
 /** Keeps the viewport showing the lot, the ground and the sun. */
 export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void {
   const app = useApp();
   const { siteView } = useAppState();
   useEffect(() => {
     bridge.setSite(
-      siteDrawing(doc.site, app.terrain(), { contourInterval: siteView.contourInterval }),
+      siteDrawing(doc.site, app.terrain(), {
+        contourInterval: siteView.contourInterval,
+        underlay: app.underlaySegments(),
+      }),
     );
     const loc = doc.site.location;
     if (siteView.sun.on && loc) {

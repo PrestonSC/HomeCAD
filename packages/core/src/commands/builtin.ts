@@ -24,6 +24,7 @@ import {
   Annotation,
   DrawingSheet,
   Phase,
+  Underlay,
   OptionSet,
   DesignOption,
   FasteningSpec,
@@ -638,6 +639,34 @@ export const siteUpdate = defineCommand({
       else d.site.location = p.location;
     }
     if (p.trueNorthAngle !== undefined) d.site.trueNorthAngle = p.trueNorthAngle;
+  },
+});
+
+// ───────────────────────────── underlays ─────────────────────────────
+
+/** Linework to trace over (a surveyor's DXF): the entry names a file in the project's `assets/`. */
+export const underlayAdd = defineCommand({
+  type: 'underlay.add',
+  payload: z.strictObject({ underlay: Underlay }),
+  label: (p) => `Import ${p.underlay.kind.toUpperCase()} underlay`,
+  apply(d, { underlay }) {
+    requireNew(
+      d.site.underlays.some((u) => u.id === underlay.id),
+      'Underlay',
+      underlay.id,
+    );
+    d.site.underlays.push(underlay);
+  },
+});
+
+export const underlayRemove = defineCommand({
+  type: 'underlay.remove',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Remove underlay',
+  apply(d, { id }) {
+    if (!d.site.underlays.some((u) => u.id === id))
+      throw new CommandError('NOT_FOUND', `Underlay ${id} does not exist`);
+    d.site.underlays = d.site.underlays.filter((u) => u.id !== id);
   },
 });
 
@@ -1416,6 +1445,8 @@ export const builtinCommands = [
   viewUpdate,
   viewDelete,
   sheetCreate,
+  underlayAdd,
+  underlayRemove,
   phaseCreate,
   phaseUpdate,
   phaseMove,

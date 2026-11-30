@@ -18,6 +18,12 @@ import {
 } from '../platform/types';
 import { createProject, type NewProjectOptions } from './new-project';
 import { existingLock } from './existing-lock';
+import { phasedParts } from './phase-view';
+import { selectedIds } from './selected-parts';
+import { safeName } from './file-names';
+import { exportGlb, exportStl } from '@homecad/geometry';
+import { sha256Hex } from '@homecad/file-format';
+import { parseDxf, type DxfImport } from '@homecad/site';
 import { BomController, type BomRunner } from './bom-controller';
 import { workerBomRunner } from './bom-runner';
 import { appIds, decodeProject, encodeProject, newProject, nowIso } from './project-session';
@@ -114,6 +120,9 @@ export class AppController {
   private recoverable: readonly RecoveryEntry[] = [];
   /** A recovered project counts as unsaved until it is saved, even though its history is empty. */
   private recovered = false;
+  /** Files that go into the saved project beside it (imported underlays), by bare name. */
+  private assets = new Map<string, Uint8Array>();
+  private dxfCache = new Map<string, DxfImport>();
   private activeCatalogItemId: string | null = null;
   private fastenerMode: FastenerMode = 'off';
   private phaseFilterState: PhaseFilter = 'complete';
@@ -215,6 +224,99 @@ export class AppController {
       );
       return false;
     }
+  }
+
+  /** Brings a surveyor's DXF in as linework to trace over, in millimetres; it is saved inside the project file. */
+  async importDxf(fileName: string, bytes: Uint8Array): Promise<boolean> {
+    const text = new TextDecoder().decode(bytes);
+    const parsed = parseDxf(text);
+    if (parsed.polylines.length === 0) {
+      this.say('error', parsed.warnings[0] ?? 'No lines were found in that file.');
+      return false;
+    }
+    const name = `${sha256Hex(bytes)}.dxf`;
+    this.assets.set(name, bytes);
+    this.dxfCache.set(`assets/${name}`, parsed);
+    const r = this.bus.dispatch({
+      type: 'underlay.add',
+      payload: {
+        underlay: {
+          id: appIds(),
+          kind: 'dxf',
+          assetPath: `assets/${name}`,
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+          scale: 1,
+          opacity: 0.6,
+          locked: false,
+        },
+      },
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    const note = parsed.warnings.length > 0 ? ` ${parsed.warnings[0]}` : '';
+    this.say('info', `Imported ${parsed.polylines.length} lines from ${fileName}.${note}`);
+    return true;
+  }
+
+  /** The underlays' linework as segments (x0, y0, x1, y1), placed by each underlay's offset and scale. */
+  underlaySegments(): Float32Array {
+    const out: number[] = [];
+    for (const u of this.store.getDoc().site.underlays) {
+      if (u.kind !== 'dxf') continue;
+      let parsed = this.dxfCache.get(u.assetPath);
+      if (!parsed) {
+        const bytes = this.assets.get(u.assetPath.slice('assets/'.length));
+        if (!bytes) continue;
+        parsed = parseDxf(new TextDecoder().decode(bytes));
+        this.dxfCache.set(u.assetPath, parsed);
+      }
+      const at = (p: { x: number; y: number }): [number, number] => [
+        p.x * u.scale + u.transform.position.x,
+        p.y * u.scale + u.transform.position.y,
+      ];
+      for (const line of parsed.polylines) {
+        const n = line.closed ? line.pts.length : line.pts.length - 1;
+        for (let i = 0; i < n; i++)
+          out.push(...at(line.pts[i]!), ...at(line.pts[(i + 1) % line.pts.length]!));
+      }
+    }
+    return Float32Array.from(out);
+  }
+
+  /** A 3D model of what the viewport shows, as GLB (metres, Y up, shapes shared): opens in Blender and most viewers. */
+  async exportGlb(): Promise<boolean> {
+    const doc = this.store.getDoc();
+    const { shown } = phasedParts(doc, this.parts().parts, this.phaseFilterState);
+    if (shown.length === 0) {
+      this.say('info', 'There is nothing to export yet.');
+      return false;
+    }
+    const lookup = (id: string) => this.catalog().get(id);
+    const { bytes, stats } = exportGlb(shown, lookup);
+    const ok = await this.exportFile(bytes, `${safeName(doc.name)}.glb`, 'model/gltf-binary');
+    if (ok && stats.skipped > 0)
+      this.say(
+        'info',
+        `Saved ${stats.parts} parts; ${stats.skipped} without a shape were left out.`,
+      );
+    return ok;
+  }
+
+  /** The selected parts (or everything, with nothing selected) as binary STL, in millimetres, Z up. */
+  async exportStl(): Promise<boolean> {
+    const doc = this.store.getDoc();
+    const { shown } = phasedParts(doc, this.parts().parts, this.phaseFilterState);
+    const chosen = this.selection.selection.items;
+    const only = chosen.length > 0 ? selectedIds(chosen, shown) : null;
+    const parts = only ? shown.filter((p) => only.has(p.id)) : shown;
+    if (parts.length === 0) {
+      this.say('info', 'There is nothing to export yet.');
+      return false;
+    }
+    const { bytes } = exportStl(parts, (id) => this.catalog().get(id));
+    return this.exportFile(bytes, `${safeName(doc.name)}.stl`, 'model/stl');
   }
 
   // ───────────────────────────── observable state ─────────────────────────────
@@ -642,7 +744,13 @@ export class AppController {
   save = this.guarded(async () => this.write(false));
   saveAs = this.guarded(async () => this.write(true));
 
-  private replace(doc: ProjectDocument, file: FileRef | null): void {
+  private replace(
+    doc: ProjectDocument,
+    file: FileRef | null,
+    assets: Readonly<Record<string, Uint8Array>> = {},
+  ): void {
+    this.assets = new Map(Object.entries(assets));
+    this.dxfCache.clear();
     // whatever was open is either saved or being discarded on purpose: its recovery copy is no longer needed
     void this.forgetRecovery(this.store.getDoc().id);
     this.recovered = false;
@@ -655,7 +763,7 @@ export class AppController {
   private async adopt(ref: FileRef, bytes: Uint8Array): Promise<void> {
     const r = decodeProject(bytes);
     if (!r.ok) return this.say('error', r.message);
-    this.replace(r.value.doc, ref);
+    this.replace(r.value.doc, ref, r.value.assets);
     const extra =
       r.value.warnings.length > 0
         ? ` (${r.value.warnings.length} warning${r.value.warnings.length === 1 ? '' : 's'}: ${r.value.warnings[0]!.message})`
@@ -666,7 +774,13 @@ export class AppController {
 
   private async write(asNew: boolean): Promise<void> {
     const doc = this.store.getDoc();
-    const enc = encodeProject(doc);
+    const kept: Record<string, Uint8Array> = {};
+    for (const u of doc.site.underlays) {
+      const name = u.assetPath.slice('assets/'.length);
+      const bytes = this.assets.get(name);
+      if (bytes) kept[name] = bytes;
+    }
+    const enc = encodeProject(doc, kept);
     if (!enc.ok) return this.say('error', enc.message);
     const inPlace = !asNew && this.file !== null;
     const ref = inPlace

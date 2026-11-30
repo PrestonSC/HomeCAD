@@ -96,3 +96,66 @@ test('Save on a project with no file name asks where; later saves download anoth
   ]);
   expect(second.suggestedFilename()).toBe('Untitled project.hcad');
 });
+
+interface Hook {
+  store: { getDoc(): { phases: Array<{ kind: string; id: string }> } };
+  bus: { dispatch(c: unknown): { ok: boolean; error?: { message: string } } };
+  selection: { select(items: unknown[], mode: string): void };
+}
+
+test('export the model as GLB and a selection as STL', async ({ page }) => {
+  await open(page, '/?testhooks&nofsa');
+  await rename(page, 'Shed');
+  await page.evaluate(() => {
+    const app = (window as unknown as { __homecad: Hook }).__homecad;
+    const phase = app.store
+      .getDoc()
+      .phases.find((p: { kind: string; id: string }) => p.kind === 'new')!.id;
+    for (const n of [1, 2]) {
+      const r = app.bus.dispatch({
+        type: 'part.create',
+        payload: {
+          part: {
+            id: String(n).padStart(26, '0'),
+            phaseCreatedId: phase,
+            catalogItemId: 'lumber.spf.2x4',
+            transform: {
+              position: { x: n * 300, y: 0, z: 0 },
+              rotation: { x: 0, y: 0, z: 0, w: 1 },
+            },
+            dims: { kind: 'linear', length: 2000 },
+            ops: [],
+          },
+        },
+      });
+      if (!r.ok) throw new Error(r.error?.message);
+    }
+  });
+  const [glb] = await Promise.all([
+    page.waitForEvent('download'),
+    chooseMenu(page, 'File', 'Export 3D model'),
+  ]);
+  expect(glb.suggestedFilename()).toBe('Shed.glb');
+  const g = readFileSync(await glb.path());
+  expect(g.subarray(0, 4).toString('latin1')).toBe('glTF');
+  expect(g.readUInt32LE(8)).toBe(g.length);
+
+  // nothing selected: everything; one part selected: just that part (12 triangles)
+  const [all] = await Promise.all([
+    page.waitForEvent('download'),
+    chooseMenu(page, 'File', 'Export selection'),
+  ]);
+  expect(all.suggestedFilename()).toBe('Shed.stl');
+  expect(readFileSync(await all.path()).readUInt32LE(80)).toBe(24);
+  await page.evaluate(() =>
+    (window as unknown as { __homecad: Hook }).__homecad.selection.select(
+      [{ kind: 'part', id: '00000000000000000000000001' }],
+      'replace',
+    ),
+  );
+  const [one] = await Promise.all([
+    page.waitForEvent('download'),
+    chooseMenu(page, 'File', 'Export selection'),
+  ]);
+  expect(readFileSync(await one.path()).readUInt32LE(80)).toBe(12);
+});

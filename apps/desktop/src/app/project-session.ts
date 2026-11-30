@@ -14,11 +14,13 @@ export function newProject(name = 'Untitled project'): ProjectDocument {
 /** Serializes for saving: freezes the catalog items the project uses and stamps `updatedAt`. */
 export function encodeProject(
   doc: ProjectDocument,
+  assets: Readonly<Record<string, Uint8Array>> = {},
 ): { ok: true; bytes: Uint8Array } | { ok: false; message: string } {
   const r = writeHcad(doc, {
     appVersion: APP_VERSION,
     now: nowIso(),
     resolver: resolverForProject(doc),
+    assets,
   });
   return r.ok ? { ok: true, bytes: r.value } : { ok: false, message: r.error.message };
 }
@@ -27,6 +29,8 @@ export interface DecodedProject {
   readonly doc: ProjectDocument;
   readonly warnings: readonly FileWarning[];
   readonly migratedFrom: number | undefined;
+  /** Files kept with the project (imported underlays), by bare name. */
+  readonly assets: Readonly<Record<string, Uint8Array>>;
 }
 
 export function decodeProject(
@@ -36,6 +40,11 @@ export function decodeProject(
   if (!r.ok) return { ok: false, message: r.error.message };
   return {
     ok: true,
-    value: { doc: r.value.doc, warnings: r.value.warnings, migratedFrom: r.value.migratedFrom },
+    value: {
+      doc: r.value.doc,
+      warnings: r.value.warnings,
+      migratedFrom: r.value.migratedFrom,
+      assets: r.value.assets,
+    },
   };
 }
