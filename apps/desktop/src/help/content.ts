@@ -975,7 +975,7 @@ export const TOPICS: readonly Topic[] = [
         list: [
           'File → Save (Ctrl+S) and Save As keep your project in one .hcad file, with the underlays inside it. Saving keeps the last version as a .bak copy.',
           'File → Open (Ctrl+O) and Open Recent. In the desktop app you can also double-click a .hcad file.',
-          'HomeCAD keeps recovery copies as you work. If it closes with unsaved work, it offers to bring it back next time.',
+          'HomeCAD keeps recovery copies as you work. If it closes with unsaved work, it offers to bring it back next time. If you pick Not now, File → Recover Unsaved Work brings the offer back; discarding asks twice.',
           'File → Export 3D model (GLB) and Export selection (STL) write models for other programs. The material lists export from their panel.',
         ],
       },

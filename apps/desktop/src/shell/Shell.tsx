@@ -96,7 +96,15 @@ export function Shell() {
     [problems.length],
   );
   const [dialog, setDialog] = useState<
-    'new' | 'recent' | 'search' | 'updates' | 'help' | 'help:examples' | 'help:shortcuts' | null
+    | 'new'
+    | 'recent'
+    | 'search'
+    | 'updates'
+    | 'help'
+    | 'help:examples'
+    | 'help:shortcuts'
+    | 'recovery'
+    | null
   >(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
@@ -637,10 +645,14 @@ export function Shell() {
           }}
         />
       ) : null}
-      {dialog === null && !recoveryDismissed && app.recoverable.length > 0 ? (
+      {(dialog === null && !recoveryDismissed && app.recoverable.length > 0) ||
+      (dialog === 'recovery' && app.recoverable.length > 0) ? (
         <RecoveryDialog
           entries={app.recoverable}
-          onClose={() => setRecoveryDismissed(true)}
+          onClose={() => {
+            setRecoveryDismissed(true);
+            setDialog(null);
+          }}
           onRecover={(id) => void controller.recover(id)}
           onDiscard={(id) => void controller.discardRecovery(id)}
         />

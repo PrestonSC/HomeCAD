@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chooseMenu, open } from './helpers';
+import { chooseMenu, open, rename } from './helpers';
 
 test.describe('new project wizard', () => {
   test('creates a project from a template with the chosen name and units', async ({ page }) => {
@@ -76,6 +76,27 @@ test.describe('autosave and crash recovery', () => {
     await expect.poll(() => page.title()).toContain('●'); // still unsaved
   });
 
+  test('Not now can be undone from File → Recover Unsaved Work', async ({ page }) => {
+    page.on('dialog', (d) => void d.accept());
+    await open(page, '/?testhooks');
+    await rename(page, 'Garden shed');
+    await page.evaluate(() =>
+      (
+        window as unknown as { __homecad: { autosaveNow(): Promise<void> } }
+      ).__homecad.autosaveNow(),
+    );
+    await page.goto('/?testhooks');
+    await page.getByTestId('shell').waitFor();
+    const dialog = page.getByTestId('dialog-recovery');
+    await dialog.getByRole('button', { name: 'Not now' }).click();
+    await expect(dialog).toHaveCount(0);
+    await chooseMenu(page, 'File', 'Recover Unsaved Work…');
+    await expect(dialog).toContainText('Garden shed');
+    await expect(dialog).toContainText('never saved');
+    await dialog.getByRole('button', { name: 'Recover' }).click();
+    await expect(page.getByTestId('project-name')).toContainText('Garden shed');
+  });
+
   test('discarding removes the offer for good', async ({ page }) => {
     page.on('dialog', (d) => void d.accept());
     await open(page, '/?testhooks');
@@ -90,8 +111,11 @@ test.describe('autosave and crash recovery', () => {
 
     await page.goto('/?testhooks');
     await page.getByTestId('shell').waitFor();
-    await page.getByTestId('dialog-recovery').getByRole('button', { name: 'Discard' }).click();
-    await expect(page.getByTestId('dialog-recovery')).toHaveCount(0);
+    const dlg = page.getByTestId('dialog-recovery');
+    await dlg.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect(dlg).toBeVisible(); // asks again before throwing the work away
+    await dlg.getByRole('button', { name: 'Really discard' }).click();
+    await expect(dlg).toHaveCount(0);
 
     await page.goto('/?testhooks');
     await page.getByTestId('shell').waitFor();

@@ -103,6 +103,14 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'file.open', title: t('Open…'), menu: 'File', group: 0, shortcuts: ['Mod+O'] },
   { id: 'file.openRecent', title: t('Open Recent…'), menu: 'File', group: 0, shortcuts: [] },
   {
+    id: 'file.recover',
+    title: t('Recover Unsaved Work…'),
+    menu: 'File',
+    group: 0,
+    shortcuts: [],
+    enabled: (ctx) => ctx.app.recoverable.length > 0,
+  },
+  {
     id: 'file.openExample',
     title: t('Open Example Project…'),
     menu: 'File',
@@ -226,7 +234,15 @@ export interface ActionDeps {
   readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
   /** Opens one of the app's dialogs. */
   readonly showDialog: (
-    name: 'new' | 'recent' | 'search' | 'updates' | 'help' | 'help:examples' | 'help:shortcuts',
+    name:
+      | 'new'
+      | 'recent'
+      | 'search'
+      | 'updates'
+      | 'help'
+      | 'help:examples'
+      | 'help:shortcuts'
+      | 'recovery',
   ) => void;
   /** Puts the project name field into edit mode. */
   readonly focusProjectName: () => void;
@@ -240,6 +256,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.showDialog('new'), true);
     case 'help.guide':
       return (deps.showDialog('help'), true);
+    case 'file.recover':
+      return (deps.showDialog('recovery'), true);
     case 'file.openExample':
       return (deps.showDialog('help:examples'), true);
     case 'help.examples':

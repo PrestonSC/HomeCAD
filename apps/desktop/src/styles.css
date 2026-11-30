@@ -1562,3 +1562,16 @@ input[type='color'] {
 .help-examples li strong {
   color: var(--text);
 }
+.recovery-row button.danger,
+.dialog-actions button.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+  font-weight: 600;
+}
+.recovery-row {
+  flex-wrap: wrap;
+}
+.recovery-row > span {
+  min-width: 12em;
+}
