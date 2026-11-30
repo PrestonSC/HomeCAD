@@ -25,6 +25,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Link the hosted project
-        run: npx --yes supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
+        run: npx --yes supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply migrations
-        run: npx --yes supabase@3.4.0 db push --password "$SUPABASE_DB_PASSWORD"
+        run: npx --yes supabase@3.4.0 db push
