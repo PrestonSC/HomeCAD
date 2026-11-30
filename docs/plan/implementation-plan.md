@@ -220,6 +220,31 @@ parallel with P5–P7. Otherwise, follow the order.
 
 ---
 
+## P14: Site/building integration, roofing and plumbing (requested after v1 testing)
+The level of detail asked for: real construction logic, not shapes. Done in this order, one PR each.
+
+**P14a: Groups, basements, pools**
+| ID | Task | Acceptance |
+|---|---|---|
+| P14-01 | Group objects from the Project tab: select several rows (Shift/Ctrl), Group / Ungroup from a context menu and the Edit menu, groups listed and selectable as one; works for assemblies as well as parts | group three assemblies, move the group, undo; the group shows in the tree |
+| P14-02 | Terrain is cut out under buildings with levels below grade (basements): the ground surface, contours and anything drawn as "ground" stop at the excavation outline; the excavation volume is reported in Problems and cut/fill | a basement level under a house: no ground surface through the basement; excavation volume matches footprint × depth |
+| P14-03 | Pools are flat: the pool's coping sits at one level; where the bank rises above it, Problems says so and "Add retaining wall" builds a retaining wall round the cut sides (heights from the terrain) | pool on a slope: wall on the uphill sides only, tops at the bank height, counted in the Material List |
+
+**P14b: Shingle roofing**
+| ID | Task | Acceptance |
+|---|---|---|
+| P14-04 | Roof covering system on the `roof` assembly: sheathing, synthetic underlayment, ice and water shield (eaves, valleys, penetrations), drip edge (eaves and rakes), starter shingles, field shingles by the square with waste, hip and ridge caps, ridge vent, box vents, pipe boots, step flashing, nails and roof cement; options for metal and tile later | a 40 × 28 ft gable: shingle bundles = area / 33.3 sq ft per bundle plus waste; drip edge = eave + rake length; ridge caps = ridge length |
+
+**P14c: Plumbing**
+| ID | Task | Acceptance |
+|---|---|---|
+| P14-05 | Plumbing catalog: fixtures (toilet, lavatory, kitchen sink, tub, shower, washer box, water heater, hose bib), PEX and copper supply, PVC/ABS drain-waste-vent pipe, fittings, traps, valves, hangers and straps, vents | seed items with real sizes and prices |
+| P14-06 | `fixture` assembly: placed on a level or against a wall with its supply and drain connection points (hot, cold, drain, vent) | place a toilet and a sink; connection points are drawn |
+| P14-07 | `pipeRun` assembly: a polyline of 3D points with a system (hot, cold, drain, vent), size and material; generates pipe lengths by stock length, elbows and tees at bends and branches, hangers at spacing; drains slope 1/4 in per foot | 20 ft of 2 in drain falls 5 in; fittings counted |
+| P14-08 | Pipe tool with auto-route: click a fixture connection and then another point (a fixture, a stack, a main); the app shows a semi-transparent proposed route (orthogonal, through floor/wall framing bays, avoiding joists and openings, keeping drain slope and minimum vent distances); click to accept, or click anywhere to add a waypoint and continue routing from there; Escape steps back | route a sink drain to a stack through a floor; preview then commit as one undo step |
+| P14-09 | Plumbing checks in Problems: drain slope, trap arm length, fixture unit load vs pipe size, missing vents, a fixture with no supply or drain | warnings with the fixture selected on click |
+| P14-10 | Help topics, an example project (a bathroom and kitchen with routed lines), and the stress test updated | |
+
 ## Definition of Done (every task)
 1. The acceptance criteria are met, with tests committed (unit/golden/e2e as applicable).
 2. `pnpm lint && pnpm typecheck && pnpm test` pass. CI is green.
