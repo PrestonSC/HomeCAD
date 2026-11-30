@@ -19,6 +19,7 @@ import {
   RoleKey,
   Structure,
   TransformSchema,
+  Timestamp,
   FasteningSpec,
   FinishRef,
   type ProjectDocument,
@@ -634,6 +635,27 @@ export const siteUpdate = defineCommand({
   },
 });
 
+// ───────────────────────────── cloud publishing ─────────────────────────────
+
+/** Records that a scope's material list is on the phone: which remote list it is, and which revision. */
+export const syncPublished = defineCommand({
+  type: 'sync.published',
+  payload: z.strictObject({
+    scopeKey: z.string().min(1),
+    remoteListId: z.uuid(),
+    revision: z.number().int().min(1),
+    publishedAt: Timestamp,
+  }),
+  label: () => 'Publish material list',
+  apply(d, p) {
+    d.sync.publishedLists[p.scopeKey] = {
+      remoteListId: p.remoteListId,
+      revision: p.revision,
+      publishedAt: p.publishedAt,
+    };
+  },
+});
+
 // ───────────────────────────── saved material scopes ─────────────────────────────
 
 export const scopeCreate = defineCommand({
@@ -969,6 +991,7 @@ export const builtinCommands = [
   scopeCreate,
   scopeUpdate,
   scopeDelete,
+  syncPublished,
   catalogSetPrice,
   catalogClearPrice,
   groupCreate,

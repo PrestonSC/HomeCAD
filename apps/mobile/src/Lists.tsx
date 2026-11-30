@@ -1,4 +1,4 @@
-import { signOut } from '@homecad/sync';
+import { setPassword, signOut } from '@homecad/sync';
 import { useEffect, useState } from 'react';
 import { goTo } from './route';
 import { getCloud } from './cloud';
@@ -90,6 +90,44 @@ export function Lists({ email }: { readonly email: string }) {
           ))}
         </section>
       ))}
+      <DesktopPassword />
     </main>
+  );
+}
+
+/** The desktop app signs in with email and password: this sets it. */
+function DesktopPassword() {
+  const [text, setText] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <form
+      className="add"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void setPassword(getCloud(), text).then((r) => {
+          setMessage(r.ok ? 'Saved. Use it to sign in on the computer.' : r.message);
+          if (r.ok) setText('');
+        });
+      }}
+    >
+      <h2>Computer sign-in password</h2>
+      <input
+        type="password"
+        autoComplete="new-password"
+        aria-label="New password"
+        placeholder="At least 8 characters"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        data-testid="desktop-password"
+      />
+      <button type="submit" data-testid="save-password">
+        Save
+      </button>
+      {message && (
+        <p className="muted" role="status" data-testid="password-message">
+          {message}
+        </p>
+      )}
+    </form>
   );
 }

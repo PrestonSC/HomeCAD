@@ -53,6 +53,27 @@ export async function verifyCode(
   return { ok: true, value: { userId: data.user.id, email: data.user.email ?? email.trim() } };
 }
 
+/** Sign in with a password (the desktop app; set the password once from the phone app, see `setPassword`). */
+export async function signInWithPassword(
+  cloud: Cloud,
+  email: string,
+  password: string,
+): Promise<AuthResult<{ userId: string; email: string }>> {
+  const { data, error } = await cloud.auth.signInWithPassword({ email: email.trim(), password });
+  if (error)
+    return /invalid login/i.test(error.message)
+      ? { ok: false, message: 'Wrong email or password. Set the password in the phone app first.' }
+      : fail(error);
+  return { ok: true, value: { userId: data.user.id, email: data.user.email ?? email.trim() } };
+}
+
+/** Sets (or changes) the password of the signed-in account. */
+export async function setPassword(cloud: Cloud, password: string): Promise<AuthResult> {
+  if (password.length < 8) return { ok: false, message: 'Use at least 8 characters' };
+  const { error } = await cloud.auth.updateUser({ password });
+  return error ? fail(error) : { ok: true, value: undefined };
+}
+
 export async function signOut(cloud: Cloud): Promise<void> {
   await cloud.auth.signOut();
 }

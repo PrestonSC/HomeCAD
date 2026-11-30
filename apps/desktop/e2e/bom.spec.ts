@@ -140,6 +140,18 @@ test.describe('material list and cut list', () => {
     ).toHaveAttribute('data-piece', /^P-\d\d$/);
   });
 
+  test('Send to phone explains a build without a Supabase address', async ({ page }) => {
+    await open(page, '/?testhooks&nofsa');
+    await seed(page);
+    await page.getByRole('tab', { name: 'Material List' }).click();
+    await ready(page);
+    await page.getByTestId('bom-publish').click();
+    await expect(page.getByTestId('dialog-publish')).toBeVisible();
+    await expect(page.getByTestId('publish-unconfigured')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dialog-publish')).toHaveCount(0);
+  });
+
   test('exports CSV, JSON and PDF files', async ({ page }) => {
     await open(page, '/?testhooks&nofsa');
     await seed(page);
