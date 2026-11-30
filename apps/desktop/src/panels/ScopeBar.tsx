@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { appIds } from '../app/project-session';
 import { useApp, useAppState, useBom, useSelectionState } from '../app/app-context';
@@ -6,7 +7,7 @@ import type { ScopeChoice } from '../app/bom-controller';
 const valueOf = (c: ScopeChoice): string => (c.kind === 'saved' ? `saved:${c.id}` : c.kind);
 
 /** Chooses what a list is about and how it is grouped; saves the choice in the file when asked. Shared by both lists. */
-export function ScopeBar() {
+export function ScopeBar({ children }: { readonly children?: ReactNode }) {
   const app = useApp();
   const { doc } = useAppState();
   const { bom, state } = useBom();
@@ -127,6 +128,12 @@ export function ScopeBar() {
           </button>
         </form>
       )}
+      {children ? (
+        <>
+          <span className="spacer" />
+          {children}
+        </>
+      ) : null}
     </div>
   );
 }

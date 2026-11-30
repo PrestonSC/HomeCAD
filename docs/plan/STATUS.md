@@ -170,7 +170,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching
-- [ ] UI-03 More polish: Properties Position fields side by side, Project-tab tree indentation, review of the dialogs and the Layers/Problems/History panels
+- [x] UI-03 Polish pass 2: Cut List export button sits in the scope bar, New project dialog options are cards, panels and dialogs reviewed from screenshots (Position fields were already side by side). Still open: project-tree indent, colour swatch heights in Phases, labels on the Views selects
 
 ## Open questions (product owner)
 Record questions here with the default you chose, so work never blocks.

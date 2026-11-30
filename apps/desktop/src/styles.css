@@ -1381,3 +1381,32 @@ input[type='color'] {
 .search-row[aria-disabled='true'] {
   opacity: 0.45;
 }
+
+/* new-project dialog: options are cards with the name on its own line */
+.dialog fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+}
+.dialog fieldset legend {
+  padding: 0 var(--s1);
+}
+.dialog .field-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin: 0;
+}
+.dialog .field-check.template {
+  flex: 1 1 100%;
+  padding: var(--s2);
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: var(--radius);
+}
+.dialog .field-check.template > span {
+  display: flex;
+  flex-direction: column;
+}
+.dialog .field-check input[type='radio'] {
+  margin-top: 3px;
+}
