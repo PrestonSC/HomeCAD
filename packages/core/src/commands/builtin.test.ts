@@ -1258,3 +1258,54 @@ describe('views and annotations', () => {
     expect(h.doc().annotations[m.id]!.position!.x).toBe(100);
   });
 });
+
+describe('sheets', () => {
+  const mk = (h: Harness) => {
+    const view = {
+      id: h.ids(),
+      name: 'Plan',
+      kind: 'plan' as const,
+      camera: {
+        position: { x: 0, y: 0, z: 10000 },
+        target: { x: 0, y: 0, z: 0 },
+        up: { x: 0, y: 1, z: 0 },
+      },
+      phaseId: h.existingPhaseId,
+      optionSelection: {},
+      style: 'hiddenLine' as const,
+    };
+    unwrapOk(run(h, { type: 'view.create', payload: { view } }));
+    const sheet = {
+      id: h.ids(),
+      name: 'A-101',
+      size: 'arch-d' as const,
+      orientation: 'landscape' as const,
+      titleBlock: {},
+      viewports: [{ viewId: view.id, position: { x: 200, y: 200 }, scale: 1 / 48 }],
+    };
+    return { view, sheet };
+  };
+  it('creates, edits and deletes a sheet; undo restores it', () => {
+    const h = setup();
+    const { sheet } = mk(h);
+    unwrapOk(run(h, { type: 'sheet.create', payload: { sheet } }));
+    unwrapOk(run(h, { type: 'sheet.update', payload: { sheet: { ...sheet, name: 'A-102' } } }));
+    expect(h.doc().sheets[sheet.id]!.name).toBe('A-102');
+    unwrapOk(run(h, { type: 'sheet.delete', payload: { id: sheet.id } }));
+    h.bus.undo();
+    expect(h.doc().sheets[sheet.id]!.name).toBe('A-102');
+  });
+  it('refuses a viewport for a view that does not exist', () => {
+    const h = setup();
+    const { sheet } = mk(h);
+    const bad = { ...sheet, viewports: [{ ...sheet.viewports[0]!, viewId: h.ids() }] };
+    fails(h, { type: 'sheet.create', payload: { sheet: bad } }, 'NOT_FOUND');
+  });
+  it('deleting a view takes its viewports off sheets', () => {
+    const h = setup();
+    const { view, sheet } = mk(h);
+    unwrapOk(run(h, { type: 'sheet.create', payload: { sheet } }));
+    unwrapOk(run(h, { type: 'view.delete', payload: { id: view.id } }));
+    expect(h.doc().sheets[sheet.id]!.viewports).toHaveLength(0);
+  });
+});

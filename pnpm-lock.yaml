@@ -68,6 +68,9 @@ importers:
       '@homecad/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@homecad/drawings':
+        specifier: workspace:*
+        version: link:../../packages/drawings
       '@homecad/file-format':
         specifier: workspace:*
         version: link:../../packages/file-format

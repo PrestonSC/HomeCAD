@@ -31,6 +31,7 @@
     "@homecad/bom": "workspace:*",
     "@homecad/catalog": "workspace:*",
     "@homecad/core": "workspace:*",
+    "@homecad/drawings": "workspace:*",
     "@homecad/file-format": "workspace:*",
     "@homecad/geometry": "workspace:*",
     "@homecad/site": "workspace:*",

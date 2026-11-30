@@ -22,6 +22,7 @@ import {
   Timestamp,
   SavedView,
   Annotation,
+  DrawingSheet,
   FasteningSpec,
   FinishRef,
   type ProjectDocument,
@@ -711,6 +712,43 @@ export const annotationDelete = defineCommand({
   },
 });
 
+export const sheetCreate = defineCommand({
+  type: 'sheet.create',
+  payload: z.strictObject({ sheet: DrawingSheet }),
+  label: (p) => `Add sheet ${quote(p.sheet.name, '')}`.trim(),
+  apply(d, { sheet }) {
+    requireNew(d.sheets[sheet.id] !== undefined, 'Sheet', sheet.id);
+    for (const v of sheet.viewports)
+      if (!d.views[v.viewId])
+        throw new CommandError('NOT_FOUND', `View ${v.viewId} does not exist`);
+    d.sheets[sheet.id] = sheet;
+  },
+});
+
+export const sheetUpdate = defineCommand({
+  type: 'sheet.update',
+  payload: z.strictObject({ sheet: DrawingSheet }),
+  label: (p) => `Edit sheet ${quote(p.sheet.name, '')}`.trim(),
+  apply(d, { sheet }) {
+    if (!d.sheets[sheet.id])
+      throw new CommandError('NOT_FOUND', `Sheet ${sheet.id} does not exist`);
+    for (const v of sheet.viewports)
+      if (!d.views[v.viewId])
+        throw new CommandError('NOT_FOUND', `View ${v.viewId} does not exist`);
+    d.sheets[sheet.id] = sheet;
+  },
+});
+
+export const sheetDelete = defineCommand({
+  type: 'sheet.delete',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Delete sheet',
+  apply(d, p) {
+    if (!d.sheets[p.id]) throw new CommandError('NOT_FOUND', `Sheet ${p.id} does not exist`);
+    delete d.sheets[p.id];
+  },
+});
+
 // ───────────────────────────── cloud publishing ─────────────────────────────
 
 /** Records that a scope's material list is on the phone: which remote list it is, and which revision. */
@@ -1071,6 +1109,9 @@ export const builtinCommands = [
   viewCreate,
   viewUpdate,
   viewDelete,
+  sheetCreate,
+  sheetUpdate,
+  sheetDelete,
   annotationCreate,
   annotationUpdate,
   annotationDelete,

@@ -8,6 +8,7 @@ import { CatalogPanel } from '../panels/CatalogPanel';
 import { HistoryPanel } from '../panels/HistoryPanel';
 import { ProblemsPanel } from '../panels/ProblemsPanel';
 import { LayersPanel } from '../panels/LayersPanel';
+import { ViewsPanel } from '../panels/ViewsPanel';
 import { SitePanel } from '../panels/SitePanel';
 import { LevelsPanel } from '../panels/LevelsPanel';
 import { ProjectTree } from '../panels/ProjectTree';
@@ -34,13 +35,6 @@ export const CENTER_TAB_DEFS: readonly TabDef<CenterTab>[] = [
   { id: '3d', label: '3D' },
   { id: 'plan', label: 'Plan' },
 ];
-
-const Soon = ({ what, task }: { readonly what: string; readonly task: string }) => (
-  <div className="soon">
-    <strong>{what}</strong>
-    <span>Coming in {task}</span>
-  </div>
-);
 
 const count = (o: object): number => Object.keys(o).length;
 
@@ -83,7 +77,7 @@ export function LeftPanel({
     case 'site':
       return <SitePanel tools={tools} />;
     case 'views':
-      return <Soon what="Saved views" task="P2-04" />;
+      return <ViewsPanel />;
   }
 }
 

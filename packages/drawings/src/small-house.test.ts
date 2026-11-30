@@ -12,7 +12,7 @@ import { renderSvg } from './svg';
 import { PDFDocument } from 'pdf-lib';
 import { renderDxf } from './dxf';
 import { PT_PER_MM, renderPdf } from './pdf';
-import { layoutSheet } from './sheet';
+import { arrangeViewports, layoutSheet } from './sheet';
 import { autoDimensionPlan } from './auto-dimension';
 import { dimensionItems, isBroken, resolveDimension } from './dimensions';
 import { drawView, effectiveView } from './view';
@@ -338,5 +338,76 @@ describe('small house sheet', () => {
     const dxf = renderDxf(page.drawing);
     expect(dxf).toContain('VIEWPORT-1');
     expect(dxf.trimEnd().endsWith('EOF')).toBe(true);
+  });
+});
+
+describe('arrangeViewports', () => {
+  const phaseId = doc.phases[0]!.id;
+  const v = (id: string, kind: 'plan' | 'elevation', look: { x: number; y: number }) => ({
+    id,
+    name: id,
+    kind,
+    camera: {
+      position: { x: -look.x * 10000, y: -look.y * 10000, z: kind === 'plan' ? 10000 : 1500 },
+      target: { x: 0, y: 0, z: kind === 'plan' ? 0 : 1500 },
+      up: { x: 0, y: kind === 'plan' ? 1 : 0, z: kind === 'plan' ? 0 : 1 },
+    },
+    ...(kind === 'plan' ? { levelId: level.id } : {}),
+    phaseId,
+    optionSelection: {},
+    style: 'hiddenLine' as const,
+  });
+  const views = {
+    a: v('a', 'plan', { x: 0, y: 0 }),
+    b: v('b', 'elevation', { x: 0, y: 1 }),
+    c: v('c', 'elevation', { x: -1, y: 0 }),
+    d: { ...v('d', 'plan', { x: 0, y: 0 }), kind: 'perspective' as const },
+  };
+  const d = { ...doc, views };
+
+  it('fits the drawable views on a big sheet at 1/4" and skips 3D views', () => {
+    const vps = arrangeViewports(
+      d,
+      result.parts,
+      lookup,
+      ['a', 'b', 'c', 'd'],
+      'arch-d',
+      'landscape',
+    );
+    expect(vps.map((x) => x.viewId)).toEqual(['a', 'b', 'c']);
+    expect(vps.every((x) => x.scale === 1 / 48 || x.scale === 1 / 24)).toBe(true);
+  });
+  it('uses a smaller scale on a small sheet, and nothing overlaps or leaves the page', () => {
+    const vps = arrangeViewports(d, result.parts, lookup, ['a', 'b', 'c'], 'arch-b', 'landscape');
+    expect(vps[0]!.scale).toBeLessThanOrEqual(1 / 48);
+    const sheet = {
+      id: 's',
+      name: 'S',
+      size: 'arch-b' as const,
+      orientation: 'landscape' as const,
+      titleBlock: {},
+      viewports: vps,
+    };
+    const page = layoutSheet({ ...d, sheets: { s: sheet } }, result.parts, lookup, sheet);
+    const boxes = page.drawing.layers.slice(1).map((l) => {
+      const pts = l.items.flatMap((i) => (i.t === 'poly' ? i.pts : []));
+      return {
+        x0: Math.min(...pts.map((p) => p.x)),
+        x1: Math.max(...pts.map((p) => p.x)),
+        y0: Math.min(...pts.map((p) => p.y)),
+        y1: Math.max(...pts.map((p) => p.y)),
+      };
+    });
+    for (const b of boxes) {
+      expect(b.x0).toBeGreaterThan(10);
+      expect(b.x1).toBeLessThan(page.width - 10);
+      expect(b.y1).toBeLessThan(page.height - 10);
+    }
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const A = boxes[i]!,
+          B = boxes[j]!;
+        expect(A.x1 <= B.x0 || B.x1 <= A.x0 || A.y1 <= B.y0 || B.y1 <= A.y0).toBe(true);
+      }
   });
 });

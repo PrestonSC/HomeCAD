@@ -6,6 +6,9 @@ import {
   type ProjectDocument,
 } from '@homecad/core';
 
+/** Marks dimensions made by `autoDimensionPlan`, so running it again can replace them. */
+export const AUTO_DIMENSION = 'auto-plan';
+
 interface Wall {
   readonly a: Assembly;
   readonly start: { x: number; y: number };
@@ -56,6 +59,7 @@ export function autoDimensionPlan(
     offset,
     levelId,
     viewId: null,
+    template: AUTO_DIMENSION,
     phaseCreatedId,
   });
 
