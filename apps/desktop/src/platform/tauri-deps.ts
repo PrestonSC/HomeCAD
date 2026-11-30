@@ -1,5 +1,6 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
 import { invoke } from '@tauri-apps/api/core';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
@@ -29,6 +30,7 @@ export function createTauriDeps(): TauriDeps {
         headers: { 'x-path': encodeURIComponent(path), 'x-backup': backup ? '1' : '0' },
       });
     },
+    openUrl: (url) => openUrl(url),
     launchPaths: () => invoke<string[]>('launch_files'),
     onOpenPath: (handler) => listen<string>('open-file', (e) => handler(e.payload)),
     appDataDir: () => appDataDir(),

@@ -32,6 +32,8 @@ export interface TauriDeps {
   launchPaths(): Promise<string[]>;
   /** Calls `handler` when the OS asks the running app to open a file (macOS). Returns the unregister function. */
   onOpenPath(handler: (path: string) => void): Promise<() => void>;
+  /** Opens a link in the default browser. */
+  openUrl(url: string): Promise<void>;
   /** The native window's title bar. */
   setWindowTitle(title: string): Promise<void>;
   /** Registers a handler for the window's close button; it may veto the close. Returns the unregister function. */
@@ -199,6 +201,11 @@ export function createTauriAdapter(deps: TauriDeps): PlatformAdapter {
     },
 
     confirm: (message, options) => deps.confirm(message, options),
+    openExternal: async (url) => {
+      if (!url.startsWith('https://'))
+        throw new PlatformError('UNSUPPORTED', 'Only https links can be opened');
+      await deps.openUrl(url);
+    },
     setWindowTitle: (title) => deps.setWindowTitle(title),
     onCloseRequested(handler) {
       let off: (() => void) | undefined;

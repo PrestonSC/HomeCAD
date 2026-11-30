@@ -9,7 +9,7 @@ export interface ActionContext {
   readonly layout: LayoutState;
 }
 
-export type MenuName = 'File' | 'Edit' | 'View' | 'Tools';
+export type MenuName = 'File' | 'Edit' | 'View' | 'Tools' | 'Help';
 
 export interface ActionDef {
   /** Stable id: what `keybindings.json` refers to. Never rename one. */
@@ -177,6 +177,13 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: 'view.showPlan', title: t('Plan View'), menu: 'View', group: 1, shortcuts: ['Mod+2'] },
   ...VIEW_ACTIONS,
   ...TOOL_ACTIONS,
+  {
+    id: 'help.checkUpdates',
+    title: t('Check for Updates…'),
+    menu: 'Help',
+    group: 0,
+    shortcuts: [],
+  },
   { id: 'view.resetLayout', title: t('Reset Layout'), menu: 'View', group: 2, shortcuts: [] },
 ];
 
@@ -208,7 +215,7 @@ export interface ActionDeps {
   /** Activates a tool (`null`: back to selecting) or resets the working plane. */
   readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
   /** Opens one of the app's dialogs. */
-  readonly showDialog: (name: 'new' | 'recent' | 'search') => void;
+  readonly showDialog: (name: 'new' | 'recent' | 'search' | 'updates') => void;
   /** Puts the project name field into edit mode. */
   readonly focusProjectName: () => void;
 }
@@ -219,6 +226,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
   switch (id) {
     case 'file.new':
       return (deps.showDialog('new'), true);
+    case 'help.checkUpdates':
+      return (deps.showDialog('updates'), true);
     case 'edit.search':
       return (deps.showDialog('search'), true);
     case 'file.openRecent':

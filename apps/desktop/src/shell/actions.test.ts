@@ -180,7 +180,7 @@ describe('menu model', () => {
   const keymap = buildKeymap(DEFAULT_SHORTCUTS);
   it('has File, Edit and View, with groups split by separators', () => {
     const m = buildMenuModel(ctx(), keymap, false);
-    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View', 'Tools']);
+    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View', 'Tools', 'Help']);
     const file = m[0]!.entries;
     expect(file.map((e) => (e.type === 'separator' ? '—' : e.label))).toEqual([
       'New Project…',

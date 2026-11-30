@@ -181,6 +181,7 @@ pub fn run() {
         .manage(PendingOpens::default())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         // Remembers files the user picked in dialogs, so "Open recent" keeps working after a restart. Must come after fs.
         .plugin(tauri_plugin_persisted_scope::init())
         .invoke_handler(tauri::generate_handler![

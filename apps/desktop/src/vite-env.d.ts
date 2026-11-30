@@ -2,6 +2,8 @@
 
 import type { BenchReport } from './bench/instancing';
 declare global {
+  /** Set by `vite.config.ts` from `package.json`. */
+  const __APP_VERSION__: string;
   interface Window {
     __HOMECAD_BENCH__?: BenchReport;
   }

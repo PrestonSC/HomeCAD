@@ -12,6 +12,10 @@
     "dialog:allow-save",
     "dialog:allow-ask",
     "dialog:allow-message",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://github.com/PrestonSC/HomeCAD/*" }]
+    },
     "fs:allow-read-file",
     "fs:allow-read-dir",
     "fs:allow-mkdir",

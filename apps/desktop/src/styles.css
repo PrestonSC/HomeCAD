@@ -1410,3 +1410,14 @@ input[type='color'] {
 .dialog .field-check input[type='radio'] {
   margin-top: 3px;
 }
+
+.release-notes {
+  max-height: 14em;
+  overflow: auto;
+  padding: var(--s2);
+  background: var(--panel-alt, #f3f4f6);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 12.5px;
+}

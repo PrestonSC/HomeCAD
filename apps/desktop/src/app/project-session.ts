@@ -5,7 +5,8 @@ import { readHcad, writeHcad, type FileWarning } from '@homecad/file-format';
 /** The app layer owns the clock and randomness that the domain packages are forbidden from reading. */
 export const appIds = createIdGenerator({ now: () => Date.now(), random: () => Math.random() });
 export const nowIso = (): string => new Date().toISOString();
-export const APP_VERSION = '0.0.0';
+/** From `package.json`, so a release only has one number to change. */
+export const APP_VERSION: string = __APP_VERSION__;
 
 export function newProject(name = 'Untitled project'): ProjectDocument {
   return createEmptyProject({ name, ids: appIds, now: nowIso() });

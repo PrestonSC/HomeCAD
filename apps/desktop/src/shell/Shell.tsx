@@ -32,6 +32,9 @@ import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
+import { UpdateDialog } from '../dialogs/UpdateDialog';
+import { checkForUpdate, parseUpdateSettings, UPDATE_SETTINGS_FILE } from '../app/update-check';
+import { APP_VERSION } from '../app/project-session';
 import { SearchDialog } from '../dialogs/SearchDialog';
 import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
@@ -91,7 +94,7 @@ export function Shell() {
       ),
     [problems.length],
   );
-  const [dialog, setDialog] = useState<'new' | 'recent' | 'search' | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'recent' | 'search' | 'updates' | null>(null);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   useEffect(() => controller.guardWindowClose(), [controller]);
   // a project double-clicked in the file manager: open it at start, and again whenever the OS hands us another
@@ -107,6 +110,37 @@ export function Shell() {
     };
   }, [platform, controller]);
   const [renameRequest, setRenameRequest] = useState(0);
+
+  // update checking: only when asked for, or when the person has chosen to check at start
+  const [checkOnStart, setCheckOnStart] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void platform
+      .readAppFile(UPDATE_SETTINGS_FILE)
+      .then((b) => (b ? new TextDecoder().decode(b) : null))
+      .catch(() => null)
+      .then(async (text) => {
+        const on = parseUpdateSettings(text).checkOnStart;
+        if (cancelled) return;
+        setCheckOnStart(on);
+        if (!on) return;
+        const r = await checkForUpdate(APP_VERSION);
+        if (!cancelled && r.kind === 'available')
+          controller.notify('info', `HomeCAD ${r.version} is available: Help → Check for Updates`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [platform, controller]);
+  const chooseCheckOnStart = (on: boolean): void => {
+    setCheckOnStart(on);
+    void platform
+      .writeAppFile(
+        UPDATE_SETTINGS_FILE,
+        new TextEncoder().encode(JSON.stringify({ checkOnStart: on })),
+      )
+      .catch(() => undefined);
+  };
 
   const ctx: ActionContext = useMemo(() => ({ app, layout }), [app, layout]);
   const menuModel = useMemo(() => buildMenuModel(ctx, keymap, IS_MAC), [ctx, keymap]);
@@ -499,6 +533,20 @@ export function Shell() {
             setDialog(null);
             void controller.newProject(options);
           }}
+        />
+      ) : null}
+      {dialog === 'updates' ? (
+        <UpdateDialog
+          checkOnStart={checkOnStart}
+          onCheckOnStart={chooseCheckOnStart}
+          onOpen={(url) =>
+            void platform
+              .openExternal(url)
+              .catch((e: unknown) =>
+                controller.notify('error', e instanceof Error ? e.message : String(e)),
+              )
+          }
+          onClose={() => setDialog(null)}
         />
       ) : null}
       {dialog === 'search' ? (

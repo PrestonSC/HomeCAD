@@ -77,6 +77,8 @@ export function fakePlatform(options: { canSaveInPlace?: boolean } = {}) {
     async clearRecents() {
       state.recents = [];
     },
+    async openExternal() {},
+
     async setWindowTitle(title) {
       state.titles.push(title);
     },
