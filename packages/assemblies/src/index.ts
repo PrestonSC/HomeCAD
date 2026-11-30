@@ -13,6 +13,8 @@ export * from './lib/stock';
 export * from './lib/wall-joins';
 export * from './slab/params';
 export * from './slab/generate';
+export * from './tree/params';
+export * from './tree/generate';
 export * from './footing/params';
 export * from './footing/generate';
 export * from './deck/params';

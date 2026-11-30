@@ -89,6 +89,8 @@ export function buildPartMesh(
   const b = new MeshBuilder();
   let approximated: string | undefined;
   const { dims } = part;
+  // bought but not drawn: the plant of a tree, which is drawn by the tree's own discs
+  if (item?.tags?.includes('nodraw')) return null;
 
   switch (dims.kind) {
     case 'linear':

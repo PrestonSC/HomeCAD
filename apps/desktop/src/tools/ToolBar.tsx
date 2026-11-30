@@ -55,6 +55,7 @@ const GROUPS: readonly ToolGroup[] = [
       'patio',
       'slab',
       'footing',
+      'tree',
       'yardZone',
       'path',
       'masonryWall',

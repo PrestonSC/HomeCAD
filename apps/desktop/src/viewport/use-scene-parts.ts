@@ -80,6 +80,7 @@ export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void 
       siteDrawing(doc.site, app.terrain(), {
         contourInterval: siteView.contourInterval,
         underlay: app.underlaySegments(),
+        images: app.imageUnderlays(),
       }),
     );
     const loc = doc.site.location;

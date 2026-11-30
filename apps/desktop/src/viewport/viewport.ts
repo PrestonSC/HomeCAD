@@ -139,6 +139,10 @@ export class Viewport3D {
   private readonly highlights = new Highlights();
   private readonly previewLayer = new PreviewLayer();
   private readonly siteLayer = new SiteLayer();
+  private readonly onSiteImage = (): void => {
+    this.container.dataset['siteImagesLoaded'] = String(this.siteLayer.loaded);
+    this.invalidate();
+  };
   private readonly sunLight = new DirectionalLight(0xffffff, 1.6);
   private tools: ToolHooks | null = null;
   private index = new PartIndex([]);
@@ -174,6 +178,7 @@ export class Viewport3D {
 
   constructor(options: ViewportOptions) {
     this.container = options.container;
+    this.siteLayer.onChange = this.onSiteImage;
     this.mode = options.mode ?? '3d';
     this.shapes = new GeometryCache(
       options.geometry?.lookup ?? (() => undefined),
@@ -272,6 +277,7 @@ export class Viewport3D {
     this.container.dataset['siteContours'] = String(drawing.contours.length / 5);
     this.container.dataset['siteTerrain'] = drawing.terrain ? 'on' : 'off';
     this.container.dataset['siteUnderlay'] = String(drawing.underlay.length / 4);
+    this.container.dataset['siteImages'] = String(drawing.images.length);
     this.invalidate();
   }
 

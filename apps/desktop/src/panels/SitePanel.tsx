@@ -43,7 +43,7 @@ export function SitePanel({ tools }: { readonly tools: ToolManager }) {
       {site.boundary && <Setbacks dispatch={dispatch} />}
       <Terrain dispatch={dispatch} tools={tools} />
       <Location dispatch={dispatch} />
-      <Underlays />
+      <Underlays tools={tools} />
       <details open>
         <summary>View</summary>
         <div className="field">
@@ -419,24 +419,37 @@ function Location({
   );
 }
 
-/** Linework to trace over: a surveyor's DXF, kept inside the project file. */
-function Underlays() {
+/** Things to trace over: a surveyor's DXF, or a picture of a plat or site plan, kept inside the project file. */
+function Underlays({ tools }: { readonly tools: ToolManager }) {
   const app = useApp();
   const { doc } = useAppState();
   const list = doc.site.underlays;
+  const update = (payload: Record<string, unknown>, coalesce?: string): void => {
+    const r = app.bus.dispatch({
+      type: 'underlay.update',
+      payload: payload as never,
+      ...(coalesce ? { coalesceKey: coalesce } : {}),
+    });
+    if (!r.ok) app.notify('error', r.error.message);
+  };
   return (
     <details open data-testid="underlays">
-      <summary>Underlay (DXF)</summary>
+      <summary>Underlay (DXF or picture)</summary>
       <label className="field">
-        <span>Import a DXF to trace over</span>
+        <span>Import a DXF, PNG or JPEG to trace over</span>
         <input
           type="file"
-          accept=".dxf"
+          accept=".dxf,.png,.jpg,.jpeg,image/png,image/jpeg"
           data-testid="underlay-file"
           onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = '';
-            if (f) void f.arrayBuffer().then((b) => app.importDxf(f.name, new Uint8Array(b)));
+            if (!f) return;
+            void f.arrayBuffer().then((b) => {
+              const bytes = new Uint8Array(b);
+              if (/\.dxf$/i.test(f.name)) void app.importDxf(f.name, bytes);
+              else app.importImage(f.name, bytes);
+            });
           }}
         />
       </label>
@@ -446,6 +459,34 @@ function Underlays() {
             <span>
               Underlay {i + 1} <span className="muted">({u.kind})</span>
             </span>
+            {u.kind === 'image' ? (
+              <>
+                <label className="inline">
+                  <span className="muted">Opacity</span>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1}
+                    step={0.05}
+                    value={u.opacity}
+                    aria-label={`Opacity of underlay ${i + 1}`}
+                    onChange={(e) =>
+                      update(
+                        { id: u.id, opacity: Number(e.target.value) },
+                        `underlay.opacity:${u.id}`,
+                      )
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  data-testid="underlay-calibrate"
+                  onClick={() => tools.activate('calibrate', u.id)}
+                >
+                  Calibrate…
+                </button>
+              </>
+            ) : null}
             <button
               type="button"
               className="link"

@@ -23,7 +23,8 @@ import { selectedIds } from './selected-parts';
 import { safeName } from './file-names';
 import { exportGlb, exportStl } from '@homecad/geometry';
 import { sha256Hex } from '@homecad/file-format';
-import { parseDxf, type DxfImport } from '@homecad/site';
+import { imageSize, parseDxf, type DxfImport } from '@homecad/site';
+import type { ImageDrawing } from '../viewport/site-drawing';
 import { BomController, type BomRunner } from './bom-controller';
 import { workerBomRunner } from './bom-runner';
 import { appIds, decodeProject, encodeProject, newProject, nowIso } from './project-session';
@@ -258,6 +259,63 @@ export class AppController {
     const note = parsed.warnings.length > 0 ? ` ${parsed.warnings[0]}` : '';
     this.say('info', `Imported ${parsed.polylines.length} lines from ${fileName}.${note}`);
     return true;
+  }
+
+  /** Brings a picture (a plat, a site plan, an aerial) in to trace over. It starts about 30 m wide: calibrate it to scale. */
+  importImage(fileName: string, bytes: Uint8Array): boolean {
+    const size = imageSize(bytes);
+    if (!size) {
+      this.say(
+        'error',
+        'That is not a PNG or JPEG picture. (A PDF can be saved as a picture first.)',
+      );
+      return false;
+    }
+    const name = `${sha256Hex(bytes)}.${size.mime === 'image/png' ? 'png' : 'jpg'}`;
+    this.assets.set(name, bytes);
+    const r = this.bus.dispatch({
+      type: 'underlay.add',
+      payload: {
+        underlay: {
+          id: appIds(),
+          kind: 'image',
+          assetPath: `assets/${name}`,
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+          scale: 30_000 / size.width,
+          opacity: 0.6,
+          locked: false,
+        },
+      },
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    this.say('info', `Imported ${fileName}. Use Calibrate to set its scale from a known distance.`);
+    return true;
+  }
+
+  /** The picture underlays, ready to draw: where each stands and how big a pixel is. */
+  imageUnderlays(): ImageDrawing[] {
+    const out: ImageDrawing[] = [];
+    for (const u of this.store.getDoc().site.underlays) {
+      if (u.kind !== 'image') continue;
+      const bytes = this.assets.get(u.assetPath.slice('assets/'.length));
+      const size = bytes ? imageSize(bytes) : null;
+      if (!bytes || !size) continue;
+      out.push({
+        key: u.assetPath,
+        bytes,
+        mime: size.mime,
+        width: size.width,
+        height: size.height,
+        x: u.transform.position.x,
+        y: u.transform.position.y,
+        scale: u.scale,
+        opacity: u.opacity,
+      });
+    }
+    return out;
   }
 
   /** The underlays' linework as segments (x0, y0, x1, y1), placed by each underlay's offset and scale. */

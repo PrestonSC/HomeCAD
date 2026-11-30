@@ -23,7 +23,9 @@ describe('bundled seed catalog (P1-07 acceptance)', () => {
       expect(i.variants.filter((v) => v.default).length, `${i.id} defaults`).toBe(1);
       expect(new Set(i.variants.map((v) => v.id)).size, `${i.id} variant ids`).toBe(i.variants.length);
       for (const v of i.variants) {
-        expect(v.price?.amount, `${i.id}/${v.id} price`).toBeGreaterThan(0);
+        // pieces that only draw something (a tree's discs) are never bought, so they cost nothing
+        if (!i.tags?.includes('display'))
+          expect(v.price?.amount, `${i.id}/${v.id} price`).toBeGreaterThan(0);
         expect(v.price?.source, `${i.id}/${v.id} source`).toBe('placeholder');
       }
     }

@@ -659,6 +659,27 @@ export const underlayAdd = defineCommand({
   },
 });
 
+/** Moves, rescales, fades or locks an underlay (an image's `scale` is millimetres per pixel). */
+export const underlayUpdate = defineCommand({
+  type: 'underlay.update',
+  payload: z.strictObject({
+    id: IdSchema,
+    transform: TransformSchema.optional(),
+    scale: z.number().positive().optional(),
+    opacity: z.number().min(0).max(1).optional(),
+    locked: z.boolean().optional(),
+  }),
+  label: (p) => (p.scale !== undefined ? 'Calibrate underlay' : 'Change underlay'),
+  apply(d, p) {
+    const u = d.site.underlays.find((x) => x.id === p.id);
+    if (!u) throw new CommandError('NOT_FOUND', `Underlay ${p.id} does not exist`);
+    if (p.transform) u.transform = p.transform;
+    if (p.scale !== undefined) u.scale = p.scale;
+    if (p.opacity !== undefined) u.opacity = p.opacity;
+    if (p.locked !== undefined) u.locked = p.locked;
+  },
+});
+
 export const underlayRemove = defineCommand({
   type: 'underlay.remove',
   payload: z.strictObject({ id: IdSchema }),
@@ -1446,6 +1467,7 @@ export const builtinCommands = [
   viewDelete,
   sheetCreate,
   underlayAdd,
+  underlayUpdate,
   underlayRemove,
   phaseCreate,
   phaseUpdate,
