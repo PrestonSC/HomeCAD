@@ -46,6 +46,7 @@ export const GROUPS: readonly string[] = [
   'Basic tools',
   'Outdoor builds',
   'Building a house',
+  'Plumbing',
   'The site',
   'Looks and finishes',
   'Lists and prices',
@@ -707,6 +708,50 @@ export const TOPICS: readonly Topic[] = [
       { example: 'house-with-roof', label: 'See a house with a roof' },
     ],
   },
+  tool(
+    'build-fixture',
+    'Plumbing',
+    'Fixtures',
+    'Toilets, sinks, tubs, showers, a washer box, a dishwasher and a water heater, with their traps and stops.',
+    'build-toilet',
+    [
+      {
+        steps: [
+          'Choose Plumbing and a fixture. Click where its back goes, against the wall, then click the way it faces (into the room).',
+          'Each fixture is a real item in the Material List and brings its own hardware: a toilet gets a closet flange, wax ring, angle stop and supply line; a sink gets a P-trap, two stops and two supply lines; a water heater gets an expansion tank and shut-off valves.',
+          'Connection points (hot, cold, drain, vent) are marked when you pick a pipe tool, and the Problems panel tells you if one has nothing joined to it.',
+        ],
+      },
+      {
+        tip: 'Toilets drain through the floor 12 inches from the wall (3 inch pipe); sinks and washers drain through the wall at their rough-in height.',
+      },
+    ],
+    'bathroom-kitchen-plumbing',
+  ),
+  tool(
+    'build-pipe',
+    'Plumbing',
+    'Pipes: drain, vent, hot and cold',
+    'Click a fixture connection, then where the pipe should go: the route is worked out for you.',
+    'pipe-drain',
+    [
+      {
+        steps: [
+          'Choose Plumbing → Drain pipe (or Vent, Hot, Cold). The connections of that kind are marked on the fixtures. Click one to start.',
+          'Move the cursor: a see-through route is proposed, with square turns, kept clear of fixtures. Drains drop into the joist bay and then fall a quarter inch for every foot; supplies and vents leave straight up or down.',
+          'Click another fixture connection, or on an existing pipe of the same kind, to finish and join it (a tee is counted). Click anywhere else to fix the route to that point and carry on from there.',
+          'Enter finishes where you are. Escape steps back one turn, then cancels. Each pipe is one undo step.',
+        ],
+      },
+      {
+        p: 'Drains are ABS and sized from the fixture units they carry (a toilet needs 3 inch); vents are ABS, and hot and cold lines are PEX in red and blue with brass fittings and clamps. The Material List has the pipe by stock length, elbows and tees, hangers every 32 inches (PEX) or 4 feet (drain), clamps, solvent cement and pipe insulation on hot lines.',
+      },
+      {
+        p: 'Problems warns of a drain that falls less than a quarter inch a foot or runs uphill, a drain too small for its fixture units, a vent under 1-1/2 inch, and any fixture connection with nothing joined to it.',
+      },
+    ],
+    'bathroom-kitchen-plumbing',
+  ),
   {
     id: 'components-groups',
     group: 'Building a house',

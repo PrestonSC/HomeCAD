@@ -103,3 +103,43 @@ describe('the deck example has every connector and fastener on its material list
     expect(qty('fastener.bolt.hex-1_2x6') % 2).toBe(0);
   });
 });
+
+describe('the plumbing example is complete and sound', () => {
+  it('has every fixture joined to every pipe it needs, no pipe errors, and a full material list', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const { plumbingProblems } = await import('../app/plumbing');
+    const doc = buildExample('bathroom-kitchen-plumbing');
+    const runs = Object.values(doc.assemblies).filter((a) => a.type === 'pipeRun');
+    expect(runs.length).toBeGreaterThanOrEqual(14);
+    expect(plumbingProblems(doc).map((p) => p.message)).toEqual([]);
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(
+      r.diagnostics
+        .filter((d) => d.severity === 'error' || /^PIPE_/.test(d.code))
+        .map((d) => d.code),
+    ).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'plumbing.fixture.toilet',
+      'plumbing.fixture.lavatory',
+      'plumbing.fixture.tub',
+      'plumbing.fixture.kitchen-sink',
+      'plumbing.fixture.water-heater',
+      'plumbing.flange.closet-3in',
+      'plumbing.wax-ring',
+      'plumbing.trap.p-trap-1_5in',
+      'plumbing.trap.p-trap-2in',
+      'plumbing.valve.stop-quarter-turn',
+      'plumbing.pipe.abs-3in',
+      'plumbing.pipe.pex-1_2in-blue',
+      'plumbing.pipe.pex-1_2in-red',
+      'plumbing.fitting.pex-clamp-1_2in',
+      'plumbing.hanger.strap-2in',
+      'plumbing.cement.abs',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});

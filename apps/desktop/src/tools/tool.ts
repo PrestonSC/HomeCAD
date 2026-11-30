@@ -44,6 +44,8 @@ export interface PreviewBox {
 
 /** What a tool is about to do, drawn lightly in the viewport. */
 export interface Preview {
+  /** Pipes as the tool proposes them, drawn as see-through tubes so the proposal can be told from what is built. */
+  readonly pipes?: ReadonlyArray<{ points: readonly Vec3[]; radius: number; color: number }>;
   readonly boxes: readonly PreviewBox[];
   readonly lines: ReadonlyArray<readonly [Vec3, Vec3]>;
   readonly markers: readonly Vec3[];

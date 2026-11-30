@@ -36,6 +36,12 @@
     "file": "house-with-roof.hcad"
   },
   {
+    "id": "bathroom-kitchen-plumbing",
+    "title": "Bathroom and kitchen plumbing with routed pipes",
+    "description": "A toilet, bathroom sink and tub on one wall, a kitchen sink and a water heater, with drain, vent, hot and cold lines each drawn with the Plumbing tools. Pick a pipe tool, click a fixture connection (marked), then click where it should go: a see-through route is proposed with square turns and the right fall; click a connection to finish or anywhere to turn and carry on. Problems checks drain fall and size, and that every fixture is connected; the Material List has the pipe, fittings, traps, stops, hangers and cement.",
+    "file": "bathroom-kitchen-plumbing.hcad"
+  },
+  {
     "id": "lot-and-trees",
     "title": "Sloping lot with setbacks, grading and trees",
     "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",

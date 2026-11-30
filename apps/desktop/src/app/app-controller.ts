@@ -1,4 +1,5 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
+import { plumbingProblems } from './plumbing';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
@@ -103,6 +104,14 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
   return { ...result, diagnostics: [...result.diagnostics, ...extra] };
 }
 
+/** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
+export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
+  const extra = plumbingProblems(doc);
+  return extra.length === 0
+    ? result
+    : { ...result, diagnostics: [...result.diagnostics, ...extra] };
+}
+
 export const windowTitle = (name: string, dirty: boolean): string =>
   `${dirty ? '● ' : ''}${name} — HomeCAD`;
 
@@ -192,9 +201,9 @@ export class AppController {
     if (this.resolved?.doc !== doc)
       this.resolved = {
         doc,
-        result: withSetbacks(
+        result: withPlumbing(
           doc,
-          this.engine.resolve(doc, this.catalog(), { site: this.terrain() }),
+          withSetbacks(doc, this.engine.resolve(doc, this.catalog(), { site: this.terrain() })),
         ),
       };
     return this.resolved.result;

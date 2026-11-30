@@ -1,6 +1,7 @@
 import type { SnapKind } from '@homecad/geometry';
 import { ALL_SNAPS } from '@homecad/geometry';
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { FIXTURE_KINDS } from '@homecad/assemblies';
 import { ASSEMBLY_KINDS, buildToolId } from './assembly-tool';
 import { TOOL_NAMES, type ToolId, type ToolManager } from './tool-manager';
 
@@ -68,6 +69,17 @@ const GROUPS: readonly ToolGroup[] = [
     id: 'building',
     label: 'Building',
     items: build(['wall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
+  },
+  {
+    id: 'plumbing',
+    label: 'Plumbing',
+    items: [
+      ...build([...FIXTURE_KINDS]),
+      { id: 'pipe-cold', label: 'Cold water pipe' },
+      { id: 'pipe-hot', label: 'Hot water pipe' },
+      { id: 'pipe-drain', label: 'Drain pipe' },
+      { id: 'pipe-vent', label: 'Vent pipe' },
+    ],
   },
   {
     id: 'cut',

@@ -5,6 +5,7 @@ import { patioAroundPool } from '../app/pool-patio';
 import { elevationViewFor, newSheet, planViewFor, type Side } from '../app/drawings';
 import { finishAssembly, type FinishKind } from '../app/finishes';
 import { AssemblyEngine } from '@homecad/assemblies';
+import { connectionsOf } from '../app/plumbing';
 import { createBuilder, ft, IN } from './project-builder';
 
 export interface ExampleInfo {
@@ -412,6 +413,152 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         { form: 'gable', width: x1, depth: y1, pitch: 6 },
         { placement: at(0, 0, ft(17)) },
       );
+    },
+  },
+  {
+    id: 'bathroom-kitchen-plumbing',
+    title: 'Bathroom and kitchen plumbing with routed pipes',
+    description:
+      'A toilet, bathroom sink and tub on one wall, a kitchen sink and a water heater, with drain, vent, hot and cold lines each drawn with the Plumbing tools. Pick a pipe tool, click a fixture connection (marked), then click where it should go: a see-through route is proposed with square turns and the right fall; click a connection to finish or anywhere to turn and carry on. Problems checks drain fall and size, and that every fixture is connected; the Material List has the pipe, fittings, traps, stops, hangers and cement.',
+    build: (b) => {
+      const { draw, pipe, doc, h } = b;
+      const { level } = room(b, 0, 0, ft(16), ft(12));
+      h.state.activeLevelId = level;
+      const wall = 70; // the inside face of a wall
+      // a bathroom along the west wall, facing the room (+x)
+      draw(
+        'toilet',
+        [
+          [wall, ft(3)],
+          [ft(2), ft(3)],
+        ],
+        { name: 'Toilet' },
+      );
+      draw(
+        'lavatory',
+        [
+          [wall, ft(6)],
+          [ft(2), ft(6)],
+        ],
+        { name: 'Bathroom sink' },
+      );
+      draw(
+        'tub',
+        [
+          [wall, ft(9.5)],
+          [ft(2), ft(9.5)],
+        ],
+        { name: 'Tub' },
+      );
+      // the kitchen sink on the north wall, facing south, and the water heater on the east wall, facing west
+      draw(
+        'kitchenSink',
+        [
+          [ft(12), ft(12) - wall],
+          [ft(12), ft(10.5)],
+        ],
+        { name: 'Kitchen sink' },
+      );
+      draw(
+        'waterHeater',
+        [
+          [ft(16) - wall, ft(2)],
+          [ft(14), ft(2)],
+        ],
+        { name: 'Water heater' },
+      );
+      const at = (kind: string, system: string, name?: string) => {
+        const c = connectionsOf(doc()).find(
+          (x) => x.fixtureKind === kind && x.system === system && (!name || x.name === name),
+        );
+        if (!c) throw new Error(`no ${system} connection on ${kind}`);
+        return c.pos;
+      };
+      const stack = { x: ft(1.2), y: ft(4.5) };
+      // drains: each to the stack, the sink's joins the toilet's pipe
+      pipe('drain', at('toilet', 'drain'), [[stack.x, stack.y]], 'Toilet drain');
+      pipe('drain', at('lavatory', 'drain'), [[stack.x, stack.y]], 'Bathroom sink drain');
+      pipe('drain', at('tub', 'drain'), [[stack.x, stack.y]], 'Tub drain');
+      pipe(
+        'drain',
+        at('kitchenSink', 'drain'),
+        [
+          [ft(8), ft(10)],
+          [stack.x, stack.y],
+        ],
+        'Kitchen drain',
+      );
+      // vents up to the stack
+      pipe('vent', at('toilet', 'vent'), [[stack.x, stack.y]], 'Toilet vent');
+      pipe('vent', at('lavatory', 'vent'), [[stack.x, stack.y]], 'Bathroom sink vent');
+      pipe('vent', at('tub', 'vent'), [[stack.x, stack.y]], 'Tub vent');
+      pipe(
+        'vent',
+        at('kitchenSink', 'vent'),
+        [
+          [ft(8), ft(10.5)],
+          [stack.x, stack.y],
+        ],
+        'Kitchen vent',
+      );
+      // cold and hot from the water heater
+      const cold = at('waterHeater', 'cold');
+      const hot = at('waterHeater', 'hot');
+      pipe(
+        'cold',
+        cold,
+        [
+          [ft(14), ft(7)],
+          [at('lavatory', 'cold').x, at('lavatory', 'cold').y],
+        ],
+        'Cold to the bathroom',
+      );
+      pipe(
+        'hot',
+        hot,
+        [
+          [ft(14.5), ft(7)],
+          [at('lavatory', 'hot').x, at('lavatory', 'hot').y],
+        ],
+        'Hot to the bathroom',
+      );
+      pipe(
+        'cold',
+        at('lavatory', 'cold'),
+        [[at('toilet', 'cold').x, at('toilet', 'cold').y]],
+        'Cold to the toilet',
+      );
+      pipe(
+        'hot',
+        at('lavatory', 'hot'),
+        [[at('tub', 'hot').x, at('tub', 'hot').y]],
+        'Hot to the tub',
+      );
+      pipe(
+        'cold',
+        at('lavatory', 'cold'),
+        [[at('tub', 'cold').x, at('tub', 'cold').y]],
+        'Cold to the tub',
+      );
+      pipe(
+        'cold',
+        at('kitchenSink', 'cold'),
+        [
+          [ft(13), ft(9)],
+          [ft(14), ft(7)],
+        ],
+        'Cold to the kitchen',
+      );
+      pipe(
+        'hot',
+        at('kitchenSink', 'hot'),
+        [
+          [ft(13.5), ft(9)],
+          [ft(14.5), ft(7)],
+        ],
+        'Hot to the kitchen',
+      );
+      h.state.activeLevelId = null;
     },
   },
   {

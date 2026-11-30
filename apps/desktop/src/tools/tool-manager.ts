@@ -23,6 +23,8 @@ import {
   type ToolEnv,
   type ToolStep,
 } from './tool';
+import { FIXTURE_KINDS, FIXTURES, type FixtureKind } from '@homecad/assemblies';
+import { PIPE_NAMES, PipeTool, isPipeTool, type PipeMode } from './pipe-tool';
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
 import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
@@ -39,6 +41,7 @@ export type ToolId =
   | 'spot'
   | 'calibrate'
   | DraftMode
+  | PipeMode
   | BuildToolId
   | TransformMode
   | OpMode;
@@ -70,6 +73,14 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-retainingWall': 'Draw retaining wall',
   'build-pool': 'Draw pool',
   'build-cabinetRun': 'Place a cabinet run',
+  ...(Object.fromEntries(
+    FIXTURE_KINDS.map((k) => [`build-${k}`, `Place ${FIXTURES[k].label.toLowerCase()}`]),
+  ) as Record<`build-${FixtureKind}`, string>),
+  ...PIPE_NAMES,
+  ...Object.fromEntries(
+    FIXTURE_KINDS.map((k) => [`build-${k}`, `Place ${FIXTURES[k].label.toLowerCase()}`]),
+  ),
+  ...PIPE_NAMES,
   ...DRAFT_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
@@ -251,6 +262,7 @@ export class ToolManager {
       case 'extend':
         return new PartOpTool(env, id);
       default:
+        if (isPipeTool(id)) return new PipeTool(env, id);
         if (isBuildTool(id)) return new AssemblyTool(env, kindOfBuildTool(id));
         return new TransformTool(env, id);
     }

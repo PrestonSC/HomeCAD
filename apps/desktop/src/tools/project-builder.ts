@@ -6,7 +6,8 @@ import {
   type Command,
   type ProjectDocument,
 } from '@homecad/core';
-import { AssemblyTool, type AssemblyKind } from './assembly-tool';
+import { AssemblyTool, isFixtureKind, type AssemblyKind } from './assembly-tool';
+import { PipeTool, type PipeMode } from './pipe-tool';
 import { harness } from './test-env';
 
 export const FT = 304.8;
@@ -67,11 +68,46 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     if (step?.error) throw new Error(`${kind}: ${step.error}`);
     h.run(step);
     const type =
-      kind === 'door' || kind === 'window' ? 'opening' : kind === 'groundPaint' ? 'yardZone' : kind;
+      kind === 'door' || kind === 'window'
+        ? 'opening'
+        : kind === 'groundPaint'
+          ? 'yardZone'
+          : isFixtureKind(kind)
+            ? 'fixture'
+            : kind;
     const made = newest(type as Assembly['type']);
     if (options.params)
       run({ type: 'assembly.updateParams', payload: { id: made.id, patch: options.params } });
     return options.name ? rename(made, options.name) : doc().assemblies[made.id]!;
+  };
+  /**
+   * Runs a pipe with the real tool: a click on the connection it starts at, then the clicks after it (a waypoint turns the route
+   * there, a connection or pipe ends it), then Enter if it is still open.
+   */
+  const pipe = (
+    system: 'cold' | 'hot' | 'drain' | 'vent',
+    from: { x: number; y: number },
+    clicks: ReadonlyArray<readonly [number, number]>,
+    name?: string,
+  ): Assembly => {
+    const z = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    h.state.plane = levelPlane(z);
+    h.state.selection = [];
+    const tool = new PipeTool(h.env(), `pipe-${system}` as PipeMode);
+    const first = tool.click(h.point(from.x, from.y, z));
+    if (first?.error) throw new Error(`pipe-${system}: ${first.error}`);
+    let step;
+    for (const [x, y] of clicks) {
+      tool.pointerMove(h.point(x, y, z));
+      step = tool.click(h.point(x, y, z)) ?? step;
+      if (step?.error) throw new Error(`pipe-${system}: ${step.error}`);
+      if (step?.commands?.length) break;
+    }
+    if (!step?.commands?.length) step = tool.confirm();
+    if (!step?.commands?.length) throw new Error(`pipe-${system}: nothing was drawn`);
+    h.run(step);
+    const made = newest('pipeRun');
+    return name ? rename(made, name) : doc().assemblies[made.id]!;
   };
   const rect = (
     kind: AssemblyKind,
@@ -170,5 +206,20 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
   });
 
-  return { h, registry, run, doc, phases, inPhase, newest, rename, draw, rect, opening, make, at };
+  return {
+    h,
+    registry,
+    run,
+    doc,
+    phases,
+    inPhase,
+    newest,
+    rename,
+    draw,
+    rect,
+    pipe,
+    opening,
+    make,
+    at,
+  };
 }

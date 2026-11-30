@@ -50,3 +50,4 @@ export * from './lib/ground';
 export * from './lib/display';
 export * from './plumbing/fixtures';
 export * from './plumbing/generate';
+export * from './plumbing/route';

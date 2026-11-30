@@ -9,6 +9,7 @@ import { arrangeViewports } from '@homecad/drawings';
 import type { ResolvedPart } from '@homecad/geometry';
 import { elevationViewFor, newSheet, planViewFor, sectionFor, type Side } from '../app/drawings';
 import { finishAssembly, type FinishKind } from '../app/finishes';
+import { connectionsOf } from '../app/plumbing';
 import { createBuilder, ft, IN } from './project-builder';
 
 /** Pictures and plans that come from files; the caller supplies them so this module stays free of file access. */
@@ -28,7 +29,7 @@ export function buildStressProject(assets: StressAssets): {
   doc: ProjectDocument;
   assets: Record<string, Uint8Array>;
 } {
-  const { h, registry, run, doc, phases, inPhase, newest, draw, rect, opening, make, at } =
+  const { h, registry, run, doc, phases, inPhase, newest, draw, rect, pipe, opening, make, at } =
     createBuilder();
 
   // ─────────────────────────────── the project ───────────────────────────────
@@ -338,6 +339,71 @@ export function buildStressProject(assets: StressAssets): {
         placement: { ...cab.placement, position: { ...cab.placement.position, z: ft(3) } },
       },
     });
+  }
+
+  // plumbing: a toilet and sink on the west wall, the kitchen sink on the north wall and a water heater, with routed lines
+  {
+    const face = 70; // a wall's inside face
+    draw(
+      'toilet',
+      [
+        [hx0 + face, hy0 + ft(4)],
+        [hx0 + ft(2), hy0 + ft(4)],
+      ],
+      { name: 'Toilet' },
+    );
+    draw(
+      'lavatory',
+      [
+        [hx0 + face, hy0 + ft(7)],
+        [hx0 + ft(2), hy0 + ft(7)],
+      ],
+      { name: 'Bathroom sink' },
+    );
+    draw(
+      'kitchenSink',
+      [
+        [hx0 + ft(8), hy1 - face],
+        [hx0 + ft(8), hy1 - ft(2)],
+      ],
+      { name: 'Kitchen sink' },
+    );
+    draw(
+      'waterHeater',
+      [
+        [hx0 + face, hy0 + ft(10)],
+        [hx0 + ft(3), hy0 + ft(10)],
+      ],
+      { name: 'Water heater' },
+    );
+    const conn = (kind: string, system: string) =>
+      connectionsOf(doc()).find((c) => c.fixtureKind === kind && c.system === system)!.pos;
+    const stack = { x: hx0 + ft(1), y: hy0 + ft(5.5) };
+    pipe('drain', conn('toilet', 'drain'), [[stack.x, stack.y]], 'Toilet drain');
+    pipe('drain', conn('lavatory', 'drain'), [[stack.x, stack.y]], 'Bathroom sink drain');
+    pipe('vent', conn('lavatory', 'vent'), [[stack.x, stack.y]], 'Bathroom sink vent');
+    pipe('vent', conn('toilet', 'vent'), [[stack.x, stack.y]], 'Toilet vent');
+    const cold = conn('waterHeater', 'cold');
+    const hot = conn('waterHeater', 'hot');
+    const lavCold = conn('lavatory', 'cold');
+    const lavHot = conn('lavatory', 'hot');
+    pipe('cold', cold, [[lavCold.x, lavCold.y]], 'Cold to the bathroom');
+    pipe('hot', hot, [[lavHot.x, lavHot.y]], 'Hot to the bathroom');
+    pipe(
+      'cold',
+      lavCold,
+      [[conn('toilet', 'cold').x, conn('toilet', 'cold').y]],
+      'Cold to the toilet',
+    );
+    pipe(
+      'drain',
+      conn('kitchenSink', 'drain'),
+      [
+        [hx0 + ft(5), hy1 - ft(4)],
+        [stack.x, stack.y],
+      ],
+      'Kitchen drain',
+    );
   }
 
   // the stair to the upper floor
