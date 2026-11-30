@@ -3,6 +3,7 @@ import { type Assembly, type Part, type ProjectDocument, type SelectionItem } fr
 import { useId, useMemo, useState } from 'react';
 import { explodeCommand } from '@homecad/assemblies';
 import { appIds } from '../app/project-session';
+import { patioAroundPool } from '../app/pool-patio';
 import { ParamsForm } from './ParamsForm';
 import { TextField } from './TextField';
 import type { AppController } from '../app/app-controller';
@@ -385,7 +386,37 @@ function AssemblyEditor({
         }
       />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
+      {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />
+    </div>
+  );
+}
+
+/** What can be done with a pool as a whole. */
+function PoolActions({
+  assembly,
+  doc,
+  app,
+}: {
+  readonly assembly: Assembly;
+  readonly doc: ProjectDocument;
+  readonly app: AppController;
+}) {
+  return (
+    <div className="pool-actions">
+      <button
+        type="button"
+        data-testid="pool-patio"
+        onClick={() => {
+          const patio = patioAroundPool(doc, assembly, appIds);
+          if (!patio) return;
+          const r = app.bus.dispatch({ type: 'assembly.create', payload: { assembly: patio } });
+          if (r.ok) app.selection.select([{ kind: 'assembly', id: patio.id }], 'replace');
+          else app.notify('error', r.error.message);
+        }}
+      >
+        Add a paver patio round it
+      </button>
     </div>
   );
 }

@@ -5,6 +5,9 @@ import { foundationDefinition } from './foundation/generate';
 import { gradingPadDefinition } from './grading-pad/generate';
 import { fenceDefinition } from './fence/generate';
 import { pathDefinition } from './path/generate';
+import { masonryWallDefinition } from './masonry-wall/generate';
+import { retainingWallDefinition } from './retaining-wall/generate';
+import { poolDefinition } from './pool/generate';
 import { openingDefinition } from './opening/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
@@ -34,5 +37,8 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(floorDefinition)
     .register(foundationDefinition)
     .register(roofDefinition)
-    .register(ceilingDefinition);
+    .register(ceilingDefinition)
+    .register(masonryWallDefinition)
+    .register(retainingWallDefinition)
+    .register(poolDefinition);
 }

@@ -135,10 +135,10 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P9-09 (C) BSP refinement for interpenetrating parts in elevations — NOT STARTED (C priority)
 
 ## P10: Masonry, retaining walls, pools (→ M7)
-- [ ] P10-01 `masonryWall` generator: units by course with bonds (running, stack, flemish, english)…
-- [ ] P10-02 `retainingWall` generator: setback per course, buried course, drainage aggregate + pipe…
-- [ ] P10-03 `pool` generator (rectangle + freeform, depth profile, gunite/vinyl/fiberglass…
-- [ ] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering
+- [x] P10-01 `masonryWall` generator: units by course with bonds (running, stack, flemish, english)… — `masonryWall`: running/stack/english/flemish, halves and cuts by clipping, interlock or butt corners, openings with lintels, mortar, rebar, grout, bond beams, cap; hand-checked CMU (87 + 6 halves) and brick (189 + 12) cases; the material list buys it. Corners assumed square
+- [x] P10-02 `retainingWall` generator: setback per course, buried course, drainage aggregate + pipe… — `retainingWall`: setback per course, buried courses, bottom steps with the terrain, base, drain rock, pipe, fabric, geogrid, engineer check at 4 ft. Straight walls only
+- [~] P10-03 `pool` generator (rectangle + freeform, depth profile, gunite/vinyl/fiberglass… — `pool`: rectangle and freeform, depth profile, gunite (shell, floor mat, plaster) and vinyl liner, tile, coping, fittings, equipment, barrier/diving checks; 16×32 ft volume within 1% of analytic. No fiberglass, steps or equipment pad; excavation is reported, not a part
+- [~] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering — draw tools for masonry wall, retaining wall and pool; "Add a paver patio round it" on a pool; e2e covers both. No pool water rendering
 
 ## P11: Finishes and appearance (→ M8)
 - [ ] P11-01 Surfaces API: generators emit `GeneratedSurface`s (wall faces per room side, floor tops…

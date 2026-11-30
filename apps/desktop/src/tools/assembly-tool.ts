@@ -42,6 +42,9 @@ export type AssemblyKind =
   | 'wall'
   | 'floor'
   | 'foundation'
+  | 'masonryWall'
+  | 'retainingWall'
+  | 'pool'
   | 'door'
   | 'window';
 
@@ -60,6 +63,9 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'window', label: 'Window' },
   { kind: 'floor', label: 'Floor' },
   { kind: 'foundation', label: 'Foundation' },
+  { kind: 'masonryWall', label: 'Masonry wall' },
+  { kind: 'retainingWall', label: 'Retaining wall' },
+  { kind: 'pool', label: 'Pool' },
 ];
 
 export const buildToolId = (k: AssemblyKind) => `build-${k}` as const;
@@ -72,7 +78,7 @@ const registry = createDefaultRegistry();
 const MIN = 300; // mm: smaller than this is a click that did not move
 const IN = 25.4;
 
-type Mode = 'rect' | 'path' | 'walls' | 'host' | 'stair' | 'point';
+type Mode = 'rect' | 'path' | 'walls' | 'host' | 'stair' | 'point' | 'line';
 const MODE: Record<AssemblyKind, Mode> = {
   deck: 'rect',
   slab: 'rect',
@@ -86,6 +92,9 @@ const MODE: Record<AssemblyKind, Mode> = {
   wall: 'walls',
   floor: 'rect',
   foundation: 'rect',
+  masonryWall: 'line',
+  retainingWall: 'line',
+  pool: 'rect',
   door: 'host',
   window: 'host',
 };
@@ -110,6 +119,10 @@ function wallLine(a: Assembly): WallLine {
 const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set(['wall', 'floor', 'foundation']);
 
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
+const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
+  masonryWall: 'Masonry wall',
+  retainingWall: 'Retaining wall (the exposed face is on the right as you draw)',
+};
 
 /**
  * Draws a new assembly (ui-ux.md §2). A deck, slab or patio takes two corners (or a typed width and depth); a fence or railing
@@ -151,6 +164,10 @@ export class AssemblyTool implements Tool {
         return n === 0
           ? `${cap(this.kind)}: click the start`
           : `${cap(this.kind)}: click the next point, or type a length; Enter to finish`;
+      case 'line':
+        return n === 0
+          ? `${LINE_NAMES[this.kind] ?? cap(this.kind)}: click the start`
+          : `${LINE_NAMES[this.kind] ?? cap(this.kind)}: click the end, or type a length`;
       case 'stair':
         return n === 0
           ? 'Stairs: click the foot of the stairs'
@@ -170,6 +187,7 @@ export class AssemblyTool implements Tool {
       case 'path':
         return this.points.length === 0 ? 'point' : 'length';
       case 'stair':
+      case 'line':
         return this.points.length === 0 ? 'point' : 'length';
       case 'point':
         return 'point';
@@ -299,6 +317,13 @@ export class AssemblyTool implements Tool {
         }
         return this.finishStair(this.points[0]!, p);
       }
+      case 'line': {
+        if (this.points.length === 0) {
+          this.points = [p];
+          return undefined;
+        }
+        return this.finishLine(this.points[0]!, p);
+      }
     }
   }
 
@@ -316,6 +341,13 @@ export class AssemblyTool implements Tool {
       return err('Too small: draw it at least a foot across');
     }
     const origin = fromPlane(this.env.plane, Math.min(pa.x, pb.x), Math.min(pa.y, pb.y), 0);
+    // a pool is a shape and a depth, not an outline
+    if (this.kind === 'pool')
+      return this.create(
+        origin,
+        { shape: { kind: 'rectangle', length: w, width: h, cornerRadius: 0 } },
+        {},
+      );
     return this.create(
       origin,
       {
@@ -329,6 +361,28 @@ export class AssemblyTool implements Tool {
         },
       },
       {},
+    );
+  }
+
+  /** A masonry or retaining wall: a straight run from the first click to the second, built along its own x axis. */
+  private finishLine(a: Vec3, b: Vec3): ToolStep {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < MIN) {
+      this.points = [];
+      return err('Too short: draw it at least a foot long');
+    }
+    return this.create(
+      a,
+      {
+        path: [
+          { x: 0, y: 0 },
+          { x: len, y: 0 },
+        ],
+      },
+      {},
+      { rotation: quatRotationZ(Math.atan2(dy, dx)) },
     );
   }
 
