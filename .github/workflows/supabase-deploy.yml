@@ -1,11 +1,12 @@
 name: Supabase deploy
 
-# Applies new migrations to the hosted project when they land on main.
+# Applies new migrations and the sign-in email templates to the hosted project when they land on main.
 on:
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/**'
+      - 'supabase/templates/**'
   workflow_dispatch:
 
 concurrency: supabase-deploy
@@ -28,3 +29,17 @@ jobs:
         run: npx --yes supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply migrations
         run: npx --yes supabase@3.4.0 db push
+      - name: Apply the sign-in email templates (they must show the code)
+        run: |
+          jq -n \
+            --rawfile magic supabase/templates/magic_link.html \
+            --rawfile confirm supabase/templates/confirmation.html \
+            '{mailer_subjects_magic_link: "Your HomeCAD Lists code",
+              mailer_subjects_confirmation: "Your HomeCAD Lists code",
+              mailer_templates_magic_link_content: $magic,
+              mailer_templates_confirmation_content: $confirm}' > /tmp/auth.json
+          curl --fail-with-body -sS -X PATCH \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @/tmp/auth.json > /dev/null
