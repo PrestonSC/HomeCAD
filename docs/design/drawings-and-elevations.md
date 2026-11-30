@@ -52,3 +52,13 @@ Same as a plan cut, but with an arbitrary plane: slice → cut poché; beyond-th
 ## 6. Performance targets
 - An elevation of a framed 2-story house (40k parts): under 3 s with proxies at ≤ 1/4" scale, and under 15 s at full part detail.
   Results are cached per view and invalidated by parts in the view volume.
+
+## 7. As built (P9 batch 1)
+- `packages/drawings`: `model.ts` (Drawing2D), `styles.ts` (line weights, hatches), `svg.ts` (deterministic SVG), `slice.ts` (mesh cut at a height to polygons with holes, pure TS), `plan.ts`, `elevation.ts`, `section.ts`, `view.ts`.
+- Meshes come from `buildPartMesh` and are moved by each part's world transform. Cuts that need the geometry engine (`ops`: notches, drilled holes) are not applied: drawings show the uncut part.
+- Plan: parts the cut height passes through are sliced; parts wholly below within the view depth are outlined (a hull for simple solids, union of triangles otherwise); openings add a door leaf and swing, or three window lines (wall thickness assumed 140 mm).
+- Elevation: painter's algorithm, farthest part first (by the far face, then the near face). A ground line is drawn at z = 0.
+- Section: the plane cuts parts into poché; parts beyond, up to the view depth, are drawn as an elevation. Nothing in front of the plane is drawn.
+- `effectiveView` takes a section/elevation marker's position and direction for its view, so moving the marker moves the view. `view.*` and `annotation.*` commands store them.
+- Goldens: `packages/drawings/golden/*.svg`; rewrite with `HOMECAD_WRITE_EXAMPLES=1`.
+- Not built yet: wall bands at small scales, terrain profile and earth hatch, dimensions, text and leaders, 2D drafting tools, sheets, PDF and DXF export, the UI (views panel, marker tool).
