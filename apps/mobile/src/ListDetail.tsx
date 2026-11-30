@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { goTo } from './route';
 import { getCloud } from './cloud';
-import { addAdHoc, deleteAdHoc, fetchItems, setListStatus, setNotes, setPurchased } from './data';
+import { deleteAdHoc, fetchItems, setListStatus } from './data';
+import { dropLocal, isLocalId, overlay, type Op } from './outbox';
+import { queue, usePending } from './queue';
+import { loadItems, saveItems } from './storage';
 import {
   arrange,
   money,
@@ -18,7 +21,9 @@ const newKey = (): string => crypto.randomUUID();
 
 /** One list: check things off as you buy them, in part if you only got some. */
 export function ListDetail({ id }: { readonly id: string }) {
-  const [items, setItems] = useState<Item[] | null>(null);
+  const [raw, setItems] = useState<Item[] | null>(() => loadItems(id));
+  const pending = usePending();
+  const items = useMemo(() => (raw ? overlay(raw, pending, id) : null), [raw, pending, id]);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [groupBy, setGroupBy] = useState<GroupBy>('category');
@@ -27,28 +32,59 @@ export function ListDetail({ id }: { readonly id: string }) {
 
   const reload = useCallback(async () => {
     const r = await fetchItems(getCloud(), id);
-    if (r.ok) setItems(r.value);
-    else setError(r.message);
+    if (r.ok) {
+      setItems(r.value);
+      saveItems(id, r.value);
+      setError(null);
+    } else if (!loadItems(id)) setError(r.message);
   }, [id]);
+  // load on arrival, and again each time the queue has been sent
+  const waiting = pending.length;
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (waiting === 0) void reload();
+  }, [reload, waiting]);
 
-  /** Changes a line on screen at once, sends it, and puts it back if the server says no. */
-  const change = async (
-    item: Item,
-    patch: Partial<Item>,
-    send: () => Promise<{ ok: boolean; message?: string }>,
-  ): Promise<void> => {
+  /** Shows a change at once, sends it (or saves it for later), and puts it back if the server says no. */
+  const change = async (item: Item, patch: Partial<Item>, op: Op): Promise<void> => {
     setItems((cur) => cur && cur.map((i) => (i.id === item.id ? { ...i, ...patch } : i)));
-    const r = await send();
-    if (!r.ok) {
-      setError(r.message ?? 'Could not save that');
+    const message = await queue.submit(op);
+    if (message !== null) {
+      setError(message);
       setItems((cur) => cur && cur.map((i) => (i.id === item.id ? item : i)));
     } else setError(null);
   };
   const buy = (item: Item, qty: number): Promise<void> =>
-    change(item, { purchasedQty: qty }, () => setPurchased(getCloud(), item.id, qty));
+    change(item, { purchasedQty: qty }, { kind: 'purchased', itemId: item.id, qty });
+  const saveNote = (item: Item, text: string): Promise<void> =>
+    change(
+      item,
+      { userNotes: text.trim() === '' ? null : text.trim() },
+      { kind: 'notes', itemId: item.id, text },
+    );
+  const remove = async (item: Item): Promise<void> => {
+    if (isLocalId(item.id)) return queue.set(dropLocal(queue.pending, item.id));
+    const r = await deleteAdHoc(getCloud(), item.id);
+    if (r.ok) await reload();
+    else setError(r.message);
+  };
+  const add = async (
+    name: string,
+    quantity: number,
+  ): Promise<{ ok: boolean; message?: string }> => {
+    const clean = name.trim();
+    if (!clean) return { ok: false, message: 'Give the item a name' };
+    if (!(quantity > 0)) return { ok: false, message: 'How many? Enter a number above zero' };
+    const message = await queue.submit({
+      kind: 'add',
+      listId: id,
+      key: newKey(),
+      name: clean,
+      quantity,
+    });
+    if (message !== null) return { ok: false, message };
+    if (queue.pending.length === 0) await reload();
+    return { ok: true };
+  };
 
   const view = useMemo(
     () => arrange(items ?? [], { groupBy, search, hidePurchased }),
@@ -56,7 +92,7 @@ export function ListDetail({ id }: { readonly id: string }) {
   );
   const prog = progress(items ?? []);
 
-  if (items === null)
+  if (items === null || raw === null)
     return (
       <main className="screen">
         <button type="button" className="link" onClick={() => goTo({ name: 'lists' })}>
@@ -131,12 +167,8 @@ export function ListDetail({ id }: { readonly id: string }) {
                 notesOpen={openNotes === i.id}
                 onNotes={() => setOpenNotes(openNotes === i.id ? null : i.id)}
                 onBuy={(q) => void buy(i, q)}
-                onSaveNotes={(t) =>
-                  void change(i, { userNotes: t.trim() === '' ? null : t.trim() }, () =>
-                    setNotes(getCloud(), i.id, t),
-                  )
-                }
-                onDelete={() => void deleteAdHoc(getCloud(), i.id).then(reload)}
+                onSaveNotes={(t) => void saveNote(i, t)}
+                onDelete={() => void remove(i)}
               />
             ))}
           </ul>
@@ -163,13 +195,7 @@ export function ListDetail({ id }: { readonly id: string }) {
           </ul>
         </section>
       )}
-      <AddItem
-        onAdd={(name, qty) =>
-          addAdHoc(getCloud(), id, { name, quantity: qty }, newKey).then(
-            async (r) => (r.ok && (await reload()), r),
-          )
-        }
-      />
+      <AddItem onAdd={add} />
       <footer className="foot">
         <button
           type="button"

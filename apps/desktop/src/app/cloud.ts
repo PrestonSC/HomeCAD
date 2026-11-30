@@ -1,5 +1,11 @@
-import { createCloud, currentUser, type Cloud } from '@homecad/sync';
-import { useEffect, useState } from 'react';
+import {
+  createCloud,
+  currentUser,
+  fetchPurchaseStatus,
+  type Cloud,
+  type PurchaseState,
+} from '@homecad/sync';
+import { useCallback, useEffect, useState } from 'react';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -31,4 +37,35 @@ export function useCloudUser(): { userId: string; email: string } | null | undef
     return () => data.subscription.unsubscribe();
   }, []);
   return user;
+}
+
+/** What has been bought on the phone for one published list, by line key; empty until fetched or when signed out. */
+export function usePhoneStatus(listId: string | undefined): {
+  readonly byLine: ReadonlyMap<string, PurchaseState>;
+  readonly error: string | null;
+  readonly refresh: () => void;
+} {
+  const user = useCloudUser();
+  const [byLine, setByLine] = useState<ReadonlyMap<string, PurchaseState>>(new Map());
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!listId || !user || !cloudConfigured()) {
+      setByLine(new Map());
+      return;
+    }
+    let live = true;
+    void fetchPurchaseStatus(getCloud(), listId).then((r) => {
+      if (!live) return;
+      if (r.ok) {
+        setByLine(new Map(r.value.map((p) => [p.lineKey, p])));
+        setError(null);
+      } else setError(r.message);
+    });
+    return () => {
+      live = false;
+    };
+  }, [listId, user, tick]);
+  const refresh = useCallback(() => setTick((t) => t + 1), []);
+  return { byLine, error, refresh };
 }

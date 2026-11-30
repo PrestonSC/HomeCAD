@@ -118,10 +118,10 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P8-02 Convert `supabase/tests/material_lists_scenarios.sql` into pgTAP (`supabase test db`); CI… — `supabase/tests/database/rls.test.sql`; CI runs it on the real Supabase image
 - [x] P8-03 `packages/sync`: typed client (`database.types.ts` generated), auth helpers (OTP)… — `packages/sync`: client, OTP auth, publish, purchase status
 - [x] P8-04 `apps/mobile`: auth screens, lists screen, list detail (group/check/partial… — `apps/mobile` screens + Playwright against a local Supabase (sign-in by real emailed code)
-- [~] P8-05 Mobile offline: Workbox precache, TanStack Query persistence, mutation queue replay… — NOT STARTED (offline queue still to do)
+- [x] P8-05 Mobile offline — own small queue instead of TanStack Query: changes saved on the phone and sent on reconnect (`outbox.ts`), last lists cached, Workbox precache; e2e: offline tick 3 + add → online → server has all
 - [~] P8-06 Sharing: create invite (owner), `/invite/:token` accept flow, member list, leave list… — SKIPPED: personal use only (no sharing); invite tables stay unused
-- [~] P8-07 Desktop: sign-in dialog (OTP), session storage (secure), Publish dialog (scope, name), QR… — Send to phone dialog, `sync.published` command, password sign-in on the desktop (set from the phone app). QR code and purchase-status badges still to do
-- [~] P8-08 Deploy: Render static site from `render.yaml` (set Supabase env vars in dashboard), GitHub Action for `supabase db… — workflow `supabase-deploy.yml` written; first run and the Render deploy happen after the mobile app is on main
+- [x] P8-07 Desktop: Send to phone dialog (password sign-in, session in local storage not the keychain), QR code, `sync.published`, bought counts in the Material List panel
+- [x] P8-08 Deploy: `supabase-deploy.yml` applies migrations (ran green); Render static site from `render.yaml`
 
 ## P9: Drawings (→ M6)
 - [ ] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables

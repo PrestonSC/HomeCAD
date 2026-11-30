@@ -104,3 +104,10 @@ and `sw.js`. Env vars `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are declare
 - Material List panel → **Send to phone** opens a dialog: sign in, name the list, publish. The `sync.published` command stores `{remoteListId, revision, publishedAt}` under `document.sync.publishedLists[scope id]`, so the next publish updates the same list and keeps what was ticked off.
 - The desktop build needs `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and (optional) `VITE_MOBILE_URL` at build time; without them the dialog says so.
 - Session storage is the webview's local storage (not yet the OS keychain).
+
+### Offline (as built)
+- The service worker precaches the app. Lists and items are saved in the phone's local storage each time they load.
+- A change (tick, quantity, note, new item) shows at once. With a connection it is sent; without one it joins a queue saved on the phone (`outbox.ts`, `sync-queue.ts`). Of several changes to one item only the last is kept; a change to an item added offline is folded into that add.
+- On reconnect the queue is sent in order. A lost connection stops the run and keeps the rest; a change the server refuses is dropped so it cannot block the others.
+- A banner says when the phone is offline or sending. Signing out clears the saved data.
+- Not built: replacing the phone's value with a newer one from the desktop while changes are waiting (the phone's last change wins).

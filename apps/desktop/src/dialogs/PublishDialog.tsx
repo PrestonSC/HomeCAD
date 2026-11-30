@@ -1,5 +1,6 @@
 import type { BuiltList } from '@homecad/bom';
 import { publishMaterialList, signInWithPassword, signOut } from '@homecad/sync';
+import qrcode from 'qrcode-generator';
 import { useState, type FormEvent } from 'react';
 import { useApp, useAppState } from '../app/app-context';
 import { cloudConfigured, getCloud, MOBILE_URL, useCloudUser } from '../app/cloud';
@@ -116,6 +117,7 @@ export function PublishDialog({
               ? ` Open ${MOBILE_URL} on your phone.`
               : ' Open the phone app to shop from it.'}
           </p>
+          {MOBILE_URL && <Qr text={MOBILE_URL} />}
           <div className="dialog-actions">
             <button type="button" onClick={onClose} data-testid="publish-close">
               Close
@@ -160,5 +162,30 @@ export function PublishDialog({
         </p>
       )}
     </Dialog>
+  );
+}
+
+/** A QR code for the phone app's address, drawn as plain SVG squares. */
+function Qr({ text }: { readonly text: string }) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cells: string[] = [];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) if (qr.isDark(y, x)) cells.push(`M${x} ${y}h1v1h-1z`);
+  return (
+    <svg
+      viewBox={`-2 -2 ${n + 4} ${n + 4}`}
+      width={160}
+      height={160}
+      role="img"
+      aria-label={`QR code for ${text}`}
+      data-testid="publish-qr"
+      shapeRendering="crispEdges"
+    >
+      <rect x={-2} y={-2} width={n + 4} height={n + 4} fill="#fff" />
+      <path d={cells.join('')} fill="#000" />
+    </svg>
   );
 }
