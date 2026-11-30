@@ -24,7 +24,7 @@ supabase gen types typescript --local > packages/sync/src/database.types.ts
 ## Deploying to the hosted project
 ```bash
 supabase link --project-ref <ref>
-supabase db push
+supabase db push --remote
 ```
 CI does this on merges to `main` that touch `supabase/migrations/**` (task P8-08), using the `SUPABASE_ACCESS_TOKEN`,
 `SUPABASE_DB_PASSWORD`, and `SUPABASE_PROJECT_ID` secrets.

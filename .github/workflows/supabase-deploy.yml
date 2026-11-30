@@ -28,7 +28,7 @@ jobs:
       - name: Link the hosted project
         run: npx --yes supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply migrations
-        run: npx --yes supabase@3.4.0 db push
+        run: npx --yes supabase@3.4.0 db push --remote
       - name: Apply the sign-in email templates (they must show the code)
         run: |
           jq -n \
