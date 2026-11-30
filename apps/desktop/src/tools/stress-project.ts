@@ -272,7 +272,7 @@ export function buildStressProject(assets: StressAssets): {
         name: 'Garage floor',
         structureId: oldStructure,
         phaseCreatedId: existing,
-        elevation: ft(-3),
+        elevation: ft(3.8), // the ground at the old garage
         height: ft(8),
       },
     },
@@ -333,8 +333,8 @@ export function buildStressProject(assets: StressAssets): {
   const main = h.env().ids();
   const upper = h.env().ids();
   for (const [id, name, elevation] of [
-    [main, 'Main floor', 0],
-    [upper, 'Upper floor', ft(9)],
+    [main, 'Main floor', ft(3)], // the floor stands at the ground on the hillside
+    [upper, 'Upper floor', ft(12)],
   ] as const)
     run({
       type: 'level.create',
@@ -430,6 +430,18 @@ export function buildStressProject(assets: StressAssets): {
     },
   );
 
+  // the cabinets are site-hosted, so lift them to the main floor
+  {
+    const cab = newest('cabinetRun');
+    run({
+      type: 'assembly.place',
+      payload: {
+        id: cab.id,
+        placement: { ...cab.placement, position: { ...cab.placement.position, z: ft(3) } },
+      },
+    });
+  }
+
   // the stair to the upper floor
   draw(
     'stair',
@@ -490,7 +502,7 @@ export function buildStressProject(assets: StressAssets): {
     'roof',
     'Gable roof',
     { form: 'gable', width: hx1 - hx0, depth: hy1 - hy0, pitch: 7 },
-    { placement: at(hx0, hy0, ft(18)) },
+    { placement: at(hx0, hy0, ft(21)) },
   );
 
   // ── finishes on the house: paint, flooring, tile and baseboard ──

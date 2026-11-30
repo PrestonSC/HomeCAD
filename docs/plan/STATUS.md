@@ -169,6 +169,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 
 - [x] EX-01 `examples/stress-test.hcad`: a large project that exercises most features, for trying the app. Building it found and fixed a wall bug (two pieces of one drywall or sheathing sheet cut by an opening shared a role key)
 
+- [x] EX-02 Site-hosted assemblies stand on the terrain (trees, footings, stairs, slabs, patios, lawns, pools, paths, masonry walls); left-drag pans in Select mode
+
 ## UI polish
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching

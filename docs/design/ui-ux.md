@@ -204,3 +204,6 @@ Ctrl+K (Edit → Search…) opens a palette over the app. One box finds four kin
 Matching is by words: every word typed must appear in the title or kind; the start of a title beats the start of a word, which beats the middle of one; shorter titles win ties. The model (`shell/search-model.ts`) is pure and unit-tested; `dialogs/SearchDialog.tsx` is only the list and the keys.
 
 Ideas not built: fuzzy matching and typo tolerance, recent searches, searching part names inside generated assemblies, and settings (keybindings) as results.
+
+## Dragging in the viewport
+With no tool active, dragging the left button pans the view (after 4 pixels of movement, so a plain click still selects). Middle-drag orbits, Shift+middle-drag pans, Alt+left-drag orbits. While a tool is active, a left click belongs to the tool.

@@ -8,7 +8,7 @@ export interface PointerLike {
 
 /**
  * What a mouse drag does in the viewport (docs/design/ui-ux.md §4): middle-drag or Alt+left-drag orbits, with Shift it pans.
- * Plain left-drag is left free for selection and tools; right-drag is left for a context menu.
+ * Plain left-drag is not decided here: with no tool active the viewport pans on it (after a few pixels, so a click still selects), and tools get it otherwise; right-drag is left for a context menu.
  */
 export function dragMode(e: PointerLike): DragMode {
   if (e.button === 1) return e.shiftKey ? 'pan' : 'orbit';
