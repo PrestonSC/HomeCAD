@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { App } from './App';
 import { AppProvider } from './app/app-context';
+import { startPhoneSync } from './app/phone-sync-wiring';
 import { AppController } from './app/app-controller';
 import { createPlatform } from './platform';
 import { PlatformProvider } from './platform/context';
@@ -95,6 +96,7 @@ void (async () => {
   // Created once, outside React, so StrictMode's double-mounting cannot tear it down.
   const app = new AppController(platform);
   await app.init();
+  startPhoneSync(app);
   // End-to-end tests drive the real app through its command bus; this is off unless `?testhooks` is in the URL.
   if (new URLSearchParams(window.location.search).has('testhooks'))
     (window as unknown as { __homecad: unknown }).__homecad = app;

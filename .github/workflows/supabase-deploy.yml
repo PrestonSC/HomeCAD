@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/migrations/**'
+      - '.github/workflows/supabase-deploy.yml'
   workflow_dispatch:
 
 concurrency: supabase-deploy
@@ -27,4 +28,4 @@ jobs:
       - name: Link the hosted project
         run: npx --yes supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply migrations
-        run: npx --yes supabase@3.4.0 db push --remote
+        run: npx --yes supabase@3.4.0 db push --remote --yes
