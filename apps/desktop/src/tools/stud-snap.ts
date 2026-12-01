@@ -19,6 +19,8 @@ export interface BoxSpot {
   readonly height: number;
   /** The stud it sits beside, when there is one. */
   readonly stud: string | null;
+  /** Which side of the box the stud is on, along the wall. */
+  readonly studSide: 'left' | 'right' | 'none';
 }
 
 const IN = 25.4;
@@ -53,19 +55,24 @@ export function snapBoxToStud(
   const half = boxWidth / 2;
   const blocked = (c: number): boolean =>
     here.some((s) => c + half > s.x0 + 0.5 && c - half < s.x1 - 0.5);
-  const candidates: Array<{ c: number; stud: string }> = [];
+  const candidates: Array<{ c: number; stud: string; side: 'left' | 'right' }> = [];
   for (const s of here) {
-    candidates.push({ c: s.x0 - half, stud: s.id }, { c: s.x1 + half, stud: s.id });
+    // a box left of a stud has the stud on its right
+    candidates.push(
+      { c: s.x0 - half, stud: s.id, side: 'right' },
+      { c: s.x1 + half, stud: s.id, side: 'left' },
+    );
   }
   const ok = candidates
     .filter((k) => k.c - half >= 0 && k.c + half <= wallLength && !blocked(k.c))
     .sort((a, b) => Math.abs(a.c - at.x) - Math.abs(b.c - at.x));
   const best = ok[0];
-  if (best) return { offset: best.c, height, stud: best.stud };
+  if (best) return { offset: best.c, height, stud: best.stud, studSide: best.side };
   return {
     offset: Math.min(Math.max(at.x, half), Math.max(half, wallLength - half)),
     height,
     stud: null,
+    studSide: 'none',
   };
 }
 

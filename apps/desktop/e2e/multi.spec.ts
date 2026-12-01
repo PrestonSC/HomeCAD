@@ -230,7 +230,7 @@ test.describe('selecting and acting on several things', () => {
     expect(b.params.side).toBe('interior');
     expect(b.params.height).toBeCloseTo(18 * 25.4, 0); // 20 in is within 3 in of the standard 18 in
     // the box edge is against a stud edge: studs are 1.5 in thick at 16 in centres
-    const half = 53 / 2;
+    const half = 57.15 / 2;
     const edges = [b.params.offset - half, b.params.offset + half];
     const stud = (e: number) => {
       const k = Math.round(e / (16 * 25.4));
@@ -255,7 +255,7 @@ test.describe('selecting and acting on several things', () => {
       .poll(async () => ((await boxes())[0] as any).params.item)
       .toBe('electrical.box.new-work-2gang');
     const two: any = (await boxes())[0];
-    const e2 = [two.params.offset - 50, two.params.offset + 50];
+    const e2 = [two.params.offset - 50.8, two.params.offset + 50.8];
     expect(e2.some(stud)).toBe(true);
     // none of the wall's studs is inside it
     for (let k = 0; k < 10; k++) {

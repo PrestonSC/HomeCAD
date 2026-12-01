@@ -912,7 +912,12 @@ export class AssemblyTool implements Tool {
     if (!item || !size) return err('There is no box in the catalog');
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const spot = input.alt
-      ? { offset: Math.round(local.x), height: snapHeight(local.z), stud: null }
+      ? {
+          offset: Math.round(local.x),
+          height: snapHeight(local.z),
+          stud: null,
+          studSide: 'none' as const,
+        }
       : snapBoxToStud(
           studExtentsOf(env.parts.values(), wall.id, inv),
           { x: local.x, z: local.z },
@@ -939,6 +944,7 @@ export class AssemblyTool implements Tool {
         offset: spot.offset,
         height: spot.height,
         side: ny > 0 ? 'interior' : 'exterior',
+        studSide: spot.studSide,
       },
       relations: [],
       overrides: {},

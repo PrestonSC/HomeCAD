@@ -1211,7 +1211,7 @@ export const TOPICS: readonly Topic[] = [
       {
         steps: [
           'Electrical > "Outlet or switch box", then click the face of a wall. The box goes beside the nearest stud, against its side, with its front flush with the drywall, and the drywall is cut for it. Hold Alt to put it exactly where you click.',
-          'The height lands on a standard one when you are near it: 16 or 18 inches for a receptacle, 44 for a counter, 48 for a switch. Change the box (1-gang, 2-gang, old-work, low-voltage bracket, weatherproof), the height or the side in Properties; "Move beside the nearest stud" puts it back after you slide it.',
+          'The height lands on a standard one when you are near it: 16 or 18 inches for a receptacle, 44 for a counter, 48 for a switch. Change the box (1, 2, 3 or 4 gang new work, 1 or 2 gang old work, low-voltage bracket, weatherproof), the height or the side in Properties; the boxes are drawn as they are: a gray plastic shell open at the front, with the screw posts for the devices, the cable knockouts and the nail into the stud; "Move beside the nearest stud" puts it back after you slide it.',
         ],
       },
       {

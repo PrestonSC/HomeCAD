@@ -10,7 +10,10 @@ import { TextField } from './TextField';
 const BOXES = [
   { id: 'electrical.box.new-work-1gang', label: '1-gang box (new work)' },
   { id: 'electrical.box.new-work-2gang', label: '2-gang box (new work)' },
+  { id: 'electrical.box.new-work-3gang', label: '3-gang box (new work)' },
+  { id: 'electrical.box.new-work-4gang', label: '4-gang box (new work)' },
   { id: 'electrical.box.old-work-1gang', label: '1-gang box (old work)' },
+  { id: 'electrical.box.old-work-2gang', label: '2-gang box (old work)' },
   { id: 'electrical.low-voltage.box-ring', label: 'Low-voltage bracket' },
   { id: 'electrical.box.weatherproof-1gang', label: 'Weatherproof box, 1-gang' },
 ];
@@ -38,7 +41,7 @@ export function WallBoxEditor({
   const hostId = assembly.host.kind === 'assembly' ? assembly.host.assemblyId : null;
   const host = hostId ? doc.assemblies[hostId] : undefined;
   /** The offset that puts a box of this width beside the nearest stud to where it is now. */
-  const beside = (itemId: string): number | null => {
+  const beside = (itemId: string): { offset: number; studSide: 'left' | 'right' } | null => {
     if (!host || host.type !== 'wall') return null;
     const inv = invertTransform(worldTransformOf(doc, host));
     const studs = studExtentsOf(app.parts().parts, host.id, inv);
@@ -49,11 +52,13 @@ export function WallBoxEditor({
       widthOf(itemId),
       length,
     );
-    return spot.stud ? spot.offset : null;
+    return spot.stud && spot.studSide !== 'none'
+      ? { offset: spot.offset, studSide: spot.studSide }
+      : null;
   };
   const choose = (id: string): void => {
     const o = beside(id);
-    patch({ item: id, ...(o !== null ? { offset: o } : {}) });
+    patch({ item: id, ...(o !== null ? { offset: o.offset, studSide: o.studSide } : {}) });
   };
   const presets = BOX_HEIGHTS.some((h) => Math.abs(h.mm - (p.height ?? 0)) < 0.5);
   return (
@@ -116,7 +121,7 @@ export function WallBoxEditor({
         onClick={() => {
           const o = beside(p.item ?? BOXES[0]!.id);
           if (o === null) app.notify('info', 'There is no stud near this box');
-          else patch({ offset: o });
+          else patch({ offset: o.offset, studSide: o.studSide });
         }}
       >
         Move beside the nearest stud

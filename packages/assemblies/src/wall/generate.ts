@@ -388,10 +388,10 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         side: b.side,
         poly: {
           outer: [
-            { x: b.offset - size.x / 2 - pad, y: base + b.height - size.y / 2 - pad },
-            { x: b.offset + size.x / 2 + pad, y: base + b.height - size.y / 2 - pad },
-            { x: b.offset + size.x / 2 + pad, y: base + b.height + size.y / 2 + pad },
-            { x: b.offset - size.x / 2 - pad, y: base + b.height + size.y / 2 + pad },
+            { x: b.offset - size.x / 2 - pad, y: base + b.height - size.z / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height - size.z / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height + size.z / 2 + pad },
+            { x: b.offset - size.x / 2 - pad, y: base + b.height + size.z / 2 + pad },
           ],
         },
       },

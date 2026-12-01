@@ -2869,20 +2869,22 @@
     },
     {
       "id": "electrical.box.old-work-1gang",
-      "name": "Old-work electrical box, 1-gang",
+      "name": "Old-work electrical box, 1-gang (gray PVC, swing-out wings)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "box"
+        "box",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
         "size": {
           "x": 50.8,
-          "y": 86.36,
-          "z": 60.96
+          "y": 60.96,
+          "z": 86.36
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=1,type=old"
       },
       "variants": [
         {
@@ -2913,8 +2915,64 @@
         }
       ],
       "appearance": {
-        "color": "#3b6fb0",
-        "roughness": 0.7
+        "color": "#9a9ea3",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.old-work-2gang",
+      "name": "Old-work electrical box, 2-gang (gray PVC, swing-out wings)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 91.44,
+          "y": 60.96,
+          "z": 86.36
+        },
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=2,type=old"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-10",
+          "label": "10 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#9a9ea3",
+        "roughness": 0.6
       },
       "store": {
         "department": "Electrical"
@@ -2934,8 +2992,8 @@
         "shape": "box",
         "size": {
           "x": 76.2,
-          "y": 114.3,
-          "z": 50.8
+          "y": 50.8,
+          "z": 114.3
         },
         "insertion": "bottomCenter"
       },
@@ -28195,20 +28253,22 @@
     },
     {
       "id": "electrical.box.new-work-1gang",
-      "name": "Device box 1-gang, new work, 20 cu in, nail-on",
+      "name": "Device box 1-gang, new work, 20 cu in, nail-on (gray PVC)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "box"
+        "box",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 53,
-          "y": 70,
-          "z": 60
+          "x": 57.15,
+          "y": 63.5,
+          "z": 95.25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=1"
       },
       "variants": [
         {
@@ -28225,8 +28285,8 @@
         }
       ],
       "appearance": {
-        "color": "#2f6fd6",
-        "roughness": 0.7
+        "color": "#9a9ea3",
+        "roughness": 0.6
       },
       "store": {
         "department": "Electrical"
@@ -28235,20 +28295,22 @@
     },
     {
       "id": "electrical.box.new-work-2gang",
-      "name": "Device box 2-gang, new work, 32 cu in",
+      "name": "Device box 2-gang, new work, 32 cu in, nail-on (gray PVC)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "box"
+        "box",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 100,
-          "y": 70,
-          "z": 60
+          "x": 101.6,
+          "y": 76.2,
+          "z": 95.25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=2"
       },
       "variants": [
         {
@@ -28265,8 +28327,92 @@
         }
       ],
       "appearance": {
-        "color": "#2f6fd6",
-        "roughness": 0.7
+        "color": "#9a9ea3",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.new-work-3gang",
+      "name": "Device box 3-gang, new work, 53 cu in, nail-on (gray PVC)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 146.05,
+          "y": 88.9,
+          "z": 95.25
+        },
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9ea3",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.new-work-4gang",
+      "name": "Device box 4-gang, new work, 64 cu in, nail-on (gray PVC)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 190.5,
+          "y": 82.55,
+          "z": 95.25
+        },
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9ea3",
+        "roughness": 0.6
       },
       "store": {
         "department": "Electrical"
@@ -29142,8 +29288,8 @@
         "shape": "box",
         "size": {
           "x": 53,
-          "y": 70,
-          "z": 30
+          "y": 30,
+          "z": 70
         },
         "insertion": "bottomCenter"
       },

@@ -1,4 +1,6 @@
-import type { Diagnostic, Transform } from '@homecad/core';
+import type { Diagnostic } from '@homecad/core';
+import { paletteFrom } from '../furnishing/kit';
+import { buildModel, hasModel } from '../furnishing/models';
 import { z } from 'zod';
 import { profileSize } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -19,6 +21,8 @@ export const WallBoxParams = z.object({
   height: z.number().default(16 * IN),
   /** Which face of the wall it opens onto. */
   side: z.enum(['interior', 'exterior']).default('interior'),
+  /** Which side of the box the stud is on, along the wall (the nail goes in that side). `none` for a box not against a stud. */
+  studSide: z.enum(['left', 'right', 'none']).default('none'),
 });
 export type WallBoxParams = z.infer<typeof WallBoxParams>;
 
@@ -36,61 +40,6 @@ type HostParams = {
   spacing?: number;
   layers?: Array<{ kind?: string; item?: string; side?: string }>;
 };
-
-/** A box's turn in the wall: its width along the wall, its height up, its depth across the wall (its back to the cavity, its front to the room). */
-export function boxRotation(side: 'interior' | 'exterior'): Transform['rotation'] {
-  // columns of the rotation: local x, y, z in the wall's frame. Interior: x = -x, z = +y. Exterior: x = +x, z = -y.
-  const m =
-    side === 'interior'
-      ? [
-          [-1, 0, 0],
-          [0, 0, 1],
-          [0, 1, 0],
-        ]
-      : [
-          [1, 0, 0],
-          [0, 0, 1],
-          [0, -1, 0],
-        ];
-  // columns -> matrix entries r[row][col]
-  const r = (row: number, col: number): number => m[col]![row]!;
-  const tr = r(0, 0) + r(1, 1) + r(2, 2);
-  let q: { x: number; y: number; z: number; w: number };
-  if (tr > 0) {
-    const s = Math.sqrt(tr + 1) * 2;
-    q = {
-      w: s / 4,
-      x: (r(2, 1) - r(1, 2)) / s,
-      y: (r(0, 2) - r(2, 0)) / s,
-      z: (r(1, 0) - r(0, 1)) / s,
-    };
-  } else if (r(0, 0) > r(1, 1) && r(0, 0) > r(2, 2)) {
-    const s = Math.sqrt(1 + r(0, 0) - r(1, 1) - r(2, 2)) * 2;
-    q = {
-      w: (r(2, 1) - r(1, 2)) / s,
-      x: s / 4,
-      y: (r(0, 1) + r(1, 0)) / s,
-      z: (r(0, 2) + r(2, 0)) / s,
-    };
-  } else if (r(1, 1) > r(2, 2)) {
-    const s = Math.sqrt(1 + r(1, 1) - r(0, 0) - r(2, 2)) * 2;
-    q = {
-      w: (r(0, 2) - r(2, 0)) / s,
-      x: (r(0, 1) + r(1, 0)) / s,
-      y: s / 4,
-      z: (r(1, 2) + r(2, 1)) / s,
-    };
-  } else {
-    const s = Math.sqrt(1 + r(2, 2) - r(0, 0) - r(1, 1)) * 2;
-    q = {
-      w: (r(1, 0) - r(0, 1)) / s,
-      x: (r(0, 2) + r(2, 0)) / s,
-      y: (r(1, 2) + r(2, 1)) / s,
-      z: s / 4,
-    };
-  }
-  return q;
-}
 
 /** How far the finished face on a side stands from the wall's centre: half the framing plus the sheets on that side. */
 export function finishedFace(
@@ -128,17 +77,42 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
       : profileSize(ctx.catalog.get(id))[0];
   const face = finishedFace(host, p.side, depthOf);
   const sign = p.side === 'interior' ? 1 : -1;
-  // the box's own frame: x across (width), y up (height), z out from its back (depth); its front is flush with the finished face
+  // a box's frame: x across (its width), y out from its back (its depth), z up (its height). The wall's frame has +y on the room side,
+  // so on that side the box needs no turn at all; on the outside it is turned half way round. Its front is flush with the finished face.
+  const yaw = p.side === 'interior' ? 0 : Math.PI;
+  const at = { x: p.offset, y: sign * (face - size.y / 2), z: p.height - size.z / 2 };
   parts.push({
     roleKey: 'box',
     catalogItemId: p.item,
     transform: {
-      position: { x: p.offset, y: sign * (face - size.z), z: p.height },
-      rotation: boxRotation(p.side),
+      position: at,
+      rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
     },
     dims: { kind: 'unit' },
     layer: 'electrical',
   });
+  // the item is counted and not drawn when a model draws it
+  const model = item?.unit?.model;
+  if (model && hasModel(model) && ctx.lod !== 'massing') {
+    // seen from outside the box is turned about, so the stud is on the other side of it
+    const studSide =
+      p.studSide === 'none'
+        ? undefined
+        : p.side === 'interior'
+          ? p.studSide
+          : p.studSide === 'left'
+            ? 'right'
+            : 'left';
+    parts.push(
+      ...buildModel(
+        model,
+        { w: size.x, d: size.y, h: size.z },
+        paletteFrom(item?.appearance?.color ?? '#9a9ea3', false),
+        studSide ? { stud: studSide } : {},
+        { ...at, yaw },
+      ),
+    );
+  }
   const length = host.length;
   if (length !== undefined && (p.offset - size.x / 2 < 0 || p.offset + size.x / 2 > length))
     diagnostics.push({
