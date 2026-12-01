@@ -58885,6 +58885,1827 @@
         "department": "Flooring"
       },
       "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-table-lamp-28",
+      "name": "Table lamp, ceramic base, linen shade",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406.4,
+          "y": 406.4,
+          "z": 711.2
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=table"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e0d0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-table-lamp-26",
+      "name": "Table lamp, brass, white shade",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 355.6,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=table"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-buffet-lamp-32",
+      "name": "Buffet lamp, tall 32\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 355.6,
+          "z": 812.8
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=table"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d2c0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-floor-lamp-62",
+      "name": "Floor lamp, drum shade, black pole",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 457.2,
+          "z": 1574.8
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=floor"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e0d0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-torchiere-floor-lamp-68",
+      "name": "Torchiere floor lamp",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 355.6,
+          "z": 1727.2
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=floor"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 49,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lighting.lamp-desk-lamp-20",
+      "name": "Desk lamp, articulated arm, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lamp",
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406.4,
+          "y": 203.2,
+          "z": 508.0
+        },
+        "insertion": "bottomCenter",
+        "model": "lamp:kind=desk"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 39,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-toaster",
+      "name": "Toaster, 4-slice, black",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 279.4,
+          "z": 203.2
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=toaster"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-electric-kettle-1.7-l",
+      "name": "Electric kettle 1.7 L, stainless",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 177.8,
+          "z": 241.3
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=kettle"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-drip-coffee-maker-12-cup",
+      "name": "Drip coffee maker 12-cup",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 279.4,
+          "z": 355.6
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=coffee"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-stand-mixer-5-qt",
+      "name": "Stand mixer 5 qt, red",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 228.6,
+          "z": 355.6
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=mixer"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-blender-64-oz",
+      "name": "Blender 64 oz",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=blender"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-air-fryer-5-qt",
+      "name": "Air fryer 5 qt",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 330.2,
+          "z": 330.2
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=airfryer"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.small-slow-cooker-6-qt",
+      "name": "Slow cooker 6 qt",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "countertop",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 279.4,
+          "z": 279.4
+        },
+        "insertion": "bottomCenter",
+        "model": "small:kind=slow"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#555555",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Small Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.ev-charger-wall-48a",
+      "name": "EV charger, Level 2, 48 A wall-mount with 24 ft cable (NEMA 14-50 or hardwired)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ev",
+        "charger",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 127.0,
+          "z": 355.6
+        },
+        "insertion": "bottomCenter",
+        "model": "evcharger"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 549,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.ev-charger-pedestal",
+      "name": "EV charger, Level 2, pedestal mount",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ev",
+        "charger",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254.0,
+          "y": 203.2,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "evcharger:kind=pedestal"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.generator-standby-22kw",
+      "name": "Standby generator 22 kW air-cooled with transfer switch pad",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "generator",
+        "backup",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 635.0,
+          "z": 812.8
+        },
+        "insertion": "bottomCenter",
+        "model": "generator"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4800,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4cc",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.generator-portable-7500",
+      "name": "Portable generator 7500 W, open frame",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "generator",
+        "backup",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 660.4,
+          "y": 558.8,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "generator:kind=portable"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 799,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.solar-panel-400w",
+      "name": "Solar panel 400 W, 54-cell monocrystalline, framed",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "solar",
+        "pv",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1041.4,
+          "y": 1701.8,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "model": "solar"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 220,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#14233f",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.solar-array-3x",
+      "name": "Solar array, three 400 W panels in a row",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "solar",
+        "pv",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3124.2,
+          "y": 1701.8,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "model": "solar:panels=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 660,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#14233f",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.battery-wall-13kwh",
+      "name": "Home battery 13.5 kWh, wall-mount",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "battery",
+        "solar",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1117.6,
+          "y": 152.4,
+          "z": 736.6
+        },
+        "insertion": "bottomCenter",
+        "model": "energy"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8500,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0ec",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "energy.inverter-7_6kw",
+      "name": "String inverter 7.6 kW with rapid shutdown",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "inverter",
+        "solar",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 203.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "energy:kind=inverter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1650,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.minisplit-indoor-12k",
+      "name": "Ductless mini-split indoor head 12,000 BTU",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "minisplit",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 838.2,
+          "y": 203.2,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter",
+        "model": "minisplit"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 650,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.minisplit-outdoor-12k",
+      "name": "Ductless mini-split outdoor unit 12,000 BTU",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "minisplit",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 304.8,
+          "z": 558.8
+        },
+        "insertion": "bottomCenter",
+        "model": "minisplit:kind=outdoor"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 980,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.erv-150cfm",
+      "name": "Energy recovery ventilator 150 CFM with four 6\" collars",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "ventilation",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 660.4,
+          "y": 508.0,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter",
+        "model": "ventbox"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1100,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cfcfcb",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.humidifier-whole-house",
+      "name": "Whole-house bypass humidifier with humidistat",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "humidity",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 203.2,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter",
+        "model": "ventbox:kind=humidifier"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Energy and HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.tool-chest-rolling-41",
+      "name": "Rolling tool chest 41\", 7 drawers, red",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "tools",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1041.4,
+          "y": 457.2,
+          "z": 1066.8
+        },
+        "insertion": "bottomCenter",
+        "model": "toolchest:drawers=7"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 399,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.tool-chest-rolling-56",
+      "name": "Rolling tool chest 56\", 11 drawers, black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "tools",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1422.4,
+          "y": 558.8,
+          "z": 1117.6
+        },
+        "insertion": "bottomCenter",
+        "model": "toolchest:drawers=11"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.ladder-step-6",
+      "name": "Step ladder 6 ft, fiberglass (250 lb)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "ladder",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 914.4,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter",
+        "model": "ladder:rungs=5"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0a020",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.ladder-step-8",
+      "name": "Step ladder 8 ft, fiberglass (300 lb)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "ladder",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 660.4,
+          "y": 1117.6,
+          "z": 2438.4
+        },
+        "insertion": "bottomCenter",
+        "model": "ladder:rungs=7"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 169,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0a020",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.ladder-extension-24",
+      "name": "Extension ladder 24 ft, fiberglass (300 lb)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "ladder",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508.0,
+          "y": 101.6,
+          "z": 3657.6
+        },
+        "insertion": "bottomCenter",
+        "model": "ladder:kind=extension,rungs=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 289,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0a020",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.bike-rack-wall-2",
+      "name": "Wall bike rack, two bikes, with bikes",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "bike",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 1625.6,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter",
+        "model": "bikerack:bikes=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "garage.bike-rack-wall-4",
+      "name": "Wall bike rack, four bikes, with bikes",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "bike",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2032.0,
+          "y": 1625.6,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter",
+        "model": "bikerack:bikes=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 109,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Garage and Workshop"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.shed-8x10-gable",
+      "name": "Storage shed 8 x 10 ft, wood, gable roof, double door",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "shed",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3048.0,
+          "y": 2438.4,
+          "z": 2590.8
+        },
+        "insertion": "bottomCenter",
+        "model": "shed"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2400,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6b45",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.shed-6x8-lean",
+      "name": "Storage shed 6 x 8 ft, lean-to, metal roof",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "shed",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 1828.8,
+          "z": 2184.4
+        },
+        "insertion": "bottomCenter",
+        "model": "shed:kind=lean"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1300,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b6f73",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.shed-10x12-gable",
+      "name": "Storage shed 10 x 12 ft, wood, gable roof, double door",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "shed",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3657.6,
+          "y": 3048.0,
+          "z": 2743.2
+        },
+        "insertion": "bottomCenter",
+        "model": "shed"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3600,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a8a6a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.pergola-10x10",
+      "name": "Pergola 10 x 10 ft, cedar, slatted roof",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "pergola",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3048.0,
+          "y": 3048.0,
+          "z": 2743.2
+        },
+        "insertion": "bottomCenter",
+        "model": "pergola"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2800,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a9835a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.pergola-12x16",
+      "name": "Pergola 12 x 16 ft, cedar, slatted roof, six posts",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "pergola",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 4876.8,
+          "y": 3657.6,
+          "z": 2743.2
+        },
+        "insertion": "bottomCenter",
+        "model": "pergola"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4200,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a9835a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.gazebo-12-hip",
+      "name": "Gazebo 12 ft, wood, hip roof with benches and rails",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gazebo",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3657.6,
+          "y": 3657.6,
+          "z": 3200.4
+        },
+        "insertion": "bottomCenter",
+        "model": "pergola:kind=gazebo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6500,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c7a46f",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.playset-swing-slide",
+      "name": "Backyard swing set with two swings and a slide",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "playset",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3048.0,
+          "y": 2438.4,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter",
+        "model": "playset"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1400,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6b45",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.trampoline-12",
+      "name": "Trampoline 12 ft with safety net",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "trampoline",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3657.6,
+          "y": 3657.6,
+          "z": 2438.4
+        },
+        "insertion": "bottomCenter",
+        "model": "playset:kind=trampoline"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 460,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.hot-tub-6",
+      "name": "Hot tub, 6 person, 80\" square, with cover",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "hot-tub",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2032.0,
+          "y": 2032.0,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "hottub"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7800,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9e2e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "outdoor.hot-tub-4-open",
+      "name": "Hot tub, 4 person, 72\" round, cover off",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "hot-tub",
+        "outdoor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 1828.8,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter",
+        "model": "hottub:open=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5400,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9e2e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Outdoor Structures"
+      },
+      "source": "seed"
     }
   ]
 }

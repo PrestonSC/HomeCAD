@@ -116,7 +116,18 @@ import {
   wallShelf,
   wireShelf,
 } from './house';
+import {
+  energyBox,
+  evCharger,
+  generator,
+  lamp,
+  miniSplit,
+  smallAppliance,
+  solarPanel,
+  ventBox,
+} from './equipment';
 import { Kit, paletteFrom, type Palette } from './kit';
+import { bikeRack, hotTub, ladder, pergola, playset, shed, toolChest } from './outdoor';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
 export const MODELS: Readonly<Record<string, Model>> = {
@@ -228,6 +239,21 @@ export const MODELS: Readonly<Record<string, Model>> = {
   hamper,
   dishrack: dishRack,
   floorreg: floorRegister,
+  lamp,
+  small: smallAppliance,
+  evcharger: evCharger,
+  generator,
+  solar: solarPanel,
+  energy: energyBox,
+  minisplit: miniSplit,
+  ventbox: ventBox,
+  toolchest: toolChest,
+  ladder,
+  bikerack: bikeRack,
+  shed,
+  pergola,
+  playset,
+  hottub: hotTub,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

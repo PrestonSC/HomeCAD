@@ -348,8 +348,11 @@ test.describe('cuts on parts', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await pickTool(page, 'miter');
-    await click(page, 1100, 0, 38);
-    await expect(page.getByTestId('tool-prompt')).toContainText('angle');
+    // the board is only pickable once its mesh is ready, so click until the tool has it
+    await expect(async () => {
+      await click(page, 1100, 0, 38);
+      await expect(page.getByTestId('tool-prompt')).toContainText('angle', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await commandLine(page).fill('45');
     await commandLine(page).press('Enter');
     const [board] = (await parts(page)) as unknown as Array<{
