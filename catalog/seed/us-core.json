@@ -65649,6 +65649,669 @@
         "department": "Electrical"
       },
       "source": "seed"
+    },
+    {
+      "id": "pet.reptile-48x24x24",
+      "name": "Reptile enclosure 48 x 24 x 24 in, sliding glass doors",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 329,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b5f66",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.reptile-36x18x18",
+      "name": "Reptile enclosure 36 x 18 x 18 in, sliding glass doors",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 457.2,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 219,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b5f66",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.reptile-48x24x18",
+      "name": "Reptile enclosure 48 x 24 x 18 in, sliding glass doors",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 289,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b5f66",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.reptile-72x24x24",
+      "name": "Reptile enclosure 72 x 24 x 24 in, sliding glass doors",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 609.6,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 549,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b5f66",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.reptile-96x24x24",
+      "name": "Reptile enclosure 96 x 24 x 24 in, sliding glass doors",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 609.6,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 729,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b5f66",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.reptile-48x24x24-white",
+      "name": "Reptile enclosure 48 x 24 x 24 in, white",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=reptile"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 329,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.terrarium-18x18x24",
+      "name": "Glass terrarium 18 x 18 x 24 in, mesh lid",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "terrarium",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 457.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=glass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#17181a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.aquarium-20g",
+      "name": "Aquarium 20 gallon long, 30 x 12 x 12 in",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "aquarium",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 304.8,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=glass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#17181a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.aquarium-55g",
+      "name": "Aquarium 55 gallon, 48 x 13 x 21 in",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "aquarium",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 330.2,
+          "z": 533.4
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=glass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#17181a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.aquarium-75g",
+      "name": "Aquarium 75 gallon, 48 x 18 x 21 in",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "aquarium",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 457.2,
+          "z": 533.4
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=glass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#17181a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.cage-screen-18x18x36",
+      "name": "Mesh cage 18 x 18 x 36 in (chameleon or bird)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "cage",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 457.2,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=screen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2d30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.cage-screen-24x24x48",
+      "name": "Mesh cage 24 x 24 x 48 in (chameleon or bird)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "reptile",
+        "cage",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=screen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2d30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.crate-36",
+      "name": "Wire dog crate 36 in",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "dog",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 584.2,
+          "z": 635.0
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=crate"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.stand-48x24",
+      "name": "Enclosure stand 48 x 24 in, two shelves",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "stand",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 812.8
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=stand,shelves=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pet.stand-72x24",
+      "name": "Enclosure stand 72 x 24 in, three shelves",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "enclosure",
+        "pet",
+        "stand",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 609.6,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "enclosure:kind=stand,shelves=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 219,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
     }
   ]
 }

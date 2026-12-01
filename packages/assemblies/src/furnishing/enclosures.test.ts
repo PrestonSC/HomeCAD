@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import seed from '../../../../catalog/seed/us-core.json';
+import { buildModel } from './models';
+import { paletteFrom } from './kit';
+
+type Item = { id: string; unit?: { size: { x: number; y: number; z: number }; model?: string } };
+const pets = (seed as unknown as { items: Item[] }).items.filter((i) => i.id.startsWith('pet.'));
+const IN = 25.4;
+const build = (i: Item) =>
+  buildModel(
+    i.unit!.model!,
+    { w: i.unit!.size.x, d: i.unit!.size.y, h: i.unit!.size.z },
+    paletteFrom('#5b5f66', false),
+  );
+
+describe('enclosures', () => {
+  it('the standard reptile sizes are in the catalog: 4 x 2 x 2 ft is 48 x 24 x 24 in', () => {
+    const e = pets.find((i) => i.id === 'pet.reptile-48x24x24')!;
+    expect(e.unit!.size.x).toBeCloseTo(48 * IN, 1);
+    expect(e.unit!.size.y).toBeCloseTo(24 * IN, 1);
+    expect(e.unit!.size.z).toBeCloseTo(24 * IN, 1);
+    for (const id of ['36x18x18', '48x24x18', '72x24x24'])
+      expect(pets.some((i) => i.id === `pet.reptile-${id}`)).toBe(true);
+  });
+  it('every one draws something that stays inside its size', () => {
+    for (const i of pets) {
+      const parts = build(i);
+      expect(parts.length, i.id).toBeGreaterThan(5);
+      const { x, y, z } = i.unit!.size;
+      const max = (f: (p: (typeof parts)[number]) => number) => Math.max(...parts.map(f));
+      expect(
+        max((p) => p.bbox?.max.x ?? 0),
+        i.id,
+      ).toBeLessThanOrEqual(x / 2 + 20);
+      expect(
+        max((p) => p.bbox?.max.z ?? 0),
+        i.id,
+      ).toBeLessThanOrEqual(z + 40);
+      expect(
+        max((p) => p.bbox?.max.y ?? 0),
+        i.id,
+      ).toBeLessThanOrEqual(y / 2 + 20);
+    }
+  });
+  it('a reptile enclosure has two glass doors and vents on the front', () => {
+    const parts = build(pets.find((i) => i.id === 'pet.reptile-48x24x24')!);
+    expect(parts.filter((p) => p.roleKey.startsWith('display/door-'))).toHaveLength(2);
+    expect(parts.filter((p) => p.roleKey.startsWith('display/vent-')).length).toBeGreaterThan(6);
+  });
+});

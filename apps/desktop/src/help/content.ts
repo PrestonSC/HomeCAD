@@ -1265,6 +1265,20 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'enclosures',
+    group: 'Building a house',
+    title: 'Animal enclosures',
+    summary: 'Reptile cabinets, aquariums, cages and stands from the Catalog.',
+    blocks: [
+      {
+        steps: [
+          'Search the Catalog for "reptile", "aquarium", "cage" or "crate" and place one like any furniture. The standard 4 x 2 x 2 ft reptile enclosure is 48 x 24 x 24 in; there are also 36 x 18 x 18, 48 x 24 x 18, 72 x 24 x 24 and 96 x 24 x 24.',
+          'Reptile cabinets have two sliding glass doors, vent slots and a light bar. Put them on an enclosure stand (two or three shelves) to stack them up a wall of a reptile room; each is counted in the material list.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'move-3d',
     group: 'Selecting and changing',
     title: 'Moving things in 3D',
