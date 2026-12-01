@@ -5,7 +5,13 @@ import {
   type Assembly,
 } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { circuitsOf, protectionProblems, ratingProblems, utilityProblems } from './utilities';
+import {
+  circuitsOf,
+  poeProblems,
+  protectionProblems,
+  ratingProblems,
+  utilityProblems,
+} from './utilities';
 
 const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.25 });
 const base = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
@@ -193,5 +199,39 @@ describe('breaker protection', () => {
       },
     };
     expect(utilityProblems(wet2 as never).some((p) => p.code === 'GFCI_REQUIRED')).toBe(true);
+  });
+});
+
+describe('power over Ethernet', () => {
+  const ap = (kind = 'ap') => asm('ceilingFixture', { kind, x: 0, y: 0 }, 'AP');
+  const rack = (items: string[]) =>
+    asm('rack', { items: items.map((item, i) => ({ item, slot: i + 1 })) }, 'Rack');
+  const docOf = (...list: Assembly[]) => ({
+    ...base,
+    assemblies: Object.fromEntries(list.map((a) => [a.id, a])),
+  });
+  const codes = (d: ReturnType<typeof docOf>) => poeProblems(d).map((p) => p.code);
+  it('access points with no PoE switch get information', () => {
+    expect(codes(docOf(ap(), rack(['network.unifi.udm-pro'])))).toEqual(['POE_NO_SWITCH']);
+  });
+  it('a PoE switch covers a few access points', () => {
+    expect(codes(docOf(ap(), ap('apLite'), rack(['network.unifi.usw-24-poe'])))).toEqual([]);
+  });
+  it('too many access points for the watts or the ports is a warning', () => {
+    const many = Array.from({ length: 10 }, () => ap());
+    expect(codes(docOf(...many, rack(['network.unifi.usw-24-poe'])))).toEqual(['POE_BUDGET']);
+    const lots = Array.from({ length: 30 }, () => ap());
+    expect(codes(docOf(...lots, rack(['network.unifi.usw-pro-48-poe'])))).toEqual([]);
+    expect(
+      codes(
+        docOf(
+          ...Array.from({ length: 26 }, () => ap('apLite')),
+          rack(['network.unifi.usw-24-poe']),
+        ),
+      ),
+    ).toContain('POE_PORTS');
+  });
+  it('no access points, nothing to say', () => {
+    expect(codes(docOf(rack(['network.unifi.usw-24-poe'])))).toEqual([]);
   });
 });

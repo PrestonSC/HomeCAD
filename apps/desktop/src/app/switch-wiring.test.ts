@@ -196,3 +196,12 @@ describe('4-way switches', () => {
     expect(codes(d)).toContain('CABLE_3WAY_NEEDS_3');
   });
 });
+
+describe('a smoke alarm in the ceiling', () => {
+  it('is not a light that wants a switch, and the house has a smoke alarm', () => {
+    const p = panel();
+    const a = asm('ceilingFixture', { kind: 'smoke', x: 0, y: 0 }, 'Alarm');
+    const d = docOf(p, a, cable(p, a, { breakerAmps: 15 }));
+    expect(codes(d)).toEqual([]);
+  });
+});

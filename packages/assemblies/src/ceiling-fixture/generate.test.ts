@@ -128,3 +128,21 @@ describe('a ceiling fan', () => {
     expect(fixed.r.diagnostics.map((d) => d.code)).not.toContain('CEILING_FAN_UNBRACED');
   });
 });
+
+describe('a smoke alarm and a track light', () => {
+  const m = make([
+    { kind: 'smoke', x: 2000, y: 1800, joist: '+x' },
+    { kind: 'track', x: 4000, y: 1800, joist: '-x' },
+  ]);
+  it('go on a ceiling box, counted once, hanging from the face', () => {
+    expect(m.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(m.of(m.ids[0]!).find((x) => x.id.endsWith('#light'))!.catalogItemId).toBe(
+      'electrical.detector.smoke-co',
+    );
+    expect(m.of(m.ids[1]!).find((x) => x.id.endsWith('#light'))!.catalogItemId).toBe(
+      'electrical.light.track-4ft',
+    );
+    for (const id of m.ids) expect(m.of(id).some((x) => x.id.endsWith('#box'))).toBe(true);
+    expect(m.holes.length).toBeGreaterThanOrEqual(1);
+  });
+});

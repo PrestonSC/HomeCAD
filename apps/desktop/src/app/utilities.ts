@@ -59,6 +59,8 @@ const CEILING_AS: Readonly<Record<string, FixtureKind>> = {
   pendant: 'pendantLight',
   chandelier: 'chandelier',
   fan: 'ceilingFan',
+  track: 'trackLight',
+  smoke: 'smokeAlarm',
   recessed: 'recessedLight',
   wafer: 'recessedLight',
 };
@@ -80,7 +82,12 @@ function nodeOf(a: Assembly | undefined): Node {
   if (a.type === 'ceilingFixture') {
     const r = CeilingFixtureParams.safeParse(a.params);
     const as = r.success ? CEILING_AS[r.data.kind] : undefined;
-    return { ...NOTHING, light: true, va: as ? (FIXTURES[as].load?.va ?? 0) : 0 };
+    // a smoke alarm is on its circuit all the time: no switch is wanted for it
+    return {
+      ...NOTHING,
+      light: !r.success || r.data.kind !== 'smoke',
+      va: as ? (FIXTURES[as].load?.va ?? 0) : 0,
+    };
   }
   if (a.type === 'wallBox') {
     const r = WallBoxParams.safeParse(a.params);
@@ -281,6 +288,13 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
   const fixtures = Object.values(doc.assemblies).filter((a) => kindOf(a) !== null);
   if (fixtures.length === 0) return out;
   const kinds = new Set(fixtures.map((a) => kindOf(a)!));
+  // a smoke alarm in a ceiling counts too
+  if (
+    Object.values(doc.assemblies).some(
+      (a) => a.type === 'ceilingFixture' && (a.params as { kind?: string }).kind === 'smoke',
+    )
+  )
+    kinds.add('smokeAlarm');
   const name = (id: string): string => doc.assemblies[id]?.name ?? 'A device';
 
   for (const c of circuitsOf(doc)) {
@@ -310,7 +324,12 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
-  out.push(...ratingProblems(doc), ...protectionProblems(doc), ...switchProblems(doc));
+  out.push(
+    ...ratingProblems(doc),
+    ...protectionProblems(doc),
+    ...switchProblems(doc),
+    ...poeProblems(doc),
+  );
   const load = serviceLoad(doc);
   const mainPanel = fixtures.find((a) => kindOf(a) === 'panel');
   if (load && mainPanel) {
@@ -479,6 +498,65 @@ export function protectionProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
+  return out;
+}
+
+/** What the PoE switches the catalog has can give (watts, ports) and what the access points draw (watts). Typical maker figures. */
+const POE_SWITCH: Readonly<Record<string, { watts: number; ports: number }>> = {
+  'network.unifi.usw-pro-48-poe': { watts: 600, ports: 48 },
+  'network.unifi.usw-48-poe': { watts: 195, ports: 48 },
+  'network.unifi.usw-24-poe': { watts: 95, ports: 24 },
+};
+const AP_WATTS: Readonly<Record<string, number>> = { ap: 13, apLite: 10.5 };
+
+/**
+ * Power over Ethernet: the access points hung in ceilings take their power from a PoE switch. Adds up what they draw against what the PoE
+ * switches in the racks give, and the ports they need against the ports there are. An access point on a PoE injector instead is the
+ * user's call, so a project with no PoE switch only gets information.
+ */
+export function poeProblems(doc: ProjectDocument): UtilityProblem[] {
+  const aps = Object.values(doc.assemblies).filter(
+    (a) => a.type === 'ceilingFixture' && (a.params as { kind?: string }).kind! in AP_WATTS,
+  );
+  if (aps.length === 0) return [];
+  let watts = 0;
+  let ports = 0;
+  let switches = 0;
+  for (const r of Object.values(doc.assemblies))
+    if (r.type === 'rack')
+      for (const m of (r.params as { items?: Array<{ item: string }> }).items ?? []) {
+        const s = POE_SWITCH[m.item];
+        if (!s) continue;
+        watts += s.watts;
+        ports += s.ports;
+        switches++;
+      }
+  const draw = aps.reduce((s, a) => s + (AP_WATTS[(a.params as { kind: string }).kind] ?? 0), 0);
+  const first = aps[0]!.id;
+  if (switches === 0)
+    return [
+      {
+        severity: 'info',
+        code: 'POE_NO_SWITCH',
+        message: `${aps.length} access point${aps.length > 1 ? 's' : ''} need power over Ethernet (about ${Math.round(draw)} W): put a PoE switch in a rack, or use an injector for each`,
+        entityId: first,
+      },
+    ];
+  const out: UtilityProblem[] = [];
+  if (draw > watts)
+    out.push({
+      severity: 'warning',
+      code: 'POE_BUDGET',
+      message: `The access points draw about ${Math.round(draw)} W and the PoE switches give ${watts} W: add a bigger PoE switch`,
+      entityId: first,
+    });
+  if (aps.length > ports)
+    out.push({
+      severity: 'warning',
+      code: 'POE_PORTS',
+      message: `${aps.length} access points and only ${ports} PoE switch ports: add a switch`,
+      entityId: first,
+    });
   return out;
 }
 

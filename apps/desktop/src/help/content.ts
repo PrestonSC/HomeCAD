@@ -1259,7 +1259,7 @@ export const TOPICS: readonly Topic[] = [
           'Electrical > "Equipment rack", then click the floor. Properties has the rack (42U cabinet, 25U open frame, 12U or 9U wall rack), a glass door and side panels for the cabinet, and a list of gear.',
           'Pick gear from "Add gear" (Dream Machine, 48 port switches, patch panels, UPS, PDU, servers, shelves, blanks) and it goes in the lowest free unit. Change the unit number to move it; the map shows which units are used.',
           'Problems warns when two things share a unit, when gear is above the top, or when a server is deeper than a wall rack. Gear sizes are approximate: check the maker’s sheet before buying a rack.',
-          'Access points are ceiling lights: choose the UniFi U6 Pro or U6 Lite in the Catalog, then use "Recessed light (no box)". It hangs from the ceiling with only a small cable hole.',
+          'Problems adds up the power the ceiling access points draw against the PoE switches in your racks (and their ports). Access points are ceiling lights: choose the UniFi U6 Pro or U6 Lite in the Catalog, then use "Recessed light (no box)". It hangs from the ceiling with only a small cable hole.',
         ],
       },
     ],

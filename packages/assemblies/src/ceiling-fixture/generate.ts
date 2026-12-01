@@ -32,6 +32,18 @@ export const CEILING_KINDS = {
     box: 'electrical.box.fan-rated',
     hole: 114,
   },
+  track: {
+    label: 'Track light, 4 ft',
+    light: 'electrical.light.track-4ft',
+    box: 'electrical.box.ceiling-4in',
+    hole: 108,
+  },
+  smoke: {
+    label: 'Smoke and CO alarm',
+    light: 'electrical.detector.smoke-co',
+    box: 'electrical.box.ceiling-4in',
+    hole: 108,
+  },
   recessed: {
     label: 'Recessed light, 6 in (no box)',
     light: 'electrical.light.recessed-led-6in',
