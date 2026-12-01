@@ -11,6 +11,8 @@ import {
   type WallLine,
   finishedFace,
   profileSize,
+  CEILING_KINDS,
+  type CeilingKind,
 } from '@homecad/assemblies';
 import {
   add3,
@@ -26,7 +28,14 @@ import {
   composeTransforms,
   transformToMat4,
 } from '@homecad/core';
-import { snapBoxToStud, snapHeight, studExtentsOf } from './stud-snap';
+import {
+  joistExtentsOf,
+  snapBoxBesideJoist,
+  snapBoxToStud,
+  snapHeight,
+  snapRecessedOffJoists,
+  studExtentsOf,
+} from './stud-snap';
 import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { onPlane } from './place-tool';
@@ -63,7 +72,9 @@ export type AssemblyKind =
   | FixtureKind
   | 'door'
   | 'window'
-  | 'wallBox';
+  | 'wallBox'
+  | 'ceilingMount'
+  | 'ceilingRecessed';
 
 export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }> = [
   { kind: 'deck', label: 'Deck' },
@@ -82,6 +93,8 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
   { kind: 'wallBox', label: 'Outlet or switch box' },
+  { kind: 'ceilingMount', label: 'Ceiling light (on a box)' },
+  { kind: 'ceilingRecessed', label: 'Recessed light (no box)' },
   { kind: 'floor', label: 'Floor' },
   { kind: 'foundation', label: 'Foundation' },
   { kind: 'masonryWall', label: 'Masonry wall' },
@@ -150,19 +163,23 @@ const MODE: Record<AssemblyKind, Mode> = {
   door: 'host',
   window: 'host',
   wallBox: 'host',
+  ceilingMount: 'host',
+  ceilingRecessed: 'host',
 };
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
   k === 'door' || k === 'window'
     ? 'opening'
-    : k === 'groundPaint'
-      ? 'yardZone'
-      : isFixtureKind(k)
-        ? 'fixture'
-        : k === 'interiorWall'
-          ? 'wall'
-          : k;
+    : k === 'ceilingMount' || k === 'ceilingRecessed'
+      ? 'ceilingFixture'
+      : k === 'groundPaint'
+        ? 'yardZone'
+        : isFixtureKind(k)
+          ? 'fixture'
+          : k === 'interiorWall'
+            ? 'wall'
+            : k;
 
 /** A wall as a line on the ground: where it starts, and where its centre line ends. */
 function wallLine(a: Assembly): WallLine {
@@ -262,7 +279,11 @@ export class AssemblyTool implements Tool {
       case 'host':
         return this.kind === 'wallBox'
           ? 'Box: click the face of a wall where it goes. It lands beside the nearest stud; Alt keeps it where you click'
-          : `${labelOf(this.kind)}: click on a wall where it goes`;
+          : this.kind === 'ceilingMount'
+            ? 'Ceiling light: click the ceiling where it goes. Its box lands beside the nearest joist; Alt keeps it where you click'
+            : this.kind === 'ceilingRecessed'
+              ? 'Recessed light: click the ceiling where it goes. It moves into the bay if it is on a joist; Alt keeps it where you click'
+              : `${labelOf(this.kind)}: click on a wall where it goes`;
       case 'walls':
         return n === 0
           ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
@@ -307,12 +328,16 @@ export class AssemblyTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
-    this.hoverInput = this.kind === 'wallBox' ? input : null;
+    this.hoverInput = this.kind === 'wallBox' || this.isCeilingKind ? input : null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
     if (this.mode === 'host')
-      return this.kind === 'wallBox' ? this.boxAt(input) : this.openingAt(input);
+      return this.kind === 'wallBox'
+        ? this.boxAt(input)
+        : this.isCeilingKind
+          ? this.ceilingAt(input)
+          : this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -369,6 +394,7 @@ export class AssemblyTool implements Tool {
 
   preview(): Preview {
     if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
+    if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (pts.length === 0) return NO_PREVIEW;
     if (this.mode === 'rect' && this.points.length === 1 && this.cursor) {
@@ -989,7 +1015,126 @@ export class AssemblyTool implements Tool {
 
   /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
   wantsHit(): boolean {
-    return this.kind === 'wallBox';
+    return this.kind === 'wallBox' || this.isCeilingKind;
+  }
+
+  private get isCeilingKind(): boolean {
+    return this.kind === 'ceilingMount' || this.kind === 'ceilingRecessed';
+  }
+
+  /** Where a light would go for this pointer position on a ceiling, or why not. */
+  private planCeiling(input: PointerInput):
+    | {
+        ceiling: Assembly;
+        kind: CeilingKind;
+        spot: {
+          x: number;
+          y: number;
+          joist: 'none' | '+x' | '-x' | '+y' | '-y';
+          joistId: string | null;
+        };
+      }
+    | { error: string } {
+    const { env } = this;
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const ceiling = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !ceiling || ceiling.type !== 'ceiling')
+      return { error: 'Click on the underside of a ceiling to put it there' };
+    const inv = invertTransform(worldTransformOf(env.doc, ceiling));
+    const local = transformPoint(inv, hit.point);
+    const n = transformPoint(inv, add3(hit.point, hit.normal));
+    if (n.z - local.z > -0.5)
+      return { error: 'Click on the underside of the ceiling, not its top or edge' };
+    // which light: the one chosen in the Catalog, when it is one of these, else the usual one
+    const boxed = this.kind === 'ceilingMount';
+    const ids = (Object.keys(CEILING_KINDS) as CeilingKind[]).filter(
+      (k) => (CEILING_KINDS[k].box !== null) === boxed,
+    );
+    const chosen = ids.find((k) => CEILING_KINDS[k].light === env.activeItemId);
+    const kind: CeilingKind = chosen ?? (boxed ? 'flush' : 'recessed');
+    const joists = joistExtentsOf(env.parts.values(), inv);
+    const at = { x: local.x, y: local.y };
+    const spec = CEILING_KINDS[kind];
+    const spot = input.alt
+      ? { x: Math.round(at.x), y: Math.round(at.y), joist: 'none' as const, joistId: null }
+      : spec.box !== null
+        ? snapBoxBesideJoist(joists, at, env.resolver.get(spec.box)?.unit?.size.x ?? 100)
+        : snapRecessedOffJoists(joists, at, spec.hole);
+    return { ceiling, kind, spot };
+  }
+
+  /** A see-through light where the next click would put it. */
+  private ceilingGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planCeiling(input);
+    if ('error' in plan) return null;
+    const { env } = this;
+    const { ceiling, kind, spot } = plan;
+    const spec = CEILING_KINDS[kind];
+    const size = env.resolver.get(spec.light)?.unit?.size;
+    if (!size) return null;
+    const host = ceiling.params as { drywall?: { item?: string } };
+    const t =
+      env.resolver.get(host.drywall?.item ?? 'drywall.regular.5_8')?.sheet?.thickness ?? 15.9;
+    const hanging = spec.box !== null;
+    const local: Transform = {
+      position: { x: spot.x, y: spot.y, z: -t - (hanging ? size.z : 0) },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    };
+    const world = composeTransforms(worldTransformOf(env.doc, ceiling), local);
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -size.x / 2, y: -size.y / 2, z: 0 },
+          max: { x: size.x / 2, y: size.y / 2, z: size.z },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${spec.label}${spot.joistId ? ', beside a joist' : spec.box === null ? '' : ', no joist near'}`,
+    };
+  }
+
+  private ceilingAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for ceiling lights');
+    const plan = this.planCeiling(input);
+    if ('error' in plan) return err(plan.error);
+    const { ceiling, kind, spot } = plan;
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const count = Object.values(env.doc.assemblies).filter(
+      (a) => a.type === 'ceilingFixture',
+    ).length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'ceilingFixture',
+      name: `${CEILING_KINDS[kind].label.replace(/ \(.*\)$/, '')} ${count + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: ceiling.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: { ...base, kind, x: spot.x, y: spot.y, joist: spot.joist },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: `Add ${CEILING_KINDS[kind].label.toLowerCase()}`,
+      ...(spot.joistId
+        ? { message: 'Beside a joist' }
+        : spot.joist === 'none' && CEILING_KINDS[kind].box
+          ? { message: 'No joist near: the box is where you clicked' }
+          : {}),
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
   }
 
   private boxAt(input: PointerInput): ToolStep {

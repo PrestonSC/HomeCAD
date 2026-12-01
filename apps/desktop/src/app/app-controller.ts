@@ -5,6 +5,8 @@ import {
   type EngineResult,
 } from '@homecad/assemblies';
 import { floorOnWalls } from './floor-on-walls';
+import { connectionsOf } from './plumbing';
+import { circuitsOf } from './utilities';
 import { upgradeLegacyParts } from './legacy-upgrade';
 import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
@@ -889,6 +891,82 @@ export class AppController {
     }
     this.selection.select([{ kind: 'assembly', id }], 'replace');
     this.say('info', 'Built a floor on top of the walls. Change it in Properties.');
+    return true;
+  }
+
+  /**
+   * Wires a switch box to the lights it turns on: a power cable from the switch to each light (a switch leg), up the wall and across the
+   * ceiling, in the size the switch's circuit needs (14/2 white on a 15 A breaker, 12/2 yellow on 20 A, 10/2 orange on 30 A).
+   */
+  wireSwitchToLights(switchId: string, lightIds: readonly string[]): boolean {
+    const doc = this.store.getDoc();
+    const at = new Map(
+      connectionsOf(doc)
+        .filter((c) => c.system === 'power')
+        .map((c) => [c.fixtureId, c.pos] as const),
+    );
+    const from = at.get(switchId);
+    if (!from || lightIds.length === 0) {
+      this.say('info', 'Select one switch box (with a switch in it) and the light it controls.');
+      return false;
+    }
+    // the cable for the circuit the switch is on
+    const breaker = circuitsOf(doc).find((c) => c.devices.includes(switchId))?.breaker ?? 15;
+    const cable =
+      breaker >= 30
+        ? 'electrical.wire.nm-b-10-2'
+        : breaker >= 20
+          ? 'electrical.wire.nm-b-12-2'
+          : 'electrical.wire.nm-b-14-2';
+    const created: string[] = [];
+    const r = this.bus.transaction('Wire switch to light', (tx) => {
+      for (const lightId of lightIds) {
+        const to = at.get(lightId);
+        if (!to) continue;
+        const id = appIds();
+        created.push(id);
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'cableRun',
+              name: `Switch leg ${created.length}`,
+              typeVersion: 1,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                system: 'power',
+                cable,
+                from: switchId,
+                to: lightId,
+                breakerAmps: 0,
+                points: [from, { x: from.x, y: from.y, z: to.z }, to],
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        });
+      }
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    if (created.length === 0) {
+      this.say('info', 'That light has no place to wire to yet.');
+      return false;
+    }
+    this.selection.select(
+      created.map((id) => ({ kind: 'assembly' as const, id })),
+      'replace',
+    );
+    this.say(
+      'info',
+      `Wired ${created.length} cable${created.length > 1 ? 's' : ''} from the switch.`,
+    );
     return true;
   }
 

@@ -4,6 +4,7 @@ import { invertTransform } from '@homecad/core';
 import { worldTransformOf } from '@homecad/assemblies';
 import type { AppController } from '../app/app-controller';
 import { snapBoxToStud, studExtentsOf } from '../tools/stud-snap';
+import { SwitchLinks } from './SwitchLinks';
 import { readLength, showLength } from './fields';
 import { TextField } from './TextField';
 
@@ -217,6 +218,7 @@ export function WallBoxEditor({
           onChange={(e) => patch({ plate: e.target.checked })}
         />
       </label>
+      <SwitchLinks assembly={assembly} doc={doc} />
       <button
         type="button"
         data-testid="wallbox-snap"

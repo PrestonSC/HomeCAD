@@ -439,6 +439,263 @@ test.describe('selecting and acting on several things', () => {
     await expect.poll(async () => (await part()).z).toBeCloseTo(before.z, 1);
   });
 
+  test('ceiling lights: a box lands beside a joist, a recessed light stays off the joists, and the drywall is cut', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await page.evaluate(() => {
+      const t = (window as any).__homecadTools;
+      t.setSnaps(new Set());
+      t.setGrid(null);
+    });
+    await page.evaluate(() => {
+      const app = (window as any).__homecad;
+      const doc = app.store.getDoc();
+      const base = {
+        typeVersion: 1,
+        phaseCreatedId: doc.settings.currentPhaseId,
+        relations: [],
+        overrides: {},
+        host: { kind: 'site' },
+      };
+      const rot = { x: 0, y: 0, z: 0, w: 1 };
+      const outer = [
+        { x: 0, y: 0 },
+        { x: 4300, y: 0 },
+        { x: 4300, y: 3600 },
+        { x: 0, y: 3600 },
+      ];
+      const make = (a: any) => {
+        const r = app.bus.dispatch({
+          type: 'assembly.create',
+          payload: { assembly: { ...base, ...a } },
+        });
+        if (!r.ok) throw new Error(r.error.message);
+      };
+      // a ceiling at 8 ft, and a floor above it whose joists (2x10, 16 in, running along y) rest on that plane
+      make({
+        id: String(600).padStart(26, '0'),
+        type: 'ceiling',
+        name: 'Ceiling',
+        placement: { position: { x: 0, y: 0, z: 2438 }, rotation: rot },
+        params: { outline: { outer } },
+      });
+      make({
+        id: String(601).padStart(26, '0'),
+        type: 'floor',
+        name: 'Floor above',
+        placement: { position: { x: 0, y: 0, z: 2438 + 235 + 19 }, rotation: rot },
+        params: { outline: { outer } },
+      });
+    });
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__homecad.parts().parts.length), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(20);
+    await page.evaluate(() => {
+      const v = (window as any).__homecadView.viewport;
+      v.goTo('bottom', false);
+      v.fit(undefined, false);
+    });
+    await page.waitForTimeout(500);
+    await pickTool(page, 'build-ceilingMount');
+    // a point on the underside of the ceiling, between joists (joists are at 0, 406.4, 812.8… along x)
+    const under = (x: number, y: number) =>
+      page.evaluate((p) => (window as any).__homecadView.viewport.screenPointOf(p), {
+        x,
+        y,
+        z: 2438 - 15.9,
+      });
+    const a = await under(1700, 1500);
+    await page.mouse.move(a.x, a.y);
+    await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-ghosts', '1');
+    await expect(page.getByTestId('viewport-3d')).toHaveAttribute(
+      'data-ghost-label',
+      /beside a joist/,
+    );
+    await page.mouse.click(a.x, a.y);
+    const lights = () =>
+      page.evaluate(() =>
+        Object.values((window as any).__homecad.store.getDoc().assemblies).filter(
+          (x: any) => x.type === 'ceilingFixture',
+        ),
+      );
+    await expect.poll(async () => (await lights()).length).toBe(1);
+    const box: any = (await lights())[0];
+    expect(box.params.kind).toBe('flush');
+    expect(['+x', '-x']).toContain(box.params.joist);
+    // the box edge is against a joist's side (read the joists the floor really made)
+    const joistEdges: Array<[number, number]> = await page.evaluate(() =>
+      (window as any).__homecad
+        .parts()
+        .parts.filter((p: any) => /#joists\/\d/.test(p.id) && p.bbox.max.x - p.bbox.min.x < 60)
+        .map((p: any) => [p.bbox.min.x, p.bbox.max.x]),
+    );
+    expect(joistEdges.length).toBeGreaterThan(5);
+    const against = (x: number) =>
+      joistEdges.some(([a, b]) => Math.abs(x - a) < 1 || Math.abs(x - b) < 1);
+    expect(against(box.params.x - 50) || against(box.params.x + 50)).toBe(true);
+    // a recessed light clicked on a joist is moved into the bay beside it
+    await page.keyboard.press('Escape');
+    await pickTool(page, 'build-ceilingRecessed');
+    const onJoist = await under((joistEdges[6]![0] + joistEdges[6]![1]) / 2, 800);
+    await page.mouse.click(onJoist.x, onJoist.y);
+    await expect.poll(async () => (await lights()).length).toBe(2);
+    const rec: any = (await lights()).find((x: any) => x.params.kind === 'recessed');
+    expect(rec).toBeTruthy();
+    const r = 79.5;
+    for (const [x0, x1] of joistEdges)
+      expect(rec.params.x + r <= x0 + 0.6 || rec.params.x - r >= x1 - 0.6).toBe(true);
+    // and the ceiling's drywall has a hole for each
+    const holes = await page.evaluate(
+      () =>
+        (window as any).__homecad
+          .parts()
+          .parts.filter((p: any) => /#drywall\//.test(p.id) && p.dims.outline?.holes?.length > 0)
+          .length,
+    );
+    expect(holes).toBeGreaterThanOrEqual(1);
+  });
+
+  test('a switch wired to a light: one click, in the cable the breaker needs, and the light stops being flagged', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    const ids = await page.evaluate(() => {
+      const app = (window as any).__homecad;
+      const doc = app.store.getDoc();
+      const id = (n: number) => String(500 + n).padStart(26, '0');
+      const base = {
+        typeVersion: 1,
+        phaseCreatedId: doc.settings.currentPhaseId,
+        relations: [],
+        overrides: {},
+      };
+      const id0 = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
+      const make = (a: any) => {
+        const r = app.bus.dispatch({
+          type: 'assembly.create',
+          payload: { assembly: { ...base, ...a } },
+        });
+        if (!r.ok) throw new Error(r.error.message);
+      };
+      make({
+        id: id(1),
+        type: 'fixture',
+        name: 'Panel',
+        host: { kind: 'site' },
+        placement: id0,
+        params: { kind: 'panel' },
+      });
+      make({
+        id: id(3),
+        type: 'fixture',
+        name: 'Hall light',
+        host: { kind: 'site' },
+        placement: { ...id0, position: { x: 2000, y: 1000, z: 2438 } },
+        params: { kind: 'ceilingLight' },
+      });
+      return { panel: id(1), light: id(3) };
+    });
+    // a wall and a switch box on it, fed from the panel on a 20 A breaker
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await pickTool(page, 'build-wall');
+    for (const pt of ['0,0', "12',0"]) await type(pt);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__homecad.parts().parts.length), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(40);
+    const box = await page.evaluate((panel) => {
+      const app = (window as any).__homecad;
+      const doc = app.store.getDoc();
+      const wall = Object.values(doc.assemblies).find((a: any) => a.type === 'wall') as any;
+      const boxId = String(502).padStart(26, '0');
+      const id0 = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
+      const base = {
+        typeVersion: 1,
+        phaseCreatedId: doc.settings.currentPhaseId,
+        relations: [],
+        overrides: {},
+      };
+      for (const a of [
+        {
+          id: boxId,
+          type: 'wallBox',
+          name: 'Hall switch',
+          host: { kind: 'assembly', assemblyId: wall.id },
+          placement: id0,
+          params: {
+            item: 'electrical.box.new-work-1gang',
+            offset: 800,
+            height: 1220,
+            devices: [{ kind: 'switch', amps: 15 }],
+          },
+        },
+        {
+          id: String(504).padStart(26, '0'),
+          type: 'cableRun',
+          name: 'Feed',
+          host: { kind: 'site' },
+          placement: id0,
+          params: {
+            system: 'power',
+            cable: 'electrical.wire.nm-b-12-2',
+            from: panel,
+            to: boxId,
+            breakerAmps: 20,
+            points: [],
+          },
+        },
+      ]) {
+        const r = app.bus.dispatch({
+          type: 'assembly.create',
+          payload: { assembly: { ...base, ...a } },
+        });
+        if (!r.ok) throw new Error(r.error.message);
+      }
+      return boxId;
+    }, ids.panel);
+    const codes = () =>
+      page.evaluate(() =>
+        (window as any).__homecad
+          .parts()
+          .diagnostics.filter((d: any) => /^(LIGHT_NO_SWITCH|SWITCH_NO_LOAD)/.test(d.code))
+          .map((d: any) => d.code),
+      );
+    await expect.poll(codes).toEqual(['SWITCH_NO_LOAD']);
+    await page.evaluate(
+      ([a, b]) =>
+        (window as any).__homecad.selection.select(
+          [a, b].map((id) => ({ kind: 'assembly', id })),
+          'replace',
+        ),
+      [box, ids.light],
+    );
+    await page.getByTestId('wire-switch').click();
+    // the cable is 12/2 (yellow) because the circuit is 20 A, and nothing is flagged any more
+    const leg: any = await page.evaluate(() =>
+      Object.values((window as any).__homecad.store.getDoc().assemblies).find(
+        (a: any) => a.name === 'Switch leg 1',
+      ),
+    );
+    expect(leg.params.cable).toBe('electrical.wire.nm-b-12-2');
+    expect(leg.params.from).toBe(box);
+    expect(leg.params.to).toBe(ids.light);
+    await expect.poll(codes).toEqual([]);
+    // the switch says what it controls
+    await page.evaluate(
+      (id) => (window as any).__homecad.selection.select([{ kind: 'assembly', id }], 'replace'),
+      box,
+    );
+    await expect(page.getByTestId('switch-links')).toContainText('Controls: Hall light');
+  });
+
   test('the Render tab stays inside its area when the bottom drawer is dragged up', async ({
     page,
   }) => {

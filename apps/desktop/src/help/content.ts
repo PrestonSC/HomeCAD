@@ -1227,6 +1227,28 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'ceiling-lights',
+    group: 'Building a house',
+    title: 'Ceiling lights and the switches that control them',
+    summary:
+      'Lights on boxes or recessed, snapped to joists and drywall, and wired to their switches.',
+    blocks: [
+      {
+        steps: [
+          'Electrical > "Ceiling light (on a box)", then click the underside of a ceiling. The octagon box goes against the side of the nearest joist (the joists are read from the floor or trusses above) and the drywall is cut for it. Pick the kind in the Catalog first, or change it in Properties: flush, pendant, chandelier or ceiling fan (a fan gets a fan-rated box).',
+          'Electrical > "Recessed light (no box)" puts a 6 inch light, or a slim 4 inch one, straight into the drywall: it has no box and a round hole is cut for it. If you click on a joist it moves into the bay beside it. Hold Alt to put either exactly where you click.',
+          'A see-through ghost shows where each will land. After placing, Properties has the kind, the colour and what switches it.',
+        ],
+      },
+      {
+        steps: [
+          'To wire a switch to a light, select the switch box and the light (Ctrl-click) and press "Wire this switch to the light" in Properties. The cable is made in the size the switch’s circuit needs: 14/2 white on 15 A, 12/2 yellow on 20 A, 10/2 orange on 30 A.',
+          'Problems says when a light has no switch (information), a switch controls nothing (information), a 3-way switch has no partner (warning), or two 3-way switches are joined by 2-conductor cable (error: they need 14/3 or 12/3).',
+        ],
+      },
+    ],
+  },
+  {
     id: 'move-3d',
     group: 'Selecting and changing',
     title: 'Moving things in 3D',

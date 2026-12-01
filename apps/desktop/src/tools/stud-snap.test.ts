@@ -1,3 +1,4 @@
+import type { ResolvedPart } from '@homecad/geometry';
 import { describe, expect, it } from 'vitest';
 import { snapBoxToStud, snapHeight, type StudExtent } from './stud-snap';
 
@@ -51,5 +52,89 @@ describe('snapping a box to a stud', () => {
   it('stays inside the wall', () => {
     const s = snapBoxToStud(studs, { x: 2, z: 16 * IN }, W, 144 * IN);
     expect(s.offset - W / 2).toBeGreaterThanOrEqual(0);
+  });
+});
+
+import {
+  joistExtentsOf,
+  snapBoxBesideJoist,
+  snapRecessedOffJoists,
+  type JoistExtent,
+} from './stud-snap';
+
+// joists 1-1/2 in wide at 16 in centres running along x, over a 14 ft room
+const joists: JoistExtent[] = Array.from({ length: 10 }, (_, k) => ({
+  id: `j${k}`,
+  run: 'x' as const,
+  across0: k * 16 * IN - 19.05 + 200,
+  across1: k * 16 * IN + 19.05 + 200,
+  along0: 0,
+  along1: 14 * 304.8,
+}));
+
+describe('a ceiling box beside a joist', () => {
+  it('goes against the side of the nearest joist, with the joist on the right side of the bracket', () => {
+    // cursor 3 in above the joist at 32 in (+ 200)
+    const s = snapBoxBesideJoist(joists, { x: 2000, y: 200 + 32 * IN + 3 * IN }, 100);
+    expect(s.joistId).toBe('j2');
+    expect(s.joist).toBe('-y'); // the joist is below the box (toward -y)
+    expect(s.y).toBeCloseTo(200 + 32 * IN + 19.05 + 50, 3);
+    expect(s.x).toBe(2000);
+    const below = snapBoxBesideJoist(joists, { x: 2000, y: 200 + 32 * IN - 4 * IN }, 100);
+    expect(below.joist).toBe('+y');
+  });
+  it('never sits on a joist, even a wide box between two close ones', () => {
+    const s = snapBoxBesideJoist(joists, { x: 1500, y: 200 + 40 * IN }, 140);
+    for (const j of joists)
+      expect(s.y + 70 <= j.across0 + 0.01 || s.y - 70 >= j.across1 - 0.01).toBe(true);
+  });
+  it('stays where it is with no joists to go beside', () => {
+    expect(snapBoxBesideJoist([], { x: 5, y: 6 }, 100)).toMatchObject({
+      x: 5,
+      y: 6,
+      joist: 'none',
+    });
+  });
+});
+
+describe('a recessed light and the joists', () => {
+  it('stays where it is in a bay', () => {
+    const bay = 200 + 8 * IN; // halfway between joists
+    expect(snapRecessedOffJoists(joists, { x: 1000, y: bay }, 159)).toMatchObject({
+      x: 1000,
+      y: bay,
+    });
+  });
+  it('is moved into the bay when it would land on a joist', () => {
+    const s = snapRecessedOffJoists(joists, { x: 1000, y: 200 + 16 * IN }, 159);
+    for (const j of joists)
+      expect(s.y + 79.5 <= j.across0 + 0.01 || s.y - 79.5 >= j.across1 - 0.01).toBe(true);
+  });
+});
+
+describe('finding joists over a ceiling', () => {
+  it('reads horizontal members whose underside is at the ceiling plane, in the ceiling frame', () => {
+    const part = (id: string, min: number[], max: number[]): ResolvedPart =>
+      ({
+        id,
+        localBounds: {
+          min: { x: min[0], y: min[1], z: min[2] },
+          max: { x: max[0], y: max[1], z: max[2] },
+        },
+        worldTransform: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      }) as unknown as ResolvedPart;
+    const found = joistExtentsOf(
+      [
+        part('f#joists/1', [0, 100, 20], [4000, 138, 255]),
+        part('f#joists/2', [0, 500, 20], [38, 4000, 255]),
+        part('f#rim/0/0', [0, 0, 20], [4000, 38, 255]), // not a joist
+        part('f#joists/3', [0, 900, 3000], [4000, 938, 3200]), // far above
+        part('f#joists/4', [0, 0, 20], [300, 300, 255]), // short and square: not a joist
+      ],
+      { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+    );
+    expect(found.map((j) => j.id)).toEqual(['f#joists/1', 'f#joists/2']);
+    expect(found[0]).toMatchObject({ run: 'x', across0: 100, across1: 138 });
+    expect(found[1]).toMatchObject({ run: 'y', across0: 0, across1: 38 });
   });
 });

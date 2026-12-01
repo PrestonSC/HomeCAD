@@ -1,0 +1,127 @@
+import {
+  createEmptyProject,
+  createIdGenerator,
+  TRANSFORM_IDENTITY,
+  type Assembly,
+} from '@homecad/core';
+import { describe, expect, it } from 'vitest';
+import { controlsOf, switchProblems } from './utilities';
+
+const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.6 });
+const base = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
+const asm = (type: string, params: Record<string, unknown>, name: string): Assembly =>
+  ({
+    id: ids(),
+    type,
+    name,
+    typeVersion: 1,
+    phaseCreatedId: base.phases[0]!.id,
+    host: { kind: 'site' },
+    placement: TRANSFORM_IDENTITY,
+    params,
+    relations: [],
+    overrides: {},
+  }) as Assembly;
+const panel = () => asm('fixture', { kind: 'panel' }, 'Panel');
+const sw = (kind = 'switch', name = 'Switch') =>
+  asm('wallBox', { devices: [{ kind, amps: 15 }] }, name);
+const light = (name = 'Light') => asm('ceilingFixture', { kind: 'flush', x: 0, y: 0 }, name);
+const cable = (
+  from: Assembly,
+  to: Assembly,
+  extra: Record<string, unknown> = {},
+  cableItem = 'electrical.wire.nm-b-14-2',
+) =>
+  asm(
+    'cableRun',
+    { system: 'power', cable: cableItem, from: from.id, to: to.id, points: [], ...extra },
+    `${from.name} to ${to.name}`,
+  );
+const docOf = (...list: Assembly[]) => ({
+  ...base,
+  assemblies: Object.fromEntries(list.map((a) => [a.id, a])),
+});
+const codes = (d: ReturnType<typeof docOf>) => switchProblems(d).map((p) => p.code);
+
+describe('which switch controls which light', () => {
+  it('a light wired on from a switch is controlled by it', () => {
+    const p = panel();
+    const s = sw();
+    const l = light();
+    const d = docOf(p, s, l, cable(p, s, { breakerAmps: 15 }), cable(s, l));
+    const c = controlsOf(d);
+    expect(c.controls.get(s.id)).toEqual([l.id]);
+    expect(c.switchedBy.get(l.id)).toEqual([s.id]);
+    expect(codes(d)).toEqual([]);
+  });
+  it('a light wired straight from the panel has no switch (information)', () => {
+    const p = panel();
+    const l = light('Hall light');
+    const d = docOf(p, l, cable(p, l, { breakerAmps: 15 }));
+    expect(codes(d)).toEqual(['LIGHT_NO_SWITCH']);
+    expect(switchProblems(d)[0]!.severity).toBe('info');
+    expect(switchProblems(d)[0]!.message).toMatch(/Hall light has no switch/);
+  });
+  it('a switch with nothing wired on from it does nothing (information)', () => {
+    const p = panel();
+    const s = sw('switch', 'Closet switch');
+    const d = docOf(p, s, cable(p, s, { breakerAmps: 15 }));
+    expect(codes(d)).toEqual(['SWITCH_NO_LOAD']);
+    expect(switchProblems(d)[0]!.severity).toBe('info');
+  });
+  it('one switch controls every light wired on from it, and a second light beyond the first is still on it', () => {
+    const p = panel();
+    const s = sw();
+    const l1 = light('A');
+    const l2 = light('B');
+    const d = docOf(p, s, l1, l2, cable(p, s, { breakerAmps: 15 }), cable(s, l1), cable(l1, l2));
+    expect(controlsOf(d).controls.get(s.id)).toEqual([l1.id, l2.id]);
+  });
+  it('a dimmer controls a light too', () => {
+    const p = panel();
+    const s = sw('dimmer');
+    const l = light();
+    const d = docOf(p, s, l, cable(p, s, { breakerAmps: 15 }), cable(s, l));
+    expect(controlsOf(d).switchedBy.get(l.id)).toEqual([s.id]);
+    expect(codes(d)).toEqual([]);
+  });
+});
+
+describe('3-way switches', () => {
+  it('a pair, with 3-conductor cable between them, is fine', () => {
+    const p = panel();
+    const a = sw('switch3way', 'Top of stairs');
+    const b = sw('switch3way', 'Bottom of stairs');
+    const l = light();
+    const d = docOf(
+      p,
+      a,
+      b,
+      l,
+      cable(p, a, { breakerAmps: 15 }),
+      cable(a, b, {}, 'electrical.wire.nm-b-14-3'),
+      cable(b, l),
+    );
+    expect(codes(d)).toEqual([]);
+    expect(controlsOf(d).switchedBy.get(l.id)).toEqual([b.id, a.id]);
+  });
+  it('a lone 3-way switch needs a partner (warning)', () => {
+    const p = panel();
+    const a = sw('switch3way');
+    const l = light();
+    const d = docOf(p, a, l, cable(p, a, { breakerAmps: 15 }), cable(a, l));
+    expect(codes(d)).toEqual(['SWITCH_3WAY_ALONE']);
+    expect(switchProblems(d)[0]!.severity).toBe('warning');
+  });
+  it('2-conductor cable between two 3-way switches is an error: it has no traveller', () => {
+    const p = panel();
+    const a = sw('switch3way', 'A');
+    const b = sw('switch3way', 'B');
+    const l = light();
+    const d = docOf(p, a, b, l, cable(p, a, { breakerAmps: 15 }), cable(a, b), cable(b, l));
+    const errs = switchProblems(d).filter((x) => x.severity === 'error');
+    expect(errs.map((e) => e.code)).toEqual(['CABLE_3WAY_NEEDS_3']);
+    expect(errs[0]!.message).toMatch(/14\/2 \(white jacket\)/);
+    expect(errs[0]!.message).toMatch(/14\/3/);
+  });
+});

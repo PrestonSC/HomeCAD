@@ -9,7 +9,7 @@ import {
   type UtilitySystem,
 } from '@homecad/assemblies';
 import { transformPoint, type Assembly, type ProjectDocument, type Vec3 } from '@homecad/core';
-import { WallBoxParams, isLowVoltage } from '@homecad/assemblies';
+import { CeilingFixtureParams, WallBoxParams, isLowVoltage } from '@homecad/assemblies';
 
 /** A place on a fixture in the world where a pipe joins. */
 export interface WorldConnection {
@@ -38,6 +38,37 @@ const kindOf = (a: Assembly): FixtureKind | null => {
 export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
   const out: WorldConnection[] = [];
   for (const a of Object.values(doc.assemblies)) {
+    // a light on a ceiling is where a power cable ends too
+    if (a.type === 'ceilingFixture') {
+      const r = CeilingFixtureParams.safeParse(a.params);
+      if (!r.success) continue;
+      const as: FixtureKind =
+        r.data.kind === 'flush'
+          ? 'ceilingLight'
+          : r.data.kind === 'pendant'
+            ? 'pendantLight'
+            : r.data.kind === 'chandelier'
+              ? 'chandelier'
+              : r.data.kind === 'fan'
+                ? 'ceilingFan'
+                : 'recessedLight';
+      out.push({
+        fixtureId: a.id,
+        fixtureKind: as,
+        name: 'Power',
+        system: 'power',
+        size: '',
+        // above the drywall, in the joist bay, where the cable comes in
+        pos: transformPoint(worldTransformOf(doc, a), { x: r.data.x, y: r.data.y, z: 30 }),
+        dfu: 0,
+        wsfu: 0,
+        multi: false,
+        optional: false,
+        cfm: 0,
+        btu: 0,
+      });
+      continue;
+    }
     // a box with devices in it is a place a power cable ends: it behaves as the device in it (a receptacle, a GFCI, a switch)
     if (a.type === 'wallBox') {
       const r = WallBoxParams.safeParse(a.params);

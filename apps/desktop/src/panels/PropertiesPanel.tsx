@@ -15,6 +15,7 @@ import {
 import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
 import { CableRunEditor } from './CableRunEditor';
+import { CeilingFixtureEditor } from './CeilingFixtureEditor';
 import { InsideObject } from './InsideObject';
 import { MasonryEditor } from './MasonryEditor';
 import { PoolEditor } from './PoolEditor';
@@ -448,6 +449,9 @@ function AssemblyEditor({
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'masonryWall' && <MasonryEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'cableRun' && <CableRunEditor assembly={assembly} app={app} />}
+      {assembly.type === 'ceilingFixture' && (
+        <CeilingFixtureEditor assembly={assembly} doc={doc} app={app} />
+      )}
       {assembly.type === 'wallBox' && <WallBoxEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
@@ -711,6 +715,21 @@ function MultiActions({
   const walls = items.flatMap((i) =>
     i.kind === 'assembly' && doc.assemblies[i.id]?.type === 'wall' ? [i.id] : [],
   );
+  // a switch box and the lights picked with it
+  const asms = items.flatMap((i) =>
+    i.kind === 'assembly' && doc.assemblies[i.id] ? [doc.assemblies[i.id]!] : [],
+  );
+  const isSwitchBox = (a: Assembly): boolean =>
+    a.type === 'wallBox' &&
+    ((a.params as { devices?: Array<{ kind?: string }> }).devices ?? []).some(
+      (d) => d.kind === 'switch' || d.kind === 'switch3way' || d.kind === 'dimmer',
+    );
+  const isLight = (a: Assembly): boolean =>
+    a.type === 'ceilingFixture' ||
+    (a.type === 'fixture' &&
+      /Light|light|chandelier|sconce/.test(String((a.params as { kind?: string }).kind ?? '')));
+  const switchBox = asms.filter(isSwitchBox);
+  const lights = asms.filter(isLight);
   return (
     <div className="multi-actions" data-testid="multi-actions">
       {walls.length > 0 && (
@@ -723,6 +742,21 @@ function MultiActions({
           {walls.length > 1
             ? `Build a floor on top of these ${walls.length} walls`
             : 'Build a floor on top of this wall'}
+        </button>
+      )}
+      {switchBox.length === 1 && lights.length > 0 && (
+        <button
+          type="button"
+          data-testid="wire-switch"
+          title="Runs a cable from the switch to each selected light, in the size its circuit needs."
+          onClick={() =>
+            app.wireSwitchToLights(
+              switchBox[0]!.id,
+              lights.map((l) => l.id),
+            )
+          }
+        >
+          Wire this switch to {lights.length > 1 ? `these ${lights.length} lights` : 'the light'}
         </button>
       )}
       <button type="button" data-testid="multi-group" onClick={() => app.groupSelection()}>

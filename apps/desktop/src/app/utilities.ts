@@ -2,6 +2,7 @@ import {
   FIXTURES,
   GAUGE_ORDER,
   RECEPTACLE_RATING,
+  CeilingFixtureParams,
   WallBoxParams,
   cableFacts,
   gaugeFor,
@@ -31,8 +32,36 @@ interface Node {
   readonly receptacles: ReadonlyArray<{ readonly amps: 15 | 20 }>;
   readonly gfci: boolean;
   readonly va: number;
+  /** A light (something a switch can control). */
+  readonly light: boolean;
+  /** The switches in it, if it is a box with switches. */
+  readonly switches: ReadonlyArray<'switch' | 'switch3way' | 'dimmer'>;
 }
-const NOTHING: Node = { receptacles: [], gfci: false, va: 0 };
+const NOTHING: Node = { receptacles: [], gfci: false, va: 0, light: false, switches: [] };
+
+/** Fixture kinds that are lights: what a switch is for. */
+const LIGHTS: ReadonlySet<FixtureKind> = new Set([
+  'ceilingLight',
+  'vanityLight',
+  'exteriorLight',
+  'recessedLight',
+  'pendantLight',
+  'chandelier',
+  'sconce',
+  'floodLight',
+  'trackLight',
+  'underCabinetLight',
+]);
+
+/** The fixture kind a ceiling light is, for its load. */
+const CEILING_AS: Readonly<Record<string, FixtureKind>> = {
+  flush: 'ceilingLight',
+  pendant: 'pendantLight',
+  chandelier: 'chandelier',
+  fan: 'ceilingFan',
+  recessed: 'recessedLight',
+  wafer: 'recessedLight',
+};
 
 /** A fixture (a receptacle or light placed as one) or a box with devices in it. */
 function nodeOf(a: Assembly | undefined): Node {
@@ -44,7 +73,14 @@ function nodeOf(a: Assembly | undefined): Node {
       receptacles: amps ? [{ amps }] : [],
       gfci: Boolean(FIXTURES[k].gfci),
       va: FIXTURES[k].load?.va ?? 0,
+      light: LIGHTS.has(k),
+      switches: k === 'switch' || k === 'switch3way' || k === 'dimmer' ? [k] : [],
     };
+  }
+  if (a.type === 'ceilingFixture') {
+    const r = CeilingFixtureParams.safeParse(a.params);
+    const as = r.success ? CEILING_AS[r.data.kind] : undefined;
+    return { ...NOTHING, light: true, va: as ? (FIXTURES[as].load?.va ?? 0) : 0 };
   }
   if (a.type === 'wallBox') {
     const r = WallBoxParams.safeParse(a.params);
@@ -57,6 +93,10 @@ function nodeOf(a: Assembly | undefined): Node {
       gfci: r.data.devices.some((d) => d.kind === 'gfci'),
       // a receptacle counts 180 VA (NEC 220.14(I)); switches carry only what they switch
       va: receptacles.length * 180,
+      light: false,
+      switches: r.data.devices.flatMap((d) =>
+        d.kind === 'switch' || d.kind === 'switch3way' || d.kind === 'dimmer' ? [d.kind] : [],
+      ),
     };
   }
   return NOTHING;
@@ -71,6 +111,8 @@ export interface Circuit {
   readonly volts: number;
   /** Devices on it, nearest the panel first. */
   readonly devices: readonly string[];
+  /** What feeds each device: the one it is wired from on the way back to the panel (`null` for the first, which the panel feeds). */
+  readonly feeds: ReadonlyMap<string, string | null>;
   readonly va: number;
 }
 
@@ -110,12 +152,15 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
     // breadth first from the first device, nearest the panel first
     const seen = new Set<string>([first]);
     const order = [first];
+    const feeds = new Map<string, string | null>([[first, null]]);
     for (let i = 0; i < order.length; i++)
-      for (const n of edges.get(order[i]!) ?? [])
+      for (const n of edges.get(order[i]!) ?? []) {
         if (!seen.has(n)) {
           seen.add(n);
           order.push(n);
+          feeds.set(n, order[i]!);
         }
+      }
     const va = order.reduce((s, id) => s + nodeOf(doc.assemblies[id]).va, 0);
     // the cables of the circuit: the one from the panel, and each that joins two things on it
     const on = new Set(order);
@@ -136,6 +181,7 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
       breaker: p.breakerAmps ?? 0,
       volts: p.volts ?? 120,
       devices: order,
+      feeds,
       va,
     });
   }
@@ -254,7 +300,7 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
-  out.push(...ratingProblems(doc));
+  out.push(...ratingProblems(doc), ...switchProblems(doc));
   const load = serviceLoad(doc);
   const mainPanel = fixtures.find((a) => kindOf(a) === 'panel');
   if (load && mainPanel) {
@@ -388,6 +434,97 @@ export function ratingProblems(doc: ProjectDocument): UtilityProblem[] {
           entityId: runId,
         });
     }
+  }
+  return out;
+}
+
+/** What a switch controls and what controls a light, from how they are wired. */
+export interface Control {
+  /** Switch box id → the lights wired on from it (what it turns on and off). */
+  readonly controls: ReadonlyMap<string, readonly string[]>;
+  /** Light id → the switch boxes between it and the panel, the nearest first. */
+  readonly switchedBy: ReadonlyMap<string, readonly string[]>;
+}
+
+/**
+ * Which switch controls which light: a switch box on a circuit controls the lights wired on from it, away from the panel (a switch leg), and
+ * a light is switched by each switch box between it and the panel. Two 3-way boxes in a row control the light after them together.
+ */
+export function controlsOf(doc: ProjectDocument): Control {
+  const controls = new Map<string, string[]>();
+  const switchedBy = new Map<string, string[]>();
+  for (const c of circuitsOf(doc)) {
+    for (const id of c.devices) {
+      const node = nodeOf(doc.assemblies[id]);
+      if (node.switches.length > 0) controls.set(id, controls.get(id) ?? []);
+      if (!node.light) continue;
+      const by: string[] = [];
+      for (let up = c.feeds.get(id) ?? null; up; up = c.feeds.get(up) ?? null)
+        if (nodeOf(doc.assemblies[up]).switches.length > 0) by.push(up);
+      switchedBy.set(id, by);
+      for (const sw of by) controls.set(sw, [...(controls.get(sw) ?? []), id]);
+    }
+  }
+  return { controls, switchedBy };
+}
+
+/**
+ * Wiring checks for switches: a light with no switch is on whenever its circuit is, a switch with nothing wired on from it does nothing, a
+ * 3-way switch needs a partner, and the cable between two 3-way switches needs a third conductor (14/3 or 12/3).
+ */
+export function switchProblems(doc: ProjectDocument): UtilityProblem[] {
+  const out: UtilityProblem[] = [];
+  const name = (id: string): string => doc.assemblies[id]?.name ?? 'A device';
+  const { controls, switchedBy } = controlsOf(doc);
+  for (const [light, by] of switchedBy)
+    if (by.length === 0)
+      out.push({
+        severity: 'info',
+        code: 'LIGHT_NO_SWITCH',
+        message: `${name(light)} has no switch: it is on whenever its circuit is. Wire it from a switch`,
+        entityId: light,
+      });
+    else {
+      const threeWay = by.filter((sw) =>
+        nodeOf(doc.assemblies[sw]).switches.includes('switch3way'),
+      );
+      if (threeWay.length === 1)
+        out.push({
+          severity: 'warning',
+          code: 'SWITCH_3WAY_ALONE',
+          message: `${name(light)} is switched by a 3-way switch (${name(threeWay[0]!)}) with no partner: add the other 3-way switch, or use an ordinary one`,
+          entityId: threeWay[0]!,
+        });
+    }
+  for (const [sw, lights] of controls)
+    if (lights.length === 0)
+      out.push({
+        severity: 'info',
+        code: 'SWITCH_NO_LOAD',
+        message: `${name(sw)} does not control anything yet: wire a cable on from it to the light it turns on`,
+        entityId: sw,
+      });
+  // a cable between two 3-way switches carries the travellers: it needs three conductors
+  for (const a of Object.values(doc.assemblies)) {
+    if (a.type !== 'cableRun') continue;
+    const p = a.params as {
+      from?: string | null;
+      to?: string | null;
+      cable?: string;
+      system?: string;
+    };
+    if (p.system !== 'power' || !p.from || !p.to) continue;
+    const both = [p.from, p.to].every((id) =>
+      nodeOf(doc.assemblies[id]).switches.includes('switch3way'),
+    );
+    const f = cableFacts(String(p.cable ?? ''));
+    if (both && f && !/\/3\b/.test(f.label))
+      out.push({
+        severity: 'error',
+        code: 'CABLE_3WAY_NEEDS_3',
+        message: `${name(a.id)} joins two 3-way switches and is ${f.label}: use a 3-conductor cable (${f.gauge}/3)`,
+        entityId: a.id,
+      });
   }
   return out;
 }

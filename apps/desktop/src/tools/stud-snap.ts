@@ -1,6 +1,5 @@
 import { BOX_HEIGHTS } from '@homecad/assemblies';
-import { transformPoint, type Transform } from '@homecad/core';
-import { mat4TransformPoint } from '@homecad/core';
+import { mat4TransformPoint, transformPoint, type Transform } from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
 
 /** A stud (or king or jack stud) as it lies in the wall's frame: x along the wall, z up. */
@@ -109,4 +108,142 @@ export function studExtentsOf(
     out.push({ id: part.id, x0, x1, z0, z1 });
   }
   return out;
+}
+
+// ───────────────────────────── ceilings ─────────────────────────────
+
+/** A floor joist or truss over a ceiling as it lies in the ceiling's frame: which way it runs, and the strip it covers across that. */
+export interface JoistExtent {
+  readonly id: string;
+  /** The direction it runs: along x or along y. */
+  readonly run: 'x' | 'y';
+  /** Its width across, and how far along it goes, in the ceiling's frame. */
+  readonly across0: number;
+  readonly across1: number;
+  readonly along0: number;
+  readonly along1: number;
+}
+
+/**
+ * The joists and trusses over a ceiling, in the ceiling's frame (`toLocal` is the inverse of the ceiling's world frame), from the parts the
+ * engine made: horizontal members whose underside is at or just above the ceiling plane.
+ */
+export function joistExtentsOf(parts: Iterable<ResolvedPart>, toLocal: Transform): JoistExtent[] {
+  const out: JoistExtent[] = [];
+  for (const part of parts) {
+    const role = part.id.slice(part.id.indexOf('#') + 1);
+    if (!part.id.includes('#') || !/^(joists|truss|trusses)\//.test(role)) continue;
+    const { min, max } = part.localBounds;
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    let z0 = Infinity;
+    for (const x of [min.x, max.x])
+      for (const y of [min.y, max.y])
+        for (const z of [min.z, max.z]) {
+          const l = transformPoint(toLocal, mat4TransformPoint(part.worldTransform, { x, y, z }));
+          x0 = Math.min(x0, l.x);
+          x1 = Math.max(x1, l.x);
+          y0 = Math.min(y0, l.y);
+          y1 = Math.max(y1, l.y);
+          z0 = Math.min(z0, l.z);
+        }
+    // the underside is at the ceiling plane (a little either side), and it is a long thin member
+    if (z0 < -60 || z0 > 500) continue;
+    const wx = x1 - x0;
+    const wy = y1 - y0;
+    const run = wx >= wy ? 'x' : 'y';
+    const across = run === 'x' ? wy : wx;
+    const along = run === 'x' ? wx : wy;
+    if (across > 140 || along < 400) continue;
+    out.push(
+      run === 'x'
+        ? { id: part.id, run, across0: y0, across1: y1, along0: x0, along1: x1 }
+        : { id: part.id, run, across0: x0, across1: x1, along0: y0, along1: y1 },
+    );
+  }
+  return out;
+}
+
+export interface CeilingSpot {
+  readonly x: number;
+  readonly y: number;
+  /** For a box with a bracket: which side the joist is on. */
+  readonly joist: 'none' | '+x' | '-x' | '+y' | '-y';
+  readonly joistId: string | null;
+}
+
+const overlaps = (j: JoistExtent, x: number, y: number, rx: number, ry: number): boolean => {
+  const across = j.run === 'x' ? y : x;
+  const along = j.run === 'x' ? x : y;
+  const rAcross = j.run === 'x' ? ry : rx;
+  const rAlong = j.run === 'x' ? rx : ry;
+  return (
+    across + rAcross > j.across0 + 0.5 &&
+    across - rAcross < j.across1 - 0.5 &&
+    along + rAlong > j.along0 &&
+    along - rAlong < j.along1
+  );
+};
+
+/**
+ * Where a ceiling box goes when the cursor is at (x, y): against the side of the nearest joist (a nail-on box is fixed to the joist's
+ * side), never over one. With no joist near, the box stays where the cursor is.
+ */
+export function snapBoxBesideJoist(
+  joists: readonly JoistExtent[],
+  at: { readonly x: number; readonly y: number },
+  width: number,
+): CeilingSpot {
+  const half = width / 2;
+  const cands: Array<{ x: number; y: number; joist: CeilingSpot['joist']; id: string }> = [];
+  for (const j of joists) {
+    const along = j.run === 'x' ? at.x : at.y;
+    const a = Math.min(Math.max(along, j.along0 + half), j.along1 - half);
+    if (j.run === 'x') {
+      cands.push(
+        { x: a, y: j.across0 - half, joist: '+y', id: j.id },
+        { x: a, y: j.across1 + half, joist: '-y', id: j.id },
+      );
+    } else {
+      cands.push(
+        { x: j.across0 - half, y: a, joist: '+x', id: j.id },
+        { x: j.across1 + half, y: a, joist: '-x', id: j.id },
+      );
+    }
+  }
+  const ok = cands
+    .filter((c) => !joists.some((j) => overlaps(j, c.x, c.y, half, half)))
+    .sort((p, q) => Math.hypot(p.x - at.x, p.y - at.y) - Math.hypot(q.x - at.x, q.y - at.y));
+  const best = ok[0];
+  return best
+    ? { x: best.x, y: best.y, joist: best.joist, joistId: best.id }
+    : { x: at.x, y: at.y, joist: 'none', joistId: null };
+}
+
+/**
+ * Where a recessed light goes: where the cursor is, unless it would sit on a joist, and then in the bay beside it (the nearest bay with
+ * room). A recessed light has no box and needs only the drywall under it.
+ */
+export function snapRecessedOffJoists(
+  joists: readonly JoistExtent[],
+  at: { readonly x: number; readonly y: number },
+  diameter: number,
+): CeilingSpot {
+  const r = diameter / 2 + 6;
+  const here = joists.filter((j) => overlaps(j, at.x, at.y, r, r));
+  if (here.length === 0) return { x: at.x, y: at.y, joist: 'none', joistId: null };
+  const cands: Array<{ x: number; y: number }> = [];
+  for (const j of here) {
+    if (j.run === 'x') cands.push({ x: at.x, y: j.across0 - r }, { x: at.x, y: j.across1 + r });
+    else cands.push({ x: j.across0 - r, y: at.y }, { x: j.across1 + r, y: at.y });
+  }
+  const ok = cands
+    .filter((c) => !joists.some((j) => overlaps(j, c.x, c.y, r, r)))
+    .sort((p, q) => Math.hypot(p.x - at.x, p.y - at.y) - Math.hypot(q.x - at.x, q.y - at.y));
+  const best = ok[0];
+  return best
+    ? { x: best.x, y: best.y, joist: 'none', joistId: null }
+    : { x: at.x, y: at.y, joist: 'none', joistId: null };
 }

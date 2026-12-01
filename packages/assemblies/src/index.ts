@@ -44,6 +44,7 @@ export * from './lib/surfaces';
 export * from './lib/pool';
 export * from './opening/generate';
 export * from './wall-box/generate';
+export * from './ceiling-fixture/generate';
 export * from './floor/generate';
 export * from './foundation/generate';
 export * from './roof/generate';

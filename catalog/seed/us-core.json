@@ -3070,8 +3070,8 @@
       "unit": {
         "shape": "cylinder",
         "size": {
-          "x": 152.4,
-          "y": 152.4,
+          "x": 184.15,
+          "y": 184.15,
           "z": 76.2
         },
         "insertion": "bottomCenter",
@@ -3096,6 +3096,62 @@
           "purchaseUnit": "box",
           "price": {
             "amount": 72.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 6
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.wafer-led-4in",
+      "name": "Slim recessed LED wafer light 4\", no housing",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "lighting",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 127.0,
+          "y": 127.0,
+          "z": 41.0
+        },
+        "insertion": "bottomCenter",
+        "model": "recessed"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "pack-6",
+          "label": "6 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 39.6,
             "currency": "USD",
             "asOf": "2026-11",
             "source": "placeholder"
@@ -28601,7 +28657,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "box"
+        "box",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28642,7 +28699,8 @@
       "kind": "unit",
       "tags": [
         "box",
-        "fan"
+        "fan",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
