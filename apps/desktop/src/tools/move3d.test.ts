@@ -6,7 +6,7 @@ import {
   type Assembly,
 } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { moveAssemblyCommand, nearestOnLine, projectOnLine } from './move3d';
+import { moveAssemblyCommand, rejoinWallCommands, nearestOnLine, projectOnLine } from './move3d';
 
 const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.4 });
 const base = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
@@ -105,5 +105,65 @@ describe('moving an assembly', () => {
     // and it cannot go below the floor
     const down = moveAssemblyCommand(doc, op, { x: 0, y: 0, z: -900 })!;
     expect((down.payload as any).patch.sillHeight).toBe(0);
+  });
+});
+
+describe('moving a wall re-joins the walls', () => {
+  const wall = (x: number, y: number, yaw: number, id: string): Assembly =>
+    asm({
+      id,
+      type: 'wall',
+      placement: {
+        position: { x, y, z: 0 },
+        rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+      },
+      params: { length: 4000, ends: { start: { kind: 'free' }, end: { kind: 'free' } }, tees: [] },
+    });
+  const a = wall(0, 0, 0, 'A');
+  const b = wall(4000, 0, Math.PI / 2, 'B'); // starts where A ends
+  const doc = { ...base, assemblies: { A: a, B: b } } as any;
+  it('walls that meet after the move get a corner, and a tee is found', () => {
+    // A moves by (0, 0): B starts at A's end, so A runs through and B butts
+    const cmds = rejoinWallCommands(doc, [{ asm: a, delta: { x: 0, y: 0, z: 0 } }]) as any[];
+    const upd = cmds.find((c) => c.type === 'assembly.updateParams' && c.payload.id === 'B');
+    expect(upd.payload.patch.ends.start.kind).toBe('butt');
+  });
+  it('walls moved apart lose their corner', () => {
+    const joined = {
+      ...doc,
+      assemblies: {
+        A: {
+          ...a,
+          params: {
+            ...a.params,
+            ends: {
+              start: { kind: 'free' },
+              end: { kind: 'through', style: 'three-stud', meets: 'B' },
+            },
+          },
+        },
+        B: {
+          ...b,
+          params: {
+            ...b.params,
+            ends: {
+              start: { kind: 'butt', style: 'three-stud', meets: 'A' },
+              end: { kind: 'free' },
+            },
+          },
+        },
+      },
+    } as any;
+    const cmds = rejoinWallCommands(joined, [
+      { asm: joined.assemblies.B, delta: { x: 2000, y: 0, z: 0 } },
+    ]) as any[];
+    const ids = cmds.filter((c) => c.type === 'assembly.updateParams').map((c) => c.payload.id);
+    expect(ids.sort()).toEqual(['A', 'B']);
+    expect(
+      cmds.find((c) => c.payload.id === 'A' && c.payload.patch).payload.patch.ends.end.kind,
+    ).toBe('free');
+  });
+  it('does nothing when no wall moved', () => {
+    expect(rejoinWallCommands(doc, [])).toEqual([]);
   });
 });

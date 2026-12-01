@@ -18,6 +18,7 @@ import {
   assemblyBounds,
   copyAssemblyCommand,
   moveAssemblyCommand,
+  rejoinWallCommands,
   nearestOnLine,
   projectOnLine,
 } from './move3d';
@@ -357,6 +358,14 @@ export class TransformTool implements Tool {
         : copyAssemblyCommand(this.env.doc, a, delta, this.env.ids());
       if (c) commands.push(c);
     }
+    // moved walls meet differently now
+    if (moving)
+      commands.push(
+        ...rejoinWallCommands(
+          this.env.doc,
+          this.assemblies.map((asm) => ({ asm, delta })),
+        ),
+      );
     if (commands.length === 0) return err('Nothing to move that way');
     const n = this.count;
     // Copy keeps going so you can drop several; Move is done

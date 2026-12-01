@@ -2,6 +2,7 @@ import {
   add3,
   dot3,
   invertTransform,
+  quatYaw,
   scale3,
   sub3,
   transformPoint,
@@ -10,7 +11,7 @@ import {
   type ProjectDocument,
   type Vec3,
 } from '@homecad/core';
-import { worldTransformOf } from '@homecad/assemblies';
+import { joinWalls, worldTransformOf, type WallLine } from '@homecad/assemblies';
 import type { ResolvedPart } from '@homecad/geometry';
 
 export interface Ray3 {
@@ -145,4 +146,59 @@ export function copyAssemblyCommand(
     type: 'assembly.create',
     payload: { assembly: { ...copy, params: { ...asm.params, ...patch } } },
   } as Command;
+}
+
+/**
+ * After walls are moved, how they meet changes: walls that touched may no longer, and walls that now touch need corners and studs to nail
+ * to. Works out the walls' `ends`, `tees` and `joins` relations again as if the moved walls were already at their new place, and returns
+ * the commands for the walls whose answer is different. Only walls on the same level (or all on the site) meet. A corner style chosen
+ * before is kept.
+ */
+export function rejoinWallCommands(
+  doc: ProjectDocument,
+  moved: ReadonlyArray<{ readonly asm: Assembly; readonly delta: Vec3 }>,
+): Command[] {
+  const movedWalls = moved.filter((m) => m.asm.type === 'wall' && m.asm.host.kind !== 'assembly');
+  if (movedWalls.length === 0) return [];
+  const groupOf = (a: Assembly): string =>
+    a.host.kind === 'level' ? `level:${a.host.levelId}` : a.host.kind;
+  const groups = new Set(movedWalls.map((m) => groupOf(m.asm)));
+  const shift = new Map(movedWalls.map((m) => [m.asm.id, m.delta]));
+  const walls = Object.values(doc.assemblies).filter(
+    (a) => a.type === 'wall' && groups.has(groupOf(a)),
+  );
+  const lineOf = (a: Assembly): WallLine => {
+    const d = shift.get(a.id) ?? { x: 0, y: 0, z: 0 };
+    const yaw = quatYaw(a.placement.rotation);
+    const length = Number((a.params as { length?: number }).length ?? 0);
+    const { x, y } = a.placement.position;
+    return {
+      id: a.id,
+      start: { x: x + d.x, y: y + d.y },
+      end: { x: x + d.x + Math.cos(yaw) * length, y: y + d.y + Math.sin(yaw) * length },
+    };
+  };
+  const style =
+    (walls[0]?.params as { ends?: { start?: { style?: 'three-stud' | 'california' | 'ladder' } } })
+      .ends?.start?.style ?? 'three-stud';
+  const joins = joinWalls(walls.map(lineOf), { style });
+  const commands: Command[] = [];
+  for (const [id, j] of joins) {
+    const old = doc.assemblies[id]!;
+    const op = old.params as { ends?: unknown; tees?: unknown };
+    if (
+      JSON.stringify(op.ends) !== JSON.stringify(j.ends) ||
+      JSON.stringify(op.tees ?? []) !== JSON.stringify(j.tees)
+    )
+      commands.push({
+        type: 'assembly.updateParams',
+        payload: { id, patch: { ends: j.ends, tees: j.tees } },
+      });
+    if (JSON.stringify(old.relations) !== JSON.stringify(j.relations))
+      commands.push({
+        type: 'assembly.setRelations',
+        payload: { id, relations: [...j.relations] },
+      });
+  }
+  return commands;
 }
