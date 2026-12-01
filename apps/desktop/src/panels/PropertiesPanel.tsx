@@ -14,6 +14,7 @@ import {
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
+import { MasonryEditor } from './MasonryEditor';
 import { PoolEditor } from './PoolEditor';
 import { SketchEditor } from './SketchEditor';
 import { WallLayers } from './WallLayers';
@@ -441,6 +442,7 @@ function AssemblyEditor({
       )}
       {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
+      {assembly.type === 'masonryWall' && <MasonryEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />

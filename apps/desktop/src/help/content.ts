@@ -1173,6 +1173,28 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'masonry-wall-details',
+    group: 'Building a house',
+    title: 'Block walls: size, rebar, footing and fill',
+    summary: 'Choose the block, stand rebar up from a footing into the cores, and fill them.',
+    blocks: [
+      {
+        p: 'A new masonry wall starts as the usual block wall: 8 inch block, a #4 bar every 32 inches in the cores (the cores with a bar are grouted), on a 16 by 8 inch footing. Select the wall and use "Block, rebar and footing" in Properties to change any of it.',
+      },
+      {
+        steps: [
+          'Block: 4, 6, 8, 10 or 12 inch concrete block, or a brick. Each block size has its own half blocks, so the ends of a run are not cut from whole ones. Lintel and bond-beam blocks are 8 inch only.',
+          'Rebar in the cores: bar size (#3 to #6) and how far apart the bars are (16 to 48 inches). Each bar is moved to the middle of a core and goes down into the footing, 3 inches above its bottom, and up to the top of the wall.',
+          'Fill with concrete: nothing, the cores that have a bar, or every core. The fill is counted as grout on the material list.',
+          'Footing under the wall: width, depth and the bars that run along it. Turn it off if the wall stands on a slab or a foundation you drew separately; then the bars go down a set distance instead.',
+        ],
+      },
+      {
+        tip: 'The blocks are solid boxes in the picture, so to look at the rebar, select the wall (the bars show in the outline) or hide the wall’s masonry layer from the Layers tab.',
+      },
+    ],
+  },
+  {
     id: 'render-view',
     group: 'Looks and finishes',
     title: 'The Render tab',

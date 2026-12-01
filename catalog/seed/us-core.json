@@ -15433,6 +15433,230 @@
       "source": "seed"
     },
     {
+      "id": "masonry.cmu.10x8x16",
+      "name": "Concrete block 10x8x16",
+      "category": "masonry",
+      "kind": "unit",
+      "nominal": "10x8x16",
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 396.875,
+          "y": 244.475,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.05,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "pallet-90",
+          "label": "pallet of 90",
+          "purchaseUnit": "pallet",
+          "price": {
+            "amount": 233.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 90
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.4x8x8-half",
+      "name": "Concrete block 4x8x8 (half)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 92.075,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.88,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "4x8x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.6x8x8-half",
+      "name": "Concrete block 6x8x8 (half)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 142.875,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "6x8x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.10x8x8-half",
+      "name": "Concrete block 10x8x8 (half)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 244.475,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.74,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "10x8x8",
+      "source": "seed"
+    },
+    {
+      "id": "masonry.cmu.12x8x8-half",
+      "name": "Concrete block 12x8x8 (half)",
+      "category": "masonry",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 193.675,
+          "y": 295.275,
+          "z": 193.675
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.94,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "tags": [
+        "cmu",
+        "block"
+      ],
+      "nominal": "12x8x8",
+      "source": "seed"
+    },
+    {
       "id": "masonry.coping.bullnose-12",
       "name": "Pool coping 12\" bullnose (travertine, 2 ft)",
       "category": "pool",

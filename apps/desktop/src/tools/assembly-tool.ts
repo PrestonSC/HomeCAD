@@ -167,6 +167,34 @@ function wallLine(a: Assembly): WallLine {
   };
 }
 
+const IN_MM = 25.4;
+/**
+ * A new masonry wall starts as the usual block wall: 8 inch block with its half blocks and lintels, a #4 bar every 32 inches standing
+ * in the cores (the cores with a bar are filled), on a 16 by 8 inch footing. Brick, other block sizes, and any of the rest are set in
+ * Properties afterward.
+ */
+const STANDARD_BLOCK_WALL = {
+  unitItem: 'masonry.cmu.8x8x16',
+  halfItem: 'masonry.cmu.8x8x8-half',
+  lintelItem: 'masonry.cmu.8x8x16-lintel',
+  hollow: true,
+  reinforcement: {
+    verticalItem: 'concrete.rebar.4',
+    verticalSpacing: 32 * IN_MM,
+    embed: 24 * IN_MM,
+    groutItem: 'masonry.grout.coarse',
+    groutFill: 'reinforcedCells',
+  },
+  footing: {
+    width: 16 * IN_MM,
+    depth: 8 * IN_MM,
+    item: 'concrete.mix.general',
+    barItem: 'concrete.rebar.4',
+    bars: 2,
+    cover: 3 * IN_MM,
+  },
+};
+
 /** What belongs to a floor of a building rather than to the site. */
 const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set([
   'wall',
@@ -937,7 +965,12 @@ export class AssemblyTool implements Tool {
       string,
       unknown
     >;
-    const params = { ...base, ...patch, ...more };
+    const params = {
+      ...base,
+      ...(this.kind === 'masonryWall' ? STANDARD_BLOCK_WALL : {}),
+      ...patch,
+      ...more,
+    };
     const type = typeOf(this.kind);
     const n = Object.values(env.doc.assemblies).filter((a) => a.type === type).length;
     const id = env.ids();

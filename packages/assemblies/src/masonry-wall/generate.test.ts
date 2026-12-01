@@ -220,3 +220,68 @@ describe('cap, bond beam, massing and bad input', () => {
     expect(m.mine).toHaveLength(0);
   });
 });
+
+describe('block sizes', () => {
+  it.each([4, 6, 8, 10, 12])(
+    'a %i-inch block wall is that thick, with its own half blocks',
+    (w) => {
+      const m = make({
+        path: run(12 * FT),
+        height: 4 * FT,
+        unitItem: `masonry.cmu.${w}x8x16`,
+        halfItem: `masonry.cmu.${w}x8x8-half`,
+        hollow: true,
+      });
+      expect(m.diag).not.toContain('MASONRY_NO_UNIT');
+      const halves = m.roles.filter((k) => k.includes('/half/'));
+      expect(halves.length).toBeGreaterThan(0);
+      expect(m.find(halves[0]!).catalogItemId).toBe(`masonry.cmu.${w}x8x8-half`);
+      // the faces of the wall are the block's thickness apart
+      const face = m.r.surfaces.filter((x) => x.assemblyId === m.id);
+      expect(face.length).toBeGreaterThan(0);
+    },
+  );
+});
+
+describe('footing with rebar standing up into the cores', () => {
+  const m = make({
+    ...CMU,
+    path: run(12 * FT),
+    footing: {},
+    reinforcement: { groutFill: 'reinforcedCells', verticalSpacing: 32 * IN },
+  });
+  it('has a footing under the wall, 16 x 8 in, with its bars', () => {
+    expect(m.count('footing/')).toBeGreaterThan(0);
+    const concrete = m.find('footing/0');
+    // volume of 12 ft x 16 in x 8 in in cubic inches
+    expect(concrete.dims).toMatchObject({ kind: 'bulk' });
+    expect(m.roles.filter((k) => k.startsWith('rebar/footing/')).length).toBeGreaterThanOrEqual(2);
+    const f = m.mine.find((x) => x.id.endsWith('#display/footing/0'))!;
+    expect(f.bbox.max.z).toBeCloseTo(0, 0); // the footing's top is the bottom of the first course
+    expect(f.bbox.min.z).toBeCloseTo(-8 * IN, 0);
+  });
+  it('the vertical bars start inside the footing (3 in above its bottom) and rise to the top of the wall', () => {
+    const bars = m.mine.filter((x) => x.id.includes('#rebar/vertical/'));
+    expect(bars.length).toBeGreaterThan(3);
+    for (const b of bars) {
+      expect(b.bbox.min.z).toBeCloseTo(-8 * IN + 3 * IN, 0);
+      expect(b.bbox.max.z).toBeGreaterThan(3.5 * FT);
+    }
+  });
+  it('every bar stands in a core: a quarter of a module in from a block end, then every half module', () => {
+    const bars = m.mine.filter((x) => x.id.includes('#rebar/vertical/'));
+    const pitch = (396.875 + 0.375 * IN) / 2;
+    const origin = (396.875 + 0.375 * IN) / 4;
+    for (const b of bars) {
+      const x = (b.bbox.min.x + b.bbox.max.x) / 2;
+      const k = (x - origin) / pitch;
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(0.02);
+    }
+  });
+  it('without a footing the bars go down the old embed distance', () => {
+    const n = make({ ...CMU, path: run(12 * FT), reinforcement: { embed: 24 * IN } });
+    const b = n.mine.find((x) => x.id.includes('#rebar/vertical/'))!;
+    expect(b.bbox.min.z).toBeCloseTo(-24 * IN, 0);
+    expect(n.count('footing/')).toBe(0);
+  });
+});

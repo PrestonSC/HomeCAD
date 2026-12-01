@@ -6,6 +6,7 @@ import {
 } from '@homecad/core';
 import { bandAroundPath } from '@homecad/geometry';
 import { z } from 'zod';
+import { displayLayer, stripOutline } from '../lib/display';
 import { placeLinear } from '../lib/layout';
 import {
   courseCount,
@@ -71,6 +72,32 @@ export const MasonryWallParams = z.object({
         .default(24 * IN),
       groutItem: z.string().default('masonry.grout.coarse'),
       groutFill: z.enum(['none', 'reinforcedCells', 'all']).default('reinforcedCells'),
+    })
+    .nullable()
+    .default(null),
+  /**
+   * A strip footing under the wall, centred on it, with continuous bars. The wall's vertical bars then start inside the footing (and
+   * rise into the cores, which are grouted), so the footing and the wall are tied together. `null`: the wall stands on something else.
+   */
+  footing: z
+    .object({
+      width: z
+        .number()
+        .positive()
+        .default(16 * IN),
+      depth: z
+        .number()
+        .positive()
+        .default(8 * IN),
+      item: z.string().default('concrete.mix.general'),
+      barItem: z.string().default('concrete.rebar.4'),
+      /** Continuous bars along the footing (spread across its width). */
+      bars: z.number().int().min(0).default(2),
+      /** Concrete over the bars, down to the bottom of the footing. */
+      cover: z
+        .number()
+        .min(0)
+        .default(3 * IN),
     })
     .nullable()
     .default(null),
@@ -448,6 +475,51 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     });
   }
 
+  // ── footing under the wall
+  if (p.footing) {
+    const f = p.footing;
+    const fz = z0 - f.depth;
+    const bar = ctx.catalog.get(f.barItem);
+    const max = longestStock(bar, 6096);
+    const dia = profileSize(bar)[0];
+    runs.forEach((run, ri) => {
+      const a = run.a;
+      const b = at(run, run.len, 0);
+      parts.push({
+        roleKey: `footing/${ri}`,
+        catalogItemId: f.item,
+        transform: { position: { x: a.x, y: a.y, z: fz }, rotation: TRANSFORM_IDENTITY.rotation },
+        dims: bulk(run.len * f.width * f.depth),
+        layer: 'concrete',
+      });
+      parts.push(
+        displayLayer(
+          `footing/${ri}`,
+          'concrete',
+          stripOutline(a, b, f.width),
+          fz,
+          f.depth,
+          'concrete',
+        ),
+      );
+      for (let k = 0; k < f.bars; k++) {
+        const off =
+          f.bars === 1 ? 0 : (k / (f.bars - 1) - 0.5) * Math.max(0, f.width - 2 * f.cover);
+        splitRun(run.len, max, dia * 40).forEach(([s0, e0], i) => {
+          const z = fz + f.cover;
+          parts.push({
+            roleKey: `rebar/footing/${k}/${ri}.${i}`,
+            catalogItemId: f.barItem,
+            transform: placeLinear({ ...at(run, s0, off), z }, { ...at(run, e0, off), z })
+              .transform,
+            dims: { kind: 'linear', length: e0 - s0 },
+            layer: 'reinforcement',
+          });
+        });
+      }
+    });
+  }
+
   // ── reinforcement and grout
   let groutVolume = 0;
   const rf = p.reinforcement;
@@ -463,8 +535,15 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
       const usable = Math.max(0, run.len - 2 * inset);
       const n = usable < 1 ? 1 : Math.ceil(usable / rf.verticalSpacing - 1e-9) + 1;
       for (let k = 0; k < n; k++) {
-        const u = n === 1 ? run.len / 2 : inset + (usable * k) / (n - 1);
-        const bottom = z0 - rf.embed;
+        let u = n === 1 ? run.len / 2 : inset + (usable * k) / (n - 1);
+        if (p.hollow && p.bond !== 'flemish' && p.bond !== 'english') {
+          // a bar goes down a core: the cores of a hollow unit sit a quarter of the way in from each end, so every half unit along
+          const pitch = (L + j) / 2;
+          const origin = spanOf(ri, 0)[0] + (L + j) / 4;
+          u = origin + Math.round((u - origin) / pitch) * pitch;
+          u = Math.min(Math.max(u, origin), Math.max(origin, run.len - (L + j) / 4));
+        }
+        const bottom = p.footing ? z0 - p.footing.depth + p.footing.cover : z0 - rf.embed;
         const pt = at(run, u, 0);
         splitRun(barTop - bottom, max, dia * 40).forEach(([s, e], i) => {
           parts.push({
