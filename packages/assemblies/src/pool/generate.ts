@@ -435,6 +435,43 @@ export function poolSteps(
 }
 
 /**
+ * Where the main drains go: on the floor at the deepest part within reach of the deep wall (so on a small pool, where the slope never
+ * reaches the deep end's full depth, they still sit on the floor), centred across the width and at least 3 ft apart (the
+ * entrapment rule), as many as the pool is wide enough for.
+ */
+export function drainSpots(p: PoolParams): Array<{ x: number; y: number; depth: number }> {
+  const want = p.fittings.mainDrains;
+  if (want <= 0) return [];
+  const ring = poolRing(p);
+  const { x0, y0, x1, y1 } = bboxOf(ring);
+  const L = x1 - x0;
+  const W = y1 - y0;
+  const depth = (x: number): number => depthAt(p.depthProfile, L, x - x0);
+  // the deepest floor within the last stretch of the pool, nearest 15% of the length from the end wall
+  const prefer = x1 - Math.min(L * 0.15, 1500);
+  let best = { x: prefer, d: depth(prefer) };
+  for (let x = x0 + L * 0.3; x <= x1 - 450; x += 50) {
+    const d = depth(x);
+    if (
+      d > best.d + 1 ||
+      (Math.abs(d - best.d) <= 1 && Math.abs(x - prefer) < Math.abs(best.x - prefer))
+    )
+      best = { x, d };
+  }
+  const SPACING = 3 * 304.8;
+  const usable = W - 2 * 450;
+  const fit = usable >= SPACING ? Math.floor(usable / SPACING) + 1 : 1;
+  const n = Math.min(want, fit);
+  const spacing = n > 1 ? Math.min(SPACING * 1.6, usable / (n - 1)) : 0;
+  const yc = y0 + W / 2;
+  return Array.from({ length: n }, (_, i) => ({
+    x: best.x,
+    y: yc + (i - (n - 1) / 2) * spacing,
+    depth: best.d,
+  }));
+}
+
+/**
  * Role keys: `shell` (bulk gunite), `rebar/x/<seg>.<i>` and `rebar/y/<seg>.<i>` (the floor mat), `liner`, `bottom` (vinyl),
  * `interior` (bulk plaster), `tile/<i>`, `coping/<i>` (units, with cuts), `fittings/skimmer/<i>`, `fittings/return/<i>`,
  * `fittings/drain/<i>`, `fittings/ladder/<i>`, `fittings/light/<i>`, `fittings/skimmerlid/<i>`, `steps/<i>`, `rail/<side>/<k>`, `plumbing/<line>/<k>`,
@@ -736,6 +773,13 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       for (const q of buildModel(spec, { w: s.x, d: s.y, h: s.z }, palette, {}, { x, y, z, yaw }))
         parts.push({ ...q, roleKey: `${key}/${q.roleKey}`, layer: 'fittings' });
     };
+    const drains = drainSpots(p);
+    if (drains.length < f.mainDrains)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'POOL_DRAIN_SPACING',
+        message: `Main drains must be at least 3 ft apart: this pool is too narrow for ${f.mainDrains}, so it has ${drains.length}`,
+      });
     const skimmerAt = (i: number): { x: number; y: number } => {
       const q = f.skimmerPositions[i];
       return q
@@ -773,14 +817,9 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         y0 + 150,
         -p.waterlineOffset - 450,
       );
-    for (let i = 0; i < f.mainDrains; i++)
-      at(
-        `fittings/drain/${i}`,
-        'pool.fitting.main-drain',
-        x1 - L * 0.15,
-        y0 + W * ((i + 1) / (f.mainDrains + 1)),
-        -p.depthProfile.deep,
-      );
+    drains.forEach((dr, i) =>
+      at(`fittings/drain/${i}`, 'pool.fitting.main-drain', dr.x, dr.y, -dr.depth),
+    );
     for (let i = 0; i < f.ladders; i++)
       at(
         `fittings/ladder/${i}`,
@@ -933,64 +972,139 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       { length: f.skimmers },
       (_, i) => f.skimmerPositions[i]?.x ?? x0 + ((i + 0.5) / f.skimmers) * L * 0.5,
     );
-    if (f.skimmers > 0) {
-      const hx0 = Math.min(...skim);
+    // the equipment pad: ports of the pump, filter and heater (their fronts face +x; a port is placed by its spot in the model)
+    const size = (id: string): { w: number; d: number; h: number } => {
+      const sz = ctx.catalog.get(id)?.unit?.size;
+      return { w: sz?.x ?? 400, d: sz?.y ?? 400, h: sz?.z ?? 400 };
+    };
+    const pumpAt = { x: padX, y: y0 + 400 };
+    const filterAt = { x: padX, y: y0 + 1200 };
+    const heaterAt = { x: x1 + copW + 900, y: y0 + 2300 };
+    const port = (at: { x: number; y: number }, lx: number, ly: number, z: number): Vec3 =>
+      P(at.x + ly, at.y - lx, z);
+    const pm = size('pool.equipment.pump-1_5hp');
+    const fl = size('pool.equipment.filter-cartridge');
+    const ht = size('pool.equipment.heater-gas-250k');
+    const pumpIn = port(pumpAt, 0, pm.d / 2, pm.h * 0.42);
+    const pumpOut = port(pumpAt, pm.w * 0.3, pm.d * 0.16, pm.h * 0.62);
+    const frad = Math.min(fl.w, fl.d) / 2;
+    const filterIn = port(filterAt, -frad * 0.4, fl.d / 2, fl.h * 0.16);
+    const filterOut = port(filterAt, frad * 0.4, fl.d / 2, fl.h * 0.16);
+    const heaterIn = port(heaterAt, -ht.w * 0.3, -ht.d * 0.35, ht.h * 0.2);
+    const heaterOut = port(heaterAt, ht.w * 0.3, -ht.d * 0.35, ht.h * 0.2);
+    const down = (v: Vec3): Vec3 => P(v.x, v.y, zLine);
+
+    // suction: skimmers and drains join one header, which goes down the pad to the pump's inlet
+    const suctionEnd = P(pumpIn.x, pumpIn.y, zLine);
+    const headerStart = Math.min(...skim, padX);
+    if (f.skimmers > 0 || f.mainDrains > 0) {
+      const hx0 = f.skimmers > 0 ? Math.min(...skim) : headerStart;
+      void hx0;
+    }
+    const drains = drainSpots(p);
+    const xo = x1 + copW + 300;
+    const headerFrom = f.skimmers > 0 ? Math.min(...skim) : drains.length > 0 ? xo : padX;
+    if (f.skimmers > 0 || drains.length > 0) {
       runs.push({
         key: 'suction/header',
-        pts: [P(hx0, suctionY, zLine), P(padX, suctionY, zLine), P(padX, y0 + 400, zLine)],
+        pts: [
+          P(headerFrom, suctionY, zLine),
+          P(padX, suctionY, zLine),
+          P(padX, suctionEnd.y, zLine),
+          suctionEnd,
+        ],
       });
-      skim.forEach((x, i) =>
-        runs.push({
-          key: `suction/skimmer/${i}`,
-          pts: [
-            P(x, y1 + 190, -p.waterlineOffset - 380),
-            P(x, y1 + 190, zLine),
-            P(x, suctionY, zLine),
-          ],
-        }),
-      );
+      // up into the pump's inlet
+      runs.push({ key: 'suction/pump', pts: [suctionEnd, pumpIn] });
     }
-    if (f.mainDrains > 0) {
-      const dz = -p.depthProfile.deep - 150;
-      const xd = x1 - L * 0.15;
-      const xo = x1 + copW + 300;
-      const dys = Array.from(
-        { length: f.mainDrains },
-        (_, i) => y0 + W * ((i + 1) / (f.mainDrains + 1)),
-      );
-      // the drains run out through the wall to one riser, which comes up into the suction header
+    skim.forEach((x, i) =>
+      runs.push({
+        key: `suction/skimmer/${i}`,
+        pts: [
+          P(x, y1 + 190, -p.waterlineOffset - 380),
+          P(x, y1 + 190, zLine),
+          P(x, suctionY, zLine),
+        ],
+      }),
+    );
+    if (drains.length > 0) {
+      // each drain: down from the sump to the pipe under the floor, out through the wall, and the first rises into the header
+      const ys = drains.map((d) => d.y);
+      const first = drains[0]!;
+      const dz = (d: { depth: number }): number => -d.depth - 150;
       runs.push({
         key: 'suction/drain/0',
-        pts: [P(xd, dys[0]!, dz), P(xo, dys[0]!, dz), P(xo, suctionY, dz), P(xo, suctionY, zLine)],
+        pts: [
+          P(first.x, first.y, -first.depth),
+          P(first.x, first.y, dz(first)),
+          P(xo, first.y, dz(first)),
+          P(xo, suctionY, dz(first)),
+          P(xo, suctionY, zLine),
+        ],
       });
-      dys
-        .slice(1)
-        .forEach((dy, i) =>
-          runs.push({ key: `suction/drain/${i + 1}`, pts: [P(xd, dy, dz), P(xo, dy, dz)] }),
-        );
-      if (f.skimmers === 0)
+      drains.slice(1).forEach((d, i) =>
         runs.push({
-          key: 'suction/header',
-          pts: [P(xo, suctionY, zLine), P(padX, suctionY, zLine), P(padX, y0 + 400, zLine)],
-        });
+          key: `suction/drain/${i + 1}`,
+          pts: [P(d.x, d.y, -d.depth), P(d.x, d.y, dz(d)), P(xo, d.y, dz(d))],
+        }),
+      );
+      void ys;
     }
+
+    // pump to filter, above ground: up from the pump's outlet, across, and down into the filter's inlet
+    const rise = Math.max(pumpOut.z, filterIn.z) + 120;
+    runs.push({
+      key: 'pump/filter',
+      pts: [
+        pumpOut,
+        P(pumpOut.x, pumpOut.y, rise),
+        P(filterIn.x, pumpOut.y, rise),
+        P(filterIn.x, filterIn.y, rise),
+        filterIn,
+      ],
+    });
+    // filter out: straight down to the return line, or through the heater first
     const jets = Array.from({ length: f.returns }, (_, i) => x0 + ((i + 0.5) / f.returns) * L);
-    if (f.returns > 0) {
+    const lastJet = f.returns > 0 ? Math.min(...jets) : x0;
+    if (p.fittings.heater) {
+      runs.push({
+        key: 'heater/in',
+        pts: [
+          filterOut,
+          down(filterOut),
+          P(filterOut.x, heaterIn.y, zLine),
+          P(heaterIn.x, heaterIn.y, zLine),
+          heaterIn,
+        ],
+      });
+      if (f.returns > 0)
+        runs.push({
+          key: 'return/header',
+          pts: [
+            heaterOut,
+            down(heaterOut),
+            P(heaterOut.x, returnY, zLine),
+            P(lastJet, returnY, zLine),
+          ],
+        });
+    } else if (f.returns > 0) {
       runs.push({
         key: 'return/header',
         pts: [
-          P(padX, y0 + 1200, zLine),
-          P(padX, returnY, zLine),
-          P(Math.min(...jets), returnY, zLine),
+          filterOut,
+          down(filterOut),
+          P(filterOut.x, returnY, zLine),
+          P(lastJet, returnY, zLine),
         ],
       });
+    }
+    if (f.returns > 0)
       jets.forEach((x, i) =>
         runs.push({
           key: `return/jet/${i}`,
           pts: [P(x, returnY, zLine), P(x, y0 + 150, zLine)],
         }),
       );
-    }
 
     // the straight pieces, and where they meet
     type Seg = { key: string; a: Vec3; b: Vec3 };

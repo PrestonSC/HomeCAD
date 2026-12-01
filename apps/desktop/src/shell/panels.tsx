@@ -37,6 +37,7 @@ export const BOTTOM_TAB_DEFS: readonly TabDef<BottomTab>[] = [
 export const CENTER_TAB_DEFS: readonly TabDef<CenterTab>[] = [
   { id: '3d', label: '3D' },
   { id: 'plan', label: 'Plan' },
+  { id: 'render', label: 'Render' },
 ];
 
 const count = (o: object): number => Object.keys(o).length;

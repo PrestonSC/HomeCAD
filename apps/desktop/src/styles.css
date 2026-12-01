@@ -388,7 +388,8 @@ button {
 
 /* 3D viewport */
 .center-content:has(> .viewport),
-.center-content:has(> .plan-panel) {
+.center-content:has(> .plan-panel),
+.center-content:has(> .render-panel) {
   display: block;
   overflow: hidden;
   background: none;
@@ -1885,17 +1886,33 @@ input[type='color'] {
 .tree-row[data-active-group='true'] .tree-label {
   font-weight: 600;
 }
-.tree-active-btn {
+.tree-row .tree-active-btn {
   margin-left: auto;
-  background: none;
-  border: 0;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 50%;
   cursor: pointer;
   color: var(--muted);
   font: inherit;
   font-size: 11px;
+  line-height: 1;
 }
-.tree-active-btn[aria-pressed='true'] {
-  color: var(--accent);
+.tree-row .tree-active-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--group-color, var(--accent)) 12%, var(--surface));
+  color: var(--text);
+}
+/* switched on: a tint of the group's own colour with ordinary text, never the accent blue the generic pressed button gets */
+.tree-row .tree-active-btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--group-color, var(--accent)) 26%, var(--surface));
+  border: 1px solid var(--group-color, var(--accent));
+  color: var(--text);
+  font-weight: 600;
 }
 .tree-rename {
   flex: 1;
@@ -2039,4 +2056,152 @@ input[type='color'] {
   display: inline-flex;
   align-items: center;
   gap: var(--s1);
+}
+
+.tree-row[data-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.tree-row[data-selected='true'] .tree-active-btn {
+  border-color: currentColor;
+  color: inherit;
+  background: transparent;
+}
+.tree-row[data-selected='true'] .tree-group-dot {
+  box-shadow: 0 0 0 2px var(--accent-text);
+}
+/* buttons that were just clicked keep the ordinary look: only a real toggle (aria-pressed) is blue */
+.group-bar button:focus:not(:focus-visible) {
+  outline: none;
+}
+.group-bar button:not([aria-pressed='true']) {
+  background: var(--surface);
+  color: var(--text);
+}
+.group-bar button:not([aria-pressed='true']):hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}
+body:has(.drag-ghost) {
+  cursor: grabbing;
+}
+
+/* right-click menu */
+.context-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 190px;
+  max-width: 320px;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.28);
+}
+.context-menu hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 4px 2px;
+}
+.context-menu .context-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  height: auto;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+.context-menu .context-item:hover:not(:disabled),
+.context-menu .context-item[data-focus='true']:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.context-menu .context-item[data-danger='true'] {
+  color: var(--sev-error);
+}
+.context-menu .context-item[data-danger='true']:hover:not(:disabled),
+.context-menu .context-item[data-danger='true'][data-focus='true']:not(:disabled) {
+  background: var(--sev-error);
+  color: var(--accent-text);
+}
+.context-menu kbd {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+/* Render tab */
+.render-panel {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.render-panel .viewport {
+  flex: 1;
+  height: auto;
+}
+.render-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+.render-controls {
+  flex: none;
+  width: 252px;
+  overflow-y: auto;
+  padding: 40px 12px 12px;
+  background: var(--surface-2);
+  border-left: 1px solid var(--border);
+  font-size: 12px;
+}
+.render-controls h3,
+.render-controls h4 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+}
+.render-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.render-row {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+.render-row input[type='range'] {
+  min-width: 0;
+}
+.render-row output {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.render-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
 }

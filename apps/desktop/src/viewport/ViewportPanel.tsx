@@ -1,5 +1,7 @@
-import type { SelectionItem } from '@homecad/core';
+import { loadLook, saveLook, type RenderLook } from './render-look';
+import { selectionKey, type SelectionItem } from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
+import { contextMenu } from '../app/context-menu';
 import { useEffect, useRef, useState } from 'react';
 import type { AppController } from '../app/app-controller';
 import type { ToolManager } from '../tools/tool-manager';
@@ -16,7 +18,7 @@ import { Viewport3D, type GeometrySource, type ToolHooks } from './viewport';
  * Lets actions (menu, keys) drive whichever viewport is currently mounted, keeps the camera and parts when the tab is
  * switched away and back, and turns clicks, hovers and Tab in the viewport into selection changes (and selection back into outlines).
  */
-type Mode = '3d' | 'plan';
+type Mode = '3d' | 'plan' | 'render';
 
 export class ViewportBridge {
   private current: Viewport3D | null = null;
@@ -49,8 +51,10 @@ export class ViewportBridge {
 
   attach(v: Viewport3D): void {
     this.current = v;
-    if (this.tools) v.setTools(this.hooks(this.tools));
+    if (this.tools && v.mode !== 'render') v.setTools(this.hooks(this.tools));
     this.mode = v.mode;
+    // the Render tab's first view frames the model (a fresh viewport has no camera of its own yet)
+    if (v.mode === 'render' && !this.saved.render) this.fitPending.render = true;
     if (v.mode === 'plan') v.setCutPlane(this.cut);
     v.setParts(this.parts);
     v.setSite(this.site);
@@ -58,6 +62,7 @@ export class ViewportBridge {
     v.setSun(this.sun);
     v.setRealistic(this.realistic);
     v.setPhaseCounts(this.counts);
+    if (v.mode === 'render') v.setLook(this.look);
     this.syncHighlights();
     this.fitIfPending();
   }
@@ -66,6 +71,19 @@ export class ViewportBridge {
   setPhaseCounts(counts: Record<string, number>): void {
     this.counts = counts;
     this.current?.setPhaseCounts(counts);
+  }
+  /** Saves the render view as a PNG picture. */
+  async savePicture(name: string): Promise<boolean> {
+    const bytes = await this.current?.snapshotPng();
+    if (!bytes) return false;
+    return this.app.exportFile(bytes, name, 'image/png');
+  }
+  /** How the Render tab dresses the scene, kept across tab switches (and on this computer). */
+  look: RenderLook = loadLook();
+  setLook(look: RenderLook): void {
+    this.look = look;
+    saveLook(look);
+    this.current?.setLook(look);
   }
   /** The realistic look is the person's choice, kept across tab switches. */
   realistic = false;
@@ -102,7 +120,7 @@ export class ViewportBridge {
   private fitPending: Partial<Record<Mode, boolean>> = {};
   frameNewProject(hasContent: boolean): void {
     for (const k of Object.keys(this.saved) as Mode[]) delete this.saved[k];
-    this.fitPending = hasContent ? { '3d': true, plan: true } : {};
+    this.fitPending = hasContent ? { '3d': true, plan: true, render: true } : {};
   }
   private fitIfPending(): void {
     const v = this.current;
@@ -192,6 +210,41 @@ export class ViewportBridge {
     sel.select([clickItem(partId, this.app.store.getDoc())], toggle ? 'toggle' : 'replace');
   };
 
+  /** A right click in the view: select what is under the pointer (unless it is already part of the selection) and open the quick actions for the selection. */
+  readonly onContextMenu = (partId: string | null, x: number, y: number): void => {
+    const sel = this.app.selection;
+    if (partId !== null) {
+      const item = clickItem(partId, this.app.store.getDoc());
+      const there = sel.selection.items.some((i) => selectionKey(i) === selectionKey(item));
+      if (!there) sel.select([item], 'replace');
+    } else if (sel.selection.items.length === 0) return;
+    contextMenu.open({ x, y, items: sel.selection.items, source: 'viewport' });
+  };
+
+  /** Brings the camera to what these items are made of. */
+  zoomToItems = (items: readonly SelectionItem[]): void => {
+    const doc = this.app.store.getDoc();
+    const ids = new Set<string>();
+    for (const i of items) {
+      if (i.kind === 'part' || i.kind === 'assembly') ids.add(i.id);
+      else if (i.kind === 'group') for (const m of doc.groups[i.id]?.memberIds ?? []) ids.add(m);
+    }
+    const mine = this.parts.filter((p) => {
+      if (!p.drawn) return false;
+      const owner = p.id.includes('#') ? p.id.slice(0, p.id.indexOf('#')) : null;
+      return ids.has(p.id) || (owner !== null && ids.has(owner));
+    });
+    if (mine.length === 0) return;
+    const min = { x: Infinity, y: Infinity, z: Infinity };
+    const max = { x: -Infinity, y: -Infinity, z: -Infinity };
+    for (const p of mine)
+      for (const k of ['x', 'y', 'z'] as const) {
+        min[k] = Math.min(min[k], p.bbox.min[k]);
+        max[k] = Math.max(max[k], p.bbox.max[k]);
+      }
+    this.current?.fit({ min, max });
+  };
+
   readonly onHover = (partId: string | null): void => {
     this.app.selection.hover(
       partId === null ? undefined : clickItem(partId, this.app.store.getDoc()),
@@ -242,8 +295,9 @@ export function ViewportPanel({
       geometry: bridge.geometry,
       mode,
       dark: prefersDark(),
-      onPick: bridge.onPick,
-      onHover: bridge.onHover,
+      onPick: mode === 'render' ? () => undefined : bridge.onPick,
+      onContextMenu: mode === 'render' ? () => undefined : bridge.onContextMenu,
+      onHover: mode === 'render' ? () => undefined : bridge.onHover,
       onDrill: bridge.onDrill,
       onSnap: setTip,
       ...(initial ? { initial } : {}),
@@ -262,23 +316,27 @@ export function ViewportPanel({
     <div
       ref={host}
       className="viewport"
-      data-testid={mode === 'plan' ? 'viewport-plan' : 'viewport-3d'}
+      data-testid={
+        mode === 'plan' ? 'viewport-plan' : mode === 'render' ? 'viewport-render' : 'viewport-3d'
+      }
       role="application"
       aria-label="3D viewport. Drag with the middle button to orbit, Shift and middle to pan, wheel to zoom. Click to select, Tab to select inside an assembly."
     >
-      <button
-        type="button"
-        className="viewport-style"
-        data-testid="viewport-realistic"
-        aria-pressed={realistic}
-        title="Show textures and shadows"
-        onClick={() => {
-          bridge.setRealistic(!realistic);
-          setRealistic(!realistic);
-        }}
-      >
-        {realistic ? 'Realistic' : 'Shaded'}
-      </button>
+      {mode === 'render' ? null : (
+        <button
+          type="button"
+          className="viewport-style"
+          data-testid="viewport-realistic"
+          aria-pressed={realistic}
+          title="Show textures and shadows"
+          onClick={() => {
+            bridge.setRealistic(!realistic);
+            setRealistic(!realistic);
+          }}
+        >
+          {realistic ? 'Realistic' : 'Shaded'}
+        </button>
+      )}
       {tip ? (
         <div
           className="snap-tip"

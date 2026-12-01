@@ -246,6 +246,13 @@ export const ACTIONS: readonly ActionDef[] = [
     enabled: (c) => c.app.canRedo,
   },
   {
+    id: 'edit.delete',
+    title: t('Delete'),
+    menu: 'Edit',
+    group: 2,
+    shortcuts: ['Delete'],
+  },
+  {
     id: 'edit.group',
     title: t('Group'),
     menu: 'Edit',
@@ -313,6 +320,14 @@ export const ACTIONS: readonly ActionDef[] = [
     shortcuts: ['Mod+2'],
     inMenu: false,
   },
+  {
+    id: 'view.showRender',
+    title: t('Render View'),
+    menu: 'View',
+    group: 1,
+    shortcuts: ['Mod+3'],
+    inMenu: false,
+  },
   ...VIEW_ACTIONS,
   ...TOOL_ACTIONS,
   { id: 'help.guide', title: t('Help and Guides'), menu: 'Help', group: 0, shortcuts: ['F1'] },
@@ -344,6 +359,7 @@ export interface ActionDeps {
     redo(): void;
     groupSelection(): void;
     ungroupSelection(): void;
+    deleteSelection(): void;
     cycleFasteners(): void;
   };
   readonly layout: { update(fn: (s: LayoutState) => LayoutState): void };
@@ -407,6 +423,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.app.undo(), true);
     case 'edit.redo':
       return (deps.app.redo(), true);
+    case 'edit.delete':
+      return (deps.app.deleteSelection(), true);
     case 'edit.group':
       return (deps.app.groupSelection(), true);
     case 'edit.ungroup':
@@ -423,6 +441,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (layout((s) => setCenterTab(s, '3d')), true);
     case 'view.showPlan':
       return (layout((s) => setCenterTab(s, 'plan')), true);
+    case 'view.showRender':
+      return (layout((s) => setCenterTab(s, 'render')), true);
     case 'view.resetLayout':
       return (layout(() => resetLayout()), true);
     case 'tool.select':

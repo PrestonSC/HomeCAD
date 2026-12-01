@@ -1,7 +1,14 @@
 import { unionBounds, type ResolvedPart, type SyncStats } from '@homecad/geometry';
 import {
+  ACESFilmicToneMapping,
+  CanvasTexture,
+  CircleGeometry,
   Color,
   DirectionalLight,
+  LinearToneMapping,
+  MeshLambertMaterial,
+  NoToneMapping,
+  SRGBColorSpace,
   HemisphereLight,
   Mesh,
   OrthographicCamera,
@@ -14,6 +21,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { sunVector, type RenderLook } from './render-look';
 import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
 import { startsNumericEntry } from '../tools/numeric-entry';
 import { dragMode, navKey, type DragMode } from './input';
@@ -107,11 +115,13 @@ export interface ViewportOptions {
   /** Called after every change to the camera. */
   readonly onViewChange?: (state: ViewState) => void;
   /** `plan` is the 2D tab: always straight down and orthographic, pan and zoom only, no view cube. Default `3d`. */
-  readonly mode?: 'plan' | '3d';
+  readonly mode?: 'plan' | '3d' | 'render';
   /** The snap under the cursor, for a tooltip (screen position in the canvas), or `null`. */
   readonly onSnap?: (snap: { label: string; x: number; y: number } | null) => void;
   /** A click on a part (`id`) or on empty space (`null`); `toggle` when Shift was held. */
   readonly onPick?: (partId: string | null, toggle: boolean) => void;
+  /** A right click: the part under the pointer (or `null`), and where the pointer is on the page. */
+  readonly onContextMenu?: (partId: string | null, x: number, y: number) => void;
   /** The part under the cursor changed. */
   readonly onHover?: (partId: string | null) => void;
   /** Tab (`in`) or Shift+Tab (`out`), with the part under the cursor if there is one. */
@@ -146,7 +156,7 @@ export class Viewport3D {
   private readonly cube: ViewCube;
   private readonly batches: SceneBatches;
   private readonly shapes: GeometryCache;
-  readonly mode: 'plan' | '3d';
+  readonly mode: 'plan' | '3d' | 'render';
   private readonly highlights = new Highlights();
   private readonly previewLayer = new PreviewLayer();
   private readonly sketchLayer = new SketchLayer();
@@ -156,6 +166,10 @@ export class Viewport3D {
     this.invalidate();
   };
   private readonly sunLight = new DirectionalLight(0xffffff, 1.6);
+  private readonly skyLight = new HemisphereLight(0xffffff, 0x8a8f98, 1.1);
+  private groundDisc: Mesh<CircleGeometry, MeshLambertMaterial> | null = null;
+  private skyTexture: CanvasTexture | null = null;
+  private look: RenderLook | null = null;
   private tools: ToolHooks | null = null;
   private index = new PartIndex([]);
   private parts: readonly ResolvedPart[] = [];
@@ -170,7 +184,10 @@ export class Viewport3D {
   private dragged = false;
   private selectedIds: ReadonlySet<string> = new Set();
   private shownHover: ReadonlySet<string> = new Set();
-  private readonly callbacks: Pick<ViewportOptions, 'onPick' | 'onHover' | 'onDrill' | 'onSnap'>;
+  private readonly callbacks: Pick<
+    ViewportOptions,
+    'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onContextMenu'
+  >;
   private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
 
@@ -251,7 +268,7 @@ export class Viewport3D {
     this.scene.add(this.grid);
 
     // Z-up lighting: sky from above, ground bounce from below, one sun for form
-    const sky = new HemisphereLight(0xffffff, 0x8a8f98, 1.1);
+    const sky = this.skyLight;
     sky.position.set(0, 0, 1);
     const sun = this.sunLight;
     sun.position.set(-0.5, -0.8, 1.2);
@@ -510,6 +527,7 @@ export class Viewport3D {
     this.partsBounds = unionBounds(parts);
     this.parts = parts;
     if (this.realistic) this.placeSun();
+    if (this.look) this.placeGround(this.look);
     this.index = new PartIndex(parts);
     this.refreshHighlights();
     const c = this.container.dataset;
@@ -609,7 +627,102 @@ export class Viewport3D {
 
   // ───────────────────────────── drawing ─────────────────────────────
 
+  /**
+   * The Render tab's look: no grid, view cube, outlines or tool previews; a sky, a sun you aim, ambient light, soft shadows and exposure.
+   * Only in a `render` viewport. `null` puts the ordinary look back.
+   */
+  setLook(look: RenderLook | null): void {
+    if (this.mode !== 'render') return;
+    this.look = look;
+    this.applyLook();
+  }
+
+  private applyLook(): void {
+    const look = this.look;
+    const on = this.mode === 'render' && look !== null;
+    this.grid.visible = !on;
+    this.sketchLayer.group.visible = !on;
+    this.previewLayer.group.visible = !on;
+    this.highlights.group.visible = !on;
+    this.siteLayer.group.visible = !on || Boolean(look?.terrain);
+    this.container.dataset['look'] = on ? 'render' : 'off';
+    if (!on || !look) {
+      this.renderer.toneMapping = NoToneMapping;
+      this.renderer.toneMappingExposure = 1;
+      this.skyLight.intensity = 1.1;
+      this.skyLight.color.set(0xffffff);
+      this.skyLight.groundColor.set(0x8a8f98);
+      this.sunLight.color.set(0xffffff);
+      if (this.groundDisc) this.groundDisc.visible = false;
+      this.setSun(null);
+      this.setRealistic(this.realistic);
+      this.applyTheme();
+      return;
+    }
+    this.skyTexture?.dispose();
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 256;
+    const g = c.getContext('2d');
+    if (g) {
+      const grad = g.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, look.skyTop);
+      grad.addColorStop(0.62, look.skyHorizon);
+      grad.addColorStop(1, look.ground ? look.groundColor : look.skyHorizon);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 4, 256);
+    }
+    this.skyTexture = new CanvasTexture(c);
+    this.skyTexture.colorSpace = SRGBColorSpace;
+    this.scene.background = this.skyTexture;
+    this.skyLight.color.set(look.skyHorizon);
+    this.skyLight.groundColor.set(look.ground ? look.groundColor : '#8a8f98');
+    this.skyLight.intensity = look.ambient;
+    this.renderer.toneMapping = look.exposure === 1 ? LinearToneMapping : ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = look.exposure;
+    // the sun, aimed by compass heading and height
+    const v = sunVector(look.sunAzimuth, look.sunElevation);
+    this.sunDir.set(v.x, v.y, Math.max(v.z, 0.02)).normalize();
+    this.sunLight.intensity = look.sunIntensity;
+    this.container.dataset['sun'] = 'look';
+    this.realistic = look.shadows;
+    this.renderer.shadowMap.enabled = look.shadows;
+    this.sunLight.castShadow = look.shadows;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.normalBias = 2;
+    this.batches.setRealistic(true);
+    this.placeSun();
+    this.placeGround(look);
+    this.container.dataset['realistic'] = 'on';
+    this.invalidate();
+  }
+
+  /** A big flat disc of ground colour (below anything dug out of the ground, so it can hide a pool). */
+  private placeGround(look: RenderLook): void {
+    if (!this.groundDisc) {
+      this.groundDisc = new Mesh(
+        new CircleGeometry(1, 64),
+        new MeshLambertMaterial({ color: look.groundColor }),
+      );
+      this.groundDisc.receiveShadow = true;
+      this.groundDisc.frustumCulled = false;
+      this.scene.add(this.groundDisc);
+    }
+    const b = this.partsBounds;
+    const radius = Math.max(60_000, b ? Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y) * 8 : 0);
+    this.groundDisc.material.color.set(look.groundColor);
+    this.groundDisc.visible = look.ground;
+    this.groundDisc.scale.set(radius, radius, 1);
+    this.groundDisc.position.set(
+      b ? (b.min.x + b.max.x) / 2 : 0,
+      b ? (b.min.y + b.max.y) / 2 : 0,
+      -2,
+    );
+  }
+
   private applyTheme(): void {
+    if (this.mode === 'render' && this.look) return;
     const t = this.dark ? THEMES.dark : THEMES.light;
     this.scene.background = new Color(t.background);
     (this.grid.material.uniforms['uColor']!.value as Vector3).set(t.grid[0], t.grid[1], t.grid[2]);
@@ -719,6 +832,13 @@ export class Viewport3D {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
     return cam;
+  }
+
+  /** The picture on screen as PNG bytes (drawn again first, so the canvas is not blank). */
+  async snapshotPng(): Promise<Uint8Array | null> {
+    this.draw();
+    const blob = await new Promise<Blob | null>((res) => this.canvas.toBlob(res, 'image/png'));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
   }
 
   private draw(): void {
@@ -911,6 +1031,18 @@ export class Viewport3D {
       const id = this.pickAt(p.x, p.y);
       this.lastPicked = id;
       this.callbacks.onPick?.(id, e.shiftKey);
+    });
+
+    this.on(el, 'contextmenu', (e) => {
+      // the browser's own menu is never wanted over the model; a right-drag (orbit or pan) is not a request for one
+      e.preventDefault();
+      if (this.tools?.active()) return;
+      const moved = this.downAt
+        ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
+        : 0;
+      if (this.dragged || moved > 4) return;
+      const p = this.local(e);
+      this.callbacks.onContextMenu?.(this.pickAt(p.x, p.y), e.clientX, e.clientY);
     });
 
     this.on(el, 'dblclick', (e) => {
