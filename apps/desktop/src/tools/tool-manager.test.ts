@@ -217,3 +217,33 @@ describe('snapping to things that are not parts', () => {
     expect(mgr.getState().ortho).toBe(true);
   });
 });
+
+describe('groups', () => {
+  it('new things go into the active group, and the group can be renamed and moved between', () => {
+    const { app, mgr } = setup();
+    const front = app.newGroup('Front Deck')!;
+    const back = app.newGroup('Back Deck')!;
+    expect(app.getSnapshot().activeGroupId).toBe(back);
+    app.setActiveGroup(front);
+    const brick = app.catalog().search('modular brick', {}, 1)[0]!;
+    app.setActiveCatalogItem(brick.id);
+    mgr.activate('place');
+    mgr.click(point(100, 100));
+    const placed = Object.values(app.store.getDoc().assemblies)[0] ?? parts(app)[0]!;
+    expect(placed.groupId).toBe(front);
+    expect(app.store.getDoc().groups[front]!.memberIds).toContain(placed.id);
+    // drag it to the other group
+    app.moveToGroup([{ kind: parts(app).length ? 'part' : 'assembly', id: placed.id }], back);
+    expect(app.store.getDoc().groups[front]!.memberIds).not.toContain(placed.id);
+    expect(app.store.getDoc().groups[back]!.memberIds).toContain(placed.id);
+    // and out of every group
+    app.moveToGroup([{ kind: parts(app).length ? 'part' : 'assembly', id: placed.id }], null);
+    expect(app.store.getDoc().groups[back]!.memberIds).toEqual([]);
+    app.renameGroup(front, '  Porch  ');
+    expect(app.store.getDoc().groups[front]!.name).toBe('Porch');
+    // with no active group, things stay loose
+    app.setActiveGroup(null);
+    mgr.click(point(900, 900));
+    expect(parts(app).filter((p) => p.groupId).length).toBe(0);
+  });
+});

@@ -36,6 +36,15 @@ export function Splitter({
   testId,
 }: Props) {
   const drag = useRef<{ start: number; size: number } | null>(null);
+  // pointer moves come faster than frames: apply the latest once per frame, so the panels (and the 3D view) resize in step with the screen
+  const pending = useRef<{ size: number; frame: number } | null>(null);
+  const flush = (): void => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    cancelAnimationFrame(p.frame);
+    onResize(p.size);
+  };
   const axis = (e: { clientX: number; clientY: number }): number =>
     orientation === 'vertical' ? e.clientX : e.clientY;
 
@@ -46,9 +55,13 @@ export function Splitter({
   };
   const move = (e: PointerEvent<HTMLDivElement>): void => {
     const d = drag.current;
-    if (d) onResize(sizeFromDrag(d.size, axis(e) - d.start, grow, min, max));
+    if (!d) return;
+    const next = sizeFromDrag(d.size, axis(e) - d.start, grow, min, max);
+    if (pending.current) pending.current.size = next;
+    else pending.current = { size: next, frame: requestAnimationFrame(flush) };
   };
   const up = (e: PointerEvent<HTMLDivElement>): void => {
+    flush();
     drag.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId))
       e.currentTarget.releasePointerCapture(e.pointerId);

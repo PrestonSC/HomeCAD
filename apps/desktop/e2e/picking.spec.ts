@@ -13,7 +13,8 @@ test.describe('picking and selection', () => {
     expect(await selection(page)).toEqual([{ kind: 'part', id: ULID(5) }]);
     await expect(vp(page)).toHaveAttribute('data-outlines', '1');
 
-    await page.mouse.click(p.x + 10, p.y - 250); // well outside the brick
+    const box = (await vp(page).boundingBox())!;
+    await page.mouse.click(box.x + 6, box.y + 6); // the corner of the canvas: no brick there, whatever the layout
     expect(await selection(page)).toEqual([]);
     await expect(vp(page)).toHaveAttribute('data-outlines', '0');
   });

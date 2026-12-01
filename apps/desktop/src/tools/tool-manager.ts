@@ -415,8 +415,28 @@ export class ToolManager {
         step.commands as readonly Command[],
         this.app.getSnapshot().editOption?.optionId ?? null,
       );
+      // what is made while a group is the active one goes into it
+      const gid = this.app.getSnapshot().activeGroupId;
+      const made = gid
+        ? commands.flatMap((c) => {
+            const pl = c.payload as {
+              assembly?: { id: string; host?: { kind: string } };
+              part?: { id: string };
+            };
+            if (
+              c.type === 'assembly.create' &&
+              pl.assembly &&
+              pl.assembly.host?.kind !== 'assembly'
+            )
+              return [pl.assembly.id];
+            if (c.type === 'part.create' && pl.part) return [pl.part.id];
+            return [];
+          })
+        : [];
       const r = this.app.bus.transaction(step.label ?? this.tool?.name ?? 'Tool', (tx) => {
         for (const c of commands) tx.dispatch(c);
+        if (gid && made.length > 0)
+          tx.dispatch({ type: 'group.moveItems', payload: { ids: made, to: gid } } as Command);
       });
       if (!r.ok) this.error = r.error.message;
       else {

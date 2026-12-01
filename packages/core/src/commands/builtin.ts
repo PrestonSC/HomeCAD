@@ -1231,6 +1231,62 @@ export const groupCreate = defineCommand({
   },
 });
 
+/** A group with nothing in it yet: somewhere new things can be put. */
+export const groupNew = defineCommand({
+  type: 'group.new',
+  payload: z.strictObject({
+    group: Group.refine((g) => g.memberIds.length === 0, 'it starts empty'),
+  }),
+  label: (p) => `New group "${p.group.name ?? 'group'}"`,
+  apply(d, { group }) {
+    requireNew(d.groups[group.id] !== undefined, 'Group', group.id);
+    checkBase(d, group);
+    d.groups[group.id] = group;
+  },
+});
+
+export const groupRename = defineCommand({
+  type: 'group.rename',
+  payload: z.strictObject({ id: IdSchema, name: z.string().min(1) }),
+  label: (p) => `Rename group to "${p.name}"`,
+  apply(d, p) {
+    const g = d.groups[p.id];
+    if (!g) throw new CommandError('NOT_FOUND', `Group ${p.id} does not exist`);
+    g.name = p.name;
+  },
+});
+
+/**
+ * Moves assemblies and parts into a group (or out of every group, with `to: null`), taking each out of the one it was in. A component's
+ * own group cannot be added to or taken from this way: it is the component.
+ */
+export const groupMoveItems = defineCommand({
+  type: 'group.moveItems',
+  payload: z.strictObject({ ids: z.array(IdSchema).min(1), to: IdSchema.nullable() }),
+  label: (p) =>
+    p.to ? `Move ${p.ids.length} to a group` : `Take ${p.ids.length} out of their group`,
+  apply(d, p) {
+    const target = p.to ? d.groups[p.to] : undefined;
+    if (p.to && !target) throw new CommandError('NOT_FOUND', `Group ${p.to} does not exist`);
+    if (target && (target.meta?.['component'] !== undefined || target.componentId))
+      throw new CommandError('INVALID_STATE', 'That is a component, not a group you can add to');
+    for (const id of p.ids) {
+      const item = d.assemblies[id] ?? requirePart(d, id);
+      const from = item.groupId ? d.groups[item.groupId] : undefined;
+      if (from && (from.meta?.['component'] !== undefined || from.componentId))
+        throw new CommandError(
+          'INVALID_STATE',
+          'That belongs to a component: ungroup the component first',
+        );
+      if (from) from.memberIds = from.memberIds.filter((m) => m !== id);
+      if (target) {
+        item.groupId = target.id;
+        if (!target.memberIds.includes(id)) target.memberIds.push(id);
+      } else delete item.groupId;
+    }
+  },
+});
+
 export const groupUngroup = defineCommand({
   type: 'group.ungroup',
   payload: z.strictObject({ id: IdSchema }),
@@ -1519,6 +1575,9 @@ export const builtinCommands = [
   assemblyRetargetOverride,
   assemblyExplode,
   assemblyRestore,
+  groupNew,
+  groupRename,
+  groupMoveItems,
   assemblyDelete,
   partCreate,
   partPlace,

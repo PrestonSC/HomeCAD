@@ -197,7 +197,8 @@ test.describe('transform tools', () => {
     await click(page, 0, 0);
     await click(page, 0, 800);
     const [board] = await parts(page);
-    expect(board!.transform.position.y).toBeCloseTo(800, -1);
+    // a pixel is about 10 mm at this zoom: within a pixel or two of the 800 that was meant
+    expect(Math.abs(board!.transform.position.y - 800)).toBeLessThan(20);
     await page.keyboard.press('Control+z');
     expect((await parts(page))[0]!.transform.position.y).toBeCloseTo(0, 0);
   });

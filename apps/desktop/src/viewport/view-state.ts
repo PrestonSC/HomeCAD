@@ -24,7 +24,8 @@ export interface ViewState {
 }
 
 export const DEFAULT_FOV_DEG = 40;
-export const MIN_DISTANCE = 300;
+/** Closest the camera may come to what it looks at, mm: close enough to see a screw head or the grain of a board. */
+export const MIN_DISTANCE = 10;
 export const MAX_DISTANCE = 20_000_000;
 const DEG = Math.PI / 180;
 const HALF_PI = Math.PI / 2;
@@ -107,7 +108,7 @@ export function cameraPose(s: ViewState): CameraPose {
 
 /** Near and far clip distances that follow the zoom, so close-ups and whole-lot views both keep depth precision. */
 export function clipPlanes(s: ViewState): { near: number; far: number } {
-  return { near: clamp(s.distance * 0.004, 1, 2000), far: Math.max(s.distance * 200, 200_000) };
+  return { near: clamp(s.distance * 0.004, 0.5, 2000), far: Math.max(s.distance * 200, 200_000) };
 }
 
 // ───────────────────────────── navigation ─────────────────────────────

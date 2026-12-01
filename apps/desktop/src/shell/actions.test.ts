@@ -26,6 +26,7 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   recoverable: [],
   library: [],
   activeCatalogItemId: null,
+  activeGroupId: null,
   notice: null,
   title: 't',
   fasteners: 'off',

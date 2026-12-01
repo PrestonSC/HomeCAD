@@ -14,6 +14,7 @@ import {
   type CatalogItem,
   type PhaseFilter,
   type ProjectDocument,
+  type SelectionItem,
 } from '@homecad/core';
 import {
   PlatformError,
@@ -79,6 +80,8 @@ export interface AppSnapshot {
   readonly library: readonly CatalogItem[];
   /** The catalog item chosen in the browser: what the Place Part tool will place. */
   readonly activeCatalogItemId: string | null;
+  /** The group new things are put into as they are made, or `null` for none. */
+  readonly activeGroupId: string | null;
   readonly notice: Notice | null;
   readonly title: string;
   readonly fasteners: FastenerMode;
@@ -152,6 +155,7 @@ export class AppController {
   private assets = new Map<string, Uint8Array>();
   private dxfCache = new Map<string, DxfImport>();
   private activeCatalogItemId: string | null = null;
+  private activeGroup: string | null = null;
   private fastenerMode: FastenerMode = 'off';
   private phaseFilterState: PhaseFilter = 'complete';
   private editExistingState = false;
@@ -492,6 +496,8 @@ export class AppController {
       recoverable: this.recoverable,
       library: this.library,
       activeCatalogItemId: this.activeCatalogItemId,
+      activeGroupId:
+        this.activeGroup && this.store.getDoc().groups[this.activeGroup] ? this.activeGroup : null,
       fasteners: this.fastenerMode,
       siteView: this.siteViewState,
       phaseFilter: this.phaseFilterState,
@@ -721,6 +727,65 @@ export class AppController {
   private freeSelectedParts(): string[] {
     const doc = this.store.getDoc();
     return this.freeSelected().filter((id) => doc.parts[id]);
+  }
+
+  /** The group new things go into as they are drawn or placed (`null`: they stay loose). */
+  setActiveGroup(id: string | null): void {
+    if (id && !this.store.getDoc().groups[id]) return;
+    if (id === this.activeGroup) return;
+    this.activeGroup = id;
+    this.refresh();
+  }
+
+  /** A new empty group, which becomes the one new things are put into. */
+  newGroup(name?: string): string | null {
+    const doc = this.store.getDoc();
+    const id = appIds();
+    const n = Object.values(doc.groups).filter((g) => g.meta?.['component'] === undefined).length;
+    const r = this.bus.dispatch({
+      type: 'group.new',
+      payload: {
+        group: {
+          id,
+          name: name?.trim() || `Group ${n + 1}`,
+          phaseCreatedId: doc.settings.currentPhaseId,
+          memberIds: [],
+        },
+      },
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return null;
+    }
+    this.setActiveGroup(id);
+    return id;
+  }
+
+  renameGroup(id: string, name: string): void {
+    const trimmed = name.trim();
+    const g = this.store.getDoc().groups[id];
+    if (!g || trimmed === '' || trimmed === g.name) return;
+    const r = this.bus.dispatch({ type: 'group.rename', payload: { id, name: trimmed } });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
+  /** Puts these assemblies and loose parts in a group, out of whichever they were in (`null`: out of every group). */
+  moveToGroup(items: readonly SelectionItem[], groupId: string | null): void {
+    const doc = this.store.getDoc();
+    const asm = new Set(items.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
+    const ids = items.flatMap((i) => {
+      if (i.kind === 'assembly') return doc.assemblies[i.id] ? [i.id] : [];
+      if (i.kind !== 'part') return [];
+      const p = doc.parts[i.id];
+      // an assembly's own parts go with it
+      return p && !(p.ownerAssemblyId && asm.has(p.ownerAssemblyId)) && !p.ownerAssemblyId
+        ? [i.id]
+        : [];
+    });
+    if (ids.length === 0)
+      return this.say('error', 'Only assemblies and loose parts can be put in a group');
+    const r = this.bus.dispatch({ type: 'group.moveItems', payload: { ids, to: groupId } });
+    if (!r.ok) this.say('error', r.error.message);
   }
 
   /** Groups the selected parts and assemblies so they select, show and hide as one. */

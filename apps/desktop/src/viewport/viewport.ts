@@ -602,10 +602,21 @@ export class Viewport3D {
   private resize(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
+    if (w === this.size.width && h === this.size.height && !this.firstResize) return;
+    const first = this.firstResize;
+    this.firstResize = false;
     this.size = { width: w, height: h };
     this.renderer.setSize(w, h, false);
-    this.invalidate();
+    // Resizing clears the canvas. Drawing in the same turn (the observer runs after layout, before the browser paints) means the
+    // new size is shown with the new picture; waiting for the next frame shows a blank or stretched one in between, which flickers
+    // while a splitter is dragged.
+    if (first) this.invalidate();
+    else if (!this.disposed) {
+      this.dirty = false;
+      this.draw();
+    }
   }
+  private firstResize = true;
 
   private tick(now: number): void {
     this.frame = 0;

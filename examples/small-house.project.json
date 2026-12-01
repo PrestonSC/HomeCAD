@@ -281,11 +281,13 @@
         "ends": {
           "start": {
             "kind": "through",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "west"
           },
           "end": {
             "kind": "butt",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "east"
           }
         },
         "tees": [],
@@ -349,11 +351,13 @@
         "ends": {
           "start": {
             "kind": "through",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "south"
           },
           "end": {
             "kind": "through",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "north"
           }
         },
         "tees": [],
@@ -417,11 +421,13 @@
         "ends": {
           "start": {
             "kind": "butt",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "east"
           },
           "end": {
             "kind": "through",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "west"
           }
         },
         "tees": [],
@@ -485,11 +491,13 @@
         "ends": {
           "start": {
             "kind": "butt",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "north"
           },
           "end": {
             "kind": "butt",
-            "style": "three-stud"
+            "style": "three-stud",
+            "meets": "south"
           }
         },
         "tees": [],

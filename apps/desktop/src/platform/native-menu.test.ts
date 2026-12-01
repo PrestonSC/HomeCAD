@@ -20,6 +20,7 @@ const app: AppSnapshot = {
   recoverable: [],
   library: [],
   activeCatalogItemId: null,
+  activeGroupId: null,
   notice: null,
   title: 't',
   fasteners: 'off',

@@ -303,7 +303,7 @@ describe('frame, projection, standard views', () => {
   it('clip planes follow the zoom and keep a usable ratio', () => {
     for (const d of [MIN_DISTANCE, 500, 40_000, 3_000_000]) {
       const { near, far } = clipPlanes(view({ distance: d }));
-      expect(near).toBeGreaterThanOrEqual(1);
+      expect(near).toBeGreaterThanOrEqual(0.5);
       expect(far).toBeGreaterThan(d); // the target is always inside the frustum
       expect(near).toBeLessThan(d);
       expect(far / near).toBeLessThan(2e6);
@@ -389,5 +389,14 @@ describe('planView', () => {
   it('is idempotent', () => {
     const p = planView(defaultView());
     expect(planView(p)).toEqual(p);
+  });
+});
+
+describe('zooming right in', () => {
+  it('can come within a centimetre or two of what it looks at, so a screw or a board edge can be seen', () => {
+    let s = view({ distance: 3000 });
+    for (let i = 0; i < 40; i++) s = zoomAt(s, 0.7, { x: 0.2, y: -0.1 }, 1.5);
+    expect(s.distance).toBe(MIN_DISTANCE);
+    expect(MIN_DISTANCE).toBeLessThanOrEqual(25);
   });
 });
