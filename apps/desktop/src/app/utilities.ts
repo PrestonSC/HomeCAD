@@ -108,6 +108,8 @@ export interface Circuit {
   /** Every power cable on the circuit, the one that left the panel first. */
   readonly runs: readonly string[];
   readonly breaker: number;
+  /** The breaker's own protection: plain, arc-fault or ground-fault. */
+  readonly protection: 'standard' | 'afci' | 'gfci';
   readonly volts: number;
   /** Devices on it, nearest the panel first. */
   readonly devices: readonly string[];
@@ -143,6 +145,7 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
       from?: string | null;
       to?: string | null;
       breakerAmps?: number;
+      breaker?: 'standard' | 'afci' | 'gfci';
       volts?: number;
     };
     const panel = isPanel(p.from) ? p.from! : isPanel(p.to) ? p.to! : null;
@@ -179,6 +182,7 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
       runId: r.id,
       runs: runIds,
       breaker: p.breakerAmps ?? 0,
+      protection: p.breaker ?? 'standard',
       volts: p.volts ?? 120,
       devices: order,
       feeds,
@@ -285,7 +289,8 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         entityId: c.runId,
       });
     // ground-fault protection: a wet receptacle needs a GFCI device at or before it on its circuit
-    let protectedFrom = false;
+    // a GFCI breaker protects everything on the circuit; otherwise a GFCI receptacle protects what follows it
+    let protectedFrom = c.protection === 'gfci';
     for (const id of c.devices) {
       const a = doc.assemblies[id];
       if (nodeOf(a).gfci) protectedFrom = true;
@@ -300,7 +305,7 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
-  out.push(...ratingProblems(doc), ...switchProblems(doc));
+  out.push(...ratingProblems(doc), ...protectionProblems(doc), ...switchProblems(doc));
   const load = serviceLoad(doc);
   const mainPanel = fixtures.find((a) => kindOf(a) === 'panel');
   if (load && mainPanel) {
@@ -438,6 +443,40 @@ export function ratingProblems(doc: ProjectDocument): UtilityProblem[] {
   return out;
 }
 
+/**
+ * Breaker protection (NEC 210.12): most circuits of a dwelling want arc-fault protection, and an arc-fault breaker is made for 15 and 20 A
+ * circuits only. Information, not an error: the local code and the rooms decide. Receptacles in the catalog are tamper-resistant (NEC
+ * 406.12), which every new dwelling needs, so there is nothing to check for them.
+ */
+export function protectionProblems(doc: ProjectDocument): UtilityProblem[] {
+  const out: UtilityProblem[] = [];
+  const name = (id: string): string => doc.assemblies[id]?.name ?? 'A device';
+  for (const c of circuitsOf(doc)) {
+    if (c.volts !== 120 || c.breaker <= 0) continue;
+    if (c.protection === 'afci' && c.breaker > 20)
+      out.push({
+        severity: 'warning',
+        code: 'AFCI_BREAKER_SIZE',
+        message: `The ${c.breaker} A circuit from ${name(c.panelId)} is set to an arc-fault breaker, which is made for 15 and 20 A only`,
+        entityId: c.runId,
+      });
+    if (c.protection === 'standard' && c.breaker <= 20) {
+      const loads = c.devices.some((id) => {
+        const n = nodeOf(doc.assemblies[id]);
+        return n.receptacles.length > 0 || n.light;
+      });
+      if (loads)
+        out.push({
+          severity: 'info',
+          code: 'AFCI_RECOMMENDED',
+          message: `The ${c.breaker} A circuit from ${name(c.panelId)} has no arc-fault protection. Most dwelling circuits need it (NEC 210.12): set its breaker to arc-fault, unless it is a wet place that needs ground-fault instead`,
+          entityId: c.runId,
+        });
+    }
+  }
+  return out;
+}
+
 /** What a switch controls and what controls a light, from how they are wired. */
 export interface Control {
   /** Switch box id → the lights wired on from it (what it turns on and off). */
@@ -457,11 +496,17 @@ export function controlsOf(doc: ProjectDocument): Control {
     for (const id of c.devices) {
       const node = nodeOf(doc.assemblies[id]);
       if (node.switches.length > 0) controls.set(id, controls.get(id) ?? []);
+      // a switch loop: the light is fed first and the switch is wired from it, so the switch turns that light on and off
+      const feeder = c.feeds.get(id) ?? null;
+      if (node.switches.length > 0 && feeder && nodeOf(doc.assemblies[feeder]).light) {
+        controls.set(id, [...(controls.get(id) ?? []), feeder]);
+        switchedBy.set(feeder, [...(switchedBy.get(feeder) ?? []), id]);
+      }
       if (!node.light) continue;
       const by: string[] = [];
       for (let up = c.feeds.get(id) ?? null; up; up = c.feeds.get(up) ?? null)
         if (nodeOf(doc.assemblies[up]).switches.length > 0) by.push(up);
-      switchedBy.set(id, by);
+      switchedBy.set(id, [...(switchedBy.get(id) ?? []), ...by]);
       for (const sw of by) controls.set(sw, [...(controls.get(sw) ?? []), id]);
     }
   }
@@ -504,6 +549,41 @@ export function switchProblems(doc: ProjectDocument): UtilityProblem[] {
         message: `${name(sw)} does not control anything yet: wire a cable on from it to the light it turns on`,
         entityId: sw,
       });
+  // several switches in one box: each wants a light of its own wired on from it
+  for (const c of circuitsOf(doc))
+    for (const sw of c.devices) {
+      const k = nodeOf(doc.assemblies[sw]).switches.length;
+      if (k < 2) continue;
+      const legs = c.devices.filter((d) => c.feeds.get(d) === sw).length;
+      if (legs > 0 && legs < k)
+        out.push({
+          severity: 'info',
+          code: 'SWITCH_GANG_UNUSED',
+          message: `${name(sw)} has ${k} switches but only ${legs} ${legs === 1 ? 'cable leaves' : 'cables leave'} it: a switch with no light of its own does nothing`,
+          entityId: sw,
+        });
+    }
+  // a switch loop (power to the light, a cable down to the switch) has no neutral at the switch unless the cable has three conductors:
+  // modern code (NEC 404.2(C)) asks for one at every switch for smart switches and dimmers
+  for (const c of circuitsOf(doc))
+    for (const sw of c.devices) {
+      const feeder = c.feeds.get(sw) ?? null;
+      if (!feeder || nodeOf(doc.assemblies[sw]).switches.length === 0) continue;
+      if (!nodeOf(doc.assemblies[feeder]).light) continue;
+      for (const runId of c.runs) {
+        const r = doc.assemblies[runId]?.params as
+          { from?: string | null; to?: string | null; cable?: string } | undefined;
+        if (!r || ![r.from, r.to].includes(sw) || ![r.from, r.to].includes(feeder)) continue;
+        const f = cableFacts(String(r.cable ?? ''));
+        if (f && !/\/3\b/.test(f.label))
+          out.push({
+            severity: 'warning',
+            code: 'SWITCH_LOOP_NEEDS_NEUTRAL',
+            message: `${name(sw)} is wired from the light on ${f.label}: a switch loop has no neutral at the switch. Use 3-conductor cable (${f.gauge}/3) so the switch box has one (NEC 404.2(C))`,
+            entityId: runId,
+          });
+      }
+    }
   // a cable between two 3-way switches carries the travellers: it needs three conductors
   for (const a of Object.values(doc.assemblies)) {
     if (a.type !== 'cableRun') continue;

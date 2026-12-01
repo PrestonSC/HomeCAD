@@ -344,7 +344,9 @@ export class AssemblyTool implements Tool {
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
     this.hoverInput =
-      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind ? input : null;
+      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+        ? input
+        : null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
@@ -413,6 +415,7 @@ export class AssemblyTool implements Tool {
   preview(): Preview {
     if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
     if (this.isOpeningKind) return this.openingGhost() ?? NO_PREVIEW;
+    if (this.kind === 'closet') return this.closetGhost() ?? NO_PREVIEW;
     if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (pts.length === 0) return NO_PREVIEW;
@@ -1034,7 +1037,9 @@ export class AssemblyTool implements Tool {
 
   /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
   wantsHit(): boolean {
-    return this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind;
+    return (
+      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+    );
   }
 
   private get isOpeningKind(): boolean {
@@ -1200,18 +1205,58 @@ export class AssemblyTool implements Tool {
     };
   }
 
-  /** A closet fitted behind a wall opening: where the wall was clicked, on the side clicked, 6 ft wide and 2 ft deep. */
-  private closetAt(input: PointerInput): ToolStep {
-    const { env, def } = this;
-    if (!def) return err('There is no generator for closets');
+  /** Where a closet would go for this pointer position, or why not: the same answer for the ghost and the click. */
+  private planCloset(
+    input: PointerInput,
+  ):
+    | { wall: Assembly; offset: number; width: number; side: 'interior' | 'exterior' }
+    | { error: string } {
+    const { env } = this;
     const hit = input.hit;
     const g = hit ? parseGeneratedPartId(hit.part.id) : null;
     const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
-    if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall where the closet goes');
+    if (!hit || !wall || wall.type !== 'wall')
+      return { error: 'Click on a wall where the closet goes' };
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const width = Math.min(72 * IN, Math.max(24 * IN, length - 4 * IN));
     const offset = Math.round(Math.max(width / 2, Math.min(length - width / 2, local.x)));
+    return { wall, offset, width, side: local.y >= 0 ? 'interior' : 'exterior' };
+  }
+
+  private closetGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planCloset(input);
+    if ('error' in plan) return null;
+    const { wall, offset, width, side } = plan;
+    const sign = side === 'interior' ? 1 : -1;
+    const depth = 24 * IN;
+    const world = composeTransforms(worldTransformOf(this.env.doc, wall), {
+      position: { x: offset, y: sign * 100, z: 0 },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    });
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -width / 2, y: sign > 0 ? 0 : -depth, z: 0 },
+          max: { x: width / 2, y: sign > 0 ? depth : 0, z: 96 * IN },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `Closet ${Math.round(width / IN)} x ${Math.round(depth / IN)} in, ${side === 'interior' ? 'room side' : 'other side'}`,
+    };
+  }
+
+  /** A closet fitted behind a wall opening: where the wall was clicked, on the side clicked, 6 ft wide and 2 ft deep. */
+  private closetAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for closets');
+    const plan = this.planCloset(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, offset, width, side } = plan;
     const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
       string,
       unknown
@@ -1226,7 +1271,7 @@ export class AssemblyTool implements Tool {
       phaseCreatedId: env.doc.settings.currentPhaseId,
       host: { kind: 'assembly', assemblyId: wall.id },
       placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
-      params: { ...base, offset, width, side: local.y >= 0 ? 'interior' : 'exterior' },
+      params: { ...base, offset, width, side },
       relations: [],
       overrides: {},
     } as Assembly;

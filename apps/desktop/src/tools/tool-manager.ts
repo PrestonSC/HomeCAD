@@ -35,6 +35,7 @@ import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
 import { sketchSnapPoints } from '../app/sketch';
 import { SKETCH_NAMES, SketchTool, type SketchMode } from './sketch-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
+import { StretchWallTool } from './stretch-wall-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
 export type ToolId =
@@ -44,6 +45,7 @@ export type ToolId =
   | 'component'
   | 'spot'
   | 'calibrate'
+  | 'stretch-wall'
   | DraftMode
   | SketchMode
   | RunMode
@@ -97,6 +99,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   ...SKETCH_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
+  'stretch-wall': 'Stretch wall end',
 };
 
 export interface ToolState {
@@ -298,6 +301,8 @@ export class ToolManager {
         return new SpotTool(env);
       case 'calibrate':
         return new CalibrateTool(env, this.argument ?? '');
+      case 'stretch-wall':
+        return new StretchWallTool(env);
       case 'draft-line':
       case 'draft-region':
       case 'draft-text':

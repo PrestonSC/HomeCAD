@@ -19,6 +19,7 @@ import { CeilingFixtureEditor } from './CeilingFixtureEditor';
 import { InsideObject } from './InsideObject';
 import { MasonryEditor } from './MasonryEditor';
 import { PoolEditor } from './PoolEditor';
+import { CeilingEditor } from './CeilingEditor';
 import { RackEditor } from './RackEditor';
 import { WallBoxEditor } from './WallBoxEditor';
 import { SketchEditor } from './SketchEditor';
@@ -453,6 +454,7 @@ function AssemblyEditor({
       {assembly.type === 'ceilingFixture' && (
         <CeilingFixtureEditor assembly={assembly} doc={doc} app={app} />
       )}
+      {assembly.type === 'ceiling' && <CeilingEditor assembly={assembly} app={app} />}
       {assembly.type === 'rack' && <RackEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'wallBox' && <WallBoxEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}

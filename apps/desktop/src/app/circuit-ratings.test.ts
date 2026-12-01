@@ -5,7 +5,7 @@ import {
   type Assembly,
 } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { circuitsOf, ratingProblems, utilityProblems } from './utilities';
+import { circuitsOf, protectionProblems, ratingProblems, utilityProblems } from './utilities';
 
 const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.25 });
 const base = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
@@ -26,6 +26,7 @@ const asm = (type: string, params: Record<string, unknown>, name = type): Assemb
 /** A panel, a cable from it to a box of devices (the first run: breaker `amps`), and optionally a second cable on to another box. */
 function circuit(opts: {
   breaker: number;
+  protection?: 'standard' | 'afci' | 'gfci';
   cable?: string;
   devices: Array<{ kind: string; amps?: number }>;
   next?: { cable: string; devices: Array<{ kind: string; amps?: number }> };
@@ -40,6 +41,7 @@ function circuit(opts: {
       from: panel.id,
       to: box1.id,
       breakerAmps: opts.breaker,
+      ...(opts.protection ? { breaker: opts.protection } : {}),
       points: [],
     },
     'Cable 1',
@@ -147,5 +149,49 @@ describe('devices and cable against the breaker', () => {
     expect(c.runs).toHaveLength(1);
     expect(c.devices).toHaveLength(1);
     expect(c.va).toBe(180);
+  });
+});
+
+describe('breaker protection', () => {
+  const pc = (o: Parameters<typeof circuit>[0]) =>
+    protectionProblems(circuit(o).doc).map((p) => `${p.severity}:${p.code}`);
+  it('a plain breaker on a circuit with receptacles suggests arc-fault, as information', () => {
+    expect(pc({ breaker: 20, devices: [{ kind: 'duplex', amps: 20 }] })).toEqual([
+      'info:AFCI_RECOMMENDED',
+    ]);
+  });
+  it('an arc-fault breaker has nothing to say, and a 30 A one is not made', () => {
+    expect(
+      pc({ breaker: 20, protection: 'afci', devices: [{ kind: 'duplex', amps: 20 }] }),
+    ).toEqual([]);
+    expect(
+      pc({ breaker: 30, protection: 'afci', devices: [{ kind: 'duplex', amps: 20 }] }),
+    ).toEqual(['warning:AFCI_BREAKER_SIZE']);
+  });
+  it('a ground-fault breaker protects a wet receptacle on its circuit', () => {
+    const { doc } = circuit({
+      breaker: 20,
+      protection: 'gfci',
+      devices: [{ kind: 'duplex', amps: 20 }],
+    });
+    const box = Object.values(doc.assemblies).find((a) => a.type === 'wallBox')!;
+    const wet = {
+      ...doc,
+      assemblies: {
+        ...doc.assemblies,
+        [box.id]: { ...box, type: 'fixture', params: { kind: 'receptacle', wet: true } },
+      },
+    };
+    expect(utilityProblems(wet as never).some((p) => p.code === 'GFCI_REQUIRED')).toBe(false);
+    const plain = circuit({ breaker: 20, devices: [{ kind: 'duplex', amps: 20 }] }).doc;
+    const box2 = Object.values(plain.assemblies).find((a) => a.type === 'wallBox')!;
+    const wet2 = {
+      ...plain,
+      assemblies: {
+        ...plain.assemblies,
+        [box2.id]: { ...box2, type: 'fixture', params: { kind: 'receptacle', wet: true } },
+      },
+    };
+    expect(utilityProblems(wet2 as never).some((p) => p.code === 'GFCI_REQUIRED')).toBe(true);
   });
 });

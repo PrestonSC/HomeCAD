@@ -9,6 +9,7 @@ import {
   type Assembly,
   type Command,
   type ProjectDocument,
+  type Vec2,
   type Vec3,
 } from '@homecad/core';
 import { joinWalls, worldTransformOf, type WallLine } from '@homecad/assemblies';
@@ -156,7 +157,12 @@ export function copyAssemblyCommand(
  */
 export function rejoinWallCommands(
   doc: ProjectDocument,
-  moved: ReadonlyArray<{ readonly asm: Assembly; readonly delta: Vec3 }>,
+  moved: ReadonlyArray<{
+    readonly asm: Assembly;
+    readonly delta: Vec3;
+    /** Where the wall is after the change, when it is not just carried by `delta` (a wall stretched at one end). */
+    readonly line?: { readonly start: Vec2; readonly end: Vec2 };
+  }>,
 ): Command[] {
   const movedWalls = moved.filter((m) => m.asm.type === 'wall' && m.asm.host.kind !== 'assembly');
   if (movedWalls.length === 0) return [];
@@ -167,7 +173,10 @@ export function rejoinWallCommands(
   const walls = Object.values(doc.assemblies).filter(
     (a) => a.type === 'wall' && groups.has(groupOf(a)),
   );
+  const over = new Map(movedWalls.flatMap((m) => (m.line ? [[m.asm.id, m.line] as const] : [])));
   const lineOf = (a: Assembly): WallLine => {
+    const o = over.get(a.id);
+    if (o) return { id: a.id, start: o.start, end: o.end };
     const d = shift.get(a.id) ?? { x: 0, y: 0, z: 0 };
     const yaw = quatYaw(a.placement.rotation);
     const length = Number((a.params as { length?: number }).length ?? 0);

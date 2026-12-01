@@ -1,6 +1,6 @@
 import type { ResolvedPart } from '@homecad/geometry';
 import { describe, expect, it } from 'vitest';
-import { snapBoxToStud, snapHeight, type StudExtent } from './stud-snap';
+import { recessedGrid, snapBoxToStud, snapHeight, type StudExtent } from './stud-snap';
 
 const IN = 25.4;
 // studs 1-1/2 in thick at 16 in on centre from the start of a 12 ft wall, 92-5/8 in tall
@@ -136,5 +136,38 @@ describe('finding joists over a ceiling', () => {
     expect(found.map((j) => j.id)).toEqual(['f#joists/1', 'f#joists/2']);
     expect(found[0]).toMatchObject({ run: 'x', across0: 100, across1: 138 });
     expect(found[1]).toMatchObject({ run: 'y', across0: 0, across1: 38 });
+  });
+});
+
+describe('a grid of recessed lights', () => {
+  const room = (w: number, d: number) => [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: d },
+    { x: 0, y: d },
+  ];
+  it('is centred, with even margins', () => {
+    const g = recessedGrid(room(4000, 3000), 1200, 600);
+    const xs = [...new Set(g.map((p) => p.x))].sort((a, b) => a - b);
+    expect(xs.length).toBe(3);
+    expect(xs[0]! - 0).toBeCloseTo(4000 - xs[2]!, 3);
+    expect(xs[1]! - xs[0]!).toBeCloseTo(1200, 3);
+  });
+  it('keeps every light off the walls by the margin, and inside an L shaped room', () => {
+    const L = [
+      { x: 0, y: 0 },
+      { x: 6000, y: 0 },
+      { x: 6000, y: 2000 },
+      { x: 2500, y: 2000 },
+      { x: 2500, y: 5000 },
+      { x: 0, y: 5000 },
+    ];
+    const g = recessedGrid(L, 1200, 600);
+    expect(g.length).toBeGreaterThan(4);
+    for (const p of g)
+      expect(p.x >= 600 && p.y >= 600 && !(p.x > 2500 - 600 && p.y > 2000 - 600)).toBe(true);
+  });
+  it('a tiny ceiling gets one light in the middle', () => {
+    expect(recessedGrid(room(900, 900), 1200, 600)).toEqual([{ x: 450, y: 450 }]);
   });
 });

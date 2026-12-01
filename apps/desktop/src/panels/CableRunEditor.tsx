@@ -25,7 +25,12 @@ export function CableRunEditor({
   readonly assembly: Assembly;
   readonly app: AppController;
 }) {
-  const p = assembly.params as { cable?: string; breakerAmps?: number; system?: string };
+  const p = assembly.params as {
+    cable?: string;
+    breakerAmps?: number;
+    breaker?: string;
+    system?: string;
+  };
   if (p.system !== 'power') return null;
   const cable = p.cable ?? CABLES[2]!;
   const f = cableFacts(cable);
@@ -90,6 +95,20 @@ export function CableRunEditor({
           ))}
         </select>
       </label>
+      {breaker > 0 && (
+        <label className="field">
+          <span>Breaker protection</span>
+          <select
+            value={p.breaker ?? 'standard'}
+            data-testid="cable-breaker-type"
+            onChange={(e) => patch({ breaker: e.target.value })}
+          >
+            <option value="standard">Standard</option>
+            <option value="afci">Arc-fault (AFCI): bedrooms and living areas</option>
+            <option value="gfci">Ground-fault (GFCI): wet places</option>
+          </select>
+        </label>
+      )}
       {f && breaker > 0 && f.amps < breaker && (
         <p role="alert" className="error" data-testid="cable-error">
           {f.label} can carry {f.amps} A but the breaker is {breaker} A. Use {need} AWG

@@ -189,7 +189,24 @@ describe('electrical, HVAC and gas runs', () => {
     h.run({
       commands: [{ type: 'assembly.updateParams', payload: { id: wet.id, patch: { wet: true } } }],
     });
-    run(h, 'cable-power', conn(h, panel.id, 'power').pos, conn(h, wet.id, 'power').pos);
+    const cable = run(
+      h,
+      'cable-power',
+      conn(h, panel.id, 'power').pos,
+      conn(h, wet.id, 'power').pos,
+    );
+    // the tool puts a ground-fault breaker on a wet circuit, and that protects it
+    expect((h.doc().assemblies[cable.id]!.params as { breaker: string }).breaker).toBe('gfci');
+    expect(utilityProblems(h.doc()).map((p) => p.code)).not.toContain('GFCI_REQUIRED');
+    // with a plain breaker it is flagged
+    h.run({
+      commands: [
+        {
+          type: 'assembly.updateParams',
+          payload: { id: cable.id, patch: { breaker: 'standard' } },
+        },
+      ],
+    });
     expect(utilityProblems(h.doc()).map((p) => p.code)).toContain('GFCI_REQUIRED');
     // a GFCI receptacle ahead of it on the circuit protects it
     const h2 = harness();

@@ -1,10 +1,13 @@
 import {
   AssemblyEngine,
+  CEILING_KINDS,
   createDefaultRegistry,
   explodeCommand,
+  worldTransformOf,
   type EngineResult,
 } from '@homecad/assemblies';
 import { floorOnWalls } from './floor-on-walls';
+import { joistExtentsOf, recessedGrid, snapRecessedOffJoists } from '../tools/stud-snap';
 import { connectionsOf } from './plumbing';
 import { circuitsOf } from './utilities';
 import { upgradeLegacyParts } from './legacy-upgrade';
@@ -24,6 +27,7 @@ import {
   type PhaseFilter,
   type ProjectDocument,
   type SelectionItem,
+  invertTransform,
 } from '@homecad/core';
 import {
   PlatformError,
@@ -898,6 +902,66 @@ export class AppController {
    * Wires a switch box to the lights it turns on: a power cable from the switch to each light (a switch leg), up the wall and across the
    * ceiling, in the size the switch's circuit needs (14/2 white on a 15 A breaker, 12/2 yellow on 20 A, 10/2 orange on 30 A).
    */
+  layoutRecessedLights(ceilingId: string, spacing: number, margin: number): number {
+    const doc = this.store.getDoc();
+    const ceiling = doc.assemblies[ceilingId];
+    const outline = (ceiling?.params as { outline?: { outer?: Array<{ x: number; y: number }> } })
+      ?.outline?.outer;
+    if (!ceiling || ceiling.type !== 'ceiling' || !outline) {
+      this.say('info', 'Select a ceiling first.');
+      return 0;
+    }
+    const inv = invertTransform(worldTransformOf(doc, ceiling));
+    const joists = joistExtentsOf(this.parts().parts.values(), inv);
+    const diameter = CEILING_KINDS.recessed.hole;
+    const spots = recessedGrid(outline, spacing, margin).map((at) =>
+      snapRecessedOffJoists(joists, at, diameter),
+    );
+    if (spots.length === 0) {
+      this.say('info', 'The ceiling is too small for a grid at that spacing.');
+      return 0;
+    }
+    const existing = Object.values(doc.assemblies).filter(
+      (a) => a.type === 'ceilingFixture',
+    ).length;
+    const def = createDefaultRegistry().get('ceilingFixture')!;
+    const r = this.bus.transaction('Lay out recessed lights', (tx) => {
+      spots.forEach((s, i) =>
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id: appIds(),
+              type: 'ceilingFixture',
+              name: `Recessed light ${existing + i + 1}`,
+              typeVersion: def.version,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'assembly', assemblyId: ceiling.id },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                ...(def.defaults({ settings: doc.settings, catalog: this.catalog() }) as Record<
+                  string,
+                  unknown
+                >),
+                kind: 'recessed',
+                x: s.x,
+                y: s.y,
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        }),
+      );
+    });
+    if (!r.ok) {
+      this.notify('error', r.error.message);
+      return 0;
+    }
+    this.say('info', `${spots.length} recessed lights, ${Math.round(spacing / 304.8)} ft apart`);
+    return spots.length;
+  }
+
   wireSwitchToLights(switchId: string, lightIds: readonly string[]): boolean {
     const doc = this.store.getDoc();
     const at = new Map(

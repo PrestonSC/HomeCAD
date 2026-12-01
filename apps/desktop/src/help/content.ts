@@ -1294,6 +1294,22 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'stretch-and-lights',
+    group: 'Selecting and changing',
+    title: 'Stretching walls, light grids and breakers',
+    summary: 'Move one end of a wall, lay out recessed lights, and choose breaker protection.',
+    blocks: [
+      {
+        steps: [
+          'Select one wall and choose Modify > "Stretch wall end". Click near the end you want to move, then click where it goes (or type a point). The other end stays; the wall changes length and angle, and its corners are joined again.',
+          'Select a ceiling and press "Lay out recessed lights" in Properties: lights 4, 5 or 6 ft apart, centred, at least half the spacing from the walls and in the bay beside any joist.',
+          'On a cable from the panel, Properties has "Breaker protection": standard, arc-fault or ground-fault. Problems suggests arc-fault on ordinary circuits (information), and a ground-fault breaker covers wet receptacles on its circuit.',
+          'A switch wired from its light (a switch loop) needs 3-conductor cable so the box has a neutral; a box with two switches wants a cable leaving for each.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'move-3d',
     group: 'Selecting and changing',
     title: 'Moving things in 3D',

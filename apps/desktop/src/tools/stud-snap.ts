@@ -247,3 +247,54 @@ export function snapRecessedOffJoists(
     ? { x: best.x, y: best.y, joist: 'none', joistId: null }
     : { x: at.x, y: at.y, joist: 'none', joistId: null };
 }
+
+/**
+ * A grid of recessed lights for a ceiling's outline: `spacing` apart, centred on the room so the margins are even, and every light at
+ * least `margin` from the walls (the usual rule of thumb is half the spacing, or 2 ft). The outline is in the ceiling's frame. Rows run
+ * along x and y.
+ */
+export function recessedGrid(
+  outline: ReadonlyArray<{ readonly x: number; readonly y: number }>,
+  spacing: number,
+  margin: number,
+): Array<{ x: number; y: number }> {
+  if (outline.length < 3 || !(spacing > 0)) return [];
+  const xs = outline.map((p) => p.x);
+  const ys = outline.map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const rows = (lo: number, hi: number): number[] => {
+    const span = hi - lo - 2 * margin;
+    if (span < 0) return [(lo + hi) / 2];
+    const n = Math.floor(span / spacing) + 1;
+    const used = (n - 1) * spacing;
+    return Array.from({ length: n }, (_, i) => lo + (hi - lo - used) / 2 + i * spacing);
+  };
+  const inside = (x: number, y: number): boolean => {
+    let c = false;
+    for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+      const a = outline[i]!;
+      const b = outline[j]!;
+      if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c;
+    }
+    return c;
+  };
+  // far enough from every wall
+  const farEnough = (x: number, y: number): boolean => {
+    for (let i = 0; i < outline.length; i++) {
+      const a = outline[i]!;
+      const b = outline[(i + 1) % outline.length]!;
+      const l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / l2));
+      if (Math.hypot(x - (a.x + t * (b.x - a.x)), y - (a.y + t * (b.y - a.y))) < margin - 1)
+        return false;
+    }
+    return true;
+  };
+  const out: Array<{ x: number; y: number }> = [];
+  for (const y of rows(y0, y1))
+    for (const x of rows(x0, x1)) if (inside(x, y) && farEnough(x, y)) out.push({ x, y });
+  // a ceiling too small for the margin still gets one light in the middle
+  const mid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+  if (out.length === 0 && inside(mid.x, mid.y)) out.push(mid);
+  return out;
+}

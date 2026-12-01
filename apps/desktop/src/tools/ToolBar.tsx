@@ -47,6 +47,7 @@ const GROUPS: readonly ToolGroup[] = [
       { id: 'array', label: 'Array', key: 'A' },
       { id: 'layout', label: 'Layout' },
       { id: 'polar', label: 'Polar array' },
+      { id: 'stretch-wall', label: 'Stretch wall end' },
     ],
   },
   {

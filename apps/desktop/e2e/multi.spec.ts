@@ -556,6 +556,20 @@ test.describe('selecting and acting on several things', () => {
           .length,
     );
     expect(holes).toBeGreaterThanOrEqual(1);
+    // a grid of recessed lights for the whole ceiling, 4 ft apart and off the joists
+    await page.evaluate(() =>
+      (window as any).__homecad.selection.select(
+        [{ kind: 'assembly', id: String(600).padStart(26, '0') }],
+        'replace',
+      ),
+    );
+    await page.getByTestId('recessed-layout').click();
+    await expect.poll(async () => (await lights()).length).toBeGreaterThan(5);
+    const grid: any[] = (await lights()).filter((x: any) => x.params.kind === 'recessed');
+    expect(grid.length).toBeGreaterThanOrEqual(6);
+    for (const g of grid.slice(2))
+      for (const [x0, x1] of joistEdges)
+        expect(g.params.x + r <= x0 + 0.6 || g.params.x - r >= x1 - 0.6).toBe(true);
   });
 
   test('a switch wired to a light: one click, in the cable the breaker needs, and the light stops being flagged', async ({

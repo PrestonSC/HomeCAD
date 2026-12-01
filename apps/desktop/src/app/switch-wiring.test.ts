@@ -125,3 +125,42 @@ describe('3-way switches', () => {
     expect(errs[0]!.message).toMatch(/14\/3/);
   });
 });
+
+describe('switch loops and several switches in one box', () => {
+  it('a switch wired from the light it turns on controls that light, and needs a neutral', () => {
+    const p = panel();
+    const l = light();
+    const s = sw();
+    const d = docOf(p, l, s, cable(p, l, { breakerAmps: 15 }), cable(l, s));
+    expect(controlsOf(d).controls.get(s.id)).toEqual([l.id]);
+    expect(controlsOf(d).switchedBy.get(l.id)).toEqual([s.id]);
+    expect(codes(d)).toContain('SWITCH_LOOP_NEEDS_NEUTRAL');
+    const fixed = docOf(
+      p,
+      l,
+      s,
+      cable(p, l, { breakerAmps: 15 }),
+      cable(l, s, {}, 'electrical.wire.nm-b-14-3'),
+    );
+    expect(codes(fixed)).toEqual([]);
+  });
+  it('a two-switch box with only one cable leaving says so', () => {
+    const p = panel();
+    const s = asm(
+      'wallBox',
+      {
+        devices: [
+          { kind: 'switch', amps: 15 },
+          { kind: 'switch', amps: 15 },
+        ],
+      },
+      'Double switch',
+    );
+    const l = light();
+    const d = docOf(p, s, l, cable(p, s, { breakerAmps: 15 }), cable(s, l));
+    expect(codes(d)).toContain('SWITCH_GANG_UNUSED');
+    const l2 = light('Light 2');
+    const ok = docOf(p, s, l, l2, cable(p, s, { breakerAmps: 15 }), cable(s, l), cable(s, l2));
+    expect(codes(ok)).not.toContain('SWITCH_GANG_UNUSED');
+  });
+});
