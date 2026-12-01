@@ -18,7 +18,7 @@ export interface ExampleInfo {
 type Builder = ReturnType<typeof createBuilder>;
 type Build = (b: Builder) => void;
 
-/** A one-storey room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
+/** A one-story room 16 × 12 ft with a door and a window; the walls are drawn on the main floor. */
 function room(b: Builder, x0 = 0, y0 = 0, w = ft(16), d = ft(12)) {
   const { h, run, doc, draw, opening } = b;
   const fresh = doc().settings.currentPhaseId;
@@ -300,7 +300,7 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
   },
   {
     id: 'house-with-roof',
-    title: 'Two-storey house with roof and stairs',
+    title: 'Two-story house with roof and stairs',
     description:
       'A foundation, two floors of walls with doors and windows, floors and ceilings, a gable roof and a stair. Use the Plan tab to move between levels; Views → Elevation makes a drawing.',
     build: (b) => {

@@ -1030,7 +1030,7 @@ export class Viewport3D {
       const p = this.local(e);
       const id = this.pickAt(p.x, p.y);
       this.lastPicked = id;
-      this.callbacks.onPick?.(id, e.shiftKey);
+      this.callbacks.onPick?.(id, e.shiftKey || e.ctrlKey || e.metaKey);
     });
 
     this.on(el, 'contextmenu', (e) => {

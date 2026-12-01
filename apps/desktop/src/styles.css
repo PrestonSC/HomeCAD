@@ -2149,12 +2149,16 @@ body:has(.drag-ghost) {
 }
 
 /* Render tab */
-.render-panel {
+.center-content:has(> .render-panel) {
   position: relative;
+}
+/* pinned to the centre area, so the tall settings column can never make it taller than the space it has */
+.render-panel {
+  position: absolute;
+  inset: 0;
   display: flex;
-  width: 100%;
-  height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 .render-panel .viewport {
   flex: 1;

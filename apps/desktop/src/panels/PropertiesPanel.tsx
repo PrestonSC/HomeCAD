@@ -690,6 +690,43 @@ function describeItem(item: SelectionItem, doc: ProjectDocument): string {
   }
 }
 
+/** What can be done to several things at once: a floor over the walls among them, group, delete. */
+function MultiActions({
+  items,
+  doc,
+  app,
+}: {
+  readonly items: readonly SelectionItem[];
+  readonly doc: ProjectDocument;
+  readonly app: AppController;
+}) {
+  const walls = items.flatMap((i) =>
+    i.kind === 'assembly' && doc.assemblies[i.id]?.type === 'wall' ? [i.id] : [],
+  );
+  return (
+    <div className="multi-actions" data-testid="multi-actions">
+      {walls.length > 0 && (
+        <button
+          type="button"
+          data-testid="floor-on-walls"
+          title="Builds one floor over the selected walls, at the top of them. No level needed."
+          onClick={() => app.buildFloorOnWalls(walls)}
+        >
+          {walls.length > 1
+            ? `Build a floor on top of these ${walls.length} walls`
+            : 'Build a floor on top of this wall'}
+        </button>
+      )}
+      <button type="button" data-testid="multi-group" onClick={() => app.groupSelection()}>
+        Group them
+      </button>
+      <button type="button" data-testid="multi-delete" onClick={() => app.deleteSelection()}>
+        Delete them
+      </button>
+    </div>
+  );
+}
+
 /** The properties of whatever is selected. Every edit is a command, so it shows up in Undo. */
 export function PropertiesPanel() {
   const app = useApp();
@@ -708,6 +745,7 @@ export function PropertiesPanel() {
     return (
       <div className="panel-body" data-testid="panel-properties">
         <h3>{items.length} items selected</h3>
+        <MultiActions items={items} doc={doc} app={app} />
         <p className="muted">Select one thing to edit its properties.</p>
       </div>
     );

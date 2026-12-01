@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useApp, useAppState } from '../app/app-context';
 import { contextMenu } from '../app/context-menu';
 import { contextRows, type MenuEntry } from '../app/context-actions';
-import type { SelectionItem } from '@homecad/core';
+import { selectionKey, type SelectionItem } from '@homecad/core';
 
 /** The right-click menu: shown where the pointer was, closed by Escape, a click elsewhere, scrolling or choosing something. */
 export function ContextMenuHost({
@@ -42,17 +42,32 @@ export function ContextMenuHost({
     const away = (e: MouseEvent): void => {
       if (!ref.current?.contains(e.target as Node)) close();
     };
+    const esc = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') close();
+    };
+    // picking something else (in the tree or the view) puts the menu away too
+    const unselect = app.selection.subscribe((now, before) => {
+      // hovering also notifies; only a different selection closes it
+      if (
+        now.selection.items.map(selectionKey).join('|') !==
+        before.selection.items.map(selectionKey).join('|')
+      )
+        close();
+    });
+    window.addEventListener('keydown', esc, true);
     window.addEventListener('mousedown', away, true);
     window.addEventListener('blur', close);
     window.addEventListener('resize', close);
     window.addEventListener('wheel', close, { passive: true });
     return () => {
+      unselect();
+      window.removeEventListener('keydown', esc, true);
       window.removeEventListener('mousedown', away, true);
       window.removeEventListener('blur', close);
       window.removeEventListener('resize', close);
       window.removeEventListener('wheel', close);
     };
-  }, [state]);
+  }, [state, app]);
 
   if (!state || entries.length === 0) return null;
   const choose = (e: MenuEntry): void => {

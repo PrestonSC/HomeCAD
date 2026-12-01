@@ -101,7 +101,7 @@ export function LevelsPanel() {
         <p className="muted">
           No building yet. You do not need one: draw walls and floors straight on the ground, or
           select walls and use “Build a floor on top of these walls”. Add a building only when you
-          want several storeys.
+          want several stories.
         </p>
       )}
       {structures.map((s) => (

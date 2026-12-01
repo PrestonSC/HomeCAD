@@ -613,7 +613,7 @@ export const TOPICS: readonly Topic[] = [
       {
         tip: 'A basement is just a level below zero. The house does not have to sit on top of the ground.',
       },
-      { example: 'house-with-roof', label: 'See a two-storey house' },
+      { example: 'house-with-roof', label: 'See a two-story house' },
     ],
   },
   {
@@ -624,13 +624,13 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         steps: [
-          'Select the walls (click one, or Ctrl-click several; the Project tab can select them all).',
-          'Right-click and choose “Build a floor on top of these walls”, or press the same button in Properties.',
+          'Select the walls: click one, then Shift-click (or Ctrl-click) the others in the 3D view or the Project tab.',
+          'Right-click and choose “Build a floor on top of these walls”, or press the same button in Properties (it shows for one wall or many). Four walls make one floor.',
           'The floor follows the walls’ corners and sits at the top of them, ready for walls to be drawn on it. Change its joists, spacing or subfloor in Properties.',
         ],
       },
       {
-        tip: 'You only need a building with levels when you want several storeys that you switch between. Walls and floors work fine straight on the ground.',
+        tip: 'You only need a building with levels when you want several stories that you switch between. Walls and floors work fine straight on the ground.',
       },
     ],
   },
@@ -954,7 +954,7 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
-        p: 'Right-click any row (or a part in the 3D view) for quick actions: zoom to it, hide, group, move to a group, explode, delete. Delete removes the selection.',
+        p: 'Right-click any row (or a part in the 3D view) for quick actions: zoom to it, hide, group, move to a group, explode, delete. Delete removes the selection. Delete on a group removes only the group; what was in it stays, no longer grouped. The menu closes when you press Esc, click elsewhere or select something else.',
       },
       {
         p: 'If you explode an assembly into parts, select one of the parts and use "Rebuild the assembly": it comes back with the settings it had and the parts made from it are replaced.',
