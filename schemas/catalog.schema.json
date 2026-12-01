@@ -146,6 +146,15 @@
             "insertion": { "enum": ["bottomCenter", "origin"] },
             "asset": { "type": "string" },
             "model": { "type": "string" },
+            "hollow": {
+              "type": "object", "required": ["faceShell", "endShell", "web", "cores"], "additionalProperties": false,
+              "properties": {
+                "faceShell": { "type": "number", "exclusiveMinimum": 0 },
+                "endShell": { "type": "number", "exclusiveMinimum": 0 },
+                "web": { "type": "number", "exclusiveMinimum": 0 },
+                "cores": { "enum": [1, 2] }
+              }
+            },
             "fastener": {
               "type": "object", "required": ["type", "length", "diameter", "head"], "additionalProperties": false,
               "properties": {

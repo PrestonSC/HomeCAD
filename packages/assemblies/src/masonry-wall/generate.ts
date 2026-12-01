@@ -4,7 +4,7 @@ import {
   type Diagnostic,
   type PartDims,
 } from '@homecad/core';
-import { bandAroundPath } from '@homecad/geometry';
+import { bandAroundPath, difference } from '@homecad/geometry';
 import { z } from 'zod';
 import { displayLayer, stripOutline } from '../lib/display';
 import { placeLinear } from '../lib/layout';
@@ -117,6 +117,25 @@ export const MasonryWallParams = z.object({
 });
 export type MasonryWallParams = z.infer<typeof MasonryWallParams>;
 
+/** The open share of a hollow block's plan from its real core size, or `undefined` for a block that is not modelled. */
+function coreFractionOf(
+  h: { faceShell: number; endShell: number; web: number; cores: 1 | 2 } | undefined,
+  L: number,
+  t: number,
+): number | undefined {
+  if (!h) return undefined;
+  const coreLen = h.cores === 2 ? (L - 2 * h.endShell - h.web) / 2 : L - 2 * h.endShell;
+  return coreLen > 0 ? (h.cores * coreLen * (t - 2 * h.faceShell)) / (L * t) : undefined;
+}
+const polygonAreaOf = (pts: ReadonlyArray<{ x: number; y: number }>): number => {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const q = pts[i]!;
+    const r = pts[(i + 1) % pts.length]!;
+    a += q.x * r.y - r.x * q.y;
+  }
+  return Math.abs(a / 2);
+};
 const bulk = (mm3: number): PartDims => ({ kind: 'bulk', volume: { mode: 'explicit', mm3 } });
 const rotZ = (a: number) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
@@ -157,6 +176,7 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     });
     return { parts, diagnostics };
   }
+  const hollowSpec = ctx.catalog.get(p.unitItem)?.unit?.hollow;
   const L = unit.x;
   const t = unit.y;
   const j = p.mortarJoint;
@@ -283,11 +303,62 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
       at(run, piece.b, rowOffset + across / 2),
       at(run, piece.a, rowOffset + across / 2),
     ];
+    // a cut hollow block keeps its cores, cut off where the block is: they are laid out as in a whole block from the cut's start
+    const spec = piece.orient === 'stretcher' ? ctx.catalog.get(itemId)?.unit?.hollow : undefined;
+    let outline: {
+      outer: Array<{ x: number; y: number }>;
+      holes?: Array<Array<{ x: number; y: number }>>;
+    } = {
+      outer: corners,
+    };
+    if (spec) {
+      const uLen = size.x;
+      const coreLen =
+        spec.cores === 2 ? (uLen - 2 * spec.endShell - spec.web) / 2 : uLen - 2 * spec.endShell;
+      const y0 = rowOffset - across / 2 + spec.faceShell;
+      const y1 = rowOffset + across / 2 - spec.faceShell;
+      const spans: Array<[number, number]> =
+        spec.cores === 2
+          ? [
+              [spec.endShell, spec.endShell + coreLen],
+              [uLen - spec.endShell - coreLen, uLen - spec.endShell],
+            ]
+          : [[spec.endShell, uLen - spec.endShell]];
+      if (coreLen > 0 && y1 > y0) {
+        const cores = spans.map(([a0, a1]) => ({
+          outer: [
+            { x: piece.a + a0, y: y0 },
+            { x: piece.a + a1, y: y0 },
+            { x: piece.a + a1, y: y1 },
+            { x: piece.a + a0, y: y1 },
+          ],
+        }));
+        const rect = {
+          outer: [
+            { x: piece.a, y: rowOffset - across / 2 },
+            { x: piece.b, y: rowOffset - across / 2 },
+            { x: piece.b, y: rowOffset + across / 2 },
+            { x: piece.a, y: rowOffset + across / 2 },
+          ],
+        };
+        // the biggest piece left (a cut can split off a sliver)
+        const cut = difference([rect], cores).sort(
+          (m, n) => polygonAreaOf(n.outer) - polygonAreaOf(m.outer),
+        )[0];
+        if (cut)
+          outline = {
+            outer: cut.outer.map((q) => at(run, q.x, q.y)),
+            ...(cut.holes && cut.holes.length > 0
+              ? { holes: cut.holes.map((h) => h.map((q) => at(run, q.x, q.y))) }
+              : {}),
+          };
+      }
+    }
     parts.push({
       roleKey: `course/${course}/${kind === 'unit' ? 'cut' : kind}/${suffix}`,
       catalogItemId: itemId,
       transform: { position: { x: 0, y: 0, z }, rotation: TRANSFORM_IDENTITY.rotation },
-      dims: { kind: 'cutUnit', outline: { outer: corners } },
+      dims: { kind: 'cutUnit', outline },
       layer: 'masonry',
     });
     tally.units += 1;
@@ -528,7 +599,8 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     const max = longestStock(bar, 6096);
     const dia = profileSize(bar)[0];
     const barTop = top - j;
-    const cellArea = (p.hollow ? p.coreFraction * L * t : L * t) / 2; // two cells to a unit
+    const coreFraction = coreFractionOf(hollowSpec, L, t) ?? p.coreFraction;
+    const cellArea = (p.hollow ? coreFraction * L * t : L * t) / 2; // two cells to a unit
     let bars = 0;
     runs.forEach((run, ri) => {
       const inset = Math.min(T, run.len / 4);
@@ -563,7 +635,10 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     if (rf.groutFill === 'reinforcedCells') groutVolume += bars * cellArea * (barTop - z0);
     if (rf.groutFill === 'all')
       groutVolume +=
-        (p.hollow ? p.coreFraction : 1) * Math.max(0, wallLengthSum) * T * (barTop - z0);
+        (p.hollow ? (coreFractionOf(hollowSpec, L, t) ?? p.coreFraction) : 1) *
+        Math.max(0, wallLengthSum) *
+        T *
+        (barTop - z0);
   }
   if (p.bondBeam && p.bondBeam.every > 0 && beamCourses.size > 0) {
     const bar = ctx.catalog.get(p.bondBeam.barItem);

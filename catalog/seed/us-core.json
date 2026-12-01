@@ -14903,7 +14903,13 @@
           "y": 295.275,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 2
+        }
       },
       "variants": [
         {
@@ -14959,7 +14965,13 @@
           "y": 92.075,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 19.05,
+          "endShell": 19.05,
+          "web": 19.05,
+          "cores": 2
+        }
       },
       "variants": [
         {
@@ -15015,7 +15027,13 @@
           "y": 142.875,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 25.4,
+          "endShell": 25.4,
+          "web": 19.05,
+          "cores": 2
+        }
       },
       "variants": [
         {
@@ -15122,7 +15140,13 @@
           "y": 193.675,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 2
+        }
       },
       "variants": [
         {
@@ -15402,7 +15426,13 @@
           "y": 193.675,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 1
+        }
       },
       "variants": [
         {
@@ -15449,7 +15479,13 @@
           "y": 244.475,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 2
+        }
       },
       "variants": [
         {
@@ -15500,7 +15536,13 @@
           "y": 92.075,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 19.05,
+          "endShell": 19.05,
+          "web": 19.05,
+          "cores": 1
+        }
       },
       "variants": [
         {
@@ -15542,7 +15584,13 @@
           "y": 142.875,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 25.4,
+          "endShell": 25.4,
+          "web": 19.05,
+          "cores": 1
+        }
       },
       "variants": [
         {
@@ -15584,7 +15632,13 @@
           "y": 244.475,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 1
+        }
       },
       "variants": [
         {
@@ -15626,7 +15680,13 @@
           "y": 295.275,
           "z": 193.675
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "hollow": {
+          "faceShell": 31.75,
+          "endShell": 31.75,
+          "web": 25.4,
+          "cores": 1
+        }
       },
       "variants": [
         {
