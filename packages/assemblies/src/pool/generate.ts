@@ -9,6 +9,8 @@ import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
 import { displayLayer as baseDisplayLayer, rectOutline } from '../lib/display';
 import { bboxOf, depthAt, grow, rectangleRing, volumeBelow, wettedArea } from '../lib/pool';
+import { paletteFrom } from '../furnishing/kit';
+import { buildModel, hasModel } from '../furnishing/models';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
@@ -713,7 +715,9 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
 
     // ── fittings and equipment
     const f = p.fittings;
-    const at = (key: string, item: string, x: number, y: number, z: number): void => {
+    // a fitting or piece of equipment: the counted product, and when the catalog has a model for it, the model drawn in its place
+    // (`yaw` turns its front, which is +y, toward the water: +y on the south wall, −y on the north)
+    const at = (key: string, item: string, x: number, y: number, z: number, yaw = 0): void => {
       parts.push({
         roleKey: key,
         catalogItemId: item,
@@ -721,6 +725,16 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         dims: { kind: 'unit' },
         layer: 'fittings',
       });
+      const it = ctx.catalog.get(item);
+      const spec = it?.unit?.model;
+      if (!it?.unit || !spec || !hasModel(spec)) return;
+      const s = it.unit.size;
+      const palette = paletteFrom(
+        it.appearance?.color ?? '#b0b0b0',
+        (it.appearance?.metalness ?? 0) > 0.15,
+      );
+      for (const q of buildModel(spec, { w: s.x, d: s.y, h: s.z }, palette, {}, { x, y, z, yaw }))
+        parts.push({ ...q, roleKey: `${key}/${q.roleKey}`, layer: 'fittings' });
     };
     const skimmerAt = (i: number): { x: number; y: number } => {
       const q = f.skimmerPositions[i];
@@ -730,7 +744,14 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
     };
     for (let i = 0; i < f.skimmers; i++) {
       const sk = skimmerAt(i);
-      at(`fittings/skimmer/${i}`, 'pool.fitting.skimmer', sk.x, sk.y, -p.waterlineOffset - 150);
+      at(
+        `fittings/skimmer/${i}`,
+        'pool.fitting.skimmer',
+        sk.x,
+        sk.y,
+        -p.waterlineOffset - 150,
+        Math.PI,
+      );
       // the skimmer box: the throat that carries it up through the coping to a lid in the deck
       parts.push(
         baseDisplayLayer(
@@ -767,6 +788,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         f.ladderEnd === 'deep' ? x1 - 450 - 700 * i : x0 + L * (0.12 + 0.2 * i),
         y1 + 250,
         0,
+        Math.PI,
       );
     for (let i = 0; i < f.lights; i++) {
       const q = f.lightPositions[i];
@@ -775,7 +797,14 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         ? Math.max(x0 + 100, Math.min(x1 - 100, q.x))
         : x0 + ((i + 0.5) / Math.max(1, f.lights)) * L;
       const ly = q ? (Math.abs(q.y - y0) <= Math.abs(q.y - y1) ? y0 + 20 : y1 - 20) : y0 + 20;
-      at(`fittings/light/${i}`, 'pool.light.led-color-niche', lx, ly, -p.waterlineOffset - 600);
+      at(
+        `fittings/light/${i}`,
+        'pool.light.led-color-niche',
+        lx,
+        ly,
+        -p.waterlineOffset - 600,
+        ly > (y0 + y1) / 2 ? Math.PI : 0,
+      );
     }
     if (f.lights > 0)
       at(
@@ -784,6 +813,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         x1 + p.coping!.width + 600,
         y0 + 2000,
         0,
+        -Math.PI / 2,
       );
     if (p.equipment) {
       at('equipment/pad', 'pool.equipment.pad-4x6', x1 + p.coping!.width + 900, y0 + 1000, -0);
@@ -794,14 +824,23 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
           x1 + p.coping!.width + 900,
           y0 + 2300,
           0,
+          -Math.PI / 2,
         );
-      at('equipment/pump', 'pool.equipment.pump-1_5hp', x1 + p.coping!.width + 600, y0 + 400, -0);
+      at(
+        'equipment/pump',
+        'pool.equipment.pump-1_5hp',
+        x1 + p.coping!.width + 600,
+        y0 + 400,
+        -0,
+        -Math.PI / 2,
+      );
       at(
         'equipment/filter',
         'pool.equipment.filter-cartridge',
         x1 + p.coping!.width + 600,
         y0 + 1200,
         -0,
+        -Math.PI / 2,
       );
     }
   }
@@ -887,101 +926,166 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
     const zLine = -p.waterlineOffset - 450;
     const pipe = 'plumbing.pipe.pvc-2in';
     const maxLen = longestStock(ctx.catalog.get(pipe), 3048);
-    const lines: Array<{ key: string; from: Vec3; to: Vec3 }> = [];
+    const P = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+    // every pipe as the points it passes through; all turns are square, so each turn is a 90 and each branch a tee
+    const runs: Array<{ key: string; pts: Vec3[] }> = [];
     const skim = Array.from(
       { length: f.skimmers },
       (_, i) => f.skimmerPositions[i]?.x ?? x0 + ((i + 0.5) / f.skimmers) * L * 0.5,
     );
-    // skimmer laterals out through the wall and down to the header, the header along the north side to the pump
-    skim.forEach((x, i) => {
-      lines.push({
-        key: `suction/lateral/${i}`,
-        from: { x, y: y1 + 190, z: -p.waterlineOffset - 380 },
-        to: { x, y: y1 + 190, z: zLine },
-      });
-      lines.push({
-        key: `suction/branch/${i}`,
-        from: { x, y: y1 + 190, z: zLine },
-        to: { x, y: suctionY, z: zLine },
-      });
-    });
-    const hx0 = Math.min(...skim, padX);
-    if (f.skimmers > 0)
-      lines.push({
+    if (f.skimmers > 0) {
+      const hx0 = Math.min(...skim);
+      runs.push({
         key: 'suction/header',
-        from: { x: hx0, y: suctionY, z: zLine },
-        to: { x: padX, y: suctionY, z: zLine },
+        pts: [P(hx0, suctionY, zLine), P(padX, suctionY, zLine), P(padX, y0 + 400, zLine)],
       });
-    // main drains: a pipe under the floor of the deep end out through the wall
-    for (let i = 0; i < f.mainDrains; i++) {
-      const dy = y0 + W * ((i + 1) / (f.mainDrains + 1));
-      const dz = -p.depthProfile.deep - 150;
-      lines.push({
-        key: `suction/drain/${i}`,
-        from: { x: x1 - L * 0.15, y: dy, z: dz },
-        to: { x: x1 + copW + 300, y: dy, z: dz },
-      });
-    }
-    if (f.skimmers > 0 || f.mainDrains > 0)
-      lines.push({
-        key: 'suction/to-pump',
-        from: { x: padX, y: suctionY, z: zLine },
-        to: { x: padX, y: y0 + 400, z: zLine },
-      });
-    // returns: from the filter along the south side, a branch up to each jet
-    const jets = Array.from({ length: f.returns }, (_, i) => x0 + ((i + 0.5) / f.returns) * L);
-    if (f.returns > 0) {
-      lines.push({
-        key: 'return/header',
-        from: { x: padX, y: returnY, z: zLine },
-        to: { x: Math.min(...jets), y: returnY, z: zLine },
-      });
-      lines.push({
-        key: 'return/from-filter',
-        from: { x: padX, y: y0 + 1200, z: zLine },
-        to: { x: padX, y: returnY, z: zLine },
-      });
-      jets.forEach((x, i) =>
-        lines.push({
-          key: `return/branch/${i}`,
-          from: { x, y: returnY, z: zLine },
-          to: { x, y: y0 + 150, z: zLine },
+      skim.forEach((x, i) =>
+        runs.push({
+          key: `suction/skimmer/${i}`,
+          pts: [
+            P(x, y1 + 190, -p.waterlineOffset - 380),
+            P(x, y1 + 190, zLine),
+            P(x, suctionY, zLine),
+          ],
         }),
       );
     }
+    if (f.mainDrains > 0) {
+      const dz = -p.depthProfile.deep - 150;
+      const xd = x1 - L * 0.15;
+      const xo = x1 + copW + 300;
+      const dys = Array.from(
+        { length: f.mainDrains },
+        (_, i) => y0 + W * ((i + 1) / (f.mainDrains + 1)),
+      );
+      // the drains run out through the wall to one riser, which comes up into the suction header
+      runs.push({
+        key: 'suction/drain/0',
+        pts: [P(xd, dys[0]!, dz), P(xo, dys[0]!, dz), P(xo, suctionY, dz), P(xo, suctionY, zLine)],
+      });
+      dys
+        .slice(1)
+        .forEach((dy, i) =>
+          runs.push({ key: `suction/drain/${i + 1}`, pts: [P(xd, dy, dz), P(xo, dy, dz)] }),
+        );
+      if (f.skimmers === 0)
+        runs.push({
+          key: 'suction/header',
+          pts: [P(xo, suctionY, zLine), P(padX, suctionY, zLine), P(padX, y0 + 400, zLine)],
+        });
+    }
+    const jets = Array.from({ length: f.returns }, (_, i) => x0 + ((i + 0.5) / f.returns) * L);
+    if (f.returns > 0) {
+      runs.push({
+        key: 'return/header',
+        pts: [
+          P(padX, y0 + 1200, zLine),
+          P(padX, returnY, zLine),
+          P(Math.min(...jets), returnY, zLine),
+        ],
+      });
+      jets.forEach((x, i) =>
+        runs.push({
+          key: `return/jet/${i}`,
+          pts: [P(x, returnY, zLine), P(x, y0 + 150, zLine)],
+        }),
+      );
+    }
+
+    // the straight pieces, and where they meet
+    type Seg = { key: string; a: Vec3; b: Vec3 };
+    const segs: Seg[] = [];
+    for (const r of runs)
+      r.pts.slice(0, -1).forEach((a, k) => {
+        const b = r.pts[k + 1]!;
+        if (Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) >= 1)
+          segs.push({ key: `${r.key}/${k}`, a, b });
+      });
+    const eq = (u: Vec3, v: Vec3): boolean => Math.hypot(u.x - v.x, u.y - v.y, u.z - v.z) < 1;
+    const dir = (from: Vec3, to: Vec3): string => {
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const dz = to.z - from.z;
+      const m = Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz));
+      return `${Math.round(dx / m)},${Math.round(dy / m)},${Math.round(dz / m)}`;
+    };
+    const inside = (v: Vec3, s: Seg): boolean => {
+      const t = [s.b.x - s.a.x, s.b.y - s.a.y, s.b.z - s.a.z];
+      const len2 = t[0]! ** 2 + t[1]! ** 2 + t[2]! ** 2;
+      const u = ((v.x - s.a.x) * t[0]! + (v.y - s.a.y) * t[1]! + (v.z - s.a.z) * t[2]!) / len2;
+      if (u <= 0.001 || u >= 0.999) return false;
+      return eq(v, P(s.a.x + t[0]! * u, s.a.y + t[1]! * u, s.a.z + t[2]! * u));
+    };
+    const points: Vec3[] = [];
+    for (const sg of segs)
+      for (const v of [sg.a, sg.b]) if (!points.some((q) => eq(q, v))) points.push(v);
+    let elbows = 0;
+    let tees = 0;
+    for (const v of points) {
+      const dirs = new Set<string>();
+      for (const sg of segs) {
+        if (eq(sg.a, v)) dirs.add(dir(sg.a, sg.b));
+        else if (eq(sg.b, v)) dirs.add(dir(sg.b, sg.a));
+        else if (inside(v, sg)) {
+          dirs.add(dir(sg.a, sg.b));
+          dirs.add(dir(sg.b, sg.a));
+        }
+      }
+      const n = dirs.size;
+      if (n === 2) {
+        const [d1, d2] = [...dirs];
+        // two ways that are not opposite: a turn
+        const o = d1!.split(',').map(Number);
+        const q = d2!.split(',').map(Number);
+        if (o[0]! * q[0]! + o[1]! * q[1]! + o[2]! * q[2]! === 0) {
+          parts.push({
+            roleKey: `plumbing/elbow/${elbows++}`,
+            catalogItemId: 'plumbing.fitting.pvc-elbow-2in',
+            transform: {
+              position: { x: v.x, y: v.y, z: v.z - 38 },
+              rotation: TRANSFORM_IDENTITY.rotation,
+            },
+            dims: { kind: 'unit' },
+            layer: 'fittings',
+          });
+        }
+      } else if (n >= 3) {
+        parts.push({
+          roleKey: `plumbing/tee/${tees++}`,
+          catalogItemId: 'plumbing.fitting.pvc-tee-2in',
+          transform: {
+            position: { x: v.x, y: v.y, z: v.z - 44 },
+            rotation: TRANSFORM_IDENTITY.rotation,
+          },
+          dims: { kind: 'unit' },
+          layer: 'fittings',
+        });
+      }
+    }
+    // pipe between the fittings: each straight piece stops a hub's depth short of an elbow or tee, and the fittings are counted as parts
     let first = true;
     let total = 0;
-    for (const l of lines) {
-      const len = Math.hypot(l.to.x - l.from.x, l.to.y - l.from.y, l.to.z - l.from.z);
-      if (len < 25) continue;
+    for (const sg of segs) {
+      const len = Math.hypot(sg.b.x - sg.a.x, sg.b.y - sg.a.y, sg.b.z - sg.a.z);
       total += len;
-      splitRun(len, maxLen, 25).forEach(([a, b], k) => {
-        const at = (d: number): Vec3 => ({
-          x: l.from.x + ((l.to.x - l.from.x) * d) / len,
-          y: l.from.y + ((l.to.y - l.from.y) * d) / len,
-          z: l.from.z + ((l.to.z - l.from.z) * d) / len,
-        });
+      splitRun(len, maxLen, 25).forEach(([a0, b0], k) => {
+        const at = (d: number): Vec3 =>
+          P(
+            sg.a.x + ((sg.b.x - sg.a.x) * d) / len,
+            sg.a.y + ((sg.b.y - sg.a.y) * d) / len,
+            sg.a.z + ((sg.b.z - sg.a.z) * d) / len,
+          );
         parts.push({
-          roleKey: `plumbing/${l.key}${k > 0 ? `.${k}` : ''}`,
+          roleKey: `plumbing/${sg.key}${k > 0 ? `.${k}` : ''}`,
           catalogItemId: pipe,
-          transform: placeLinear(at(a), at(b)).transform,
-          dims: { kind: 'linear', length: b - a },
+          transform: placeLinear(at(a0), at(b0)).transform,
+          dims: { kind: 'linear', length: b0 - a0 },
           layer: 'fittings',
-          // the fittings and valves of the whole system are counted once, on its first pipe
+          // valves, unions and primer for the whole system are counted once, on its first pipe
           ...(first
             ? {
                 fastening: {
                   rules: [
-                    {
-                      catalogItemId: 'plumbing.fitting.pvc-elbow-2in',
-                      pattern: 'count',
-                      value: lines.length + 2,
-                    },
-                    {
-                      catalogItemId: 'plumbing.fitting.pvc-tee-2in',
-                      pattern: 'count',
-                      value: Math.max(0, f.skimmers + f.returns - 2) + f.mainDrains,
-                    },
                     {
                       catalogItemId: 'pool.plumbing.three-way-valve-2in',
                       pattern: 'count',
@@ -996,7 +1100,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
                     {
                       catalogItemId: 'plumbing.cement.pvc-primer',
                       pattern: 'count',
-                      value: Math.max(1, Math.ceil(lines.length / 20)),
+                      value: Math.max(1, Math.ceil(segs.length / 20)),
                     },
                   ],
                 } as never,
@@ -1009,7 +1113,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
     diagnostics.push({
       severity: 'info',
       code: 'POOL_PLUMBING',
-      message: `Pool plumbing: about ${(total / FT).toFixed(0)} ft of 2 in PVC from ${f.skimmers} skimmer${f.skimmers === 1 ? '' : 's'} and ${f.mainDrains} drain${f.mainDrains === 1 ? '' : 's'} to the pump and from the filter to ${f.returns} return${f.returns === 1 ? '' : 's'}`,
+      message: `Pool plumbing: about ${(total / FT).toFixed(0)} ft of 2 in PVC with ${elbows} elbows and ${tees} tees, from ${f.skimmers} skimmer${f.skimmers === 1 ? '' : 's'} and ${f.mainDrains} drain${f.mainDrains === 1 ? '' : 's'} to the pump and from the filter to ${f.returns} return${f.returns === 1 ? '' : 's'}`,
     });
   }
   return { parts, diagnostics };

@@ -125,6 +125,7 @@ export class ViewportBridge {
       plane: () => t.currentPlane,
       snaps: () => t.getState().snaps,
       gridSize: () => t.getState().gridSize,
+      gridAuto: () => t.getState().gridAuto,
       ortho: () => t.getState().ortho,
       snapPoints: () => t.snapPoints(),
       anchor: () => t.anchor,

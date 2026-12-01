@@ -19,6 +19,23 @@ import {
   type TreeNode,
 } from './tree-model';
 
+/** A colour for a group, the same wherever it is shown. */
+export function groupColor(id: string): string {
+  const palette = [
+    '#2563eb',
+    '#16a34a',
+    '#d97706',
+    '#9333ea',
+    '#0891b2',
+    '#db2777',
+    '#65a30d',
+    '#ea580c',
+  ];
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return palette[h % palette.length]!;
+}
+
 const itemKeyOf = (n: TreeNode): string | null => (n.item ? selectionKey(n.item) : null);
 
 /** The project tree (WAI-ARIA tree pattern): arrows move, Right/Left expand and collapse, Enter or Space selects. */
@@ -153,38 +170,70 @@ export function ProjectTree() {
   const groupsPicked = selection.items.filter((i) => i.kind === 'group').length;
   return (
     <>
-      <div className="tree-actions" role="group" aria-label="Group">
-        <button
-          type="button"
-          data-testid="tree-group"
-          disabled={picked < 2}
-          title="Group the selected things (Ctrl+G). Shift-click rows to select several."
-          onClick={() => app.groupSelection()}
+      <div className="group-bar" role="group" aria-label="Groups" data-testid="group-bar">
+        <div className="group-buttons">
+          <button
+            type="button"
+            data-testid="tree-group"
+            className={picked >= 2 ? 'primary' : ''}
+            disabled={picked < 2}
+            title="Group the selected things (Ctrl+G). Select several: Ctrl-click a row for a range, Shift-click to add one."
+            onClick={() => app.groupSelection()}
+          >
+            Group selected
+          </button>
+          <button
+            type="button"
+            data-testid="tree-new-group"
+            title="Make an empty group; new things you draw or place go into it"
+            onClick={() => {
+              const id = app.newGroup();
+              if (id) {
+                // open the Groups section so the new row is there to name
+                setExpanded((e) => new Set([...e, 'groups']));
+                setEditing(`group:${id}`);
+              }
+            }}
+          >
+            + New group
+          </button>
+          <button
+            type="button"
+            data-testid="tree-ungroup"
+            disabled={groupsPicked === 0}
+            title="Break the selected group up (Ctrl+Shift+G)"
+            onClick={() => app.ungroupSelection()}
+          >
+            Ungroup
+          </button>
+        </div>
+        <div
+          className="group-active"
+          data-testid="group-active"
+          data-on={activeGroupId ? 'true' : 'false'}
+          style={
+            activeGroupId
+              ? ({ '--group-color': groupColor(activeGroupId) } as React.CSSProperties)
+              : undefined
+          }
         >
-          Group
-        </button>
-        <button
-          type="button"
-          data-testid="tree-new-group"
-          title="Make an empty group; new things you draw or place go into it until you pick another"
-          onClick={() => {
-            const id = app.newGroup();
-            if (id) setEditing(`group:${id}`);
-          }}
-        >
-          New group
-        </button>
-        <label
-          className="tree-active-group"
-          title="New things you draw or place are put in this group"
-        >
-          Put new things in{' '}
+          <span className="group-active-dot" aria-hidden="true" />
+          <div className="group-active-text">
+            {activeGroupId ? (
+              <>
+                New things go into <strong>{doc.groups[activeGroupId]?.name || 'the group'}</strong>
+              </>
+            ) : (
+              <span className="muted">New things are not going into a group</span>
+            )}
+          </div>
           <select
+            aria-label="Put new things in this group"
             data-testid="active-group"
             value={activeGroupId ?? ''}
             onChange={(e) => app.setActiveGroup(e.target.value || null)}
           >
-            <option value="">(no group)</option>
+            <option value="">No group</option>
             {Object.values(doc.groups)
               .filter((g) => g.meta?.['component'] === undefined && !g.componentId)
               .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
@@ -194,16 +243,7 @@ export function ProjectTree() {
                 </option>
               ))}
           </select>
-        </label>
-        <button
-          type="button"
-          data-testid="tree-ungroup"
-          disabled={groupsPicked === 0}
-          title="Break the selected group up (Ctrl+Shift+G)"
-          onClick={() => app.ungroupSelection()}
-        >
-          Ungroup
-        </button>
+        </div>
       </div>
       <div
         role="tree"
@@ -216,6 +256,9 @@ export function ProjectTree() {
         {rows.map(({ node, depth, expanded: open }) => {
           const selected = node.item !== null && selectedKeys.has(selectionKey(node.item));
           const gid = node.item?.kind === 'group' ? node.item.id : null;
+          const rowGroup =
+            gid ??
+            (node.key.startsWith('group:') ? node.key.slice(6, node.key.indexOf('>')) : null);
           return (
             <div
               key={node.key}
@@ -233,8 +276,16 @@ export function ProjectTree() {
               data-selected={selected}
               data-hidden={node.hidden ? 'true' : undefined}
               data-testid={`tree-${node.key}`}
-              style={{ paddingLeft: 6 + depth * 14 }}
               data-drop={dropKey === node.key ? 'true' : undefined}
+              data-in-group={
+                node.key.startsWith('group:') && node.kind !== 'group' ? 'true' : undefined
+              }
+              style={{
+                paddingLeft: 6 + depth * 14,
+                ...(rowGroup
+                  ? ({ '--group-color': groupColor(rowGroup) } as React.CSSProperties)
+                  : {}),
+              }}
               data-active-group={gid !== null && gid === activeGroupId ? 'true' : undefined}
               draggable={node.item?.kind === 'assembly' || node.item?.kind === 'part'}
               onDragStart={(e) => node.item && dragStart(e, node.item)}
@@ -269,6 +320,7 @@ export function ProjectTree() {
               >
                 {node.children.length > 0 ? (open ? '▾' : '▸') : ''}
               </span>
+              {gid !== null ? <span className="tree-group-dot" aria-hidden="true" /> : null}
               {editing === node.key && gid !== null ? (
                 <input
                   className="tree-rename"

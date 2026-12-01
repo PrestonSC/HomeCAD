@@ -1,5 +1,5 @@
 import type { Diagnostic, FasteningSpec, PartDims } from '@homecad/core';
-import { difference, polygonArea, type Polygon } from '@homecad/geometry';
+import { difference, intersect, polygonArea, type Polygon } from '@homecad/geometry';
 import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
@@ -31,6 +31,10 @@ const Layer = z.object({
   side: z.enum(['exterior', 'interior']),
   orientation: z.enum(['vertical', 'horizontal']).default('vertical'),
   stagger: z.boolean().default(false),
+  /** The colour it is drawn in (insulation, house wrap, siding); the catalog item's own when not given. */
+  color: z.string().optional(),
+  /** Siding: how much of each board shows, mm; by the product when not given. */
+  exposure: z.number().positive().optional(),
 });
 
 /**
@@ -370,6 +374,15 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   }));
   const cut = rects.length ? difference([face], rects) : [face];
   const netArea = cut.reduce((s, q) => s + polygonArea(q), 0);
+  /** How far a layer stands off the framing: sheets by their thickness, house wrap and siding by what they are; batts sit between the studs and add nothing. */
+  const thicknessOf = (l: z.infer<typeof Layer>): number => {
+    const sheet = item(l.item)?.sheet?.thickness;
+    if (sheet !== undefined) return sheet;
+    if (l.kind === 'wrb') return 1;
+    if (l.kind === 'siding')
+      return /vinyl/.test(l.item) ? 1.6 : /board-batten/.test(l.item) ? 12 : 11;
+    return 0;
+  };
   const exterior = p.layers.map((l, i) => ({ l, i })).filter((x) => x.l.side === 'exterior');
   const interior = p.layers.map((l, i) => ({ l, i })).filter((x) => x.l.side === 'interior');
   // exterior layers build outward from the framing (the last in the list is next to it); sheets extrude toward -y from where they are put
@@ -377,13 +390,96 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   let ye = depth / 2;
   for (const { l, i } of [...exterior].reverse()) {
     place.push({ l, i, y: -ye });
-    ye += item(l.item)?.sheet?.thickness ?? 0;
+    ye += thicknessOf(l);
   }
   let yi = depth / 2;
   for (const { l, i } of interior) {
-    yi += item(l.item)?.sheet?.thickness ?? 0;
+    yi += thicknessOf(l);
     place.push({ l, i, y: yi });
   }
+  /** What a layer that is bought by the area looks like: batts in the stud bays, a skin of wrap, courses of siding. */
+  const drawLayer = (l: z.infer<typeof Layer>, i: number, y: number): GeneratedPart[] => {
+    const out: GeneratedPart[] = [];
+    const owner = item(l.item);
+    const colour = l.color ?? owner?.appearance?.color;
+    const strip = (
+      key: string,
+      region: Polygon,
+      at: number,
+      th: number,
+      cls: 'fabric' | 'matte',
+    ): void => {
+      const outline: PartDims = {
+        kind: 'sheet',
+        outline: {
+          outer: region.outer.map((q) => ({ x: q.x, y: q.y })),
+          ...(region.holes
+            ? { holes: region.holes.map((h) => h.map((q) => ({ x: q.x, y: q.y }))) }
+            : {}),
+        },
+        thicknessOverride: Math.max(0.5, th),
+      } as PartDims;
+      out.push({
+        roleKey: key,
+        catalogItemId: `display.mat.${cls}`,
+        transform: { position: { x: 0, y: at, z: 0 }, rotation: STAND_UP },
+        dims: outline,
+        layer: 'finish',
+        ...(colour ? { finish: [{ catalogItemId: `display.mat.${cls}`, color: colour }] } : {}),
+      });
+    };
+    const rect = (x0: number, z0: number, x1: number, z1: number): Polygon => ({
+      outer: [
+        { x: x0, y: z0 },
+        { x: x1, y: z0 },
+        { x: x1, y: z1 },
+        { x: x0, y: z1 },
+      ],
+    });
+    const clip = (r: Polygon): Polygon[] => intersect([r], cut);
+    if (l.kind === 'insulation') {
+      // a batt fills each bay between two studs, as thick as its R-value makes it (never thicker than the wall is deep)
+      const r = /r(\d+)/.exec(l.item)?.[1];
+      const rv = r ? Number(r) : 13;
+      const want = rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 21 ? 139.7 : 241.3;
+      const th = Math.min(want, depth - 2);
+      const xs = [...new Set(studXs.map((x) => Math.round(x * 100) / 100))].sort((a, b) => a - b);
+      let n = 0;
+      for (let k = 0; k + 1 < xs.length; k++) {
+        const x0 = xs[k]! + half;
+        const x1 = xs[k + 1]! - half;
+        if (x1 - x0 < 25) continue;
+        clip(rect(x0, zPlateTop, x1, zTopBottom)).forEach((piece, j) =>
+          strip(`layer:${i}/batt/${n}${j > 0 ? `.${j}` : ''}`, piece, th / 2, th, 'fabric'),
+        );
+        n++;
+      }
+    } else if (l.kind === 'wrb') {
+      cut.forEach((region, j) =>
+        strip(`layer:${i}/wrap${j > 0 ? `.${j}` : ''}`, region, y, 1, 'matte'),
+      );
+    } else if (l.kind === 'siding') {
+      const exposure =
+        l.exposure ??
+        (/board-batten/.test(l.item)
+          ? 304.8
+          : /d4|vinyl/.test(l.item)
+            ? 108
+            : /lap/.test(l.item)
+              ? 177.8
+              : 200);
+      const th = thicknessOf(l);
+      const gap = Math.min(3, exposure * 0.04);
+      let c = 0;
+      for (let z = base; z < base + p.height - 1; z += exposure, c++) {
+        const top = Math.min(base + p.height, z + exposure);
+        clip(rect(startX, z, endX, top - gap)).forEach((piece, j) =>
+          strip(`layer:${i}/course/${c}${j > 0 ? `.${j}` : ''}`, piece, y, th, 'matte'),
+        );
+      }
+    }
+    return out;
+  };
   for (const { l, i, y } of place) {
     const sheet = item(l.item)?.sheet;
     if ((l.kind === 'sheathing' || l.kind === 'drywall') && sheet) {
@@ -429,7 +525,8 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             layer: l.kind === 'drywall' ? 'finish' : 'sheathing',
           });
         }
-    } else
+    } else {
+      // bought by the area (batts, house wrap, siding): counted from the face's area, and drawn so it can be seen
       parts.push({
         roleKey: `layer:${i}/area`,
         catalogItemId: l.item,
@@ -437,6 +534,8 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         dims: { kind: 'coverage', area: netArea },
         layer: 'finish',
       });
+      if (!massing) parts.push(...drawLayer(l, i, y));
+    }
   }
   // ── finishing the drywall: tape and compound over its area, bead down the outside corners
   const drywallLayers = p.layers.filter((l) => l.kind === 'drywall');

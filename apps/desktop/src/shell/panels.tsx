@@ -64,19 +64,24 @@ export function LeftPanel({
       const d = app.doc;
       return (
         <div className="panel-body" data-testid="panel-project">
-          <h3>{d.name}</h3>
-          <dl className="facts">
-            <dt>Assemblies</dt>
-            <dd>{count(d.assemblies)}</dd>
-            <dt>Parts</dt>
-            <dd>
-              <PartCount />
-            </dd>
-            <dt>Phase</dt>
-            <dd>
-              {d.phases.find((p) => p.id === d.settings.currentPhaseId)?.name ?? d.phases[0]?.name}
-            </dd>
-          </dl>
+          <header className="project-head" data-testid="project-head">
+            <h3>{d.name}</h3>
+            <ul className="project-stats" aria-label="Project summary">
+              <li>
+                <strong>{count(d.assemblies)}</strong> assemblies
+              </li>
+              <li>
+                <strong>
+                  <PartCount />
+                </strong>{' '}
+                parts
+              </li>
+              <li className="project-phase" title="The phase new work is added to">
+                {d.phases.find((p) => p.id === d.settings.currentPhaseId)?.name ??
+                  d.phases[0]?.name}
+              </li>
+            </ul>
+          </header>
           <ProjectTree />
           <PhasesPanel />
           <OptionsPanel />

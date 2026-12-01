@@ -17158,7 +17158,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -17167,7 +17168,8 @@
           "y": 457.2,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolfilter"
       },
       "variants": [
         {
@@ -17184,7 +17186,7 @@
         }
       ],
       "appearance": {
-        "color": "#e8e8e8",
+        "color": "#d8dde0",
         "roughness": 0.7
       },
       "store": {
@@ -17199,7 +17201,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -17208,7 +17211,8 @@
           "y": 609.6,
           "z": 381.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolpump"
       },
       "variants": [
         {
@@ -17225,7 +17229,7 @@
         }
       ],
       "appearance": {
-        "color": "#2b6cb0",
+        "color": "#2f6fd6",
         "roughness": 0.7
       },
       "store": {
@@ -17240,7 +17244,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "plumbing"
+        "plumbing",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -17249,7 +17254,8 @@
           "y": 304.8,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pooldrain"
       },
       "variants": [
         {
@@ -17266,7 +17272,7 @@
         }
       ],
       "appearance": {
-        "color": "#e8e8e8",
+        "color": "#e8e8e4",
         "roughness": 0.7
       },
       "store": {
@@ -17281,7 +17287,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "plumbing"
+        "plumbing",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -17290,7 +17297,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolreturn"
       },
       "variants": [
         {
@@ -17307,7 +17315,7 @@
         }
       ],
       "appearance": {
-        "color": "#e8e8e8",
+        "color": "#e8e8e4",
         "roughness": 0.7
       },
       "store": {
@@ -17322,7 +17330,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "plumbing"
+        "plumbing",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -17331,7 +17340,8 @@
           "y": 304.8,
           "z": 228.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolskimmer"
       },
       "variants": [
         {
@@ -17348,7 +17358,7 @@
         }
       ],
       "appearance": {
-        "color": "#e8e8e8",
+        "color": "#e8e4da",
         "roughness": 0.7
       },
       "store": {
@@ -46380,7 +46390,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "ladder"
+        "ladder",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -46389,7 +46400,8 @@
           "y": 760,
           "z": 1300
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolladder"
       },
       "variants": [
         {
@@ -46422,7 +46434,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "light"
+        "light",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -46431,7 +46444,8 @@
           "y": 250,
           "z": 200
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poollight"
       },
       "variants": [
         {
@@ -46448,7 +46462,7 @@
         }
       ],
       "appearance": {
-        "color": "#f2f2ee",
+        "color": "#9fe0ff",
         "roughness": 0.5
       },
       "store": {
@@ -46464,7 +46478,8 @@
       "tags": [
         "pool",
         "light",
-        "electrical"
+        "electrical",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -46473,7 +46488,8 @@
           "y": 150,
           "z": 300
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pooltransformer"
       },
       "variants": [
         {
@@ -46490,7 +46506,7 @@
         }
       ],
       "appearance": {
-        "color": "#7a7f85",
+        "color": "#4a5560",
         "roughness": 0.5,
         "metalness": 0.3
       },
@@ -46547,7 +46563,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "heater"
+        "heater",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -46556,7 +46573,8 @@
           "y": 560,
           "z": 760
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "poolheater"
       },
       "variants": [
         {

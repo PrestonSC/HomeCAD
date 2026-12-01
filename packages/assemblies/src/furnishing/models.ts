@@ -128,6 +128,17 @@ import {
 } from './equipment';
 import { Kit, paletteFrom, type Palette } from './kit';
 import {
+  poolDrain,
+  poolFilter,
+  poolHeater,
+  poolLadder,
+  poolLight,
+  poolPump,
+  poolReturn,
+  poolSkimmer,
+  poolTransformer,
+} from './poolgear';
+import {
   alarmPanel,
   bedding,
   bidet,
@@ -276,6 +287,15 @@ export const MODELS: Readonly<Record<string, Model>> = {
   shop: shopMachine,
   plant,
   bedding,
+  poolpump: poolPump,
+  poolfilter: poolFilter,
+  poolheater: poolHeater,
+  poollight: poolLight,
+  poolskimmer: poolSkimmer,
+  poolreturn: poolReturn,
+  pooldrain: poolDrain,
+  poolladder: poolLadder,
+  pooltransformer: poolTransformer,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

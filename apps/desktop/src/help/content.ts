@@ -569,7 +569,7 @@ export const TOPICS: readonly Topic[] = [
         p: 'Shape: in Properties, "Start from a shape" gives a rectangle, rounded rectangle, Roman, oval, kidney or L-shape at the length and width you have; a freeform pool lists every corner so you can move, add or remove them. Choose a vinyl liner and the liner is drawn lining the floor and walls (with the wall panels behind it), in the colour you pick; a gunite pool is drawn with its finish (white plaster, quartz or pebble in the colour you choose) over the shotcrete, whose own colour you can set too. Tile and coping have colours of their own.',
       },
       {
-        p: 'Steps (none, corner or the whole shallow end; how many, how deep, how far down) go down into the shallow end with a stainless handrail down each open side. The ladder stands at the deep end. Each light and skimmer can be left to be spaced for you or placed where you want it; every skimmer has a box and lid in the deck. The suction pipes (skimmers and drains to the pump) and return pipes (filter to the jets) are drawn and counted with their fittings and valves.',
+        p: 'Steps (none, corner or the whole shallow end; how many, how deep, how far down) go down into the shallow end with a stainless handrail down each open side. The ladder stands at the deep end. Each light and skimmer can be left to be spaced for you or placed where you want it; every skimmer has a box and lid in the deck. The suction pipes (skimmers and drains to the pump) and return pipes (filter to the jets) are drawn with a 90 elbow at every turn and a tee at every branch, all counted, with their valves and unions. The pump, filter, heater, lights, skimmers, return jets, drains, ladder and light transformer are drawn as what they are.',
       },
       {
         p: 'The water volume and the dig are reported in Problems. Most codes need a barrier fence at least 48 inches high; choose yours in the pool’s Properties to clear the warning.',
@@ -914,7 +914,7 @@ export const TOPICS: readonly Topic[] = [
     summary: 'Grid, endpoints, midpoints and ortho: the tick boxes on the toolbar.',
     blocks: [
       {
-        p: 'Grid: points land exactly on the grid, at the size you pick (25 mm to 1 m). Endpoints and Midpoints: the ends and middles of walls (their centre lines), the corners of slabs, decks and boards, and the corners of sketches. Ortho: every line goes straight along x or y from the last point (holding Shift does this for one click). Together they make a perfectly square wall: grid on, ortho on, click the corners. "More snaps" has the rest (perpendicular, parallel, extension, face centres). Hold Ctrl to place a point without any snapping.',
+        p: 'Grid: points land exactly on the grid. Auto follows the grid lines you can see (finer as you zoom in); or pick 1 inch up to 4 feet (millimetres in a metric project). With Ortho on, the length of a line along its direction lands on the grid too. Endpoints and Midpoints: the ends and middles of walls (their centre lines), the corners of slabs, decks and boards, and the corners of sketches. Ortho: every line goes straight along x or y from the last point (holding Shift does this for one click). Together they make a perfectly square wall: grid on, ortho on, click the corners. "More snaps" has the rest (perpendicular, parallel, extension, face centres). Hold Ctrl to place a point without any snapping.',
       },
     ],
   },
@@ -963,7 +963,7 @@ export const TOPICS: readonly Topic[] = [
         p: 'Drywall is screwed to the code pattern (GA-216, IRC R702.3.5): every 8 inches along the edges and every 16 inches across the field on walls, every 12 inches on ceilings. The screws are drawn that way and counted in the Material List (about 1.4 a square foot on a wall, 1.7 on a ceiling).',
       },
       {
-        p: "Every wall has its own layers: select a wall and look under Layers in Properties. Add, remove, reorder or change any of them (an interior wall has no sheathing; a garage wall may have drywall on one side), or start from a type: exterior, interior, insulated interior, drywall one side, bare framing. Building → Interior wall draws walls with drywall on both faces. A wall keeps its length when you change its studs from 2x4 to 2x6: where it meets another wall it stops at that wall's face.",
+        p: "Insulation (batts in every stud bay), house wrap and siding (courses, with the exposure and colour you choose) are drawn on the wall as well as counted, and the outside face moves out for them. Every wall has its own layers: select a wall and look under Layers in Properties. Add, remove, reorder or change any of them (an interior wall has no sheathing; a garage wall may have drywall on one side), or start from a type: exterior, interior, insulated interior, drywall one side, bare framing. Building → Interior wall draws walls with drywall on both faces. A wall keeps its length when you change its studs from 2x4 to 2x6: where it meets another wall it stops at that wall's face.",
       },
       {
         p: 'Select a wall face (or a block wall) and choose Paint in Properties: pick the colour and the number of coats, with or without primer. Block walls take block filler first, then masonry paint, elastomeric coating or basement waterproofing paint.',

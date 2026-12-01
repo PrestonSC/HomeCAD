@@ -42,9 +42,10 @@ export async function exportCutList(
   built: BuiltList,
   _format: 'csv',
   projectName = built.list.projectName,
+  fmt?: (mm: number) => string | number,
 ): Promise<boolean> {
   return app.exportFile(
-    encode(BOM + cutListCsv(built.cuts, built.sheets)),
+    encode(BOM + cutListCsv(built.cuts, built.sheets, fmt)),
     `${safeName(projectName)}-cut-list.csv`,
     'text/csv',
   );

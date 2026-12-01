@@ -78,9 +78,9 @@ describe('gunite pool 16 ft × 32 ft, 3.5 ft to 8 ft deep', () => {
     expect(m.count(/^tile\//)).toBeGreaterThan(190);
     expect(m.count(/^tile\//)).toBeLessThan(210);
     expect(m.count(/^coping\//)).toBe(50);
-    expect(m.count(/^fittings\/skimmer\//)).toBe(2);
-    expect(m.count(/^fittings\/return\//)).toBe(4);
-    expect(m.count(/^fittings\/drain\//)).toBe(2);
+    expect(m.count(/^fittings\/skimmer\/\d+$/)).toBe(2);
+    expect(m.count(/^fittings\/return\/\d+$/)).toBe(4);
+    expect(m.count(/^fittings\/drain\/\d+$/)).toBe(2);
     expect(m.roles).toContain('equipment/pump');
   });
   it('has a floor mat of bars along and across, on the slope too', () => {
@@ -179,8 +179,8 @@ describe('a pool cut into a bank', () => {
 describe('ladders, lights and the equipment pad', () => {
   it('a pool has a ladder, two lights with their transformer, and a pad; a heater is optional', () => {
     const m = make();
-    expect(m.count(/^fittings\/ladder\//)).toBe(1);
-    expect(m.count(/^fittings\/light\//)).toBe(2);
+    expect(m.count(/^fittings\/ladder\/\d+$/)).toBe(1);
+    expect(m.count(/^fittings\/light\/\d+$/)).toBe(2);
     expect(m.roles).toEqual(expect.arrayContaining(['equipment/transformer', 'equipment/pad']));
     expect(m.roles).not.toContain('equipment/heater');
     expect(make({ fittings: { heater: true } }).roles).toContain('equipment/heater');
@@ -262,15 +262,60 @@ describe('pool details: steps, rails, ladder, lights, colours, plumbing', () => 
     expect((a.bbox.min.y + a.bbox.max.y) / 2).toBeLessThan(500); // the south wall
     expect((b.bbox.min.y + b.bbox.max.y) / 2).toBeGreaterThan(4000); // the north wall
   });
+  it('draws the equipment and fittings as what they are, each from many pieces, and counts each once', () => {
+    for (const [key, item] of [
+      ['equipment/pump', 'pool.equipment.pump-1_5hp'],
+      ['equipment/filter', 'pool.equipment.filter-cartridge'],
+      ['fittings/skimmer/0', 'pool.fitting.skimmer'],
+      ['fittings/light/0', 'pool.light.led-color-niche'],
+      ['fittings/return/0', 'pool.fitting.return-jet'],
+      ['fittings/drain/0', 'pool.fitting.main-drain'],
+      ['fittings/ladder/0', 'pool.ladder.stainless-3step'],
+      ['equipment/transformer', 'pool.light.transformer-300w'],
+    ] as const) {
+      const pieces = m.mine.filter((x) => x.id.includes(`#${key}/display/`));
+      expect(pieces.length, key).toBeGreaterThanOrEqual(4);
+      expect(
+        m.mine.filter((x) => x.id.endsWith(`#${key}`) && x.catalogItemId === item),
+        key,
+      ).toHaveLength(1);
+    }
+    const heater = make({ fittings: { heater: true } });
+    expect(
+      heater.mine.filter((x) => x.id.includes('#equipment/heater/display/')).length,
+    ).toBeGreaterThanOrEqual(6);
+    // the product is not drawn as a block as well
+    expect(m.find('equipment/pump').drawn).toBe(false);
+  });
   it('has a skimmer box and lid at each skimmer', () => {
     expect(m.count(/^display\/skimmerBox\//)).toBe(2);
-    expect(m.count(/^fittings\/skimmerlid\//)).toBe(2);
+    expect(m.count(/^fittings\/skimmerlid\/\d+$/)).toBe(2);
   });
   it('plumbs the skimmers and drains to the pump and the filter to the jets, with its fittings counted', () => {
     expect(m.count(/^plumbing\/suction\//)).toBeGreaterThan(4);
     expect(m.count(/^plumbing\/return\//)).toBeGreaterThan(4);
     expect(m.diag).toContain('POOL_PLUMBING');
     expect(make({ plumbing: { enabled: false } }).count(/^plumbing\//)).toBe(0);
+  });
+  it('puts a 90 at every turn of the pipe and a tee at every branch, each counted as a part', () => {
+    const elbows = m.mine.filter((x) => x.id.includes('#plumbing/elbow/'));
+    const tees = m.mine.filter((x) => x.id.includes('#plumbing/tee/'));
+    expect(elbows.length).toBeGreaterThanOrEqual(6);
+    expect(tees.length).toBeGreaterThanOrEqual(4);
+    expect(elbows.every((x) => x.catalogItemId === 'plumbing.fitting.pvc-elbow-2in')).toBe(true);
+    // each fitting sits at an end of some pipe (it joins pipes, it does not float)
+    const pipes = m.mine.filter((x) => /#plumbing\/(suction|return)\//.test(x.id));
+    const ends = pipes.flatMap((q) => [q.bbox.min, q.bbox.max]);
+    for (const e of elbows) {
+      const c = { x: (e.bbox.min.x + e.bbox.max.x) / 2, y: (e.bbox.min.y + e.bbox.max.y) / 2 };
+      expect(ends.some((q) => Math.hypot(q.x - c.x, q.y - c.y) < 100)).toBe(true);
+    }
+    // a pool with no skimmers or returns has fewer
+    const few = make({ fittings: { skimmers: 0, returns: 0, mainDrains: 1 } });
+    expect(few.mine.filter((x) => x.id.includes('#plumbing/elbow/')).length).toBeLessThan(
+      elbows.length,
+    );
+    expect(m.diag).toContain('POOL_PLUMBING');
   });
   it('colours: the finish, the tile, the coping and the bare shotcrete are each their own', () => {
     const c = make({

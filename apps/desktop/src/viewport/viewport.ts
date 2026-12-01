@@ -69,6 +69,8 @@ export interface ToolHooks {
   plane(): WorkingPlane;
   snaps(): ReadonlySet<SnapKind>;
   gridSize(): number | null;
+  /** The grid follows the visible lines. */
+  gridAuto(): boolean;
   /** Lock to the x or y direction from the last point. */
   ortho(): boolean;
   /** Ends and corners that are not parts (a wall's centre line, a slab's corners). */
@@ -175,6 +177,8 @@ export class Viewport3D {
   private view: ViewState;
   private dark: boolean;
   private gridSystem: GridSystem;
+  /** The spacing of the fine grid lines on screen now, mm: what an automatic grid snaps to. */
+  private gridMinor = 100;
   private gridZ = 0;
   private size = { width: 1, height: 1 };
   private frame = 0;
@@ -390,7 +394,8 @@ export class Viewport3D {
           index: this.index,
           worldRadius: Math.max(this.view.distance * 0.05, 200),
           enabled: t.snaps(),
-          gridSize: t.gridSize(),
+          // a grid that follows the lines on screen, or the size chosen
+          gridSize: t.gridSize() === null ? null : t.gridAuto() ? this.gridMinor : t.gridSize(),
           gridForce: true,
           points: t.snapPoints(),
           anchor: t.anchor() ?? undefined,
@@ -723,6 +728,7 @@ export class Viewport3D {
       pixelsPerMm(this.size.height, halfHeightAtTarget(s)),
       this.gridSystem,
     );
+    this.gridMinor = spacing.minor;
     const u = this.grid.material.uniforms;
     u['uMinor']!.value = spacing.minor;
     u['uMajor']!.value = spacing.major;

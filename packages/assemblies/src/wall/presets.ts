@@ -22,6 +22,29 @@ export const WALL_PRESETS: ReadonlyArray<{ id: string; label: string; layers: La
     ],
   },
   {
+    id: 'exterior-siding',
+    label: 'Exterior wall with siding (siding, house wrap, OSB, batts, drywall)',
+    layers: [
+      {
+        kind: 'siding',
+        item: 'siding.lap.fibercement-8_25',
+        side: 'exterior',
+        orientation: 'vertical',
+        stagger: false,
+      },
+      {
+        kind: 'wrb',
+        item: 'siding.housewrap',
+        side: 'exterior',
+        orientation: 'vertical',
+        stagger: false,
+      },
+      { kind: 'sheathing', item: OSB, side: 'exterior', orientation: 'vertical', stagger: false },
+      { kind: 'insulation', item: BATT, side: 'interior', orientation: 'vertical', stagger: false },
+      { kind: 'drywall', item: DRYWALL, side: 'interior', orientation: 'vertical', stagger: false },
+    ],
+  },
+  {
     id: 'interior',
     label: 'Interior wall (drywall both sides)',
     layers: [

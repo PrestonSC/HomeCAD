@@ -237,3 +237,36 @@ describe('corners that are not parts, and a firm grid', () => {
     expect(s.kind).toBe('endpoint');
   });
 });
+
+describe('ortho with a grid', () => {
+  it('a locked line lands on the grid along its direction, so squares come out whole', () => {
+    const plane = levelPlane(0);
+    const anchor = { x: 0, y: 0, z: 0 };
+    const s = findSnap({
+      cursor: project({ x: 3380, y: 140, z: 0 }),
+      world: { x: 3380, y: 140, z: 0 },
+      plane,
+      project,
+      index: new PartIndex([]),
+      worldRadius: 1000,
+      anchor,
+      axisLock: true,
+      gridSize: 100,
+      gridForce: true,
+    })!;
+    expect(s.kind).toBe('axis');
+    expect(s.point).toEqual({ x: 3400, y: 0, z: 0 });
+    // with no grid it keeps the cursor's own distance
+    const free = findSnap({
+      cursor: project({ x: 3380, y: 140, z: 0 }),
+      world: { x: 3380, y: 140, z: 0 },
+      plane,
+      project,
+      index: new PartIndex([]),
+      worldRadius: 1000,
+      anchor,
+      axisLock: true,
+    })!;
+    expect(free.point.x).toBe(3380);
+  });
+});

@@ -55,6 +55,8 @@ export function materialListCsv(list: MaterialList): string {
 export function cutListCsv(
   cuts: readonly CutListEntry[],
   sheets: readonly SheetListEntry[],
+  /** How a length is written (the project's units); millimetres to the whole millimetre when not given. */
+  fmt: (mm: number) => string | number = (mm) => Math.round(mm),
 ): string {
   const out = [row(['Item', 'Stock', 'Stock #', 'Label', 'Length', 'Width', 'Position'])];
   for (const c of cuts)
@@ -63,12 +65,12 @@ export function cutListCsv(
         out.push(
           row([
             c.name,
-            `${s.variantId} (${Math.round(s.length)})`,
+            `${s.variantId} (${fmt(s.length)})`,
             i + 1,
             cut.label,
-            Math.round(cut.length),
+            fmt(cut.length),
             '',
-            Math.round(cut.position),
+            fmt(cut.position),
           ]),
         );
     });
@@ -78,12 +80,12 @@ export function cutListCsv(
         out.push(
           row([
             c.name,
-            `${s.variantId} (${Math.round(s.width)} × ${Math.round(s.length)})`,
+            `${s.variantId} (${fmt(s.width)} × ${fmt(s.length)})`,
             i + 1,
             p.label,
-            Math.round(p.height),
-            Math.round(p.width),
-            `${Math.round(p.x)}, ${Math.round(p.y)}${p.rotated ? ' (turned)' : ''}`,
+            fmt(p.height),
+            fmt(p.width),
+            `${fmt(p.x)}, ${fmt(p.y)}${p.rotated ? ' (turned)' : ''}`,
           ]),
         );
     });
