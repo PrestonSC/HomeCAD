@@ -1,6 +1,8 @@
 import { quatFromBasis, type Diagnostic, type PartDims } from '@homecad/core';
 import { fillSheets } from '../lib/fill';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
+import { TRUSS_TYPES, trussMembers } from '../lib/truss';
+import { Kit, shade } from '../furnishing/kit';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
 import { z } from 'zod';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -44,6 +46,14 @@ export const RoofParams = z.object({
       /** Joists across the building at the plates (they tie the walls and carry the ceiling). */
       ceilingJoists: z.string().nullable().default(null),
       collarTies: z.boolean().default(false),
+      /** Built from rafters and a ridge, or from factory trusses (gable and shed roofs). */
+      system: z.enum(['rafters', 'trusses']).default('rafters'),
+      /** The kind of truss (a shed roof always takes a mono truss). */
+      trussType: z.enum(TRUSS_TYPES).default('fink'),
+      /** The lumber the trusses are drawn with. */
+      trussLumber: z.string().default('lumber.spf.2x4'),
+      /** Centre to centre, mm (24 in is usual). */
+      trussSpacing: z.number().positive().default(609.6),
     })
     .default({
       rafterItem: 'lumber.spf.2x8',
@@ -51,6 +61,10 @@ export const RoofParams = z.object({
       ridgeItem: 'lumber.spf.2x10',
       ceilingJoists: null,
       collarTies: false,
+      system: 'rafters',
+      trussType: 'fink',
+      trussLumber: 'lumber.spf.2x4',
+      trussSpacing: 609.6,
     }),
   sheathing: z
     .object({ item: z.string().default('sheet.osb.7_16') })
@@ -165,7 +179,9 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
   const tan = Math.tan(alpha);
   const cos = Math.cos(alpha);
   const sin = Math.sin(alpha);
-  const [rw] = profileSize(item(p.framing.rafterItem));
+  // trusses: the top chord is the lumber the truss is drawn with
+  const trussMode = p.framing.system === 'trusses' && p.form !== 'hip';
+  const [rw] = profileSize(item(trussMode ? p.framing.trussLumber : p.framing.rafterItem));
   const heel = rw / cos; // the plane's height above the plate line where the rafter sits on the plate
   const zPlane = (d: number): number => heel + tan * d; // d: plan distance up the slope from the plate line
   if (p.form === 'hip' && W < D)
@@ -328,7 +344,7 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
 
   // ── rafters ──
   for (const pl of planes)
-    for (const r of pl.rafters) {
+    for (const r of trussMode ? [] : pl.rafters) {
       if (r.run < 1 && p.form === 'hip') continue;
       const a = point(pl, r.s, -eave, -lowerBy);
       const b = point(pl, r.s, r.run, -lowerBy);
@@ -351,7 +367,7 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
   // ── ridge and hips ──
   const [rdw] = profileSize(item(p.framing.ridgeItem));
   const ridgeTop = zPlane(halfD);
-  if (p.form === 'gable') {
+  if (p.form === 'gable' && !trussMode) {
     const a = { x: -rake, y: halfD, z: ridgeTop - rdw / 2 };
     const b = { x: W + rake, y: halfD, z: ridgeTop - rdw / 2 };
     splitRun(W + 2 * rake, longestStock(item(p.framing.ridgeItem)), 0).forEach(([s, e], i) =>
@@ -417,8 +433,92 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
     });
   }
 
+  // ── trusses: factory trusses at their spacing, each counted by its span and drawn from its chords and webs ──
+  if (p.framing.system === 'trusses' && p.form === 'hip')
+    diagnostics.push({
+      severity: 'info',
+      code: 'ROOF_TRUSS_HIP',
+      message:
+        'A hip roof is framed with rafters here: hip trusses need girders and jacks that are not drawn yet',
+    });
+  if (trussMode) {
+    const type = p.form === 'shed' ? 'mono' : p.framing.trussType;
+    const countItem = `engineered.truss.roof-${type}`;
+    const lum = p.framing.trussLumber;
+    const [chordDepth, chordThick] = profileSize(item(lum));
+    const members = trussMembers({
+      type,
+      span: D,
+      pitch: p.pitch,
+      chord: chordDepth,
+      overhang: eave,
+    });
+    const xs = layoutOnCenter(W, p.framing.trussSpacing);
+    if (type === 'king' && D > 7315)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'TRUSS_KING_TOO_WIDE',
+        message: `A king-post truss is for spans under about 24 ft: this one is ${(D / 304.8).toFixed(0)} ft. Use a fink or howe truss`,
+      });
+    if (D > 12192)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'TRUSS_SPAN',
+        message: `${(D / 304.8).toFixed(0)} ft is longer than a truss is shipped in one piece: split the span with a bearing wall or use a girder`,
+      });
+    diagnostics.push({
+      severity: 'info',
+      code: 'TRUSS_ENGINEERED',
+      message:
+        'Trusses are engineered and supplied by the manufacturer for the loads here: send them the plan and snow and wind loads for their drawings',
+    });
+    const wood = ctx.catalog.get(lum)?.appearance?.color ?? '#d9b98a';
+    xs.forEach((x, n) => {
+      parts.push({
+        roleKey: `truss/${n}`,
+        catalogItemId: countItem,
+        transform: placeLinear({ x, y: 0, z: 0 }, { x, y: D, z: 0 }).transform,
+        dims: { kind: 'linear', length: D },
+        layer: 'framing',
+        fastening: {
+          rules: [{ catalogItemId: 'hardware.hurricane-tie', pattern: 'count', value: 2 }],
+        } as never,
+      });
+      if (ctx.lod === 'massing') return;
+      const kit = new Kit();
+      members.forEach((mb, i) =>
+        kit.bar(
+          `truss-${mb.role}`,
+          'wood',
+          i % 2 ? shade(wood, 0.95) : wood,
+          { x, y: mb.a.y, z: mb.a.z },
+          { x, y: mb.b.y, z: mb.b.z },
+          chordDepth,
+          chordThick,
+        ),
+      );
+      kit.parts.forEach((q, i) =>
+        parts.push({ ...q, roleKey: q.roleKey.replace('display/', `display/${n}/`) + `.${i}` }),
+      );
+    });
+    // lateral bracing along the bottom chords, in rows at the web points
+    if (ctx.lod !== 'massing' && xs.length > 2)
+      for (const [k, y] of [D / 3, (2 * D) / 3].entries())
+        parts.push({
+          roleKey: `bracing/${k}`,
+          catalogItemId: lum,
+          transform: placeLinear(
+            { x: 0, y, z: chordDepth + chordThick / 2 },
+            { x: W, y, z: chordDepth + chordThick / 2 },
+            { roll: Math.PI / 2 },
+          ).transform,
+          dims: { kind: 'linear', length: W },
+          layer: 'framing',
+        });
+  }
+
   // ── ceiling joists and collar ties ──
-  if (p.framing.ceilingJoists && ctx.mode === 'full') {
+  if (p.framing.ceilingJoists && ctx.mode === 'full' && !trussMode) {
     const [jw] = profileSize(item(p.framing.ceilingJoists));
     // longer than the lumber: lapped over a bearing wall in the middle
     const max = longestStock(item(p.framing.ceilingJoists));
@@ -438,7 +538,7 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
       ),
     );
   }
-  if (p.framing.collarTies && p.form === 'gable' && ctx.mode === 'full') {
+  if (p.framing.collarTies && p.form === 'gable' && ctx.mode === 'full' && !trussMode) {
     const dTie = halfD * (2 / 3);
     const zTie = zPlane(dTie) - lowerBy;
     grid(W).forEach((x, n) => {

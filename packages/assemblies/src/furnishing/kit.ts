@@ -1,4 +1,4 @@
-import { TRANSFORM_IDENTITY } from '@homecad/core';
+import { quatFromBasis, TRANSFORM_IDENTITY, type Vec3 } from '@homecad/core';
 import type { GeneratedPart } from '../types';
 
 /** What a surface looks like: the material class sets the shine, the colour is given with each piece. */
@@ -99,6 +99,65 @@ export class Kit {
         thicknessOverride: y1 - y0,
       },
       layer: 'furnishing',
+      finish: [{ catalogItemId: `display.mat.${cls}`, color }],
+    });
+    return this;
+  }
+
+  /**
+   * A bar from a to b with a rectangular section `width` wide in the plane it lies in and `thickness` across it. `normal` says which way across
+   * (the truss plane's normal): a truss member is 3-1/2 in deep in its plane and 1-1/2 in thick.
+   */
+  bar(
+    role: string,
+    cls: Cls,
+    color: string,
+    a: Vec3,
+    b: Vec3,
+    width: number,
+    thickness: number,
+    normal: Vec3 = { x: 1, y: 0, z: 0 },
+  ): this {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dz = b.z - a.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1) return this;
+    const xh = { x: dx / len, y: dy / len, z: dz / len };
+    const dot = normal.x * xh.x + normal.y * xh.y + normal.z * xh.z;
+    let zh = { x: normal.x - dot * xh.x, y: normal.y - dot * xh.y, z: normal.z - dot * xh.z };
+    const zl = Math.hypot(zh.x, zh.y, zh.z) || 1;
+    zh = { x: zh.x / zl, y: zh.y / zl, z: zh.z / zl };
+    // y = z × x
+    const yh = {
+      x: zh.y * xh.z - zh.z * xh.y,
+      y: zh.z * xh.x - zh.x * xh.z,
+      z: zh.x * xh.y - zh.y * xh.x,
+    };
+    this.parts.push({
+      roleKey: `display/${role}-${this.n++}`,
+      catalogItemId: `display.mat.${cls}`,
+      transform: {
+        position: {
+          x: a.x - zh.x * (thickness / 2),
+          y: a.y - zh.y * (thickness / 2),
+          z: a.z - zh.z * (thickness / 2),
+        },
+        rotation: quatFromBasis(xh, yh, zh),
+      },
+      dims: {
+        kind: 'sheet',
+        outline: {
+          outer: [
+            { x: 0, y: -width / 2 },
+            { x: len, y: -width / 2 },
+            { x: len, y: width / 2 },
+            { x: 0, y: width / 2 },
+          ],
+        },
+        thicknessOverride: thickness,
+      },
+      layer: 'framing',
       finish: [{ catalogItemId: `display.mat.${cls}`, color }],
     });
     return this;

@@ -3717,7 +3717,7 @@
     },
     {
       "id": "engineered.ijoist.11_875",
-      "name": "I-joist 11.875\" (generic, 2-5/16\" flange)",
+      "name": "I-joist 11.875\" (OSB web, 2-5/16\" LVL flanges)",
       "category": "engineered",
       "kind": "linear",
       "spec": {
@@ -3728,9 +3728,57 @@
         "floor"
       ],
       "profile": {
-        "type": "rect",
-        "width": 301.625,
-        "thickness": 58.7375
+        "type": "polygon",
+        "points": [
+          {
+            "x": -150.812,
+            "y": -29.369
+          },
+          {
+            "x": -112.713,
+            "y": -29.369
+          },
+          {
+            "x": -112.713,
+            "y": -4.762
+          },
+          {
+            "x": 112.713,
+            "y": -4.762
+          },
+          {
+            "x": 112.713,
+            "y": -29.369
+          },
+          {
+            "x": 150.812,
+            "y": -29.369
+          },
+          {
+            "x": 150.812,
+            "y": 29.369
+          },
+          {
+            "x": 112.713,
+            "y": 29.369
+          },
+          {
+            "x": 112.713,
+            "y": 4.762
+          },
+          {
+            "x": -112.713,
+            "y": 4.762
+          },
+          {
+            "x": -112.713,
+            "y": 29.369
+          },
+          {
+            "x": -150.812,
+            "y": 29.369
+          }
+        ]
       },
       "variants": [
         {
@@ -3806,7 +3854,7 @@
     },
     {
       "id": "engineered.ijoist.14",
-      "name": "I-joist 14\" (generic, 2-5/16\" flange)",
+      "name": "I-joist 14\" (OSB web, 2-5/16\" LVL flanges)",
       "category": "engineered",
       "kind": "linear",
       "spec": {
@@ -3817,9 +3865,57 @@
         "floor"
       ],
       "profile": {
-        "type": "rect",
-        "width": 355.6,
-        "thickness": 58.7375
+        "type": "polygon",
+        "points": [
+          {
+            "x": -177.8,
+            "y": -29.369
+          },
+          {
+            "x": -139.7,
+            "y": -29.369
+          },
+          {
+            "x": -139.7,
+            "y": -4.762
+          },
+          {
+            "x": 139.7,
+            "y": -4.762
+          },
+          {
+            "x": 139.7,
+            "y": -29.369
+          },
+          {
+            "x": 177.8,
+            "y": -29.369
+          },
+          {
+            "x": 177.8,
+            "y": 29.369
+          },
+          {
+            "x": 139.7,
+            "y": 29.369
+          },
+          {
+            "x": 139.7,
+            "y": 4.762
+          },
+          {
+            "x": -139.7,
+            "y": 4.762
+          },
+          {
+            "x": -139.7,
+            "y": 29.369
+          },
+          {
+            "x": -177.8,
+            "y": 29.369
+          }
+        ]
       },
       "variants": [
         {
@@ -3895,7 +3991,7 @@
     },
     {
       "id": "engineered.ijoist.16",
-      "name": "I-joist 16\" (generic, 2-5/16\" flange)",
+      "name": "I-joist 16\" (OSB web, 2-5/16\" LVL flanges)",
       "category": "engineered",
       "kind": "linear",
       "spec": {
@@ -3906,9 +4002,57 @@
         "floor"
       ],
       "profile": {
-        "type": "rect",
-        "width": 406.4,
-        "thickness": 58.7375
+        "type": "polygon",
+        "points": [
+          {
+            "x": -203.2,
+            "y": -29.369
+          },
+          {
+            "x": -165.1,
+            "y": -29.369
+          },
+          {
+            "x": -165.1,
+            "y": -4.762
+          },
+          {
+            "x": 165.1,
+            "y": -4.762
+          },
+          {
+            "x": 165.1,
+            "y": -29.369
+          },
+          {
+            "x": 203.2,
+            "y": -29.369
+          },
+          {
+            "x": 203.2,
+            "y": 29.369
+          },
+          {
+            "x": 165.1,
+            "y": 29.369
+          },
+          {
+            "x": 165.1,
+            "y": 4.762
+          },
+          {
+            "x": -165.1,
+            "y": 4.762
+          },
+          {
+            "x": -165.1,
+            "y": 29.369
+          },
+          {
+            "x": -203.2,
+            "y": 29.369
+          }
+        ]
       },
       "variants": [
         {
@@ -3984,7 +4128,7 @@
     },
     {
       "id": "engineered.ijoist.9_5",
-      "name": "I-joist 9.5\" (generic, 2-5/16\" flange)",
+      "name": "I-joist 9.5\" (OSB web, 2-5/16\" LVL flanges)",
       "category": "engineered",
       "kind": "linear",
       "spec": {
@@ -3995,9 +4139,57 @@
         "floor"
       ],
       "profile": {
-        "type": "rect",
-        "width": 241.3,
-        "thickness": 58.7375
+        "type": "polygon",
+        "points": [
+          {
+            "x": -120.65,
+            "y": -29.369
+          },
+          {
+            "x": -82.55,
+            "y": -29.369
+          },
+          {
+            "x": -82.55,
+            "y": -4.762
+          },
+          {
+            "x": 82.55,
+            "y": -4.762
+          },
+          {
+            "x": 82.55,
+            "y": -29.369
+          },
+          {
+            "x": 120.65,
+            "y": -29.369
+          },
+          {
+            "x": 120.65,
+            "y": 29.369
+          },
+          {
+            "x": 82.55,
+            "y": 29.369
+          },
+          {
+            "x": 82.55,
+            "y": 4.762
+          },
+          {
+            "x": -82.55,
+            "y": 4.762
+          },
+          {
+            "x": -82.55,
+            "y": 29.369
+          },
+          {
+            "x": -120.65,
+            "y": 29.369
+          }
+        ]
       },
       "variants": [
         {
@@ -42826,7 +43018,7 @@
           "label": "each",
           "purchaseUnit": "each",
           "price": {
-            "amount": 0,
+            "amount": 1.0,
             "currency": "USD",
             "asOf": "2026-11",
             "source": "placeholder"
@@ -42955,7 +43147,7 @@
           "label": "each",
           "purchaseUnit": "each",
           "price": {
-            "amount": 0,
+            "amount": 1.0,
             "currency": "USD",
             "asOf": "2026-11",
             "source": "placeholder"
@@ -43313,6 +43505,1634 @@
       },
       "store": {
         "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.ijoist.11_875-heavy",
+      "name": "I-joist 11-7/8\" (3-1/2\" flange, long span)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -150.812,
+            "y": -44.45
+          },
+          {
+            "x": -106.363,
+            "y": -44.45
+          },
+          {
+            "x": -106.363,
+            "y": -5.556
+          },
+          {
+            "x": 106.363,
+            "y": -5.556
+          },
+          {
+            "x": 106.363,
+            "y": -44.45
+          },
+          {
+            "x": 150.812,
+            "y": -44.45
+          },
+          {
+            "x": 150.812,
+            "y": 44.45
+          },
+          {
+            "x": 106.363,
+            "y": 44.45
+          },
+          {
+            "x": 106.363,
+            "y": 5.556
+          },
+          {
+            "x": -106.363,
+            "y": 5.556
+          },
+          {
+            "x": -106.363,
+            "y": 44.45
+          },
+          {
+            "x": -150.812,
+            "y": 44.45
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 54.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 68.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 81.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "30ft",
+          "label": "30 ft",
+          "length": 9144.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 102.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 136.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d8b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.ijoist.18",
+      "name": "I-joist 18\" (OSB web, LVL flanges)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -228.6,
+            "y": -44.45
+          },
+          {
+            "x": -184.15,
+            "y": -44.45
+          },
+          {
+            "x": -184.15,
+            "y": -5.556
+          },
+          {
+            "x": 184.15,
+            "y": -5.556
+          },
+          {
+            "x": 184.15,
+            "y": -44.45
+          },
+          {
+            "x": 228.6,
+            "y": -44.45
+          },
+          {
+            "x": 228.6,
+            "y": 44.45
+          },
+          {
+            "x": 184.15,
+            "y": 44.45
+          },
+          {
+            "x": 184.15,
+            "y": 5.556
+          },
+          {
+            "x": -184.15,
+            "y": 5.556
+          },
+          {
+            "x": -184.15,
+            "y": 44.45
+          },
+          {
+            "x": -228.6,
+            "y": 44.45
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 110.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "30ft",
+          "label": "30 ft",
+          "length": 9144.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 138.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 165.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 184.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d8b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.ijoist.9_5-rim",
+      "name": "I-joist 9-1/2\" (floor joist for a 24 in span)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -120.65,
+            "y": -29.369
+          },
+          {
+            "x": -82.55,
+            "y": -29.369
+          },
+          {
+            "x": -82.55,
+            "y": -4.762
+          },
+          {
+            "x": 82.55,
+            "y": -4.762
+          },
+          {
+            "x": 82.55,
+            "y": -29.369
+          },
+          {
+            "x": 120.65,
+            "y": -29.369
+          },
+          {
+            "x": 120.65,
+            "y": 29.369
+          },
+          {
+            "x": 82.55,
+            "y": 29.369
+          },
+          {
+            "x": 82.55,
+            "y": 4.762
+          },
+          {
+            "x": -82.55,
+            "y": 4.762
+          },
+          {
+            "x": -82.55,
+            "y": 29.369
+          },
+          {
+            "x": -120.65,
+            "y": 29.369
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 41.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 62.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d8b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.floortruss.12in",
+      "name": "Open-web floor truss 12\" deep (2x4 chords, metal plates), priced per piece",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor",
+        "floortruss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 304.79999999999995,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 50.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 67.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 84.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 100.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 117.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 134.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.floortruss.14in",
+      "name": "Open-web floor truss 14\" deep (2x4 chords, metal plates), priced per piece",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor",
+        "floortruss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 355.59999999999997,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 58.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 78.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 98.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 117.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 137.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 156.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.floortruss.16in",
+      "name": "Open-web floor truss 16\" deep (2x4 chords, metal plates), priced per piece",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor",
+        "floortruss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 406.4,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 67.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 89.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 112.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 134.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 156.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 179.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.floortruss.18in",
+      "name": "Open-web floor truss 18\" deep (2x4 chords, metal plates), priced per piece",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor",
+        "floortruss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 457.2,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 75.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 100.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 126.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 151.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 176.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 201.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.floortruss.20in",
+      "name": "Open-web floor truss 20\" deep (2x4 chords, metal plates), priced per piece",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "joist",
+        "floor",
+        "floortruss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 508.0,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 84.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 112.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 140.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 168.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 196.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 224.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-fink",
+      "name": "Fink (W) roof truss, priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 152.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 182.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 212.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 243.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 273.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 304.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-king",
+      "name": "King-post roof truss, priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 136.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 163.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 190.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 217.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 244.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 272.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-queen",
+      "name": "Queen-post roof truss, priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 164.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 196.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 229.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 262.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 295.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 328.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-howe",
+      "name": "Howe roof truss, priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 176.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 211.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 246.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 281.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 316.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 352.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-scissor",
+      "name": "Scissor roof truss (vaulted ceiling), priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 230.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 276.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 322.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 368.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 414.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 460.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-attic",
+      "name": "Attic roof truss (room in the roof), priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 330.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 396.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 462.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 528.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 594.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 660.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "engineered.truss.roof-mono",
+      "name": "Mono truss (shed roof), priced per piece by span (engineered by the manufacturer)",
+      "category": "engineered",
+      "kind": "linear",
+      "tags": [
+        "roof",
+        "truss",
+        "nodraw"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 144.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "24ft",
+          "label": "24 ft",
+          "length": 7315.200000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 172.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "28ft",
+          "label": "28 ft",
+          "length": 8534.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 201.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "32ft",
+          "label": "32 ft",
+          "length": 9753.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 230.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "36ft",
+          "label": "36 ft",
+          "length": 10972.800000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 259.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        },
+        {
+          "id": "40ft",
+          "label": "40 ft",
+          "length": 12192.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 288.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber - Engineered"
       },
       "source": "seed"
     }

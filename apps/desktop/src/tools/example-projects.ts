@@ -380,7 +380,13 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
             [0, 0],
             [x1, y1],
           ],
-          { name: i === 0 ? 'Main floor framing' : 'Upper floor framing' },
+          {
+            name: i === 0 ? 'Main floor framing' : 'Upper floor framing',
+            // the upper floor is open-web trusses, the main floor I-joists
+            params: {
+              joistItem: i === 0 ? 'engineered.ijoist.11_875' : 'engineered.floortruss.14in',
+            },
+          },
         );
       }
       h.state.activeLevelId = null;
@@ -410,7 +416,13 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
       make(
         'roof',
         'Gable roof',
-        { form: 'gable', width: x1, depth: y1, pitch: 6 },
+        {
+          form: 'gable',
+          width: x1,
+          depth: y1,
+          pitch: 6,
+          framing: { system: 'trusses', trussType: 'fink' },
+        },
         { placement: at(0, 0, ft(17)) },
       );
     },

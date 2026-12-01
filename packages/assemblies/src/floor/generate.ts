@@ -9,6 +9,8 @@ import {
 } from '@homecad/geometry';
 import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
+import { floorTrussMembers } from '../lib/truss';
+import { Kit } from '../furnishing/kit';
 import { gridIndex, layoutOnCenter, placeLinear } from '../lib/layout';
 import { DECK_JOIST_TABLE, maxSpan, nominalOf, spanGroupFor } from '../lib/span-tables';
 import { longestStock, profileSize, splitAtSupports, splitRun } from '../lib/stock';
@@ -78,6 +80,10 @@ export function generateFloor(p: FloorParams, ctx: GenContext): GenResult {
   const diagnostics: Diagnostic[] = [];
   const item = (id: string) => ctx.catalog.get(id);
   const jItem = item(p.joistItem);
+  // an open-web floor truss (tagged `floortruss`): its depth is the profile's width
+  const trussDepth =
+    jItem?.tags?.includes('floortruss') && jItem.profile?.type === 'rect' ? jItem.profile.width : 0;
+  const trussColor = jItem?.appearance?.color ?? '#d9b98a';
   const [jw, jt] = profileSize(jItem);
   const rimId = p.rimItem ?? p.joistItem;
   const [, rt] = profileSize(item(rimId));
@@ -248,17 +254,43 @@ export function generateFloor(p: FloorParams, ctx: GenContext): GenResult {
         if (t - f < 20) return;
         const sups = beamUs.filter((x) => x.mode === 'dropped').map((x) => x.u - f);
         const { pieces } = splitAtSupports(t - f, sups, jMax);
-        pieces.forEach(([s, e], k) =>
+        pieces.forEach(([s, e], k) => {
+          const base = `${key}${runs.length > 1 ? `.${ri}` : ''}${pieces.length > 1 ? `/${k}` : ''}`;
           parts.push({
-            roleKey: `${key}${runs.length > 1 ? `.${ri}` : ''}${pieces.length > 1 ? `/${k}` : ''}`,
+            roleKey: base,
             catalogItemId: p.joistItem,
             transform: placeLinear(P(f + s, v, zJoistC), P(f + e, v, zJoistC), {
               roll: Math.PI / 2,
             }).transform,
             dims: { kind: 'linear', length: e - s },
             layer: 'framing',
-          }),
-        );
+          });
+          // an open-web truss is counted as one piece and drawn from its chords and webs
+          if (trussDepth > 0 && ctx.lod !== 'massing') {
+            const a0 = P(f, v, zJoistC);
+            const a1 = P(f, v + 1, zJoistC);
+            const nrm = { x: a1.x - a0.x, y: a1.y - a0.y, z: a1.z - a0.z };
+            const kit = new Kit();
+            floorTrussMembers(e - s, trussDepth, 38.1 * 2.3).forEach((mb) =>
+              kit.bar(
+                `ft-${mb.role}`,
+                'wood',
+                trussColor,
+                P(f + s + mb.a.y, v, zJoistC - trussDepth / 2 + mb.a.z),
+                P(f + s + mb.b.y, v, zJoistC - trussDepth / 2 + mb.b.z),
+                89,
+                38.1,
+                nrm,
+              ),
+            );
+            kit.parts.forEach((q, i) =>
+              parts.push({
+                ...q,
+                roleKey: q.roleKey.replace('display/', `display/${base}/`) + `.${i}`,
+              }),
+            );
+          }
+        });
         const hanger = ctx.catalog.get(`hardware.hanger.${size ?? ''}`)
           ? `hardware.hanger.${size}`
           : undefined;

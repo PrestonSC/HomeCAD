@@ -28,7 +28,9 @@ describe('furnishing models', () => {
       const item = mine.filter((x) => x.catalogItemId === it.id);
       if (item.length !== 1) bad.push(`${it.id}: counted ${item.length} times`);
       const pieces = mine.filter((x) => x.catalogItemId.startsWith('display.mat.'));
-      const min = /plate|register|light|smoke|thermostat|soundbar|countertop|strip/.test(it.unit!.model!)
+      const min = /plate|register|light|smoke|thermostat|soundbar|countertop|strip/.test(
+        it.unit!.model!,
+      )
         ? 2
         : 3;
       if (pieces.length < min) bad.push(`${it.id}: only ${pieces.length} pieces`);

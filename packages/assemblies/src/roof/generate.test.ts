@@ -203,3 +203,43 @@ describe('roof covering system (ice shield, vents, nails, flashing)', () => {
     expect(f.count('pipeBoot/')).toBe(2);
   });
 });
+
+describe('truss roofs', () => {
+  const t = make({ framing: { system: 'trusses', trussType: 'fink' } });
+  it('replaces the rafters, ridge and ceiling joists with trusses at 24 in, counted by span, with ties and bracing', () => {
+    expect(t.count('rafters/')).toBe(0);
+    expect(t.roles.filter((k) => k === 'ridge' || k.startsWith('ridge/'))).toHaveLength(0);
+    // 30 ft long at 24 in: 16 trusses
+    const trusses = t.roles.filter((k) => /^truss\/\d+$/.test(k));
+    expect(trusses).toHaveLength(16);
+    const first = t.find('truss/0');
+    expect((first.dims as { length: number }).length).toBeCloseTo(24 * FT, 3); // the span
+    expect(first.catalogItemId).toBe('engineered.truss.roof-fink');
+    const rules = (
+      first as unknown as { fastening: { rules: Array<{ catalogItemId: string; value: number }> } }
+    ).fastening.rules;
+    expect(rules[0]).toMatchObject({ catalogItemId: 'hardware.hurricane-tie', value: 2 });
+    expect(t.count('bracing/')).toBe(2);
+    // the members are drawn: two chords and four webs make 7 or so pieces each
+    expect(t.roles.filter((k) => k.startsWith('display/0/')).length).toBeGreaterThanOrEqual(6);
+  });
+  it('the sheathing and shingles still cover the roof, and the truss type can change', () => {
+    expect(area(t, 'roofing') / SQFT).toBeCloseTo(930, -1);
+    expect(
+      make({ framing: { system: 'trusses', trussType: 'scissor' } }).find('truss/0').catalogItemId,
+    ).toBe('engineered.truss.roof-scissor');
+    // a shed roof always takes mono trusses; a hip roof keeps its rafters and says so
+    expect(
+      make({ form: 'shed', framing: { system: 'trusses' } }).find('truss/0').catalogItemId,
+    ).toBe('engineered.truss.roof-mono');
+    const hip = make({ form: 'hip', framing: { system: 'trusses' } });
+    expect(hip.r.diagnostics.map((d) => d.code)).toContain('ROOF_TRUSS_HIP');
+    expect(hip.count('rafters/')).toBeGreaterThan(10);
+  });
+  it('warns about a king post that is too wide, and says trusses are engineered', () => {
+    const k = make({ framing: { system: 'trusses', trussType: 'king' } });
+    expect(k.r.diagnostics.map((d) => d.code)).toEqual(
+      expect.arrayContaining(['TRUSS_KING_TOO_WIDE', 'TRUSS_ENGINEERED']),
+    );
+  });
+});

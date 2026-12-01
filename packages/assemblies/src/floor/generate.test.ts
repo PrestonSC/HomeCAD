@@ -135,3 +135,27 @@ describe('floor', () => {
     expect(235 / IN).toBeCloseTo(9.25, 2);
   });
 });
+
+describe('engineered joists', () => {
+  it('an I-joist is drawn as an I (a polygon profile with a thin web) and counted by length', () => {
+    const m = make({ joistItem: 'engineered.ijoist.11_875' });
+    const item = m.p.catalog.get('engineered.ijoist.11_875')!;
+    expect(item.profile?.type).toBe('polygon');
+    if (item.profile?.type !== 'polygon') return;
+    const ys = item.profile.points.map((q) => q.x);
+    const zs = item.profile.points.map((q) => q.y);
+    expect((Math.max(...ys) - Math.min(...ys)) / IN).toBeCloseTo(11.875, 2); // the depth
+    expect((Math.max(...zs) - Math.min(...zs)) / IN).toBeCloseTo(2.3125, 2); // the flange
+    // the web is thin: only 12 points and a narrow middle
+    expect(item.profile.points).toHaveLength(12);
+    expect(m.count('joists/')).toBeGreaterThan(10);
+  });
+  it('an open-web floor truss is counted as one piece and drawn from chords and webs', () => {
+    const m = make({ joistItem: 'engineered.floortruss.14in', spacing: 609.6 });
+    const joist = m.r.parts.find((x) => x.id.includes('#joists/'))!;
+    expect(joist.catalogItemId).toBe('engineered.floortruss.14in');
+    const lattice = m.roles.filter((k) => k.startsWith('display/joists/'));
+    // two chords, two end verticals and a zigzag of webs on each of the trusses
+    expect(lattice.length).toBeGreaterThan(m.count('joists/') * 8);
+  });
+});
