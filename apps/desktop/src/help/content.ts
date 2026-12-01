@@ -782,6 +782,12 @@ export const TOPICS: readonly Topic[] = [
         p: 'Drains are ABS and sized from the fixture units they carry (a toilet needs 3 inch); vents are ABS, and hot and cold lines are PEX in red and blue with brass fittings and clamps. The Material List has the pipe by stock length, elbows and tees, hangers every 32 inches (PEX) or 4 feet (drain), clamps, solvent cement and pipe insulation on hot lines.',
       },
       {
+        p: 'Water comes in through a meter: place a Water meter where the service enters the house, then a Pressure reducing valve and a Whole-house filter (or the two-stage one), and run a Cold pipe from one to the next. Put a Cold manifold (6, 8 or 10 ports) after them and a Hot manifold after the water heater, then run one 1/2 inch pipe from each port to its fixture. Pipe that goes through the meter, filter or manifold carries the water units of everything it feeds, so the main is sized for the whole house. You choose what the filter feeds: run its outlet to the manifold, or run a separate cold line to the water heater from before the filter if the heater should not be filtered.',
+      },
+      {
+        p: 'Runs are drawn into the framing: where a pipe or cable passes through a joist or stud, the hole is cut and shown. Routes go straight first, turn only when they need to, and steer round joists and studs that would be cut badly.',
+      },
+      {
         p: 'Where a run crosses floor joists or wall studs, Problems checks the hole against the residential code: a bored hole in a solid joist is at most a third of its depth and 2 inches from the edges, an I-joist takes holes in its web only (small ones past 6 inches from the support, bigger ones further out), an open-web floor truss lets pipes and ducts through its open panels with nothing cut, and a stud loses at most 60 percent of its depth (40 percent in a bearing wall), so a 3 inch drain needs a 2x6 wall. Runs that cross nothing are fine, and runs along the bay between joists are never an issue. Problems also warns of a drain that falls less than a quarter inch a foot or runs uphill, a drain too small for its fixture units, a vent under 1-1/2 inch, and any fixture connection with nothing joined to it.',
       },
     ],

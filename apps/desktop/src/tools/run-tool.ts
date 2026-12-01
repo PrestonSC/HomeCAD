@@ -364,7 +364,8 @@ export class RunTool implements Tool {
         this.system === 'drain'
           ? (start.conn?.dfu ?? 1)
           : this.system === 'hot' || this.system === 'cold'
-            ? (start.conn?.wsfu ?? 0)
+            ? // a run out of a manifold port, a meter or a filter carries what the fixture at its far end uses
+              start.conn?.wsfu || end?.conn?.wsfu || 0
             : 0;
       params = {
         system: this.system,
@@ -396,6 +397,53 @@ export class RunTool implements Tool {
           type: 'assembly.updateParams',
           payload: { id: end.tee.runId, patch: { btu: btu + start.conn!.btu } },
         } as Command);
+      }
+      // water passes through the meter, valve, filter and manifold on its way: the lines before them carry what the lines after them do
+      if (this.system === 'cold' || this.system === 'hot') {
+        const THROUGH = new Set([
+          'waterMeter',
+          'pressureReducer',
+          'waterFilter',
+          'waterFilter2',
+          'coldManifold6',
+          'coldManifold8',
+          'coldManifold10',
+          'hotManifold8',
+          'hotManifold10',
+        ]);
+        const throughKind = (fid: string | null): boolean => {
+          const a = fid ? env.doc.assemblies[fid] : undefined;
+          return THROUGH.has(String((a?.params as { kind?: string } | undefined)?.kind));
+        };
+        const runs = Object.values(env.doc.assemblies).filter(
+          (a) => a.type === 'pipeRun' && (a.params as { system?: string }).system === this.system,
+        );
+        const units = Number(params['fixtureUnits'] ?? 0);
+        if (units > 0 && throughKind(from)) {
+          let at: string | null = from;
+          for (let hop = 0; hop < 8 && at && throughKind(at); hop++) {
+            const feeds = runs.filter((r) => (r.params as { to?: string }).to === at);
+            let next: string | null = null;
+            for (const r of feeds) {
+              const prev = Number((r.params as { fixtureUnits?: number }).fixtureUnits ?? 0);
+              commands.push({
+                type: 'assembly.updateParams',
+                payload: { id: r.id, patch: { fixtureUnits: prev + units } },
+              } as Command);
+              next = (r.params as { from?: string | null }).from ?? null;
+            }
+            at = next;
+          }
+        } else if (units === 0 && end?.fixtureId && throughKind(end.fixtureId)) {
+          // the trunk drawn after its branches: it takes the units of the runs that leave from where it ends
+          const total = runs
+            .filter((r) => (r.params as { from?: string }).from === end.fixtureId)
+            .reduce(
+              (n, r) => n + Number((r.params as { fixtureUnits?: number }).fixtureUnits ?? 0),
+              0,
+            );
+          if (total > 0) params['fixtureUnits'] = total;
+        }
       }
       message = reachable
         ? `${RUN_NAMES[this.id]} added${size ? ` (${size}")` : ''}`
