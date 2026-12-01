@@ -7,6 +7,7 @@ import {
   type ProjectDocument,
 } from '@homecad/core';
 import { AssemblyTool, isFixtureKind, type AssemblyKind } from './assembly-tool';
+import { PlaceTool } from './place-tool';
 import { RunTool, type RunMode } from './run-tool';
 import { harness } from './test-env';
 
@@ -116,6 +117,29 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     clicks: ReadonlyArray<readonly [number, number]>,
     name?: string,
   ): Assembly => run_(`pipe-${system}`, from, clicks, name);
+  /**
+   * Places a catalog item the way a person does: Place part, then a click where it goes and, for furniture and appliances, a click
+   * for the way its front faces. `z` is the height it stands at (a TV on a stand).
+   */
+  const place = (
+    itemId: string,
+    at: readonly [number, number],
+    facing?: readonly [number, number],
+    z = 0,
+  ): Assembly | undefined => {
+    const base = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    h.state.plane = levelPlane(base + z);
+    h.state.activeItemId = itemId;
+    const tool = new PlaceTool(h.env());
+    let step = tool.click(h.point(at[0], at[1], base + z));
+    if (facing) step = tool.click(h.point(facing[0], facing[1], base + z)) ?? step;
+    else if (!step?.commands?.length) step = tool.click(h.point(at[0], at[1], base + z)) ?? step;
+    if (step?.error) throw new Error(`place ${itemId}: ${step.error}`);
+    if (!step?.commands?.length) throw new Error(`place ${itemId}: nothing was placed`);
+    h.run(step);
+    h.state.activeItemId = null;
+    return undefined;
+  };
   const rect = (
     kind: AssemblyKind,
     x0: number,
@@ -226,6 +250,7 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     rect,
     pipe,
     runTool: run_,
+    place,
     opening,
     make,
     at,

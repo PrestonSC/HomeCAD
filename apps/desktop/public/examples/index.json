@@ -48,6 +48,12 @@
     "file": "electrical-hvac-gas.hcad"
   },
   {
+    "id": "furnished-home",
+    "title": "Furnished rooms: beds, dressers, TVs and appliances",
+    "description": "A living room, bedroom and kitchen furnished from the Catalog: a queen bed with nightstands, a dresser and wardrobe, a sofa, coffee table and TV on a stand, a dining table with chairs, and a refrigerator, dishwasher, washer and dryer. Choose Catalog → Furniture or Appliance, double-click an item, then use Place part: click where it goes, then the way its front faces. Use Catalog → New item to make a piece of your own size, or Make my own version on any item.",
+    "file": "furnished-home.hcad"
+  },
+  {
     "id": "lot-and-trees",
     "title": "Sloping lot with setbacks, grading and trees",
     "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",

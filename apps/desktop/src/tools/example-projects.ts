@@ -705,6 +705,48 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     },
   },
   {
+    id: 'furnished-home',
+    title: 'Furnished rooms: beds, dressers, TVs and appliances',
+    description:
+      'A living room, bedroom and kitchen furnished from the Catalog: a queen bed with nightstands, a dresser and wardrobe, a sofa, coffee table and TV on a stand, a dining table with chairs, and a refrigerator, dishwasher, washer and dryer. Choose Catalog → Furniture or Appliance, double-click an item, then use Place part: click where it goes, then the way its front faces. Use Catalog → New item to make a piece of your own size, or Make my own version on any item.',
+    build: (b) => {
+      const { place, h } = b;
+      const { level } = room(b, 0, 0, ft(26), ft(16));
+      h.state.activeLevelId = level;
+      const w = 70; // a wall's inside face
+      const N = ft(16) - w; // the north wall
+      // living room (west): sofa facing the TV on the west wall
+      place('furniture.tv-stand-72', [w + 9 * IN, ft(8)], [ft(8), ft(8)]);
+      place('appliance.tv-65', [w + 9 * IN, ft(8)], [ft(8), ft(8)], 24 * IN);
+      place('furniture.sofa-3', [ft(8.5), ft(8)], [w, ft(8)]);
+      place('furniture.coffee-table', [ft(5.5), ft(8)], [w, ft(8)]);
+      place('furniture.armchair', [ft(6.5), ft(4.2)], [ft(6.5), ft(8)]);
+      place('furniture.side-table', [ft(8.5), ft(5.2)], [ft(8.5), ft(8)]);
+      place('furniture.bookshelf', [ft(4), N - 6 * IN], [ft(4), ft(8)]);
+      // bedroom (east): the bed's head on the north wall
+      place('furniture.bed-queen', [ft(21), N - 42 * IN], [ft(21), ft(1)]);
+      place('furniture.nightstand', [ft(21) - 44 * IN, N - 8 * IN], [ft(21) - 44 * IN, ft(1)]);
+      place('furniture.nightstand', [ft(21) + 44 * IN, N - 8 * IN], [ft(21) + 44 * IN, ft(1)]);
+      place('furniture.dresser-6', [ft(24), w + 9 * IN], [ft(24), ft(8)]);
+      place('furniture.wardrobe', [ft(15.5), N - 11 * IN], [ft(15.5), ft(8)]);
+      place('appliance.tv-43', [ft(24), w + 9 * IN], [ft(24), ft(8)], 34 * IN);
+      // kitchen and dining (south): appliances along the wall
+      place('appliance.fridge-french-36', [ft(11), w + 17 * IN], [ft(11), ft(8)]);
+      place('appliance.dishwasher-24', [ft(13.5), w + 12 * IN], [ft(13.5), ft(8)]);
+      place('appliance.washer-front', [ft(16), w + 16 * IN], [ft(16), ft(8)]);
+      place('appliance.dryer-front', [ft(18.4), w + 16 * IN], [ft(18.4), ft(8)]);
+      place('furniture.dining-table-6', [ft(11.5), ft(10.5)], [ft(18), ft(10.5)]);
+      for (const x of [-27, -9, 9, 27])
+        for (const side of [-1, 1])
+          place(
+            'furniture.dining-chair',
+            [ft(11.5) + x * IN, ft(10.5) + side * 24 * IN],
+            [ft(11.5) + x * IN, ft(10.5)],
+          );
+      h.state.activeLevelId = null;
+    },
+  },
+  {
     id: 'lot-and-trees',
     title: 'Sloping lot with setbacks, grading and trees',
     description:

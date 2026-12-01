@@ -77,8 +77,29 @@ export class PlaceTool implements Tool {
           ? `${name}: click the opposite corner, or type width,height`
           : `${name}: click a corner`;
       case 'unit':
+        if (this.oriented)
+          return this.first
+            ? `${name}: click the way its front faces (click the same spot to leave it facing up the page)`
+            : `${name}: click where it goes`;
         return `${name}: click where it goes`;
     }
+  }
+
+  /** Furniture and appliances have a front, so they take a second click to say which way it faces. */
+  private get oriented(): boolean {
+    return this.item?.category === 'furniture' || this.item?.category === 'appliance';
+  }
+
+  /** The rotation that turns the piece's front (its +y) towards `to`, seen from `from`, on the working plane. */
+  private facing(from: Vec3, to: Vec3): Transform['rotation'] {
+    const frame = planeFrame(this.env.plane);
+    const a = toPlane(this.env.plane, from);
+    const b = toPlane(this.env.plane, to);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    if (Math.hypot(dx, dy) < 300) return rotationOnPlane(this.env.plane, frame.x);
+    // the piece's own x is the facing direction turned a quarter back
+    return rotationOnPlane(this.env.plane, add3(scale3(frame.x, dy), scale3(frame.y, -dx)));
   }
 
   expects(): Expected | null {
@@ -100,6 +121,15 @@ export class PlaceTool implements Tool {
     if (!this.item) return err('Choose an item in the Catalog first');
     if (!this.kind) return err(`${this.item.name} cannot be placed with a click`);
     const p = onPlane(this.env, input.point);
+    if (this.kind === 'unit' && this.oriented) {
+      if (!this.first) {
+        this.first = p;
+        return undefined;
+      }
+      const at = this.first;
+      this.first = null;
+      return this.placeUnit(at, this.facing(at, p));
+    }
     if (this.kind === 'unit') return this.placeUnit(p);
     if (!this.first) {
       this.first = p;
@@ -157,21 +187,16 @@ export class PlaceTool implements Tool {
       if (!this.cursor) return NO_PREVIEW;
       const dims: PartDims = { kind: 'unit' };
       const b = localBoundsOf(dims, this.item);
+      const at = this.oriented && this.first ? this.first : this.cursor;
+      const rotation =
+        this.oriented && this.first
+          ? this.facing(this.first, this.cursor)
+          : rotationOnPlane(env.plane, planeFrame(env.plane).x);
       return b
         ? {
-            boxes: [
-              {
-                matrix: [
-                  ...transformToMat4({
-                    position: this.cursor,
-                    rotation: rotationOnPlane(env.plane, planeFrame(env.plane).x),
-                  }),
-                ],
-                ...b,
-              },
-            ],
-            lines: [],
-            markers: [this.cursor],
+            boxes: [{ matrix: [...transformToMat4({ position: at, rotation })], ...b }],
+            lines: this.oriented && this.first ? [[this.first, this.cursor]] : [],
+            markers: [at],
           }
         : NO_PREVIEW;
     }
@@ -281,8 +306,8 @@ export class PlaceTool implements Tool {
     return create(newPart(this.env, this.item!, sheet.dims, sheet.transform));
   }
 
-  private placeUnit(p: Vec3): ToolStep {
-    const rotation = rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x);
+  private placeUnit(p: Vec3, facing?: Transform['rotation']): ToolStep {
+    const rotation = facing ?? rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x);
     return create(newPart(this.env, this.item!, { kind: 'unit' }, { position: p, rotation }));
   }
 }

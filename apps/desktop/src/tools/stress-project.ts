@@ -41,6 +41,7 @@ export function buildStressProject(assets: StressAssets): {
     rect,
     pipe,
     runTool,
+    place,
     opening,
     make,
     at,
@@ -490,6 +491,22 @@ export function buildStressProject(assets: StressAssets): {
     );
     runTool('duct-return', at('Return grille', 'return'), [to('Furnace', 'return')], 'Return duct');
     pipe('gas', at('Furnace', 'gas'), [to('Gas meter', 'gas')], 'Gas to the furnace');
+  }
+
+  // furniture and appliances from the catalog: a bedroom and a living room, placed the way a person does
+  {
+    const w = 70;
+    const x0 = hx0 + ft(28);
+    const y0 = hy0 + ft(14);
+    place('furniture.bed-queen', [x0 + ft(4), y0 + ft(2)], [x0 + ft(4), y0 + ft(10)]);
+    place('furniture.nightstand', [x0 + ft(1.4), y0 + 8 * IN], [x0 + ft(1.4), y0 + ft(10)]);
+    place('furniture.nightstand', [x0 + ft(6.6), y0 + 8 * IN], [x0 + ft(6.6), y0 + ft(10)]);
+    place('furniture.dresser-6', [x0 + ft(10), y0 + ft(7)], [x0, y0 + ft(7)]);
+    place('furniture.sofa-3', [x0 + ft(4), y0 + ft(14)], [x0 + ft(4), y0 + ft(18)]);
+    place('furniture.tv-stand-60', [x0 + ft(4), y0 + ft(20)], [x0 + ft(4), y0 + ft(14)]);
+    place('appliance.tv-55', [x0 + ft(4), y0 + ft(20)], [x0 + ft(4), y0 + ft(14)], 24 * IN);
+    place('appliance.fridge-french-36', [x0 + ft(12), y0 + ft(20)], [x0 + ft(12), y0 + ft(14)]);
+    void w;
   }
 
   // the stair to the upper floor

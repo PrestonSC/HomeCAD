@@ -40,7 +40,7 @@
       "enum": [
         "lumber", "pt-lumber", "engineered", "sheet", "masonry", "concrete", "aggregate", "fastener", "hardware",
         "decking", "trim", "roofing", "siding", "insulation", "drywall", "paint", "flooring", "tile", "door",
-        "window", "plumbing", "electrical", "landscape", "pool", "misc"
+        "window", "plumbing", "electrical", "landscape", "pool", "furniture", "appliance", "misc"
       ]
     },
     "price": {

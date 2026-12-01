@@ -2,6 +2,7 @@ import { resolverForProject } from '@homecad/catalog';
 import type { CatalogItem } from '@homecad/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, useAppState } from '../app/app-context';
+import { CustomItemDialog } from '../dialogs/CustomItemDialog';
 import { usePlatform } from '../platform/context';
 import {
   browse,
@@ -25,6 +26,7 @@ export function CatalogPanel() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [custom, setCustom] = useState<{ from?: CatalogItem } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,6 +90,15 @@ export function CatalogPanel() {
           ★ only
         </label>
       </div>
+      <button
+        type="button"
+        className="catalog-new"
+        data-testid="catalog-new-item"
+        onClick={() => setCustom({})}
+        title="Make a piece of furniture or an appliance of your own size"
+      >
+        + New item…
+      </button>
       <p className="muted" data-testid="catalog-count">
         {result.total === 0
           ? 'No items match.'
@@ -121,12 +132,13 @@ export function CatalogPanel() {
           </li>
         ))}
       </ul>
-      {detail ? <ItemDetail item={detail} /> : null}
+      {detail ? <ItemDetail item={detail} onCopy={() => setCustom({ from: detail })} /> : null}
+      {custom ? <CustomItemDialog from={custom.from} onClose={() => setCustom(null)} /> : null}
     </div>
   );
 }
 
-function ItemDetail({ item }: { readonly item: CatalogItem }) {
+function ItemDetail({ item, onCopy }: { readonly item: CatalogItem; readonly onCopy: () => void }) {
   const app = useApp();
   const { doc, activeCatalogItemId } = useAppState();
   const resolver = useMemo(() => resolverForProject(doc), [doc]);
@@ -176,6 +188,26 @@ function ItemDetail({ item }: { readonly item: CatalogItem }) {
       >
         {active ? '✓ Will be placed' : 'Use for placing'}
       </button>
+      {item.kind === 'unit' && item.unit?.shape !== 'fastener' ? (
+        <button type="button" data-testid="catalog-copy" onClick={onCopy}>
+          Make my own version…
+        </button>
+      ) : null}
+      {item.source === 'project' ? (
+        <button
+          type="button"
+          data-testid="catalog-remove"
+          onClick={() => {
+            const r = app.bus.dispatch({
+              type: 'catalog.removeItem',
+              payload: { catalogItemId: item.id },
+            });
+            if (!r.ok) app.notify('error', r.error.message);
+          }}
+        >
+          Remove from this project
+        </button>
+      ) : null}
       <table className="variants">
         <thead>
           <tr>

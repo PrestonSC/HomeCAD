@@ -197,3 +197,20 @@ describe('the electrical, HVAC and gas example is complete and sound', () => {
       expect(have.has(id), id).toBe(true);
   });
 });
+
+describe('the furnished example', () => {
+  it('has the furniture and appliances on its material list, counted', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const doc = buildExample('furnished-home');
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const qty = (id: string) => list.lines.find((l) => l.catalogItemId === id)?.netQuantity ?? 0;
+    expect(qty('furniture.bed-queen')).toBe(1);
+    expect(qty('furniture.nightstand')).toBe(2);
+    expect(qty('furniture.dining-chair')).toBe(8);
+    expect(qty('appliance.tv-65')).toBe(1);
+    expect(qty('appliance.fridge-french-36')).toBe(1);
+  });
+});

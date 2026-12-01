@@ -33,6 +33,8 @@ export const CatalogCategory = z.enum([
   'electrical',
   'landscape',
   'pool',
+  'furniture',
+  'appliance',
   'misc',
 ]);
 export const CatalogKind = z.enum(['linear', 'sheet', 'unit', 'bulk', 'coverage']);

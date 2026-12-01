@@ -1705,3 +1705,24 @@ describe('grouping assemblies', () => {
     expect(h.doc().assemblies[a]!.groupId).toBeUndefined();
   });
 });
+
+describe('project catalog items', () => {
+  const item = {
+    id: 'custom.my-bed',
+    name: 'My bed',
+    category: 'furniture' as const,
+    kind: 'unit' as const,
+    unit: { shape: 'box' as const, size: { x: 1600, y: 2100, z: 500 } },
+    variants: [{ id: 'each', label: 'each', purchaseUnit: 'each' as const }],
+  };
+  it('adds an item marked as the project’s own, refuses a duplicate, and removes it', () => {
+    const h = setup();
+    unwrapOk(run(h, { type: 'catalog.addItem', payload: { item } }));
+    expect(h.doc().catalog.items.find((i) => i.id === 'custom.my-bed')?.source).toBe('project');
+    fails(h, { type: 'catalog.addItem', payload: { item } }, 'COMMAND_FAILED');
+    unwrapOk(run(h, { type: 'catalog.removeItem', payload: { catalogItemId: 'custom.my-bed' } }));
+    expect(h.doc().catalog.items).toHaveLength(0);
+    h.bus.undo();
+    expect(h.doc().catalog.items).toHaveLength(1);
+  });
+});

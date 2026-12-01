@@ -127,3 +127,53 @@ test.describe('catalog browser', () => {
     await expect(page.getByTestId('catalog-use')).toHaveText('Use for placing');
   });
 });
+
+test.describe('furniture, appliances and items of your own', () => {
+  test('the built-in catalog has beds, dressers, TVs and appliances', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    for (const [q, re] of [
+      ['queen', /queen/i],
+      ['dresser', /dresser/i],
+      ['television 55', /55"/],
+      ['refrigerator', /refrigerator/i],
+    ] as const) {
+      await page.getByTestId('catalog-search').fill(q);
+      await expect(catalog(page).locator('.catalog-item').first()).toContainText(re);
+    }
+    await page.getByTestId('catalog-search').fill('');
+    const options = await page.getByTestId('catalog-category').locator('option').allInnerTexts();
+    expect(options.join('|')).toMatch(/furniture/);
+    expect(options.join('|')).toMatch(/appliance/);
+  });
+
+  test('New item makes a piece of your own, with its size, and it can be removed again', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-new-item').click();
+    await page.getByTestId('custom-create').click();
+    await expect(page.getByTestId('custom-error')).toContainText('name');
+    await page.getByTestId('custom-name').fill('Test workbench');
+    await page.getByTestId('custom-width').fill("7'");
+    await page.getByTestId('custom-create').click();
+    await expect(page.getByTestId('dialog-custom-item')).toHaveCount(0);
+    await page.getByTestId('catalog-search').fill('Test workbench');
+    await page.getByTestId('catalog-item-custom.test-workbench').click();
+    await expect(page.getByTestId('catalog-detail')).toContainText('custom.test-workbench');
+    await page.getByTestId('catalog-remove').click();
+    await page.getByTestId('catalog-search').fill('Test workbench');
+    await expect(page.getByTestId('catalog-count')).toHaveText('No items match.');
+  });
+
+  test('Make my own version starts from an existing item', async ({ page }) => {
+    await open(page);
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-search').fill('dresser, six');
+    await page.locator('.catalog-item').first().click();
+    await page.getByTestId('catalog-copy').click();
+    await expect(page.getByTestId('custom-name')).toHaveValue(/\(mine\)/);
+    await expect(page.getByTestId('custom-width')).toHaveValue(/5'/);
+  });
+});

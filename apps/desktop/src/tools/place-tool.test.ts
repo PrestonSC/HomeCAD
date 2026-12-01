@@ -248,3 +248,28 @@ describe('AC: a 2x4, a 4x8 OSB sheet, a brick and a screw, all undoable', () => 
     }
   });
 });
+
+describe('furniture and appliances take a second click for the way they face', () => {
+  it('a bed faces the way the second click points, and a click on the same spot leaves it facing +y', () => {
+    const { h, tool } = setup((i) => i.id === 'furniture.bed-queen');
+    expect(tool.prompt()).toMatch(/click where it goes/);
+    expect(tool.click(h.point(1000, 2000))).toBeUndefined();
+    expect(tool.prompt()).toMatch(/way its front faces/);
+    tool.pointerMove(h.point(3000, 2000));
+    expect(tool.preview().boxes).toHaveLength(1);
+    h.run(tool.click(h.point(3000, 2000))); // faces +x
+    const bed = Object.values(h.doc().parts)[0]!;
+    expect(bed.transform.position).toMatchObject({ x: 1000, y: 2000 });
+    // its own +y now points along +x
+    close(quatRotate(bed.transform.rotation, { x: 0, y: 1, z: 0 }), { x: 1, y: 0, z: 0 });
+    tool.click(h.point(5000, 0));
+    h.run(tool.click(h.point(5010, 5))); // too close to say: it keeps the default facing
+    const second = Object.values(h.doc().parts).at(-1)!;
+    close(quatRotate(second.transform.rotation, { x: 0, y: 1, z: 0 }), { x: 0, y: 1, z: 0 });
+  });
+  it('other units still place with one click', () => {
+    const { h, tool } = setup((i) => i.kind === 'unit' && i.category === 'hardware');
+    h.run(tool.click(h.point(100, 100)));
+    expect(Object.values(h.doc().parts)).toHaveLength(1);
+  });
+});

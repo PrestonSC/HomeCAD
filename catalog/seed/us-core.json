@@ -21596,7 +21596,7 @@
     {
       "id": "cabinet.base-12",
       "name": "Base cabinet 12\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B12",
       "tags": [
@@ -21639,7 +21639,7 @@
     {
       "id": "cabinet.base-15",
       "name": "Base cabinet 15\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B15",
       "tags": [
@@ -21682,7 +21682,7 @@
     {
       "id": "cabinet.base-18",
       "name": "Base cabinet 18\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B18",
       "tags": [
@@ -21725,7 +21725,7 @@
     {
       "id": "cabinet.base-24",
       "name": "Base cabinet 24\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B24",
       "tags": [
@@ -21768,7 +21768,7 @@
     {
       "id": "cabinet.base-30",
       "name": "Base cabinet 30\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B30",
       "tags": [
@@ -21811,7 +21811,7 @@
     {
       "id": "cabinet.base-36",
       "name": "Base cabinet 36\" wide, 24\" deep, 34-1/2\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "B36",
       "tags": [
@@ -21854,7 +21854,7 @@
     {
       "id": "cabinet.wall-12",
       "name": "Wall cabinet 12\" wide, 12\" deep, 30\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "W1230",
       "tags": [
@@ -21897,7 +21897,7 @@
     {
       "id": "cabinet.wall-18",
       "name": "Wall cabinet 18\" wide, 12\" deep, 30\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "W1830",
       "tags": [
@@ -21940,7 +21940,7 @@
     {
       "id": "cabinet.wall-24",
       "name": "Wall cabinet 24\" wide, 12\" deep, 30\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "W2430",
       "tags": [
@@ -21983,7 +21983,7 @@
     {
       "id": "cabinet.wall-30",
       "name": "Wall cabinet 30\" wide, 12\" deep, 30\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "W3030",
       "tags": [
@@ -22026,7 +22026,7 @@
     {
       "id": "cabinet.wall-36",
       "name": "Wall cabinet 36\" wide, 12\" deep, 30\" high",
-      "category": "misc",
+      "category": "furniture",
       "kind": "unit",
       "nominal": "W3630",
       "tags": [
@@ -31261,7 +31261,7 @@
     {
       "id": "appliance.range-gas",
       "name": "Gas range 30\" (needs gas, 120 V and a vent hood)",
-      "category": "hardware",
+      "category": "appliance",
       "kind": "unit",
       "tags": [
         "appliance",
@@ -31303,7 +31303,7 @@
     {
       "id": "appliance.dryer-gas",
       "name": "Gas clothes dryer (needs gas, 120 V and a 4\" vent)",
-      "category": "hardware",
+      "category": "appliance",
       "kind": "unit",
       "tags": [
         "appliance",
@@ -31345,7 +31345,7 @@
     {
       "id": "appliance.range-electric",
       "name": "Electric range 30\" (needs 50 A)",
-      "category": "hardware",
+      "category": "appliance",
       "kind": "unit",
       "tags": [
         "appliance"
@@ -31386,7 +31386,7 @@
     {
       "id": "appliance.dryer-electric",
       "name": "Electric clothes dryer (needs 30 A and a 4\" vent)",
-      "category": "hardware",
+      "category": "appliance",
       "kind": "unit",
       "tags": [
         "appliance"
@@ -31427,7 +31427,7 @@
     {
       "id": "appliance.fireplace-gas",
       "name": "Direct-vent gas fireplace 36\"",
-      "category": "hardware",
+      "category": "appliance",
       "kind": "unit",
       "tags": [
         "appliance",
@@ -31699,6 +31699,4676 @@
       },
       "store": {
         "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.fridge-french-36",
+      "name": "Refrigerator, French door 36\" (25 cu ft)",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 863.6,
+          "z": 1778.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.fridge-topfreezer-30",
+      "name": "Refrigerator, top freezer 30\" (18 cu ft)",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 787.4,
+          "z": 1676.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 799,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.fridge-undercounter-24",
+      "name": "Undercounter refrigerator 24\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen",
+        "bar"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 689,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.dishwasher-24",
+      "name": "Dishwasher 24\" built-in, stainless",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 622.3,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 549,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.microwave-otr-30",
+      "name": "Over-the-range microwave 30\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 406.4,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.microwave-counter-20",
+      "name": "Countertop microwave 20\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508.0,
+          "y": 406.4,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.cooktop-electric-30",
+      "name": "Electric cooktop 30\" (built in)",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 533.4,
+          "z": 101.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 549,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1a1a1a",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.wall-oven-30",
+      "name": "Wall oven 30\", single",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 609.6,
+          "z": 736.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.washer-front",
+      "name": "Washing machine, front load 27\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 685.8,
+          "y": 787.4,
+          "z": 990.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.dryer-front",
+      "name": "Clothes dryer, front load 27\" (electric)",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 685.8,
+          "y": 787.4,
+          "z": 990.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 849,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.washer-dryer-stack",
+      "name": "Stacked washer and dryer 27\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 685.8,
+          "y": 787.4,
+          "z": 1955.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1799,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.freezer-chest-7",
+      "name": "Chest freezer 7 cu ft",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 711.2,
+          "y": 558.8,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.freezer-upright-16",
+      "name": "Upright freezer 16 cu ft",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 736.6,
+          "z": 1701.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.dehumidifier-50",
+      "name": "Dehumidifier 50 pint",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 304.8,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 239,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.softener",
+      "name": "Water softener 32,000 grain",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 609.6,
+          "z": 1117.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 549,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a6fa5",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.hood-wall-36",
+      "name": "Wall-mount range hood 36\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 508.0,
+          "z": 254.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.tv-32",
+      "name": "Television 32\" LED",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "tv",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 723.9,
+          "y": 88.9,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.tv-43",
+      "name": "Television 43\" LED",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "tv",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 965.2,
+          "y": 88.9,
+          "z": 571.5
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.tv-55",
+      "name": "Television 55\" 4K",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "tv",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1231.9,
+          "y": 88.9,
+          "z": 711.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.tv-65",
+      "name": "Television 65\" 4K",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "tv",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1460.5,
+          "y": 88.9,
+          "z": 838.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.tv-75",
+      "name": "Television 75\" 4K",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "tv",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1676.4,
+          "y": 88.9,
+          "z": 965.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 999,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.soundbar",
+      "name": "Soundbar 40\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 101.6,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 179,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.3,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.computer-desktop",
+      "name": "Desktop computer tower",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 431.8,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.monitor-27",
+      "name": "Computer monitor 27\"",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "electronics"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 203.2,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.2,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.ceiling-fan-52-standalone",
+      "name": "Floor fan 20\" pedestal",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 508.0,
+          "y": 508.0,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.space-heater",
+      "name": "Electric space heater",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254.0,
+          "y": 203.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d8",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.air-purifier",
+      "name": "Air purifier",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "utility"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bed-twin",
+      "name": "Bed, twin 38\" x 75\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "bed"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1041.4,
+          "y": 2032.0,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bed-full",
+      "name": "Bed, full 54\" x 75\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "bed"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1447.8,
+          "y": 2032.0,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 399,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bed-queen",
+      "name": "Bed, queen 60\" x 80\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "bed"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1600.2,
+          "y": 2159.0,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bed-king",
+      "name": "Bed, king 76\" x 80\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "bed"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2006.6,
+          "y": 2159.0,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 749,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bed-bunk",
+      "name": "Bunk bed, twin over twin",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "bed",
+        "kids"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1066.8,
+          "y": 2032.0,
+          "z": 1676.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 499,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.crib",
+      "name": "Crib",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "kids"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 1371.6,
+          "z": 1016.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.nightstand",
+      "name": "Nightstand 24\" x 16\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 406.4,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dresser-6",
+      "name": "Dresser, six drawer 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 457.2,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dresser-tall",
+      "name": "Chest of drawers, five drawer 32\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 812.8,
+          "y": 457.2,
+          "z": 1320.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dresser-triple",
+      "name": "Triple dresser 72\" with mirror space",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 457.2,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.wardrobe",
+      "name": "Wardrobe / armoire 40\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 558.8,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 499,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bench-bed",
+      "name": "Bench at the foot of a bed 48\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 406.4,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.sofa-3",
+      "name": "Sofa, three seat 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2133.6,
+          "y": 965.2,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 899,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.sofa-sectional",
+      "name": "Sectional sofa 110\" x 85\" (L-shape, generic block)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2794.0,
+          "y": 2159.0,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1499,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.loveseat",
+      "name": "Loveseat 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 914.4,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.armchair",
+      "name": "Armchair 34\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 863.6,
+          "y": 914.4,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4030",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.recliner",
+      "name": "Recliner 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 965.2,
+          "z": 1041.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4030",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.ottoman",
+      "name": "Ottoman 36\" x 24\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 609.6,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.coffee-table",
+      "name": "Coffee table 48\" x 24\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.side-table",
+      "name": "Side table 22\" x 22\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 558.8,
+          "y": 558.8,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.console-table",
+      "name": "Console table 48\" x 14\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 355.6,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 179,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.tv-stand-60",
+      "name": "TV stand / media console 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 457.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.tv-stand-72",
+      "name": "TV stand / media console 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 457.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bookshelf",
+      "name": "Bookshelf 36\" x 12\" x 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 304.8,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bookshelf-wide",
+      "name": "Bookcase 48\" x 14\" x 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 355.6,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.coffee-table-round",
+      "name": "Round coffee table 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living",
+        "table"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 431.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 179,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.fireplace-mantel",
+      "name": "Fireplace mantel surround 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 304.8,
+          "z": 1371.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 399,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dining-table-6",
+      "name": "Dining table, seats six 72\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 914.4,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 499,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dining-table-8",
+      "name": "Dining table, seats eight 96\" x 42\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 1066.8,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dining-table-round",
+      "name": "Round dining table 48\", seats four",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "table"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1219.2,
+          "y": 1219.2,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 399,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.dining-chair",
+      "name": "Dining chair",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 508.0,
+          "z": 965.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bar-stool",
+      "name": "Bar stool 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "kitchen",
+        "seating"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 406.4,
+          "y": 406.4,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.kitchen-island-48",
+      "name": "Kitchen island 48\" x 30\" (freestanding)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "kitchen",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 762.0,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 799,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.sideboard",
+      "name": "Sideboard / buffet 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 457.2,
+          "z": 863.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.china-cabinet",
+      "name": "China cabinet 40\" x 16\" x 78\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "dining",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 406.4,
+          "z": 1981.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.desk-60",
+      "name": "Desk 60\" x 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "office"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 762.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.desk-l",
+      "name": "L-shaped desk 66\" x 60\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "office"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1676.4,
+          "y": 1524.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.office-chair",
+      "name": "Office chair",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "office",
+        "seating"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 660.4,
+          "y": 660.4,
+          "z": 1016.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 159,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.filing-cabinet",
+      "name": "Filing cabinet, two drawer",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "office",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 558.8,
+          "z": 736.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.filing-cabinet-4",
+      "name": "Filing cabinet, four drawer",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "office",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 635.0,
+          "z": 1320.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.workbench-72",
+      "name": "Workbench 72\" x 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "garage",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 762.0,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.shelving-wire-48",
+      "name": "Garage shelving unit 48\" x 18\" x 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "garage",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 457.2,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.toy-chest",
+      "name": "Toy chest 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "kids",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 457.2,
+          "z": 508.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.shoe-rack",
+      "name": "Shoe rack / entry bench 40\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "entry",
+        "storage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 355.6,
+          "z": 508.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.coat-rack",
+      "name": "Coat rack stand",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "entry"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 406.4,
+          "y": 406.4,
+          "z": 1778.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a3d2b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.piano-upright",
+      "name": "Upright piano 58\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "living"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1473.2,
+          "y": 635.0,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2999,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1a1a1a",
+        "roughness": 0.3
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.treadmill",
+      "name": "Treadmill",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "gym"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 889.0,
+          "y": 1905.0,
+          "z": 1447.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 799,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug-8x10",
+      "name": "Area rug 8' x 10' (generic block, 1/2\" thick)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 3048.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0a090",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.mirror-floor",
+      "name": "Floor mirror 24\" x 70\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "bedroom"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 50.8,
+          "z": 1778.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.1
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.patio-table-6",
+      "name": "Patio dining table 72\" x 38\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 965.2,
+          "z": 736.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 349,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a5a5a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.patio-chair",
+      "name": "Patio chair",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 660.4,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a5a5a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.patio-sofa",
+      "name": "Outdoor sofa 80\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2032.0,
+          "y": 863.6,
+          "z": 812.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6a6a60",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.lounge-chair",
+      "name": "Pool lounge chair",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor",
+        "seating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 660.4,
+          "y": 1930.4,
+          "z": 355.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4cc",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.umbrella",
+      "name": "Patio umbrella 9' on a stand",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 2743.2,
+          "y": 2743.2,
+          "z": 2438.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8b070",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.bbq-grill",
+      "name": "Gas grill 36\" on a cart",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1422.4,
+          "y": 609.6,
+          "z": 1143.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 499,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.fire-pit",
+      "name": "Fire pit 36\" round",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3a3a",
+        "roughness": 0.8,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.picnic-table",
+      "name": "Picnic table 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "outdoor",
+        "table"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 1524.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Outdoor Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.base-48",
+      "name": "Base cabinet 48\" wide (sink or drawers)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 265,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "B48"
+    },
+    {
+      "id": "cabinet.base-sink-36",
+      "name": "Sink base cabinet 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 609.6,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 195,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "SB36"
+    },
+    {
+      "id": "cabinet.base-corner-36",
+      "name": "Corner base cabinet 36\" x 36\" (lazy susan)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen",
+        "corner"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 310,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "LS36"
+    },
+    {
+      "id": "cabinet.base-drawers-18",
+      "name": "Drawer base cabinet 18\" (three drawer)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 609.6,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 215,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "3D18"
+    },
+    {
+      "id": "cabinet.base-drawers-30",
+      "name": "Drawer base cabinet 30\" (three drawer)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 609.6,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 265,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "3D30"
+    },
+    {
+      "id": "cabinet.wall-42",
+      "name": "Wall cabinet 42\" high, 30\" wide",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 304.8,
+          "z": 1066.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 165,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "W3042"
+    },
+    {
+      "id": "cabinet.wall-corner-24",
+      "name": "Corner wall cabinet 24\" x 24\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen",
+        "corner"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 190,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "WC2430"
+    },
+    {
+      "id": "cabinet.wall-above-fridge",
+      "name": "Fridge-top wall cabinet 36\" x 18\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 609.6,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 125,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "RW3618"
+    },
+    {
+      "id": "cabinet.pantry-24",
+      "name": "Tall pantry cabinet 24\" x 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "tall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 395,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "P2484"
+    },
+    {
+      "id": "cabinet.pantry-18",
+      "name": "Tall pantry cabinet 18\" x 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "tall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 609.6,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 345,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "P1884"
+    },
+    {
+      "id": "cabinet.oven-tall-30",
+      "name": "Tall oven cabinet 30\" x 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "tall",
+        "kitchen"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 609.6,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 495,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "OC3084"
+    },
+    {
+      "id": "cabinet.vanity-24",
+      "name": "Bathroom vanity cabinet 24\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 175,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V24"
+    },
+    {
+      "id": "cabinet.vanity-30",
+      "name": "Bathroom vanity cabinet 30\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 215,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V30"
+    },
+    {
+      "id": "cabinet.vanity-36",
+      "name": "Bathroom vanity cabinet 36\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 255,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V36"
+    },
+    {
+      "id": "cabinet.vanity-48",
+      "name": "Bathroom vanity cabinet 48\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 335,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V48"
+    },
+    {
+      "id": "cabinet.vanity-60",
+      "name": "Bathroom vanity cabinet 60\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 415,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V60"
+    },
+    {
+      "id": "cabinet.vanity-72",
+      "name": "Bathroom vanity cabinet 72\" (add a top and a sink)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "vanity",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 533.4,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 515,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed",
+      "nominal": "V72"
+    },
+    {
+      "id": "cabinet.linen-24",
+      "name": "Linen tower cabinet 24\" x 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "tall",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 457.2,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 295,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.medicine",
+      "name": "Medicine cabinet 24\" x 30\" (recessed)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "bath"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 127.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.mudroom-locker",
+      "name": "Mudroom locker unit 36\" x 18\" x 84\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "tall",
+        "entry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 457.2,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.laundry-wall-30",
+      "name": "Laundry wall cabinet 30\" x 15\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 381.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 145,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.laundry-base-30",
+      "name": "Laundry utility sink base 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "laundry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 558.8,
+          "z": 876.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c7a5",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.garage-base-72",
+      "name": "Garage base cabinet run 72\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "base",
+        "garage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 609.6,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 399,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.garage-wall-48",
+      "name": "Garage wall cabinet 48\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "wall",
+        "garage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 355.6,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.closet-shelf-48",
+      "name": "Closet shelf and rod unit 48\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "closet"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 355.6,
+          "z": 2133.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.countertop-laminate-96",
+      "name": "Countertop, laminate 96\" x 25\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "countertop"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 635.0,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0a090",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.countertop-granite-96",
+      "name": "Countertop, granite 96\" x 25\" (generic)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "countertop"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.4,
+          "y": 635.0,
+          "z": 30.5
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a4a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Kitchen - Cabinets"
       },
       "source": "seed"
     }

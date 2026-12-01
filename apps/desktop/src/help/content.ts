@@ -46,6 +46,7 @@ export const GROUPS: readonly string[] = [
   'Basic tools',
   'Outdoor builds',
   'Building a house',
+  'Furniture and appliances',
   'Plumbing',
   'Electrical',
   'Heating, cooling and gas',
@@ -710,6 +711,37 @@ export const TOPICS: readonly Topic[] = [
       { example: 'house-with-roof', label: 'See a house with a roof' },
     ],
   },
+  tool(
+    'build-furniture',
+    'Furniture and appliances',
+    'Furniture, TVs and appliances',
+    'Beds, dressers, sofas, tables, TVs, refrigerators and more, placed from the Catalog.',
+    'place',
+    [
+      {
+        steps: [
+          'Open the Catalog tab and choose the Furniture or Appliance category (or search: queen, dresser, television 55, refrigerator). Double-click an item to choose it.',
+          'Choose Place part. Click where the item goes, then click the way its front faces. Click the same spot twice to leave it facing up the page. Place part stays on, so you can put down the next one.',
+          'A TV on a stand: set the working plane height or move it up afterwards with Properties (a 24 inch stand puts the TV at 24 inches).',
+        ],
+      },
+      {
+        p: 'The built-in pieces are generic blocks at real sizes with real colours: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
+      },
+      { h: 'Making your own' },
+      {
+        steps: [
+          'In the Catalog, choose + New item. Give it a name, a kind (furniture, appliance or other), a shape (block or round), a width, depth and height (type 5\', 30" or 90 cm; a bare number is in inches, or millimetres in a metric project), a colour and an optional price.',
+          'Or select any item and choose Make my own version: it starts as a copy you can resize and rename.',
+          'Your items are saved inside the project file, appear in the Catalog under their kind, and are placed and counted like any other. Remove from this project takes one away again.',
+        ],
+      },
+      {
+        tip: 'To build something out of boards instead (a workbench or a bookcase you will make yourself), draw it with parts and group it as a component: then the Cut List and Material List count the lumber.',
+      },
+    ],
+    'furnished-home',
+  ),
   tool(
     'build-fixture',
     'Plumbing',

@@ -11,6 +11,7 @@ import {
   Relation,
   Terrain,
   Price,
+  CatalogItem,
   Part,
   PartDims,
   PartOp,
@@ -1424,6 +1425,29 @@ export const catalogSetPrice = defineCommand({
   },
 });
 
+/** Adds an item of the project's own (a piece of furniture someone designed, a custom appliance size). It is saved inside the project file. */
+export const catalogAddItem = defineCommand({
+  type: 'catalog.addItem',
+  payload: z.strictObject({ item: CatalogItem }),
+  label: (p) => `Add "${p.item.name}" to the catalog`,
+  apply(d, p) {
+    if (d.catalog.items.some((i) => i.id === p.item.id))
+      throw new Error(`There is already a catalog item "${p.item.id}"`);
+    d.catalog.items.push({ ...p.item, source: 'project' });
+  },
+});
+
+export const catalogRemoveItem = defineCommand({
+  type: 'catalog.removeItem',
+  payload: z.strictObject({ catalogItemId: z.string() }),
+  label: () => 'Remove the project item from the catalog',
+  apply(d, p) {
+    const i = d.catalog.items.findIndex((x) => x.id === p.catalogItemId);
+    if (i < 0) throw new Error(`There is no project item "${p.catalogItemId}"`);
+    d.catalog.items.splice(i, 1);
+  },
+});
+
 export const catalogClearPrice = defineCommand({
   type: 'catalog.clearPrice',
   payload: z.strictObject({ catalogItemId: z.string(), variantId: z.string() }),
@@ -1496,6 +1520,8 @@ export const builtinCommands = [
   annotationDelete,
   catalogSetPrice,
   catalogClearPrice,
+  catalogAddItem,
+  catalogRemoveItem,
   groupCreate,
   groupUngroup,
   componentCreate,
