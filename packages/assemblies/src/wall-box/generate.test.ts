@@ -249,3 +249,59 @@ describe('devices in the box', () => {
     expect(b.m.r.diagnostics.map((d) => d.code)).toContain('BOX_TOO_MANY_DEVICES');
   });
 });
+
+describe('low-voltage boxes and jacks', () => {
+  const build = (item: string, devices: Array<{ kind: string }>) => {
+    const m = make({ item, offset: 800, height: 12 * IN, devices });
+    const mine = m.r.parts.filter((x) => x.id.startsWith(`${m.id}#`));
+    return { m, mine, roles: mine.map((x) => x.id.slice(m.id!.length + 1)) };
+  };
+  it('a low-voltage bracket is orange and has no back', () => {
+    const lv = build('electrical.low-voltage.box-ring', []);
+    expect(lv.roles.some((r) => r.startsWith('display/back-'))).toBe(false);
+    for (const r of ['wall-left', 'wall-right', 'wall-top', 'wall-bottom'])
+      expect(lv.roles.some((x) => x.startsWith(`display/${r}-`))).toBe(true);
+    const wall = lv.mine.find((x) => x.id.includes('#display/wall-top-'))!;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(wall.color.slice(i, i + 2), 16));
+    // orange: red high, green middle, blue low
+    expect(r!).toBeGreaterThan(200);
+    expect(g!).toBeGreaterThan(80);
+    expect(g!).toBeLessThan(170);
+    expect(b!).toBeLessThan(80);
+    // and a power box is not orange
+    expect(
+      build('electrical.box.new-work-1gang', []).roles.some((r) => r.startsWith('display/back-')),
+    ).toBe(true);
+  });
+  it('is 2-gang wide in a 2-gang bracket', () => {
+    const one = build('electrical.low-voltage.box-ring', []);
+    const two = build('electrical.low-voltage.box-ring-2gang', []);
+    const width = (b: typeof one) => {
+      const ps = b.mine.filter((x) => /#display\/wall-(top|bottom)-/.test(x.id));
+      return Math.max(...ps.map((p) => p.bbox.max.x)) - Math.min(...ps.map((p) => p.bbox.min.x));
+    };
+    expect(width(two)).toBeGreaterThan(width(one) + 40);
+  });
+  it('a data jack has its RJ45 port and a keystone; a dual jack has two; each is counted', () => {
+    const one = build('electrical.low-voltage.box-ring', [{ kind: 'rj45' }]);
+    expect(one.roles.filter((r) => /^display\/port-/.test(r))).toHaveLength(1);
+    expect(one.roles.filter((r) => /^device\//.test(r))).toEqual(['device/0']);
+    expect(one.mine.find((x) => x.id.endsWith('#device/0'))!.catalogItemId).toBe(
+      'electrical.low-voltage.jack-cat6',
+    );
+    const two = build('electrical.low-voltage.box-ring', [{ kind: 'rj45x2' }]);
+    expect(two.roles.filter((r) => /^display\/port-/.test(r))).toHaveLength(2);
+    expect(two.roles.filter((r) => /^device\//.test(r)).sort()).toEqual(['device/0', 'device/0.1']);
+    // the plate has one opening per insert
+    const plate = two.mine.find((x) => x.id.includes('#display/plate'))!;
+    expect((plate.dims as { outline: { holes?: unknown[] } }).outline.holes).toHaveLength(1);
+  });
+  it('a coax jack has its ring and no RJ45 port', () => {
+    const c = build('electrical.low-voltage.box-ring', [{ kind: 'coax' }]);
+    expect(c.roles.some((r) => r.startsWith('display/coax-ring-'))).toBe(true);
+    expect(c.roles.some((r) => r.startsWith('display/port-'))).toBe(false);
+    expect(c.mine.find((x) => x.id.endsWith('#device/0'))!.catalogItemId).toBe(
+      'electrical.low-voltage.jack-coax-f',
+    );
+  });
+});

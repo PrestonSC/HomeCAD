@@ -9,6 +9,8 @@ import {
   type AssemblyDefinition,
   type FixtureKind,
   type WallLine,
+  finishedFace,
+  profileSize,
 } from '@homecad/assemblies';
 import {
   add3,
@@ -21,6 +23,8 @@ import {
   type Command,
   type Transform,
   type Vec3,
+  composeTransforms,
+  transformToMat4,
 } from '@homecad/core';
 import { snapBoxToStud, snapHeight, studExtentsOf } from './stud-snap';
 import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
@@ -234,6 +238,8 @@ export class AssemblyTool implements Tool {
   private readonly mode: Mode;
   private points: Vec3[] = [];
   private cursor: Vec3 | null = null;
+  /** The last pointer position over the view, for the box ghost. */
+  private hoverInput: PointerInput | null = null;
   private readonly def: AssemblyDefinition | undefined;
 
   constructor(
@@ -301,6 +307,7 @@ export class AssemblyTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
+    this.hoverInput = this.kind === 'wallBox' ? input : null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
@@ -361,6 +368,7 @@ export class AssemblyTool implements Tool {
   }
 
   preview(): Preview {
+    if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (pts.length === 0) return NO_PREVIEW;
     if (this.mode === 'rect' && this.points.length === 1 && this.cursor) {
@@ -890,26 +898,39 @@ export class AssemblyTool implements Tool {
 
   /** A door or window where the cursor is on a wall. */
   /** An electrical box on the face of a wall, beside the nearest stud at a standard height (Alt: exactly where clicked). */
-  private boxAt(input: PointerInput): ToolStep {
-    const { env, def } = this;
-    if (!def) return err('There is no generator for boxes');
+  /** Where a box would go for this pointer position, or why not: the same answer for the ghost and for the click. */
+  private planBox(input: PointerInput):
+    | {
+        wall: Assembly;
+        item: NonNullable<ReturnType<ToolEnv['resolver']['get']>>;
+        size: Vec3;
+        spot: {
+          offset: number;
+          height: number;
+          stud: string | null;
+          studSide: 'left' | 'right' | 'none';
+        };
+        side: 'interior' | 'exterior';
+      }
+    | { error: string } {
+    const { env } = this;
     const hit = input.hit;
     const g = hit ? parseGeneratedPartId(hit.part.id) : null;
     const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
     if (!hit || !wall || wall.type !== 'wall')
-      return err('Click on the face of a wall to put it there');
+      return { error: 'Click on the face of a wall to put it there' };
     const inv = invertTransform(worldTransformOf(env.doc, wall));
     const local = transformPoint(inv, hit.point);
     const n = transformPoint(inv, add3(hit.point, hit.normal));
     const ny = n.y - local.y;
-    if (Math.abs(ny) < 0.5) return err('Click on the flat face of the wall, not its edge');
+    if (Math.abs(ny) < 0.5) return { error: 'Click on the flat face of the wall, not its edge' };
     const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
     const item =
       chosen && chosen.tags?.includes('box') && chosen.unit && chosen.category === 'electrical'
         ? chosen
         : env.resolver.get('electrical.box.new-work-1gang');
     const size = item?.unit?.size;
-    if (!item || !size) return err('There is no box in the catalog');
+    if (!item || !size) return { error: 'There is no box in the catalog' };
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const spot = input.alt
       ? {
@@ -924,6 +945,59 @@ export class AssemblyTool implements Tool {
           size.x,
           length,
         );
+    return { wall, item, size, spot, side: ny > 0 ? 'interior' : 'exterior' };
+  }
+
+  /** A see-through box where the next click would put it, as the cursor moves over a wall. */
+  private boxGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planBox(input);
+    if ('error' in plan) return null;
+    const { env } = this;
+    const { wall, size, spot, side } = plan;
+    const host = wall.params as {
+      studItem?: string;
+      layers?: Array<{ kind?: string; item?: string; side?: string }>;
+    };
+    const depthOf = (id: string): number =>
+      id.startsWith('sheet:')
+        ? (env.resolver.get(id.slice(6))?.sheet?.thickness ?? 0)
+        : profileSize(env.resolver.get(id))[0];
+    const face = finishedFace(host, side, depthOf);
+    const sign = side === 'interior' ? 1 : -1;
+    const yaw = side === 'interior' ? 0 : Math.PI;
+    const local: Transform = {
+      position: { x: spot.offset, y: sign * (face - size.y / 2), z: spot.height - size.z / 2 },
+      rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+    };
+    const world = composeTransforms(worldTransformOf(env.doc, wall), local);
+    const inches = Math.round((spot.height / IN) * 2) / 2;
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -size.x / 2, y: -size.y / 2, z: 0 },
+          max: { x: size.x / 2, y: size.y / 2, z: size.z },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${spot.stud ? 'Beside a stud' : 'No stud near'}, ${inches} in up`,
+    };
+  }
+
+  /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
+  wantsHit(): boolean {
+    return this.kind === 'wallBox';
+  }
+
+  private boxAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for boxes');
+    const plan = this.planBox(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, item, spot, side } = plan;
     const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
       string,
       unknown
@@ -943,7 +1017,7 @@ export class AssemblyTool implements Tool {
         item: item.id,
         offset: spot.offset,
         height: spot.height,
-        side: ny > 0 ? 'interior' : 'exterior',
+        side,
         studSide: spot.studSide,
       },
       relations: [],

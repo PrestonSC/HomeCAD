@@ -218,6 +218,13 @@ test.describe('selecting and acting on several things', () => {
       y: 57.2,
       z: 20 * 25.4,
     });
+    // a ghost of the box follows the cursor over the wall before anything is clicked
+    await page.mouse.move(at.x, at.y);
+    await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-ghosts', '1');
+    await expect(page.getByTestId('viewport-3d')).toHaveAttribute(
+      'data-ghost-label',
+      /Beside a stud, 18 in up/,
+    );
     await page.mouse.click(at.x, at.y);
     const boxes = () =>
       page.evaluate(() =>
@@ -384,6 +391,52 @@ test.describe('selecting and acting on several things', () => {
     await page.getByTestId('cable-item').selectOption('electrical.wire.nm-b-14-2');
     await page.getByTestId('cable-breaker').selectOption('20');
     await expect(page.getByTestId('cable-error')).toContainText('14/2 (white jacket)');
+  });
+
+  test('Move works in 3D: Z holds it to up and down, and the mouse height sets how far', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await loadGrid(page, 4, 2);
+    await lookAt(page, 2, 2);
+    const part = () =>
+      page.evaluate(
+        (id) => (window as any).__homecad.store.getDoc().parts[id].transform.position,
+        ULID(2),
+      );
+    const before = await part();
+    await page.evaluate(
+      (id) => (window as any).__homecad.selection.select([{ kind: 'part', id }], 'replace'),
+      ULID(2),
+    );
+    await page.evaluate(() => (window as any).__homecadTools.activate('move'));
+    const start = await pointOf(page, 2, 2);
+    await page.mouse.click(start.x, start.y);
+    await page.keyboard.press('z');
+    // the camera looks straight down for lookAt, so tip it to the side to see height
+    await page.evaluate(() => {
+      const v = (window as any).__homecadView.viewport;
+      v.goTo('front', false);
+      v.focusOn({ x: 300, y: 0, z: 400 }, 2500);
+    });
+    await page.waitForTimeout(400);
+    const up = await page.evaluate((id) => {
+      const doc = (window as any).__homecad.store.getDoc();
+      const p = doc.parts[id].transform.position;
+      return (window as any).__homecadView.viewport.screenPointOf({ x: p.x, y: p.y, z: p.z + 800 });
+    }, ULID(2));
+    await page.mouse.move(up.x, up.y);
+    await page.waitForTimeout(200);
+    await page.mouse.click(up.x, up.y);
+    await expect
+      .poll(async () => (await part()).z, { timeout: 5000 })
+      .toBeGreaterThan(before.z + 500);
+    const after = await part();
+    expect(Math.abs(after.x - before.x)).toBeLessThan(5);
+    expect(Math.abs(after.y - before.y)).toBeLessThan(5);
+    // one undo puts it back
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await part()).z).toBeCloseTo(before.z, 1);
   });
 
   test('the Render tab stays inside its area when the bottom drawer is dragged up', async ({

@@ -1227,6 +1227,25 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'move-3d',
+    group: 'Selecting and changing',
+    title: 'Moving things in 3D',
+    summary: 'Move and copy walls, boxes and parts in any direction, including up.',
+    blocks: [
+      {
+        steps: [
+          'Select what to move (parts, or walls, slabs, openings, boxes: anything in the Project tab) and choose Move (or Copy to leave the original).',
+          'Click a base point, then click where it goes. It follows snaps in 3D, so snapping to the top of a wall lifts it there.',
+          'Press X, Y or Z to hold the move to that axis (Z is up and down). With an axis held, the height of the mouse sets how far; press the key again to let go.',
+          'Or type: a distance moves it along the held axis (or toward the cursor), @x,y,z moves it by that much (z is up), and x,y,z puts it exactly there.',
+        ],
+      },
+      {
+        p: 'An opening or a box on a wall slides along the wall and up or down it; how far it stands out of the wall is the wall’s own business. Move a wall and what is built on it goes with it. After you move a wall, check where it meets its neighbours.',
+      },
+    ],
+  },
+  {
     id: 'render-view',
     group: 'Looks and finishes',
     title: 'The Render tab',

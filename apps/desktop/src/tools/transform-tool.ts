@@ -1,9 +1,26 @@
 import type { Command, Part, Transform, Vec3 } from '@homecad/core';
-import { cross3, length3, normalize3, scale3, sub3, transformToMat4 } from '@homecad/core';
+import {
+  add3,
+  cross3,
+  dot3,
+  length3,
+  normalize3,
+  scale3,
+  sub3,
+  transformToMat4,
+  type Assembly,
+} from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
-import { planeFrame, toPlane } from '@homecad/geometry';
+import { fromPlane, planeFrame, toPlane } from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { pointFrom, onPlane } from './place-tool';
+import {
+  assemblyBounds,
+  copyAssemblyCommand,
+  moveAssemblyCommand,
+  nearestOnLine,
+  projectOnLine,
+} from './move3d';
 import {
   err,
   NO_PREVIEW,
@@ -56,6 +73,10 @@ export class TransformTool implements Tool {
   private shiftHeld = false;
   private altHeld = false;
   private readonly targets: Target[];
+  /** Assemblies that are moved or copied (a wall, an opening, a box…): parts only for the other operations. */
+  private readonly assemblies: Assembly[] = [];
+  /** The axis a move is held to: `x`, `y` or `z` (up). */
+  private lock: 'x' | 'y' | 'z' | null = null;
 
   constructor(
     private readonly env: ToolEnv,
@@ -77,21 +98,67 @@ export class TransformTool implements Tool {
       const resolved = env.parts.get(id);
       if (part && resolved) this.targets.push({ part, resolved });
     }
+    if (mode === 'move' || mode === 'copy') {
+      const chosen = new Set(env.selection.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
+      for (const id of chosen) {
+        const a = env.doc.assemblies[id];
+        // what is built on a thing that is moved goes with it: do not move it twice
+        const hostChosen = a?.host.kind === 'assembly' && chosen.has(a.host.assemblyId);
+        if (a && !hostChosen) this.assemblies.push(a);
+      }
+    }
+  }
+
+  private get count(): number {
+    return this.targets.length + this.assemblies.length;
+  }
+  private get moving(): boolean {
+    return this.mode === 'move' || this.mode === 'copy';
+  }
+  /** The direction of an axis lock: the working plane's x and y, and up from it. */
+  private axisDir(axis: 'x' | 'y' | 'z'): Vec3 {
+    const f = planeFrame(this.env.plane);
+    return axis === 'x' ? f.x : axis === 'y' ? f.y : f.z;
+  }
+  /** Where the pointer means: a snap in 3D, else the working plane; held to the locked axis (following the mouse in 3D along it). */
+  private pointOf(input: PointerInput): Vec3 {
+    if (!this.moving) return onPlane(this.env, input.point);
+    const free = input.snap ? input.point : onPlane(this.env, input.point);
+    if (this.stage === 1 && this.first && this.lock) {
+      const dir = this.axisDir(this.lock);
+      const q = input.ray ? nearestOnLine(this.first, dir, input.ray) : null;
+      return q ?? projectOnLine(this.first, dir, free);
+    }
+    return free;
+  }
+
+  key(k: string): boolean {
+    const l = k.toLowerCase();
+    if (!this.moving || this.stage !== 1 || (l !== 'x' && l !== 'y' && l !== 'z')) return false;
+    this.lock = this.lock === l ? null : l;
+    return true;
   }
 
   // ───────────────────────────── prompts ─────────────────────────────
 
   prompt(): string {
-    if (this.targets.length === 0)
-      return `${this.name}: select the parts first (assemblies are not supported yet)`;
-    const n = this.targets.length;
-    const what = n === 1 ? 'the part' : `${n} parts`;
+    if (this.count === 0)
+      return `${this.name}: select what to ${this.mode} first${this.moving ? '' : ' (parts only: walls and other assemblies can be moved or copied)'}`;
+    const n = this.count;
+    const what =
+      this.assemblies.length > 0 && this.targets.length === 0
+        ? n === 1
+          ? `the ${this.assemblies[0]!.type.replace(/([A-Z])/g, ' $1').toLowerCase()}`
+          : `${n} things`
+        : n === 1
+          ? 'the part'
+          : `${n} things`;
     switch (this.mode) {
       case 'move':
       case 'copy':
         return this.stage === 0
           ? `${this.name} ${what}: click a base point`
-          : 'Click where it goes, or type a distance or @x,y';
+          : `Click where it goes (it follows snaps in 3D), or type a distance or @x,y,z. Press X, Y or Z to hold it to an axis${this.lock ? ` (locked to ${this.lock === 'z' ? 'up and down' : this.lock.toUpperCase()}: press ${this.lock.toUpperCase()} again to free it)` : ''}`;
       case 'rotate':
         return this.stage === 0
           ? `Rotate ${what}: click the centre`
@@ -120,7 +187,7 @@ export class TransformTool implements Tool {
   }
 
   expects(): Expected | null {
-    if (this.targets.length === 0) return null;
+    if (this.count === 0) return null;
     switch (this.mode) {
       case 'move':
       case 'copy':
@@ -145,14 +212,14 @@ export class TransformTool implements Tool {
   // ───────────────────────────── input ─────────────────────────────
 
   pointerMove(input: PointerInput): void {
-    this.cursor = onPlane(this.env, input.point);
+    this.cursor = this.pointOf(input);
     this.shiftHeld = input.shift;
     this.altHeld = input.alt;
   }
 
   click(input: PointerInput): ToolStep | undefined {
-    if (this.targets.length === 0) return err('Select the parts first');
-    const p = onPlane(this.env, input.point);
+    if (this.count === 0) return err(`Select what to ${this.mode} first`);
+    const p = this.pointOf(input);
     this.shiftHeld = input.shift;
     this.altHeld = input.alt;
     switch (this.mode) {
@@ -188,7 +255,7 @@ export class TransformTool implements Tool {
   }
 
   numeric(entry: Entry, _input?: PointerInput | null): ToolStep | undefined {
-    if (this.targets.length === 0) return err('Select the parts first');
+    if (this.count === 0) return err(`Select what to ${this.mode} first`);
     switch (this.mode) {
       case 'move':
       case 'copy': {
@@ -196,18 +263,19 @@ export class TransformTool implements Tool {
           return entry.kind === 'point'
             ? this.begin(pointFrom(this.env, entry, null))
             : err('Type a point, like 0,0');
-        if (entry.kind === 'point')
-          return this.moveOrCopy(
-            sub3(
-              entry.relative
-                ? pointFrom(this.env, entry, this.first)
-                : pointFrom(this.env, entry, null),
-              this.first!,
-            ),
-          );
-        if (entry.kind !== 'length') return err('Type a distance or @x,y');
-        const dir =
-          this.cursor && length3(sub3(this.cursor, this.first!)) > 1
+        if (entry.kind === 'point') {
+          // x,y or x,y,z: where it goes, or (with @) how far from the base point; z is up from the working plane
+          const [x = 0, y = 0, z = 0] = entry.values;
+          const f = planeFrame(this.env.plane);
+          const dest = entry.relative
+            ? add3(this.first!, add3(add3(scale3(f.x, x), scale3(f.y, y)), scale3(f.z, z)))
+            : fromPlane(this.env.plane, x, y, z);
+          return this.moveOrCopy(sub3(dest, this.first!));
+        }
+        if (entry.kind !== 'length') return err('Type a distance or @x,y,z');
+        const dir = this.lock
+          ? this.axisDir(this.lock)
+          : this.cursor && length3(sub3(this.cursor, this.first!)) > 1
             ? normalize3(sub3(this.cursor, this.first!))
             : planeFrame(this.env.plane).x;
         return this.moveOrCopy(scale3(dir, entry.mm));
@@ -256,6 +324,7 @@ export class TransformTool implements Tool {
     if (this.stage > 0) {
       this.stage = 0;
       this.first = this.second = this.reference = null;
+      this.lock = null;
       return false;
     }
     return true;
@@ -277,12 +346,25 @@ export class TransformTool implements Tool {
 
   private moveOrCopy(delta: Vec3): ToolStep {
     if (length3(delta) < 1e-6) return err('That is where it already is');
-    const step =
-      this.mode === 'move'
-        ? this.placeAll((t) => translate(t, delta), 'Move')
-        : this.copies([(t) => translate(t, delta)], 'Copy');
+    const moving = this.mode === 'move';
+    const parts = moving
+      ? this.placeAll((t) => translate(t, delta), 'Move')
+      : this.copies([(t) => translate(t, delta)], 'Copy');
+    const commands: Command[] = [...(parts.commands ?? [])];
+    for (const a of this.assemblies) {
+      const c = moving
+        ? moveAssemblyCommand(this.env.doc, a, delta)
+        : copyAssemblyCommand(this.env.doc, a, delta, this.env.ids());
+      if (c) commands.push(c);
+    }
+    if (commands.length === 0) return err('Nothing to move that way');
+    const n = this.count;
     // Copy keeps going so you can drop several; Move is done
-    return { ...step, done: this.mode === 'move' };
+    return {
+      commands,
+      label: `${moving ? 'Move' : 'Copy'} ${n === 1 ? (this.assemblies[0]?.name ?? 'part') : `${n} things`}`,
+      done: moving,
+    };
   }
 
   private rotateBy(angle: number, snap: boolean): ToolStep {
@@ -395,7 +477,7 @@ export class TransformTool implements Tool {
   // ───────────────────────────── preview ─────────────────────────────
 
   preview(): Preview {
-    if (this.targets.length === 0 || !this.first)
+    if (this.count === 0 || !this.first)
       return this.cursor ? { boxes: [], lines: [], markers: [this.cursor] } : NO_PREVIEW;
     const cur = this.cursor;
     const ghosts = (
@@ -414,11 +496,33 @@ export class TransformTool implements Tool {
       case 'move':
       case 'copy': {
         const delta = sub3(cur, this.first);
+        const f = planeFrame(this.env.plane);
+        const boxes = ghosts([(t) => translate(t, delta)]);
+        // an assembly is shown as the box round what it makes, carried by the same step
+        for (const a of this.assemblies) {
+          const b = assemblyBounds(this.env.parts, a.id);
+          if (b)
+            boxes.push({
+              matrix: [
+                ...transformToMat4({ position: delta, rotation: { x: 0, y: 0, z: 0, w: 1 } }),
+              ],
+              min: b.min,
+              max: b.max,
+            });
+        }
+        const lines: Array<readonly [Vec3, Vec3]> = [[this.first, cur]];
+        if (this.lock) {
+          const d = this.axisDir(this.lock);
+          lines.push([add3(this.first, scale3(d, -20000)), add3(this.first, scale3(d, 20000))]);
+        }
+        const dx = Math.round(dot3(delta, f.x));
+        const dy = Math.round(dot3(delta, f.y));
+        const dz = Math.round(dot3(delta, f.z));
         return {
-          boxes: ghosts([(t) => translate(t, delta)]),
-          lines: [[this.first, cur]],
+          boxes,
+          lines,
           markers: [this.first],
-          label: `${Math.round(length3(delta))} mm`,
+          label: `${this.lock ? `${this.lock === 'z' ? 'up/down' : this.lock.toUpperCase()}: ` : ''}${dx}, ${dy}, ${dz} mm`,
         };
       }
       case 'rotate': {

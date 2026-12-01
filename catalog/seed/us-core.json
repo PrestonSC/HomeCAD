@@ -29416,7 +29416,7 @@
     },
     {
       "id": "electrical.low-voltage.jack-cat6",
-      "name": "Cat 6 keystone jack with plate",
+      "name": "Cat 6 keystone jack (RJ45)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
@@ -29427,9 +29427,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33,
-          "y": 66,
-          "z": 30
+          "x": 14.6,
+          "y": 30.0,
+          "z": 19.2
         },
         "insertion": "bottomCenter",
         "model": "plate:kind=jack"
@@ -29441,6 +29441,49 @@
           "purchaseUnit": "each",
           "price": {
             "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.jack-coax-f",
+      "name": "Coax keystone jack (F-connector)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "device",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 14.6,
+          "y": 30.0,
+          "z": 19.2
+        },
+        "insertion": "bottomCenter",
+        "model": "plate:kind=jack"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.8,
             "currency": "USD",
             "asOf": "2026-11",
             "source": "placeholder"
@@ -29502,21 +29545,23 @@
     },
     {
       "id": "electrical.low-voltage.box-ring",
-      "name": "Low-voltage mounting bracket, new work",
+      "name": "Low-voltage bracket, 1-gang, new work (orange)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
         "low-voltage",
-        "box"
+        "box",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 53,
-          "y": 30,
-          "z": 70
+          "x": 57.15,
+          "y": 44.45,
+          "z": 95.25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=1,type=lv"
       },
       "variants": [
         {
@@ -29533,8 +29578,51 @@
         }
       ],
       "appearance": {
-        "color": "#2f6fd6",
-        "roughness": 0.7
+        "color": "#f0801a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.box-ring-2gang",
+      "name": "Low-voltage bracket, 2-gang, new work (orange)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "box",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 44.45,
+          "z": 95.25
+        },
+        "insertion": "bottomCenter",
+        "model": "outletbox:gangs=2,type=lv"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0801a",
+        "roughness": 0.6
       },
       "store": {
         "department": "Electrical"

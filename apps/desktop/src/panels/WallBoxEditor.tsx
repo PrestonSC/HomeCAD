@@ -17,6 +17,9 @@ const DEVICE_CHOICES = [
   { id: 'switch20', label: 'Switch, 20 A' },
   { id: 'switch3way', label: '3-way switch' },
   { id: 'dimmer', label: 'Dimmer' },
+  { id: 'rj45', label: 'Data jack, RJ45 (Cat 6)' },
+  { id: 'rj45x2', label: 'Dual data jack, 2 x RJ45' },
+  { id: 'coax', label: 'Coax jack (F-connector)' },
 ];
 const COLORS = [
   { id: '#f2f2ee', label: 'White' },
@@ -34,7 +37,8 @@ const BOXES = [
   { id: 'electrical.box.new-work-4gang', label: '4-gang box (new work)' },
   { id: 'electrical.box.old-work-1gang', label: '1-gang box (old work)' },
   { id: 'electrical.box.old-work-2gang', label: '2-gang box (old work)' },
-  { id: 'electrical.low-voltage.box-ring', label: 'Low-voltage bracket' },
+  { id: 'electrical.low-voltage.box-ring', label: 'Low-voltage bracket, 1-gang (orange)' },
+  { id: 'electrical.low-voltage.box-ring-2gang', label: 'Low-voltage bracket, 2-gang (orange)' },
   { id: 'electrical.box.weatherproof-1gang', label: 'Weatherproof box, 1-gang' },
 ];
 

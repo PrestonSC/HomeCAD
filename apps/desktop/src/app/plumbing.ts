@@ -9,7 +9,7 @@ import {
   type UtilitySystem,
 } from '@homecad/assemblies';
 import { transformPoint, type Assembly, type ProjectDocument, type Vec3 } from '@homecad/core';
-import { WallBoxParams } from '@homecad/assemblies';
+import { WallBoxParams, isLowVoltage } from '@homecad/assemblies';
 
 /** A place on a fixture in the world where a pipe joins. */
 export interface WorldConnection {
@@ -43,31 +43,49 @@ export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
       const r = WallBoxParams.safeParse(a.params);
       const devs = r.success ? r.data.devices.filter((d) => d.kind !== 'blank') : [];
       if (!r.success || devs.length === 0) continue;
-      const as: FixtureKind = devs.some((d) => d.kind === 'gfci')
-        ? 'gfciReceptacle'
-        : devs.some((d) => d.kind === 'duplex')
-          ? 'receptacle'
-          : devs.some((d) => d.kind === 'dimmer')
-            ? 'dimmer'
-            : devs.some((d) => d.kind === 'switch3way')
-              ? 'switch3way'
-              : 'switch';
       const world = worldTransformOf(doc, a);
-      out.push({
-        fixtureId: a.id,
-        fixtureKind: as,
-        name: 'Power',
-        system: 'power',
-        size: '',
-        // behind the box, on the wall's centre line, where the cable comes in
-        pos: transformPoint(world, { x: r.data.offset, y: 0, z: r.data.height }),
-        dfu: 0,
-        wsfu: 0,
-        multi: false,
-        optional: false,
-        cfm: 0,
-        btu: 0,
-      });
+      const at = transformPoint(world, { x: r.data.offset, y: 0, z: r.data.height });
+      const mk = (as: FixtureKind, name: string, system: 'power' | 'low'): void => {
+        out.push({
+          fixtureId: a.id,
+          fixtureKind: as,
+          name,
+          system,
+          size: '',
+          // behind the box, on the wall's centre line, where the cable comes in
+          pos: at,
+          dfu: 0,
+          wsfu: 0,
+          multi: false,
+          optional: false,
+          cfm: 0,
+          btu: 0,
+        });
+      };
+      const power = devs.filter((d) => !isLowVoltage(d.kind));
+      if (power.length > 0)
+        mk(
+          power.some((d) => d.kind === 'gfci')
+            ? 'gfciReceptacle'
+            : power.some((d) => d.kind === 'duplex')
+              ? 'receptacle'
+              : power.some((d) => d.kind === 'dimmer')
+                ? 'dimmer'
+                : power.some((d) => d.kind === 'switch3way')
+                  ? 'switch3way'
+                  : 'switch',
+          'Power',
+          'power',
+        );
+      // data and coax jacks are low-voltage: Cat 6 and coax come to the box
+      if (devs.some((d) => isLowVoltage(d.kind)))
+        mk(
+          devs.some((d) => d.kind === 'coax') && !devs.some((d) => d.kind !== 'coax')
+            ? 'coaxJack'
+            : 'dataJack',
+          'Data',
+          'low',
+        );
       continue;
     }
     const kind = kindOf(a);

@@ -409,6 +409,17 @@ export class ToolManager {
     if (this.tool) this.finish(this.tool.confirm());
   }
 
+  wantsHit(): boolean {
+    return this.tool?.wantsHit?.() ?? false;
+  }
+
+  /** A letter key pressed while a tool is active; `true` when the tool took it (X, Y, Z hold a move to an axis). */
+  key(k: string): boolean {
+    const used = this.tool?.key?.(k) ?? false;
+    if (used) this.publish();
+    return used;
+  }
+
   /** Escape: step back, or leave the tool. */
   cancel(): void {
     if (!this.tool) return;

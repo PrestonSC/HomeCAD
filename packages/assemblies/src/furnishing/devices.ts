@@ -3,7 +3,17 @@ import type { Model } from './appliances';
 import { shade } from './kit';
 
 /** What a gang of a box can hold. */
-export const DEVICE_KINDS = ['duplex', 'gfci', 'switch', 'switch3way', 'dimmer', 'blank'] as const;
+export const DEVICE_KINDS = [
+  'duplex',
+  'gfci',
+  'switch',
+  'switch3way',
+  'dimmer',
+  'rj45',
+  'rj45x2',
+  'coax',
+  'blank',
+] as const;
 export type DeviceKind = (typeof DEVICE_KINDS)[number];
 export type DeviceAmps = 15 | 20;
 
@@ -12,9 +22,27 @@ export interface DeviceSpec {
   readonly amps: DeviceAmps;
 }
 
+/** Data and video jacks go on low-voltage cable; the rest are power devices. */
+export const isLowVoltage = (k: DeviceKind): boolean =>
+  k === 'rj45' || k === 'rj45x2' || k === 'coax';
+
+/** Every catalog item a device is: one jack, or two for a dual RJ45 insert (counted on the material list). */
+export function deviceItems(d: DeviceSpec): string[] {
+  if (d.kind === 'rj45x2')
+    return ['electrical.low-voltage.jack-cat6', 'electrical.low-voltage.jack-cat6'];
+  const one = deviceItem(d);
+  return one ? [one] : [];
+}
+
 /** The catalog item for a device (counted on the material list), or `null` for a blank. */
 export function deviceItem(d: DeviceSpec): string | null {
   switch (d.kind) {
+    case 'rj45':
+      return 'electrical.low-voltage.jack-cat6';
+    case 'rj45x2':
+      return 'electrical.low-voltage.jack-cat6';
+    case 'coax':
+      return 'electrical.low-voltage.jack-coax-f';
     case 'duplex':
       return d.amps === 20 ? 'electrical.outlet.duplex-20a' : 'electrical.outlet.duplex-15a';
     case 'gfci':
@@ -37,7 +65,7 @@ export const isReceptacle = (k: DeviceKind): boolean => k === 'duplex' || k === 
 export const plateItem = (gangs: number): string =>
   gangs <= 1 ? 'electrical.cover-plate' : `electrical.cover-plate-${Math.min(4, gangs)}gang`;
 
-/** `duplex15`, `gfci20`, `switch`, `switch3way`, `dimmer`, `blank` ↔ a spec. */
+/** `duplex15`, `gfci20`, `switch15`, `switch3way`, `dimmer`, `blank` ↔ a spec. */
 export const encodeDevice = (d: DeviceSpec): string =>
   isReceptacle(d.kind) || d.kind === 'switch' ? `${d.kind}${d.amps}` : d.kind;
 export function decodeDevice(s: string): DeviceSpec {
@@ -109,6 +137,7 @@ export const deviceGroup: Model = (k, { d, h }, c, a) => {
     }
     // the body behind it, and the screw terminals down its sides
     const bodyH = isReceptacle(dev.kind) ? 66 : 62;
+    const lv = isLowVoltage(dev.kind);
     k.box(
       'body',
       'satin',
@@ -147,12 +176,92 @@ export const deviceGroup: Model = (k, { d, h }, c, a) => {
       );
     }
     // the green ground screw at the foot of the yoke
-    k.discY('ground-screw', 'metal', '#2e8b3d', cx, cz - 49, 2.3, front - 4, front - 1.2, 10);
+    if (!lv)
+      k.discY('ground-screw', 'metal', '#2e8b3d', cx, cz - 49, 2.3, front - 4, front - 1.2, 10);
     // the face
     const fw = decora ? 33.3 : 31.8;
     const fh = isReceptacle(dev.kind) ? 67.5 : decora ? 67.5 : 60;
     const top = front + (decora ? 4.2 : 5.6);
-    if (isReceptacle(dev.kind)) {
+    if (isLowVoltage(dev.kind)) {
+      // a decora insert holding keystone jacks: a flat frame, and a port (or two, stacked) in it
+      k.box(
+        'frame',
+        'satin',
+        face,
+        cx - fw / 2,
+        front - 0.2,
+        cz - 35,
+        cx + fw / 2,
+        front + 3,
+        cz + 35,
+      );
+      const ports = dev.kind === 'rj45x2' ? [13.5, -13.5] : [0];
+      for (const dz of ports) {
+        const pz = cz + dz;
+        if (dev.kind === 'coax') {
+          k.discY('coax-ring', 'metal', BRASS, cx, pz, 5.2, front + 2.4, front + 5.6, 16);
+          k.discY('coax-core', 'matte', SLOT, cx, pz, 1.9, front + 5.4, front + 6.2, 10);
+          continue;
+        }
+        // the keystone module and its RJ45 opening with the eight contacts
+        k.box(
+          'keystone',
+          'satin',
+          shade(face, 0.93),
+          cx - 7.4,
+          front + 2.6,
+          pz - 9.6,
+          cx + 7.4,
+          front + 4.4,
+          pz + 9.6,
+        );
+        k.box(
+          'port',
+          'matte',
+          SLOT,
+          cx - 5.9,
+          front + 4.2,
+          pz - 3.9,
+          cx + 5.9,
+          front + 4.9,
+          pz + 3.9,
+        );
+        k.box(
+          'contacts',
+          'metal',
+          BRASS,
+          cx - 4.2,
+          front + 4.8,
+          pz - 0.6,
+          cx + 4.2,
+          front + 5.2,
+          pz + 0.6,
+        );
+        // behind the plate: the jack's body and its punch-down block
+        k.box(
+          'jack-body',
+          'satin',
+          shade(face, 0.9),
+          cx - 7.4,
+          front - 30,
+          pz - 9.6,
+          cx + 7.4,
+          front + 2.6,
+          pz + 9.6,
+        );
+        k.box(
+          'punch-down',
+          'satin',
+          '#3d6fd0',
+          cx - 6,
+          front - 34,
+          pz - 7,
+          cx + 6,
+          front - 30,
+          pz + 7,
+        );
+      }
+    } else if (isReceptacle(dev.kind)) {
       k.box(
         'face',
         'satin',
@@ -267,8 +376,8 @@ export const deviceGroup: Model = (k, { d, h }, c, a) => {
       const dev = decodeDevice(devs[g] ?? 'blank');
       if (dev.kind === 'blank') continue;
       const cx = -(g - (gangs - 1) / 2) * GANG_PITCH;
-      const ow = decora || isReceptacle(dev.kind) ? 33.8 : 10;
-      const oh = isReceptacle(dev.kind) || decora ? 68 : 24;
+      const ow = decora || isReceptacle(dev.kind) || isLowVoltage(dev.kind) ? 33.8 : 10;
+      const oh = isReceptacle(dev.kind) || decora || isLowVoltage(dev.kind) ? 68 : 24;
       // outline y is up (the plate is turned a quarter about x to lie across the box front)
       holes.push([
         { x: cx - ow / 2, y: cz - oh / 2 },

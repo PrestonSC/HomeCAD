@@ -3,7 +3,7 @@ import { paletteFrom } from '../furnishing/kit';
 import { buildModel, hasModel, parseModel } from '../furnishing/models';
 import {
   DEVICE_KINDS,
-  deviceItem,
+  deviceItems,
   encodeDevice,
   plateItem,
   type DeviceSpec,
@@ -152,10 +152,10 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
   if (devices.some((d) => d.kind !== 'blank') && ctx.lod !== 'massing') {
     // each device and the plate are counted once, at the box (they are not drawn as blocks: the model below draws them)
     devices.forEach((d, g) => {
-      const id = deviceItem(d);
-      if (id)
+      // a dual jack insert is two jacks
+      deviceItems(d).forEach((id, j) =>
         parts.push({
-          roleKey: `device/${g}`,
+          roleKey: j === 0 ? `device/${g}` : `device/${g}.${j}`,
           catalogItemId: id,
           transform: {
             position: at,
@@ -163,7 +163,8 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
           },
           dims: { kind: 'unit' },
           layer: 'electrical',
-        });
+        }),
+      );
     });
     if (p.plate)
       parts.push({

@@ -45,7 +45,7 @@ export function parseEntry(text: string, expected: Expected, units: EntryUnits):
     case 'length':
     case 'spacing': {
       // a point typed where a length is wanted (`@3',4'`) is allowed: tools use its distance or its parts
-      if (t.includes(',')) return point(t, defaultUnit, 2);
+      if (t.includes(',')) return point(t, defaultUnit, 3);
       const r = parseLength(t, { defaultUnit });
       return r.ok ? { ok: true, entry: { kind: 'length', mm: r.value } } : fail(r.error.message);
     }

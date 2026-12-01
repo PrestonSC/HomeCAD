@@ -29,6 +29,8 @@ export interface PointerInput {
   readonly shift: boolean;
   readonly ctrl: boolean;
   readonly alt: boolean;
+  /** The line of sight through the pointer, for tools that move along an axis in 3D. */
+  readonly ray?: { readonly origin: Vec3; readonly direction: Vec3 };
   /** What the cursor is on, when a click needs more than a point (the fastener tool). */
   readonly hit: {
     readonly part: ResolvedPart;
@@ -89,6 +91,10 @@ export interface Tool {
   pointerMove(input: PointerInput): void;
   click(input: PointerInput): ToolStep | undefined;
   numeric(entry: Entry, input: PointerInput | null): ToolStep | undefined;
+  /** The tool wants to know what is under the cursor as it moves (not only when it clicks), to show where something would land. */
+  wantsHit?(): boolean;
+  /** A letter key pressed while the tool is active (X, Y or Z lock a move to an axis). Returns whether the tool used it. */
+  key?(key: string): boolean;
   /** Enter with nothing typed (finish an open-ended tool). */
   confirm(): ToolStep | undefined;
   /** Escape: step back, or if nothing is under way, leave the tool. Returns `true` when the tool should deactivate. */
