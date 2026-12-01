@@ -7,6 +7,7 @@ import { exportMaterialList } from './bom-export';
 import { arrangeLines, money, type GroupBy, type SortKey } from './material-model';
 import { usePhoneStatus } from '../app/cloud';
 import { PublishDialog } from '../dialogs/PublishDialog';
+import { usePhoneSync } from '../app/phone-sync-wiring';
 import { ScopeBar } from './ScopeBar';
 
 const COLUMNS: ReadonlyArray<{ key: SortKey; label: string }> = [
@@ -113,6 +114,7 @@ export function MaterialListPanel() {
           PDF
         </button>
       </div>
+      <PhoneAuto />
       {published && (
         <p className="muted" data-testid="phone-status">
           On your phone as version {published.revision}
@@ -304,5 +306,39 @@ export function MaterialListPanel() {
         {list && list.warnings.length > 0 ? ` · ${list.warnings.length} notes` : ''}
       </p>
     </div>
+  );
+}
+
+/** The automatic sync: on by default once the computer is signed in, with what it is doing in words. */
+function PhoneAuto() {
+  const { state, sync } = usePhoneSync();
+  if (!state || !sync) return null;
+  const on = state.status !== 'off';
+  const words =
+    state.status === 'off'
+      ? 'Off: use Send to phone when you want a list there.'
+      : state.status === 'signed-out'
+        ? 'Sign in once with Send to phone, and every list will follow on its own.'
+        : state.status === 'syncing'
+          ? 'Sending…'
+          : state.status === 'error'
+            ? `Could not send (will try again): ${state.message}`
+            : state.lastAt
+              ? `Up to date (sent ${new Date(state.lastAt).toLocaleTimeString()}).`
+              : 'Waiting for changes.';
+  return (
+    <p className="muted phone-auto" data-testid="phone-auto">
+      <label>
+        <input
+          type="checkbox"
+          checked={on}
+          data-testid="phone-auto-toggle"
+          onChange={(e) => sync.setEnabled(e.target.checked)}
+        />{' '}
+        Keep my phone up to date automatically
+      </label>
+      <br />
+      <span data-testid="phone-auto-status">{words}</span>
+    </p>
   );
 }

@@ -1257,7 +1257,10 @@ export const TOPICS: readonly Topic[] = [
     summary: 'Send the list to the phone app and tick items off in the store.',
     blocks: [
       {
-        p: 'From the Material List, choose Send to phone. Sign in with the same account on the phone app and the list is there, with the quantity still needed. Items you tick off sync back, and the list works offline in the store.',
+        p: 'Sign in once: in the Material List choose Send to phone and use your email and password. From then on, with "Keep my phone up to date automatically" ticked (it is by default), every project you open sends its Whole project list and each saved list to the phone a few seconds after the list changes, grouped under the project’s name. You never need to press Send again. Items you tick off on the phone show on the computer (press Refresh), and the list works offline in the store.',
+      },
+      {
+        p: 'Only lists that changed are sent, and a list you already ticked items off keeps them. A project is sent when it is open on the computer, so open a project once to get its lists on the phone. Untick the box to go back to sending by hand.',
       },
     ],
   },
