@@ -603,8 +603,11 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
       face('supplyRegister', ft(2), ft(11), ft(1), 0, 'Supply register 1');
       face('supplyRegister', ft(6), ft(2), 0, ft(1), 'Supply register 2');
       face('ceilingDiffuser', ft(14), ft(8), 0, ft(1), 'Ceiling diffuser');
-      // outside: the condenser, on its pad
+      // the service: a meter on the outside of the west wall, and a pole across the yard
       h.state.activeLevelId = null;
+      face('meter', -wall, ft(2), -ft(1), 0, 'Electric meter');
+      face('utilityPole', -ft(18), ft(2), -ft(1), 0, 'Utility pole');
+      // outside: the condenser, on its pad
       face('condenser', ft(18), ft(3), ft(1), 0, 'Condenser');
       h.state.activeLevelId = level;
       const fx = (name: string) =>
@@ -620,6 +623,19 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
         const p = at(name, system, cname);
         return [p.x, p.y];
       };
+      // service: the drop from the pole to the meter, and the feed from the meter to the panel
+      run(
+        'cable-power',
+        at('Utility pole', 'power'),
+        [to('Electric meter', 'power', 'Line (from the utility)')],
+        'Service drop',
+      );
+      run(
+        'cable-power',
+        at('Electric meter', 'power', 'Load (to the panel)'),
+        [to('Main panel', 'power', 'Feed (from the meter)')],
+        'Meter to the panel',
+      );
       // circuits from the panel, device to device along each
       const panel = at('Main panel', 'power');
       run('cable-power', panel, [to('Receptacle W1', 'power')], 'Circuit 1: west receptacles');

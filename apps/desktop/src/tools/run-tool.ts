@@ -405,12 +405,38 @@ export class RunTool implements Tool {
           !touchesPanel && feeder
             ? String((feeder.params as { cable?: string }).cable)
             : bySize(need);
+        // the service: cable from the pole or meter is service-entrance cable, not NM
+        const service =
+          kinds.some(
+            (k) => k && ['utilityPole', 'servicePole', 'meter', 'transformer'].includes(k),
+          ) || Boolean(end?.conn?.name.startsWith('Feed') || start.conn?.name.startsWith('Feed'));
+        const afciKinds = kinds.some(
+          (k) =>
+            k &&
+            [
+              'receptacle',
+              'ceilingLight',
+              'ceilingFan',
+              'pendantLight',
+              'chandelier',
+              'recessedLight',
+              'sconce',
+              'switch',
+              'dimmer',
+              'smokeAlarm',
+              'switch3way',
+            ].includes(k),
+        );
+        const wet = [from, to].some(
+          (fid) => (env.doc.assemblies[fid ?? '']?.params as { wet?: boolean } | undefined)?.wet,
+        );
         const va = loads.reduce((s, l) => s + l.va, 0);
         params = {
           system: 'power',
-          cable,
+          cable: service ? 'electrical.wire.se-4-0' : cable,
           points: local,
-          breakerAmps: touchesPanel ? need : 0,
+          breakerAmps: touchesPanel && !service ? need : 0,
+          breaker: wet ? 'gfci' : afciKinds && need <= 20 ? 'afci' : 'standard',
           loadAmps: Math.round((va / volts) * 10) / 10,
           volts,
           from,

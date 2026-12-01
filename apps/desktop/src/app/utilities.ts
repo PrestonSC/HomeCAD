@@ -123,6 +123,31 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
+  // spaces in the panel: a breaker takes one slot, a 240 V one two
+  const spaces = new Map<string, number>();
+  for (const c of circuitsOf(doc))
+    spaces.set(
+      c.panelId,
+      (spaces.get(c.panelId) ?? 0) + (c.volts === 240 || c.breaker >= 30 ? 2 : 1),
+    );
+  for (const [panelId, used] of spaces) {
+    const kind = kindOf(doc.assemblies[panelId]);
+    const capacity = kind === 'subpanel' ? 24 : 40;
+    if (used > capacity)
+      out.push({
+        severity: 'warning',
+        code: 'PANEL_FULL',
+        message: `${name(panelId)} has ${used} breaker spaces in use and only ${capacity}: add a subpanel`,
+        entityId: panelId,
+      });
+    else
+      out.push({
+        severity: 'info',
+        code: 'PANEL_SPACES',
+        message: `${name(panelId)}: ${used} of ${capacity} breaker spaces used`,
+        entityId: panelId,
+      });
+  }
   // a wet receptacle that is not on any circuit yet is reported by the "nothing joined" check
 
   if (kinds.has('panel') && !kinds.has('smokeAlarm')) {

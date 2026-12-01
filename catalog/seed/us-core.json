@@ -3006,7 +3006,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "lighting"
+        "lighting",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -3015,7 +3016,8 @@
           "y": 152.4,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "recessed"
       },
       "variants": [
         {
@@ -26407,7 +26409,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "service"
+        "service",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26416,7 +26419,8 @@
           "y": 130,
           "z": 420
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "meter"
       },
       "variants": [
         {
@@ -27061,7 +27065,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27070,7 +27075,8 @@
           "y": 66,
           "z": 38
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
       },
       "variants": [
         {
@@ -27311,7 +27317,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "light"
+        "light",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27320,7 +27327,8 @@
           "y": 150,
           "z": 250
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sconce"
       },
       "variants": [
         {
@@ -27351,7 +27359,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "light"
+        "light",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27360,7 +27369,8 @@
           "y": 40,
           "z": 20
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "strip"
       },
       "variants": [
         {
@@ -42789,6 +42799,522 @@
       },
       "source": "seed",
       "nominal": "3/0 x 7/0"
+    },
+    {
+      "id": "electrical.pole.utility-40ft",
+      "name": "Utility pole 40 ft with transformer (the utility supplies and owns it: price shown for planning only)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service",
+        "pole",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 300,
+          "z": 12200
+        },
+        "insertion": "bottomCenter",
+        "model": "pole"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b5a45",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.pole.service-6x6-20ft",
+      "name": "Service pole: 6x6 treated post 20 ft (8 ft buried) with meter and panel mounting board, for a remote building",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service",
+        "pole",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152,
+          "y": 152,
+          "z": 6100
+        },
+        "insertion": "bottomCenter",
+        "model": "pole:style=service"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a6a50",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.meter.socket-200a",
+      "name": "Electric meter (supplied by the utility) in a 200 A meter socket",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service",
+        "meter",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 280,
+          "y": 130,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "meter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.transformer.pad-mount",
+      "name": "Pad-mount transformer (utility owned, shown for planning)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1200,
+          "y": 1200,
+          "z": 1100
+        },
+        "insertion": "bottomCenter",
+        "model": "padmount"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5a48",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.recessed-led-6in-trim",
+      "name": "Recessed LED light 6\" with trim (ceiling)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "recessed",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 160,
+          "y": 160,
+          "z": 60
+        },
+        "insertion": "bottomCenter",
+        "model": "recessed"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.pendant",
+      "name": "Pendant light 12\" shade",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "pendant",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 305,
+          "y": 305,
+          "z": 500
+        },
+        "insertion": "bottomCenter",
+        "model": "pendant"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.chandelier-6",
+      "name": "Chandelier six-light 28\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "chandelier",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 710,
+          "y": 710,
+          "z": 600
+        },
+        "insertion": "bottomCenter",
+        "model": "chandelier"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 220,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b89a50",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce",
+      "name": "Wall sconce",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 260
+        },
+        "insertion": "bottomCenter",
+        "model": "sconce"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8c4bc",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.flood-led",
+      "name": "LED floodlight, two head (exterior)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "exterior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 150,
+          "z": 220
+        },
+        "insertion": "bottomCenter",
+        "model": "flood"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.track-4ft",
+      "name": "Track light 4 ft with 3 heads",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "track",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219,
+          "y": 60,
+          "z": 120
+        },
+        "insertion": "bottomCenter",
+        "model": "track"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.strip-undercab",
+      "name": "Under-cabinet LED bar 24\" (hardwired)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 40,
+          "z": 20
+        },
+        "insertion": "bottomCenter",
+        "model": "strip"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.switch.three-way-plate",
+      "name": "3-way switch with plate",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 40,
+          "z": 115
+        },
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
     }
   ]
 }

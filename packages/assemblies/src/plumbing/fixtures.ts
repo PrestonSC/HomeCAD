@@ -38,6 +38,24 @@ const UTILITY_KINDS = [
   'rangeOutlet',
   'dryerOutlet',
   'disconnect',
+  'utilityPole',
+  'servicePole',
+  'meter',
+  'transformer',
+  'recessedLight',
+  'pendantLight',
+  'chandelier',
+  'sconce',
+  'floodLight',
+  'trackLight',
+  'underCabinetLight',
+  'switch3way',
+  // wired and plumbed appliances
+  'refrigerator',
+  'washerMachine',
+  'dryerElectric',
+  'electricRange',
+  'microwave',
   // HVAC and gas
   'furnace',
   'airHandler',
@@ -88,7 +106,8 @@ export interface Load {
 }
 
 /** Where a kind is found in the toolbar. */
-export type FixtureGroup = 'Plumbing' | 'Electrical' | 'HVAC and gas' | 'Low voltage';
+export type FixtureGroup =
+  'Plumbing' | 'Electrical' | 'Appliances' | 'HVAC and gas' | 'Low voltage';
 
 export interface FixtureSpec {
   readonly group: FixtureGroup;
@@ -313,7 +332,12 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
       { item: 'electrical.wire.ground-6-bare', count: 25 },
       { item: 'electrical.arc-fault-label', count: 1 },
     ],
-    { connections: [c('Circuits', 'power', '', 0, 0, 0, { multi: true })] },
+    {
+      connections: [
+        c('Circuits', 'power', '', 0, 0, 0, { multi: true }),
+        c('Feed (from the meter)', 'power', '', 0, 0, 100, { optional: true }),
+      ],
+    },
   ),
   subpanel: device(
     'Sub panel (100 A)',
@@ -420,6 +444,180 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
       connections: [c('Line', 'power', '', 0, 0, 0), c('Load', 'power', '', 0, 0, 150)],
     },
   ),
+
+  utilityPole: {
+    group: 'Electrical',
+    label: 'Utility pole (with transformer)',
+    item: 'electrical.pole.utility-40ft',
+    dfu: 0,
+    mount: 0,
+    connections: [c('Service drop', 'power', '', 0, 0, 9000, { multi: true })],
+    hardware: [],
+  },
+  servicePole: {
+    group: 'Electrical',
+    label: 'Service pole (6x6 with meter board)',
+    item: 'electrical.pole.service-6x6-20ft',
+    dfu: 0,
+    mount: 0,
+    connections: [c('Drop', 'power', '', 0, 0, 5800), c('Down to meter', 'power', '', 0, 0, 1500)],
+    hardware: [
+      { item: 'electrical.service-mast-2in', count: 1 },
+      { item: 'electrical.ground-rod-5_8', count: 2 },
+    ],
+  },
+  meter: {
+    group: 'Electrical',
+    label: 'Electric meter (200 A socket)',
+    item: 'electrical.meter.socket-200a',
+    dfu: 0,
+    mount: 1500,
+    connections: [
+      c('Line (from the utility)', 'power', '', 0, 0, 380),
+      c('Load (to the panel)', 'power', '', 0, 0, 40),
+    ],
+    hardware: [{ item: CLAMP, count: 2 }],
+  },
+  transformer: {
+    group: 'Electrical',
+    label: 'Pad-mount transformer (utility)',
+    item: 'electrical.transformer.pad-mount',
+    dfu: 0,
+    mount: 0,
+    connections: [c('Secondary', 'power', '', 0, 0, 300, { multi: true })],
+    hardware: [],
+  },
+  recessedLight: device(
+    'Recessed light',
+    'electrical.light.recessed-led-6in-trim',
+    CEIL + 20,
+    L(12, 120, 15, NM14),
+    [
+      { item: CLAMP, count: 1 },
+      { item: NUTS, count: 0.02 },
+    ],
+  ),
+  pendantLight: device(
+    'Pendant light',
+    'electrical.light.pendant',
+    CEIL - 430,
+    L(40, 120, 15, NM14),
+    [
+      { item: 'electrical.box.ceiling-4in', count: 1 },
+      { item: CLAMP, count: 1 },
+      { item: NUTS, count: 0.03 },
+    ],
+  ),
+  chandelier: device(
+    'Chandelier',
+    'electrical.light.chandelier-6',
+    CEIL - 500,
+    L(180, 120, 15, NM14),
+    [
+      { item: 'electrical.box.fan-rated', count: 1 },
+      { item: CLAMP, count: 1 },
+      { item: NUTS, count: 0.03 },
+    ],
+  ),
+  sconce: device('Wall sconce', 'electrical.light.sconce', 1700, L(40, 120, 15, NM14), [
+    { item: BOX1, count: 1 },
+    { item: CLAMP, count: 1 },
+    { item: NUTS, count: 0.03 },
+  ]),
+  floodLight: device(
+    'Floodlight (exterior)',
+    'electrical.light.flood-led',
+    2700,
+    L(60, 120, 15, NM14),
+    [
+      { item: BOX1, count: 1 },
+      { item: CLAMP, count: 1 },
+      { item: NUTS, count: 0.03 },
+    ],
+  ),
+  trackLight: device(
+    'Track light (4 ft)',
+    'electrical.light.track-4ft',
+    CEIL + 220,
+    L(60, 120, 15, NM14),
+    [
+      { item: 'electrical.box.ceiling-4in', count: 1 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  underCabinetLight: device(
+    'Under-cabinet light',
+    'electrical.light.strip-undercab',
+    1370,
+    L(12, 120, 15, NM14),
+    [
+      { item: CLAMP, count: 1 },
+      { item: NUTS, count: 0.02 },
+    ],
+  ),
+  switch3way: wallDevice('3-way switch', 'electrical.switch.three-way', 1220, undefined),
+
+  refrigerator: {
+    group: 'Appliances',
+    label: 'Refrigerator (French door)',
+    item: 'appliance.fridge-french-36',
+    dfu: 0,
+    load: L(600, 120, 20, NM12),
+    connections: [
+      c('Power', 'power', '', 0, -300, 150),
+      c('Ice maker water', 'cold', '1/2', 300, -300, 150, { optional: true }),
+    ],
+    hardware: [{ item: STOP, count: 1 }],
+  },
+  washerMachine: {
+    group: 'Appliances',
+    label: 'Washing machine',
+    item: 'appliance.washer-front',
+    dfu: 2,
+    load: L(500, 120, 20, NM12),
+    connections: [
+      c('Cold', 'cold', '1/2', -200, -300, 900),
+      c('Hot', 'hot', '1/2', -100, -300, 900),
+      c('Drain', 'drain', '2', 100, -300, 700),
+      c('Power', 'power', '', 250, -300, 100),
+    ],
+    hardware: [
+      { item: STOP, count: 2 },
+      { item: LINE, count: 2 },
+      { item: 'plumbing.trap.p-trap-2in', count: 1 },
+    ],
+  },
+  dryerElectric: {
+    group: 'Appliances',
+    label: 'Electric clothes dryer',
+    item: 'appliance.dryer-electric',
+    dfu: 0,
+    load: L(5000, 240, 30, 'electrical.wire.nm-b-10-3'),
+    connections: [
+      c('Power', 'power', '', 0, -300, 150),
+      c('Exhaust', 'exhaust', '4', 0, -300, 900, { cfm: 150 }),
+    ],
+    hardware: [{ item: 'hvac.vent.wall-cap-4in', count: 1 }],
+  },
+  electricRange: {
+    group: 'Appliances',
+    label: 'Electric range',
+    item: 'appliance.range-electric',
+    dfu: 0,
+    load: L(12000, 240, 50, 'electrical.wire.nm-b-6-3'),
+    connections: [c('Power', 'power', '', 0, -300, 150)],
+    hardware: [],
+  },
+  microwave: {
+    group: 'Appliances',
+    label: 'Over-the-range microwave',
+    item: 'appliance.microwave-otr-30',
+    dfu: 0,
+    mount: 1520,
+    load: L(1500, 120, 20, NM12),
+    connections: [c('Power', 'power', '', 0, -200, 100)],
+    hardware: [],
+  },
 
   furnace: {
     group: 'HVAC and gas',

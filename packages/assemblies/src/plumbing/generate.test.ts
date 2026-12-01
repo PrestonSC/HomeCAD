@@ -237,3 +237,35 @@ describe('gas, cable and duct runs', () => {
     ).toContain('DUCT_EXHAUST_FLEX');
   });
 });
+
+describe('breakers and the service', () => {
+  const cable = (params: Record<string, unknown>) => {
+    const p = project([cableRunDefinition as never]);
+    const id = p.addAssembly('cableRun', {
+      points: [
+        { x: 0, y: 0, z: 0 },
+        { x: 3000, y: 0, z: 0 },
+      ],
+      ...params,
+    });
+    return rules(p.resolve().parts.find((x) => x.assemblyId === id));
+  };
+  it('the run that leaves the panel counts its breaker: plain, arc-fault or ground-fault', () => {
+    expect(cable({ breakerAmps: 20 }).map((r) => r.catalogItemId)).toContain(
+      'electrical.breaker.20a',
+    );
+    expect(cable({ breakerAmps: 15, breaker: 'afci' }).map((r) => r.catalogItemId)).toContain(
+      'electrical.breaker.afci-15a',
+    );
+    expect(cable({ breakerAmps: 20, breaker: 'gfci' }).map((r) => r.catalogItemId)).toContain(
+      'electrical.breaker.gfci-20a',
+    );
+    expect(cable({ breakerAmps: 0 }).map((r) => r.catalogItemId)).not.toContain(
+      'electrical.breaker.20a',
+    );
+    // a 50 A range circuit gets a double-pole 50 A breaker
+    expect(
+      cable({ breakerAmps: 50, cable: 'electrical.wire.nm-b-6-3' }).map((r) => r.catalogItemId),
+    ).toContain('electrical.breaker.50a');
+  });
+});

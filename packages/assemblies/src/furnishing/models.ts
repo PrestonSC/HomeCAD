@@ -25,6 +25,16 @@ import { cabinet, countertop } from './cabinets';
 import {
   ceilingFan,
   ceilingLight,
+  chandelier,
+  flood,
+  meter,
+  padMount,
+  pendant,
+  pole,
+  recessed,
+  sconce,
+  strip,
+  track,
   condenser,
   furnace,
   kitchenSink,
@@ -124,6 +134,16 @@ export const MODELS: Readonly<Record<string, Model>> = {
   plate,
   window,
   door,
+  pole,
+  meter,
+  padmount: padMount,
+  recessed,
+  pendant,
+  chandelier,
+  sconce,
+  flood,
+  track,
+  strip,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

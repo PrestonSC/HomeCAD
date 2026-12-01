@@ -371,3 +371,110 @@ export const plate: Model = (k, { h, d }, c, a) => {
       k.box('slot', 'rubber', '#222222', 5, front + 3, z + 4, 8, front + 4, z + 12);
     }
 };
+
+// ── service and more lights ──
+
+/** A wood utility pole with a crossarm, three insulators, a transformer can and the drop wires' standoffs; `style=service` is a plain post with a meter board. */
+export const pole: Model = (k, { w, d, h }, c, a) => {
+  const r = Math.min(w, d) / 2;
+  if (a['style'] === 'service') {
+    k.box('post', 'wood', c.main, -r, -r, 0, r, r, h);
+    k.box('board', 'wood', shade(c.main, 1.1), -r - 130, r, 1300, r + 130, r + 24, 2300);
+    k.box('weatherhead', 'metal', '#8a8f94', -40, -40, h, 40, 40, h + 160);
+    return;
+  }
+  k.disc('pole', 'wood', c.main, 0, 0, r, 0, h, 14);
+  k.disc('butt', 'wood', shade(c.main, 0.8), 0, 0, r * 1.15, 0, 1800, 14);
+  k.box('crossarm', 'wood', shade(c.main, 0.85), -1200, -50, h - 700, 1200, 50, h - 580);
+  for (const x of [-1000, 0, 1000]) {
+    k.disc('insulator', 'gloss', '#8a8a86', x, 0, 38, h - 580, h - 420, 8);
+    k.disc('insulator-top', 'gloss', '#8a8a86', x, 0, 22, h - 420, h - 330, 8);
+  }
+  k.disc('transformer', 'metal', '#6b7268', r + 280, 0, 260, h - 2700, h - 1700, 16);
+  k.disc('transformer-cap', 'metal', '#5a6158', r + 280, 0, 150, h - 1700, h - 1560, 12);
+  k.box('bracket', 'metal', '#555555', r, -30, h - 2500, r + 130, 30, h - 2450);
+  k.box('ground', 'metal', '#b87333', -12, r, 400, 12, r + 12, h - 1000);
+};
+
+export const meter: Model = (k, { w, d, h }) => {
+  const front = d / 2;
+  k.box('socket', 'metal', '#8a8f94', -w / 2, -d / 2, 0, w / 2, front - 30, h);
+  k.discY('collar', 'metal', '#a9adb2', 0, h * 0.5, w * 0.4, front - 30, front, 24);
+  k.discY('glass', 'glass', '#c8d4dc', 0, h * 0.5, w * 0.32, front, front + 55, 24);
+  k.discY('dial', 'matte', '#f0f0ec', 0, h * 0.5, w * 0.22, front + 20, front + 22, 20);
+  k.box('lug', 'chrome', '#c0c0c0', -w * 0.3, -d / 2, h - 30, -w * 0.15, front - 30, h);
+  k.box('lug', 'chrome', '#c0c0c0', w * 0.15, -d / 2, h - 30, w * 0.3, front - 30, h);
+};
+
+export const padMount: Model = (k, { w, d, h }) => {
+  k.box('cabinet', 'metal', '#4a5a48', -w / 2, -d / 2, 80, w / 2, d / 2, h);
+  k.box('pad', 'matte', '#9b9b9b', -w / 2 - 100, -d / 2 - 100, 0, w / 2 + 100, d / 2 + 100, 80);
+  k.box('door', 'metal', '#56684f', -w / 2 + 60, d / 2, 120, w / 2 - 60, d / 2 + 8, h - 60);
+  k.box('warning', 'matte', '#e8c02a', -80, d / 2 + 8, h - 240, 80, d / 2 + 10, h - 160);
+};
+
+export const recessed: Model = (k, { w, h }) => {
+  k.disc('trim', 'satin', '#f4f4f0', 0, 0, w / 2, 0, 14, 20);
+  k.disc('lens', 'gloss', '#fffbe8', 0, 0, w * 0.36, 0, 5, 20);
+  k.disc('can', 'metal', '#8a8a88', 0, 0, w * 0.4, 14, h, 16);
+};
+
+export const pendant: Model = (k, { w, h }) => {
+  k.disc('canopy', 'satin', '#d8d8d4', 0, 0, 45, h - 25, h, 14);
+  k.disc('cord', 'rubber', '#222222', 0, 0, 5, h * 0.4, h - 25, 6);
+  k.disc('shade-top', 'matte', '#e8e4da', 0, 0, w * 0.18, h * 0.4 - 10, h * 0.4 + 30, 16);
+  k.disc('shade', 'matte', '#e8e4da', 0, 0, w / 2, 0, h * 0.4 - 10, 24);
+  k.disc('bulb', 'gloss', '#fff4cc', 0, 0, w * 0.18, 0, 40, 12);
+};
+
+export const chandelier: Model = (k, { w, h }) => {
+  k.disc('canopy', 'metal', '#b89a50', 0, 0, 55, h - 30, h, 14);
+  k.disc('chain', 'metal', '#b89a50', 0, 0, 8, h * 0.55, h - 30, 6);
+  k.disc('hub', 'metal', '#b89a50', 0, 0, 55, h * 0.45, h * 0.55, 14);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    const ex = Math.cos(a) * w * 0.4;
+    const ey = Math.sin(a) * w * 0.4;
+    k.box(
+      'arm',
+      'metal',
+      '#b89a50',
+      Math.min(0, ex) - 8,
+      Math.min(0, ey) - 8,
+      h * 0.45,
+      Math.max(0, ex) + 8,
+      Math.max(0, ey) + 8,
+      h * 0.45 + 16,
+    );
+    k.disc('cup', 'metal', '#b89a50', ex, ey, 24, h * 0.45 + 16, h * 0.45 + 70, 8);
+    k.disc('candle', 'gloss', '#f4efe0', ex, ey, 14, h * 0.45 + 70, h * 0.45 + 180, 8);
+    k.disc('flame', 'matte', '#ffe9a8', ex, ey, 10, h * 0.45 + 180, h * 0.45 + 230, 6);
+  }
+};
+
+export const sconce: Model = (k, { w, d, h }) => {
+  k.box('plate', 'metal', '#c8c4bc', -w * 0.25, -d / 2, 0, w * 0.25, -d / 2 + 14, h);
+  k.box('arm', 'metal', '#c8c4bc', -12, -d / 2, h * 0.35, 12, d / 2 - 40, h * 0.35 + 24);
+  k.disc('shade', 'gloss', '#f2efe6', 0, d / 2 - 50, w * 0.32, h * 0.3, h, 16);
+};
+
+export const flood: Model = (k, { w, d, h }) => {
+  k.box('bar', 'rubber', '#2a2a2a', -w / 2, -d / 2, 0, w / 2, -d / 2 + 30, 40);
+  for (const x of [-w * 0.3, w * 0.3]) {
+    k.box('head', 'rubber', '#2a2a2a', x - 60, -d / 2 + 30, 20, x + 60, d / 2 - 10, h);
+    k.box('lens', 'gloss', '#e8f0f4', x - 50, d / 2 - 10, 40, x + 50, d / 2 - 4, h - 20);
+  }
+};
+
+export const track: Model = (k, { w, d, h }) => {
+  k.box('track', 'satin', '#e8e8e8', -w / 2, -d / 2, h - 28, w / 2, d / 2, h);
+  for (const x of [-w * 0.3, 0, w * 0.3]) {
+    k.box('stem', 'metal', '#c8c8c8', x - 8, -8, h - 80, x + 8, 8, h - 28);
+    k.disc('can', 'satin', '#e8e8e8', x, 0, 38, 0, h - 80, 12);
+  }
+};
+
+export const strip: Model = (k, { w, d, h }) => {
+  k.box('bar', 'satin', '#e8e8e8', -w / 2, -d / 2, 0, w / 2, d / 2, h);
+  k.box('diffuser', 'gloss', '#fff9e0', -w / 2 + 12, -d / 2 + 6, -1, w / 2 - 12, d / 2 - 6, 1);
+};

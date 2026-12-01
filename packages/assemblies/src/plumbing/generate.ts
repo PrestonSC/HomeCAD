@@ -363,6 +363,8 @@ export const CableRunParams = z.object({
     ]),
   /** The breaker the circuit is on, A (set on the run that leaves the panel). */
   breakerAmps: z.number().min(0).default(0),
+  /** The breaker in the panel for the circuit this run starts: a plain one, arc-fault (bedrooms, living areas) or ground-fault (wet places). */
+  breaker: z.enum(['standard', 'afci', 'gfci']).default('standard'),
   /** What the circuit is expected to draw, A, for the voltage-drop check. */
   loadAmps: z.number().min(0).default(0),
   volts: z.union([z.literal(120), z.literal(240)]).default(120),
@@ -416,14 +418,22 @@ export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult 
   if (parts.length === 0) return { parts, diagnostics };
   if (p.system === 'power') {
     const staples = Math.ceil(total / 1371.6 - 1e-6) + 4;
-    parts[0] = {
-      ...parts[0]!,
-      fastening: {
-        rules: [
-          { catalogItemId: 'electrical.staple.nm-pack', pattern: 'count', value: staples / 100 },
-        ],
-      } as never,
-    };
+    const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [
+      { catalogItemId: 'electrical.staple.nm-pack', pattern: 'count', value: staples / 100 },
+    ];
+    // the run that leaves a panel starts a circuit: a breaker for it, and a circuit label
+    if (p.breakerAmps > 0) {
+      const kind =
+        p.breaker === 'afci' && p.breakerAmps <= 20
+          ? 'afci-'
+          : p.breaker === 'gfci' && p.breakerAmps === 20
+            ? 'gfci-'
+            : '';
+      const id = `electrical.breaker.${kind}${p.breakerAmps}a`;
+      const known = ctx.catalog.get(id) ? id : `electrical.breaker.${p.breakerAmps}a`;
+      rules.push({ catalogItemId: known, pattern: 'count', value: 1 });
+    }
+    parts[0] = { ...parts[0]!, fastening: { rules } as never };
     const gauge = gaugeOf(p.cable);
     const w = gauge ? WIRE[gauge] : undefined;
     if (w && p.breakerAmps > w.amps)

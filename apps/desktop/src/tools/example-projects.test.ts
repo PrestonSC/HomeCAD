@@ -168,6 +168,10 @@ describe('the electrical, HVAC and gas example is complete and sound', () => {
     const have = new Set(list.lines.map((l) => l.catalogItemId));
     for (const id of [
       'electrical.panel.main-200a',
+      'electrical.breaker.20a',
+      'electrical.breaker.afci-20a',
+      'electrical.wire.se-4-0',
+      'electrical.meter.socket-200a',
       'electrical.outlet.duplex-20a',
       'electrical.outlet.gfci-15a',
       'electrical.switch.single-pole',
