@@ -5,6 +5,7 @@ import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitAtSupports } from '../lib/stock';
 import { OpeningParams } from '../opening/generate';
+import { sheetDetailParts, type Rect } from './sheet-details';
 import type {
   AssemblyDefinition,
   GeneratedPart,
@@ -497,6 +498,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const h = l.orientation === 'vertical' ? sheet.length : sheet.width;
       // a sheet that an opening cuts into pieces gives several pieces for one grid cell: the first keeps the plain key
       const seen = new Map<string, number>();
+      const layerCells: Array<{ rect: Rect; outline: Polygon }> = [];
       for (const region of cut)
         for (const c of fillSheets(
           region,
@@ -514,6 +516,19 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             },
           };
           const cell = `layer:${i}/sheet/${c.row}/${c.col}`;
+          if (c.full || c.outline.outer.length > 0) {
+            const xs = c.outline.outer.map((q) => q.x);
+            const ys = c.outline.outer.map((q) => q.y);
+            layerCells.push({
+              rect: {
+                x0: Math.min(...xs),
+                y0: Math.min(...ys),
+                x1: Math.max(...xs),
+                y1: Math.max(...ys),
+              },
+              outline: c.outline,
+            });
+          }
           const k = seen.get(cell) ?? 0;
           seen.set(cell, k + 1);
           parts.push({
@@ -525,6 +540,28 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             layer: l.kind === 'drywall' ? 'finish' : 'sheathing',
           });
         }
+      // the seams between the sheets, and for drywall being finished the tape, joint compound and the dimples over the screws
+      const isDrywall = l.kind === 'drywall';
+      parts.push(
+        ...sheetDetailParts({
+          roleBase: `layer:${i}`,
+          y,
+          thickness: thicknessOf(l),
+          side: l.side,
+          look: isDrywall
+            ? { seamWidth: 1.5, seamColor: '#a8a496' }
+            : { seamWidth: 3, seamColor: '#4a4234' },
+          ...(isDrywall && p.drywallFinish
+            ? {
+                finish: {
+                  tape: Boolean(p.drywallFinish.tape),
+                  compound: Boolean(p.drywallFinish.compound),
+                },
+              }
+            : {}),
+          cells: layerCells,
+        }),
+      );
     } else {
       // bought by the area (batts, house wrap, siding): counted from the face's area, and drawn so it can be seen
       parts.push({

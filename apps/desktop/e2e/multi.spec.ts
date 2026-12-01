@@ -146,6 +146,44 @@ test.describe('selecting and acting on several things', () => {
     expect((floors[0] as any).params.outline.outer).toHaveLength(4);
   });
 
+  test('"Inside this object" strips a wall back to its framing, and brings the layers back', async ({
+    page,
+  }) => {
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await open(page, '/?testhooks');
+    await pickTool(page, 'build-wall');
+    for (const pt of ['0,0', "12',0"]) await type(pt);
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    const wallId = await page.evaluate(
+      () =>
+        Object.values((window as any).__homecad.store.getDoc().assemblies).find(
+          (a: any) => a.type === 'wall',
+        ) && (Object.values((window as any).__homecad.store.getDoc().assemblies)[0] as any).id,
+    );
+    await page.evaluate((id) => {
+      (window as any).__homecad.selection.select([{ kind: 'assembly', id }], 'replace');
+    }, wallId);
+    const inside = page.getByTestId('inside-object');
+    await expect(inside).toBeVisible();
+    const drawn = async () =>
+      Number(await page.getByTestId('viewport-3d').getAttribute('data-parts'));
+    await expect.poll(drawn, { timeout: 15_000 }).toBeGreaterThan(20);
+    const all = await drawn();
+    await page.getByTestId('inside-only-framing').click();
+    await expect.poll(drawn).toBeLessThan(all);
+    const framing = await drawn();
+    expect(framing).toBeGreaterThan(5);
+    await page.getByTestId('inside-show-all').click();
+    await expect.poll(drawn).toBe(all);
+    // screws and nails for just this wall
+    await page.getByTestId('inside-fasteners').check();
+    await expect.poll(drawn).toBeGreaterThan(all);
+  });
+
   test('the Render tab stays inside its area when the bottom drawer is dragged up', async ({
     page,
   }) => {

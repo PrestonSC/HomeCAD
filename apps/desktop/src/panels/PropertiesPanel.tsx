@@ -14,6 +14,7 @@ import {
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
+import { InsideObject } from './InsideObject';
 import { MasonryEditor } from './MasonryEditor';
 import { PoolEditor } from './PoolEditor';
 import { SketchEditor } from './SketchEditor';
@@ -425,6 +426,7 @@ function AssemblyEditor({
           app.bus.dispatch({ type: 'assembly.place', payload: { id: assembly.id, placement } })
         }
       />
+      <InsideObject assembly={assembly} doc={doc} app={app} />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'wall' && (
         <button

@@ -2209,3 +2209,29 @@ body:has(.drag-ghost) {
   gap: 6px;
   margin-top: 12px;
 }
+
+/* Inside this object */
+.inside-object {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.inside-object summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.inside-layers {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.inside-layers li[data-shown='false'] {
+  opacity: 0.55;
+}
+.inside-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}

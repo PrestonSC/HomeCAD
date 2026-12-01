@@ -3,6 +3,7 @@ import { excavationsOf } from './excavation';
 import type { ProjectDocument } from '@homecad/core';
 import { phasedParts } from '../app/phase-view';
 import { assemblyGroupsOf, selectedIds } from '../app/selected-parts';
+import { detailLayerOf } from '../app/detail-layers';
 import { fastenerInstances, type ResolvedPart } from '@homecad/geometry';
 import { localHourToUtcMs, sunDirection, sunPosition } from '@homecad/site';
 import { siteDrawing } from './site-drawing';
@@ -16,27 +17,44 @@ import type { ViewportBridge } from './ViewportPanel';
  */
 export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge): void {
   const app = useApp();
-  const { fasteners, phaseFilter } = useAppState();
+  const { fasteners, phaseFilter, hiddenDetail, fastenerAssemblies } = useAppState();
   const { selection } = useSelectionState();
   useEffect(() => {
     const resolved = app.parts().parts;
     // Hidden parts, parts on hidden layers, and parts outside the phase or option being viewed are not drawn; what is existing
     // is grey and what comes down is red, by the view's phase filter.
-    const { shown, counts } = phasedParts(doc, resolved, phaseFilter);
+    const phased = phasedParts(doc, resolved, phaseFilter);
+    const counts = phased.counts;
+    // layers switched off inside an assembly ("Inside this object" in Properties) are not drawn
+    const shown =
+      hiddenDetail.size === 0
+        ? phased.shown
+        : phased.shown.filter((p) => {
+            const hide = p.assemblyId ? hiddenDetail.get(p.assemblyId) : undefined;
+            return (
+              !hide ||
+              !hide.has(detailLayerOf(doc, p.assemblyId!, p.id.slice(p.assemblyId!.length + 1)).id)
+            );
+          });
     bridge.setPhaseCounts(counts);
-    bridge.setParts(
+    const own =
+      fastenerAssemblies.size > 0
+        ? shown.filter((p) => p.assemblyId && fastenerAssemblies.has(p.assemblyId))
+        : [];
+    const global =
       fasteners === 'off'
+        ? []
+        : fastenersFor(
+            shown,
+            app,
+            fasteners === 'all' ? null : selectedIds(selection.items, shown, assemblyGroupsOf(doc)),
+          );
+    const mine = own.length > 0 ? fastenersFor(own, app, null) : [];
+    const seen = new Set(global.map((f) => f.id));
+    bridge.setParts(
+      global.length === 0 && mine.length === 0
         ? shown
-        : [
-            ...shown,
-            ...fastenersFor(
-              shown,
-              app,
-              fasteners === 'all'
-                ? null
-                : selectedIds(selection.items, shown, assemblyGroupsOf(doc)),
-            ),
-          ],
+        : [...shown, ...global, ...mine.filter((f) => !seen.has(f.id))],
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -54,6 +72,8 @@ export function useScenePartsSync(doc: ProjectDocument, bridge: ViewportBridge):
     fasteners,
     selection,
     phaseFilter,
+    hiddenDetail,
+    fastenerAssemblies,
   ]);
 }
 

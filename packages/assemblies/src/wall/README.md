@@ -15,6 +15,8 @@ A stud-framed wall along +x from x = 0 (its centre line), `length` long; the int
 | `opening:<id>/king/<l\|r>`, `jack/<l\|r>`, `header/<k>`, `sill`, `cripple/<top\|bottom>/<n>` | framing round each hosted opening (an opening's id is its assembly id)                                             |
 | `layer:<i>/sheet/<row>/<col>`                                                                | sheathing or drywall sheets, cut round the openings (the sheet may have holes)                                     |
 | `layer:<i>/area`                                                                             | insulation, housewrap or siding as coverage                                                                        |
+| `layer:<i>/seam/<n>`                                                                         | a thin line over each joint between sheets, so the layer reads as individual sheets (display material, not bought)  |
+| `layer:<i>/tape/<n>`, `mud/<n>`, `mud/dimple/<n>`                                            | with `drywallFinish` set: paper tape over each seam, an 8 in coat of compound over it, a spot over each screw head |
 
 `ends.<start|end>`: `free`, `through` (runs past the corner by half the wall's thickness to cover it) or `butt` (stops at the face of the through
 wall), with a corner `style`. `joinWalls` (`lib/wall-joins.ts`) works these out for a set of wall lines: at a corner the wall with the lower id runs

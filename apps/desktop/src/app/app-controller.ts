@@ -92,6 +92,10 @@ export interface AppSnapshot {
   readonly notice: Notice | null;
   readonly title: string;
   readonly fasteners: FastenerMode;
+  /** Layers hidden inside particular assemblies (a view setting: the "Inside this object" toggles), by assembly id. */
+  readonly hiddenDetail: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Assemblies whose fasteners are drawn whatever the global fastener mode is. */
+  readonly fastenerAssemblies: ReadonlySet<string>;
   readonly siteView: SiteView;
   /** Which phases the viewport shows and how (a view setting). */
   readonly phaseFilter: PhaseFilter;
@@ -164,6 +168,8 @@ export class AppController {
   private activeCatalogItemId: string | null = null;
   private activeGroup: string | null = null;
   private fastenerMode: FastenerMode = 'off';
+  private hiddenDetailState: ReadonlyMap<string, ReadonlySet<string>> = new Map();
+  private fastenerAssembliesState: ReadonlySet<string> = new Set();
   private phaseFilterState: PhaseFilter = 'complete';
   private editExistingState = false;
   private editOptionState: { setId: string; optionId: string } | null = null;
@@ -506,6 +512,8 @@ export class AppController {
       activeGroupId:
         this.activeGroup && this.store.getDoc().groups[this.activeGroup] ? this.activeGroup : null,
       fasteners: this.fastenerMode,
+      hiddenDetail: this.hiddenDetailState,
+      fastenerAssemblies: this.fastenerAssembliesState,
       siteView: this.siteViewState,
       phaseFilter: this.phaseFilterState,
       editExisting: this.editExistingState,
@@ -557,6 +565,46 @@ export class AppController {
   /** Work inside a design option: what is drawn from now on belongs to it. `null` to work on the plain project. */
   setEditOption(option: { setId: string; optionId: string } | null): void {
     this.editOptionState = option;
+    this.refresh();
+  }
+
+  /** Hides or shows one layer inside an assembly (framing, a layer of sheets, tape and mud…). A view setting, not part of the project. */
+  setDetailHidden(assemblyId: string, layerId: string, hidden: boolean): void {
+    const next = new Map(this.hiddenDetailState);
+    const set = new Set(next.get(assemblyId) ?? []);
+    if (hidden) set.add(layerId);
+    else set.delete(layerId);
+    if (set.size === 0) next.delete(assemblyId);
+    else next.set(assemblyId, set);
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  /** Shows only these layers of the assembly (`layerIds` is every layer it has; `keep` stay visible). */
+  isolateDetail(assemblyId: string, layerIds: readonly string[], keep: readonly string[]): void {
+    const next = new Map(this.hiddenDetailState);
+    const hide = layerIds.filter((id) => !keep.includes(id));
+    if (hide.length === 0) next.delete(assemblyId);
+    else next.set(assemblyId, new Set(hide));
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  showAllDetail(assemblyId: string): void {
+    if (!this.hiddenDetailState.has(assemblyId)) return;
+    const next = new Map(this.hiddenDetailState);
+    next.delete(assemblyId);
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  /** Draws (or stops drawing) the screws and nails of one assembly, whatever the global fastener mode is. */
+  setAssemblyFasteners(assemblyId: string, on: boolean): void {
+    if (this.fastenerAssembliesState.has(assemblyId) === on) return;
+    const next = new Set(this.fastenerAssembliesState);
+    if (on) next.add(assemblyId);
+    else next.delete(assemblyId);
+    this.fastenerAssembliesState = next;
     this.refresh();
   }
 
