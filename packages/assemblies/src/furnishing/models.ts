@@ -23,7 +23,7 @@ import {
 } from './appliances';
 import { cabinet, countertop } from './cabinets';
 import { deviceGroup } from './devices';
-import { outletBox } from './electrical';
+import { inUseCover, outletBox } from './electrical';
 import { enclosure } from './enclosures';
 import { accessPoint, rackUnit } from './network';
 import {
@@ -298,6 +298,7 @@ export const MODELS: Readonly<Record<string, Model>> = {
   poolskimmer: poolSkimmer,
   poolreturn: poolReturn,
   outletbox: outletBox,
+  inusecover: inUseCover,
   rackunit: rackUnit,
   enclosure,
   accesspoint: accessPoint,

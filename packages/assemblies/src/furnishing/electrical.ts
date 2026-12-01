@@ -115,3 +115,96 @@ export const outletBox: Model = (k, { w, d, h }, c, a) => {
     );
   }
 };
+
+/**
+ * A weatherproof in-use cover on a box: a gasket and a flat base against the wall, and a clear hinged bubble over the plug, with a hinge at
+ * the top and a latch at the bottom. Its frame is the box's (back at -d/2, front at +d/2), the cover standing out from the box's front.
+ */
+export const inUseCover: Model = (k, { w, d, h }, c) => {
+  const front = d / 2;
+  const hw = w / 2 + 6;
+  const hh = h / 2 + 6;
+  const z0 = h / 2;
+  k.box('gasket', 'rubber', '#26272a', -hw, front, z0 - hh, hw, front + 2, z0 + hh);
+  k.box(
+    'base',
+    'gloss',
+    shade(c.main, 0.9),
+    -hw + 3,
+    front + 2,
+    z0 - hh + 3,
+    hw - 3,
+    front + 8,
+    z0 + hh - 3,
+  );
+  // the bubble: a clear hood, deeper at the bottom where the cord leaves
+  k.box(
+    'bubble-back',
+    'glass',
+    '#d6e4ea',
+    -hw + 6,
+    front + 8,
+    z0 - hh + 6,
+    hw - 6,
+    front + 10,
+    z0 + hh - 6,
+  );
+  k.box(
+    'bubble-top',
+    'glass',
+    '#d6e4ea',
+    -hw + 6,
+    front + 8,
+    z0 + hh - 10,
+    hw - 6,
+    front + 58,
+    z0 + hh - 6,
+  );
+  k.box(
+    'bubble-front',
+    'glass',
+    '#d6e4ea',
+    -hw + 6,
+    front + 56,
+    z0 - hh + 6,
+    hw - 6,
+    front + 58,
+    z0 + hh - 6,
+  );
+  k.box(
+    'bubble-left',
+    'glass',
+    '#d6e4ea',
+    -hw + 6,
+    front + 8,
+    z0 - hh + 6,
+    -hw + 8,
+    front + 58,
+    z0 + hh - 6,
+  );
+  k.box(
+    'bubble-right',
+    'glass',
+    '#d6e4ea',
+    hw - 8,
+    front + 8,
+    z0 - hh + 6,
+    hw - 6,
+    front + 58,
+    z0 + hh - 6,
+  );
+  k.box('hinge', 'metal', '#8e9196', -12, front + 6, z0 + hh - 4, 12, front + 12, z0 + hh + 2);
+  k.box('latch', 'gloss', '#4a4d52', -10, front + 54, z0 - hh + 2, 10, front + 62, z0 - hh + 8);
+  // the plug-in tab the cord passes under
+  k.box(
+    'cord-slot',
+    'rubber',
+    '#26272a',
+    -14,
+    front + 30,
+    z0 - hh + 6,
+    14,
+    front + 58,
+    z0 - hh + 12,
+  );
+};

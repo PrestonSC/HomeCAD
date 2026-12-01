@@ -14,7 +14,12 @@ export function RackEditor({
   readonly doc: ProjectDocument;
   readonly app: AppController;
 }) {
-  const p = assembly.params as { frame?: RackFrameId; items?: Mounted[]; door?: boolean; sides?: boolean };
+  const p = assembly.params as {
+    frame?: RackFrameId;
+    items?: Mounted[];
+    door?: boolean;
+    sides?: boolean;
+  };
   const frame = p.frame ?? 'network.rack.42u';
   const spec = RACK_FRAMES[frame];
   const items = p.items ?? [];
@@ -95,7 +100,9 @@ export function RackEditor({
           type="button"
           data-testid="rack-add"
           disabled={!choice}
-          onClick={() => patch({ items: [...items, { item: choice, slot: nextFree(heightOf(choice)) }] })}
+          onClick={() =>
+            patch({ items: [...items, { item: choice, slot: nextFree(heightOf(choice)) }] })
+          }
         >
           Add to the lowest free unit
         </button>
@@ -115,7 +122,9 @@ export function RackEditor({
                 onChange={(e) =>
                   patch({
                     items: items.map((x, j) =>
-                      j === i ? { ...x, slot: Math.max(1, Math.round(Number(e.target.value) || 1)) } : x,
+                      j === i
+                        ? { ...x, slot: Math.max(1, Math.round(Number(e.target.value) || 1)) }
+                        : x,
                     ),
                   })
                 }

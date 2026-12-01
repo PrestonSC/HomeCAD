@@ -8,6 +8,7 @@ export const DEVICE_KINDS = [
   'gfci',
   'switch',
   'switch3way',
+  'switch4way',
   'dimmer',
   'rj45',
   'rj45x2',
@@ -51,6 +52,8 @@ export function deviceItem(d: DeviceSpec): string | null {
       return d.amps === 20 ? 'electrical.switch.single-pole-20a' : 'electrical.switch.single-pole';
     case 'switch3way':
       return 'electrical.switch.three-way';
+    case 'switch4way':
+      return 'electrical.switch.four-way';
     case 'dimmer':
       return 'electrical.switch.dimmer';
     default:
@@ -155,7 +158,7 @@ export const deviceGroup: Model = (k, { d, h }, c, a) => {
       k.box(
         'terminal',
         'metal',
-        dev.kind === 'switch3way' && t === 1 ? '#232427' : BRASS,
+        (dev.kind === 'switch3way' || dev.kind === 'switch4way') && t === 1 ? '#232427' : BRASS,
         cx - 22.8,
         front - 22,
         zt - 3,

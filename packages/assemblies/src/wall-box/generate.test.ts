@@ -305,3 +305,15 @@ describe('low-voltage boxes and jacks', () => {
     );
   });
 });
+
+describe('a weatherproof box', () => {
+  it('has an in-use cover with a clear bubble, and an ordinary box does not', () => {
+    const wet = make({ item: 'electrical.box.weatherproof-1gang', side: 'exterior', offset: 1000 });
+    const roles = wet.r.parts.filter((x) => x.id.startsWith(`${wet.id}#`)).map((x) => x.id);
+    expect(roles.some((r) => r.includes('#display/bubble-top-'))).toBe(true);
+    const dry = make({ offset: 1000 });
+    expect(
+      dry.r.parts.some((x) => x.id.startsWith(`${dry.id}#`) && x.id.includes('#display/bubble-')),
+    ).toBe(false);
+  });
+});

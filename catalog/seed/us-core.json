@@ -66312,6 +66312,49 @@
         "department": "Furniture"
       },
       "source": "seed"
+    },
+    {
+      "id": "electrical.switch.four-way",
+      "name": "4-way switch 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw",
+        "amp15"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
+        },
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
     }
   ]
 }

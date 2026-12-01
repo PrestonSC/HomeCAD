@@ -214,6 +214,14 @@ export function generateCeilingFixture(p: CeilingFixtureParams, ctx: GenContext)
       parts.push(...k.parts);
     }
   }
+  // a fan shakes and weighs 35 lb or more: its box must be fan-rated and fixed to framing, not hung from the drywall
+  if (p.kind === 'fan' && p.joist === 'none')
+    diagnostics.push({
+      severity: 'warning',
+      code: 'CEILING_FAN_UNBRACED',
+      message:
+        'A ceiling fan is not fixed to a joist: a fan-rated box has to be screwed to framing, or to a brace between two joists (NEC 314.27(C))',
+    });
   // not over the edge of the room's drywall is the ceiling's business; here only what the fixture itself can tell
   void IN;
   return { parts, diagnostics };

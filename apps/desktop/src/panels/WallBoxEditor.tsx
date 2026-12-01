@@ -17,6 +17,7 @@ const DEVICE_CHOICES = [
   { id: 'switch15', label: 'Switch, 15 A' },
   { id: 'switch20', label: 'Switch, 20 A' },
   { id: 'switch3way', label: '3-way switch' },
+  { id: 'switch4way', label: '4-way switch (between two 3-ways)' },
   { id: 'dimmer', label: 'Dimmer' },
   { id: 'rj45', label: 'Data jack, RJ45 (Cat 6)' },
   { id: 'rj45x2', label: 'Dual data jack, 2 x RJ45' },

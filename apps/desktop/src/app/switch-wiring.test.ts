@@ -164,3 +164,35 @@ describe('switch loops and several switches in one box', () => {
     expect(codes(ok)).not.toContain('SWITCH_GANG_UNUSED');
   });
 });
+
+describe('4-way switches', () => {
+  it('a 4-way between two 3-ways is fine, with 3-conductor cable between each', () => {
+    const p = panel();
+    const a = sw('switch3way', 'A');
+    const m = sw('switch4way', 'Middle');
+    const b = sw('switch3way', 'B');
+    const l = light();
+    const three = 'electrical.wire.nm-b-14-3';
+    const d = docOf(
+      p,
+      a,
+      m,
+      b,
+      l,
+      cable(p, a, { breakerAmps: 15 }, three),
+      cable(a, m, {}, three),
+      cable(m, b, {}, three),
+      cable(b, l),
+    );
+    expect(codes(d)).toEqual([]);
+  });
+  it('a 4-way with fewer than two 3-ways is a warning; 2-conductor cable to it is an error', () => {
+    const p = panel();
+    const m = sw('switch4way', 'Middle');
+    const b = sw('switch3way', 'B');
+    const l = light();
+    const d = docOf(p, m, b, l, cable(p, m, { breakerAmps: 15 }), cable(m, b), cable(b, l));
+    expect(codes(d)).toContain('SWITCH_4WAY_NEEDS_3WAY');
+    expect(codes(d)).toContain('CABLE_3WAY_NEEDS_3');
+  });
+});

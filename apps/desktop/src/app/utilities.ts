@@ -35,7 +35,7 @@ interface Node {
   /** A light (something a switch can control). */
   readonly light: boolean;
   /** The switches in it, if it is a box with switches. */
-  readonly switches: ReadonlyArray<'switch' | 'switch3way' | 'dimmer'>;
+  readonly switches: ReadonlyArray<'switch' | 'switch3way' | 'switch4way' | 'dimmer'>;
 }
 const NOTHING: Node = { receptacles: [], gfci: false, va: 0, light: false, switches: [] };
 
@@ -95,7 +95,12 @@ function nodeOf(a: Assembly | undefined): Node {
       va: receptacles.length * 180,
       light: false,
       switches: r.data.devices.flatMap((d) =>
-        d.kind === 'switch' || d.kind === 'switch3way' || d.kind === 'dimmer' ? [d.kind] : [],
+        d.kind === 'switch' ||
+        d.kind === 'switch3way' ||
+        d.kind === 'switch4way' ||
+        d.kind === 'dimmer'
+          ? [d.kind]
+          : [],
       ),
     };
   }
@@ -533,7 +538,15 @@ export function switchProblems(doc: ProjectDocument): UtilityProblem[] {
       const threeWay = by.filter((sw) =>
         nodeOf(doc.assemblies[sw]).switches.includes('switch3way'),
       );
-      if (threeWay.length === 1)
+      const fourWay = by.filter((sw) => nodeOf(doc.assemblies[sw]).switches.includes('switch4way'));
+      if (fourWay.length > 0 && threeWay.length < 2)
+        out.push({
+          severity: 'warning',
+          code: 'SWITCH_4WAY_NEEDS_3WAY',
+          message: `${name(light)} has a 4-way switch (${name(fourWay[0]!)}) but ${threeWay.length === 0 ? 'no 3-way switches' : 'only one 3-way switch'}: a 4-way sits between two 3-way switches at the ends`,
+          entityId: fourWay[0]!,
+        });
+      if (threeWay.length === 1 && fourWay.length === 0)
         out.push({
           severity: 'warning',
           code: 'SWITCH_3WAY_ALONE',
@@ -594,15 +607,16 @@ export function switchProblems(doc: ProjectDocument): UtilityProblem[] {
       system?: string;
     };
     if (p.system !== 'power' || !p.from || !p.to) continue;
-    const both = [p.from, p.to].every((id) =>
-      nodeOf(doc.assemblies[id]).switches.includes('switch3way'),
-    );
+    const both = [p.from, p.to].every((id) => {
+      const s = nodeOf(doc.assemblies[id]).switches;
+      return s.includes('switch3way') || s.includes('switch4way');
+    });
     const f = cableFacts(String(p.cable ?? ''));
     if (both && f && !/\/3\b/.test(f.label))
       out.push({
         severity: 'error',
         code: 'CABLE_3WAY_NEEDS_3',
-        message: `${name(a.id)} joins two 3-way switches and is ${f.label}: use a 3-conductor cable (${f.gauge}/3)`,
+        message: `${name(a.id)} joins two travelling switches (3-way or 4-way) and is ${f.label}: use a 3-conductor cable (${f.gauge}/3)`,
         entityId: a.id,
       });
   }

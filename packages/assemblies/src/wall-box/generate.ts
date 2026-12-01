@@ -187,6 +187,17 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
       ),
     );
   }
+  // a weatherproof box outside has an in-use cover: a clear bubble over the plug, in place of the flat plate
+  if (p.item.includes('weatherproof') && ctx.lod !== 'massing')
+    parts.push(
+      ...buildModel(
+        'inusecover',
+        { w: size.x, d: size.y, h: size.z },
+        paletteFrom(p.deviceColor, false),
+        {},
+        { ...at, yaw },
+      ),
+    );
   const length = host.length;
   if (length !== undefined && (p.offset - size.x / 2 < 0 || p.offset + size.x / 2 > length))
     diagnostics.push({

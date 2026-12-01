@@ -119,3 +119,12 @@ describe('the ceiling without lights', () => {
     expect(make([]).holes).toHaveLength(0);
   });
 });
+
+describe('a ceiling fan', () => {
+  it('warns when it is not fixed to a joist, and not when it is', () => {
+    const loose = make([{ kind: 'fan', x: 2000, y: 1800, joist: 'none' }]);
+    expect(loose.r.diagnostics.map((d) => d.code)).toContain('CEILING_FAN_UNBRACED');
+    const fixed = make([{ kind: 'fan', x: 2000, y: 1800, joist: '+x' }]);
+    expect(fixed.r.diagnostics.map((d) => d.code)).not.toContain('CEILING_FAN_UNBRACED');
+  });
+});

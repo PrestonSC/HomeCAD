@@ -726,7 +726,11 @@ function MultiActions({
   const isSwitchBox = (a: Assembly): boolean =>
     a.type === 'wallBox' &&
     ((a.params as { devices?: Array<{ kind?: string }> }).devices ?? []).some(
-      (d) => d.kind === 'switch' || d.kind === 'switch3way' || d.kind === 'dimmer',
+      (d) =>
+        d.kind === 'switch' ||
+        d.kind === 'switch3way' ||
+        d.kind === 'switch4way' ||
+        d.kind === 'dimmer',
     );
   const isLight = (a: Assembly): boolean =>
     a.type === 'ceilingFixture' ||
