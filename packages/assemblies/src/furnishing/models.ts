@@ -82,6 +82,32 @@ import {
   wardrobe,
 } from './furniture';
 import { door, window } from './openings';
+import {
+  baluster,
+  bathAccessory,
+  blinds,
+  camera,
+  closetRod,
+  curtain,
+  doorCloser,
+  doorStop,
+  extinguisher,
+  gadget,
+  garageOpener,
+  hearthSet,
+  hinge,
+  houseNumbers,
+  kickPlate,
+  lockset,
+  newelPost,
+  shutter,
+  trimBlock,
+  tvMount,
+  wallArt,
+  wallPenetration,
+  wallShelf,
+  wireShelf,
+} from './house';
 import { Kit, paletteFrom, type Palette } from './kit';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
@@ -162,6 +188,30 @@ export const MODELS: Readonly<Record<string, Model>> = {
   prv: pressureReducer,
   filter: waterFilter,
   manifold,
+  lockset,
+  hinge,
+  closer: doorCloser,
+  kickplate: kickPlate,
+  doorstop: doorStop,
+  blinds,
+  curtain,
+  shutter,
+  bath: bathAccessory,
+  wallart: wallArt,
+  wallshelf: wallShelf,
+  tvmount: tvMount,
+  newel: newelPost,
+  baluster,
+  closetrod: closetRod,
+  wireshelf: wireShelf,
+  camera,
+  gadget,
+  extinguisher,
+  housenumbers: houseNumbers,
+  wallpen: wallPenetration,
+  opener: garageOpener,
+  trimblock: trimBlock,
+  hearth: hearthSet,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

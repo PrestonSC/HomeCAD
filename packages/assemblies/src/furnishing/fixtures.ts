@@ -315,17 +315,61 @@ export const register: Model = (k, { w, d, h }, c, a) => {
     );
 };
 
-export const ceilingFan: Model = (k, { w, h }) => {
-  k.disc('canopy', 'metal', '#c8c4bc', 0, 0, 60, h - 60, h, 16);
-  k.disc('rod', 'metal', '#c8c4bc', 0, 0, 12, h - 200, h - 60, 10);
-  k.disc('motor', 'satin', '#d8d4cc', 0, 0, 120, h - 330, h - 200, 20);
-  k.disc('light', 'gloss', '#f2efe6', 0, 0, 80, h - 380, h - 330, 16);
+/**
+ * A ceiling fan: canopy, downrod (none with `hugger=1`), motor housing, blade irons and `blades` blades (3 to 6, each tilted), and a light
+ * kit (`light=0` for none; `light=2` for a pair of uplight shades). The palette's main colour is the blade colour.
+ */
+export const ceilingFan: Model = (k, { w, h }, c, a) => {
+  const blades = Math.max(3, Math.min(6, Number(a['blades'] ?? 5)));
+  const hugger = a['hugger'] === '1';
+  const light = Number(a['light'] ?? 1);
+  const body = '#d8d4cc';
+  k.disc('canopy', 'metal', '#c8c4bc', 0, 0, 70, h - (hugger ? 40 : 60), h, 20);
+  const drop = hugger ? 0 : 140;
+  if (!hugger) {
+    k.disc('rod', 'metal', '#c8c4bc', 0, 0, 12, h - 60 - drop, h - 60, 10);
+    k.disc('ball', 'metal', '#c8c4bc', 0, 0, 30, h - 90, h - 60, 12);
+  }
+  const mz1 = h - (hugger ? 40 : 60) - drop;
+  k.disc('motor-top', 'satin', body, 0, 0, 105, mz1 - 40, mz1, 24);
+  k.disc('motor', 'satin', body, 0, 0, 125, mz1 - 120, mz1 - 40, 28);
+  k.disc('motor-bottom', 'satin', shade(body, 0.9), 0, 0, 90, mz1 - 140, mz1 - 120, 20);
+  const bz = mz1 - 100;
   const bl = w * 0.42;
-  const z = h - 290;
-  k.box('blade', 'wood', '#a9835a', 100, -70, z, 100 + bl, 70, z + 12);
-  k.box('blade', 'wood', '#a9835a', -100 - bl, -70, z, -100, 70, z + 12);
-  k.box('blade', 'wood', '#a9835a', -70, 100, z, 70, 100 + bl, z + 12);
-  k.box('blade', 'wood', '#a9835a', -70, -100 - bl, z, 70, -100, z + 12);
+  for (let i = 0; i < blades; i++) {
+    const t = (i / blades) * Math.PI * 2;
+    const ux = Math.cos(t);
+    const uy = Math.sin(t);
+    const r0 = 125;
+    k.bar(
+      'iron',
+      'metal',
+      '#555555',
+      { x: ux * r0, y: uy * r0, z: bz + 8 },
+      { x: ux * (r0 + 120), y: uy * (r0 + 120), z: bz + 8 },
+      34,
+      4,
+      { x: 0, y: 0, z: 1 },
+    );
+    k.bar(
+      'blade',
+      'wood',
+      i % 2 ? shade(c.main, 0.96) : c.main,
+      { x: ux * (r0 + 100), y: uy * (r0 + 100), z: bz + 20 },
+      { x: ux * (r0 + bl), y: uy * (r0 + bl), z: bz + 4 },
+      Math.max(110, w * 0.1),
+      12,
+      { x: 0, y: 0, z: 1 },
+    );
+  }
+  if (light > 0) {
+    k.disc('light-ring', 'metal', '#c8c4bc', 0, 0, 100, mz1 - 160, mz1 - 140, 24);
+    k.disc('light', 'gloss', '#f2efe6', 0, 0, 90, mz1 - 240, mz1 - 160, 20);
+    k.disc('light-cap', 'metal', '#c8c4bc', 0, 0, 30, mz1 - 255, mz1 - 240, 10);
+    if (light > 1)
+      for (const sx of [-1, 1])
+        k.disc('uplight', 'gloss', '#f2efe6', sx * 150, 0, 45, mz1 - 10, mz1 + 60, 14);
+  }
 };
 
 export const ceilingLight: Model = (k, { w, h }) => {

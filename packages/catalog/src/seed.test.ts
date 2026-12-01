@@ -85,6 +85,41 @@ describe('bundled seed catalog (P1-07 acceptance)', () => {
   it('is cached', () => {
     expect(bundledCatalogs()).toBe(bundledCatalogs());
   });
+  it('molded trim has a real profile: a simple outline that stays inside its own box and is mostly solid', () => {
+    const trims = items.filter((i) => i.category === 'trim' && i.profile?.type === 'polygon');
+    expect(trims.length).toBeGreaterThanOrEqual(25);
+    for (const t of trims) {
+      const pts = (t.profile as { points: Array<{ x: number; y: number }> }).points;
+      let a = 0;
+      pts.forEach((p, k) => {
+        const n = pts[(k + 1) % pts.length]!;
+        a += p.x * n.y - n.x * p.y;
+      });
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      const box = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      // drawn from the bottom edge up, so it is counter-clockwise, and a moulding fills at least a third of its box
+      expect(a, t.id).toBeGreaterThan(0);
+      expect(Math.abs(a / 2) / box, t.id).toBeGreaterThan(0.33);
+      // the u values of the face run left to right, so the outline never doubles back
+      const face = pts.slice(2);
+      face.forEach((p, k) => {
+        if (k > 0) expect(p.x, `${t.id} ${k}`).toBeLessThanOrEqual(face[k - 1]!.x + 1e-6);
+      });
+    }
+  });
+  it('has the whole house: trim, door hardware, window treatments, fans, bath, stair and smart-home items', () => {
+    const has = (re: RegExp) => items.filter((i) => re.test(i.id)).length;
+    expect(has(/^trim\.casing/)).toBeGreaterThanOrEqual(6);
+    expect(has(/^trim\.baseboard/)).toBeGreaterThanOrEqual(5);
+    expect(has(/^trim\.crown/)).toBeGreaterThanOrEqual(3);
+    expect(has(/^hardware\.door\./)).toBeGreaterThanOrEqual(40);
+    expect(has(/^window\.(treatment|shutter)/)).toBeGreaterThanOrEqual(30);
+    expect(has(/fan/)).toBeGreaterThanOrEqual(7);
+    expect(has(/^bath\./)).toBeGreaterThanOrEqual(25);
+    expect(has(/^stair\./)).toBeGreaterThanOrEqual(5);
+    expect(has(/^smart\./)).toBeGreaterThanOrEqual(6);
+  });
 });
 
 describe('lookupBundled', () => {
