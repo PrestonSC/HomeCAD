@@ -1,4 +1,4 @@
-import { add3, cross3, normalize3, scale3, sub3, type Vec3 } from '@homecad/core';
+import { add3, cross3, dot3, normalize3, scale3, sub3, type Vec3 } from '@homecad/core';
 
 /**
  * The 3D camera as plain data and pure functions (no three.js, no DOM), so orbit, pan and zoom-to-cursor are unit- and
@@ -88,7 +88,7 @@ export interface CameraPose {
   readonly right: Vec3;
 }
 
-export function cameraPose(s: ViewState): CameraPose {
+export function cameraPose(s: ViewState, standoff: number = s.distance): CameraPose {
   const sy = Math.sin(s.yaw);
   const cy = Math.cos(s.yaw);
   const sp = Math.sin(s.pitch);
@@ -98,7 +98,7 @@ export function cameraPose(s: ViewState): CameraPose {
   const up: Vec3 = { x: -sy * sp, y: cy * sp, z: cp };
   const right = normalize3(cross3(forward, up));
   return {
-    position: add3(s.target, scale3(dir, s.distance)),
+    position: add3(s.target, scale3(dir, standoff)),
     target: s.target,
     up,
     forward,
@@ -106,9 +106,32 @@ export function cameraPose(s: ViewState): CameraPose {
   };
 }
 
+/** How far an orthographic camera stands from the target, mm. It has no perspective, so it can stand well back: zooming in only changes the scale. */
+export const ORTHO_STANDOFF = 60_000;
+/** How much is drawn either side of the target plane in an orthographic view, mm. */
+const ORTHO_DEPTH = 100_000;
+
+/** Where an orthographic camera stands: back from the target, so zooming in never clips away what is in front of the target plane. */
+export const standoffOf = (s: ViewState): number =>
+  s.projection === 'orthographic' ? Math.max(s.distance, ORTHO_STANDOFF) : s.distance;
+
 /** Near and far clip distances that follow the zoom, so close-ups and whole-lot views both keep depth precision. */
 export function clipPlanes(s: ViewState): { near: number; far: number } {
+  if (s.projection === 'orthographic') return { near: 0.5, far: standoffOf(s) + ORTHO_DEPTH };
   return { near: clamp(s.distance * 0.004, 0.5, 2000), far: Math.max(s.distance * 200, 200_000) };
+}
+
+/**
+ * Aims the camera at a point it is looking toward, without moving the camera: the distance becomes the point's depth. Zooming then
+ * goes toward that surface, and the closest the camera may come (MIN_DISTANCE) is to the surface, not to a plane in empty space.
+ */
+export function refocus(s: ViewState, point: Vec3): ViewState {
+  if (s.projection !== 'perspective') return s;
+  const p = cameraPose(s);
+  const depth = dot3(sub3(point, p.position), p.forward);
+  if (!(depth > 0)) return s;
+  const distance = clamp(depth, MIN_DISTANCE, MAX_DISTANCE);
+  return { ...s, distance, target: add3(p.position, scale3(p.forward, distance)) };
 }
 
 // ───────────────────────────── navigation ─────────────────────────────
