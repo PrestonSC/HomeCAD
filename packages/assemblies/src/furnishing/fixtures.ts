@@ -378,6 +378,36 @@ export const ceilingLight: Model = (k, { w, h }) => {
   k.disc('rim', 'metal', '#d8d8d8', 0, 0, w / 2, 0, 12, 24);
 };
 
+/** A semi-flush light: a canopy on the ceiling, a short stem and a drum shade hung just below. */
+export const semiFlushLight: Model = (k, { w, h }) => {
+  k.disc('canopy', 'metal', '#d8d8d8', 0, 0, w * 0.14, h - 22, h, 20);
+  k.disc('stem', 'metal', '#d8d8d8', 0, 0, 12, h * 0.62, h - 22, 10);
+  k.disc('shade-top', 'metal', '#d8d8d8', 0, 0, w / 2 - 6, h * 0.62 - 4, h * 0.62, 28);
+  k.disc('shade', 'gloss', '#f6f4ee', 0, 0, w / 2 - 12, h * 0.1, h * 0.62 - 4, 28);
+  k.disc('shade-bottom', 'metal', '#d8d8d8', 0, 0, w / 2 - 8, 0, h * 0.1, 28);
+};
+
+/** A bath exhaust fan: a square grille flush with the ceiling, with louvre slots and a rim. */
+export const exhaustFan: Model = (k, { w, d, h }) => {
+  k.box('rim', 'matte', '#f0f0ec', -w / 2, -d / 2, 0, w / 2, d / 2, 4);
+  k.box(
+    'grille',
+    'matte',
+    '#f6f6f2',
+    -w / 2 + 14,
+    -d / 2 + 14,
+    0,
+    w / 2 - 14,
+    d / 2 - 14,
+    Math.min(h, 10),
+  );
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const y = -d / 2 + 36 + (i * (d - 72)) / (n - 1);
+    k.box('slot', 'rubber', '#2a2b2e', -w / 2 + 34, y - 4, 0, w / 2 - 34, y + 4, 1);
+  }
+};
+
 export const vanityLight: Model = (k, { w, d, h }) => {
   k.box('back', 'chrome', '#d0d0d0', -w / 2, -d / 2, 0, w / 2, -d / 2 + 14, h);
   for (const x of [-w * 0.3, 0, w * 0.3]) {

@@ -146,3 +146,21 @@ describe('a smoke alarm and a track light', () => {
     expect(m.holes.length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('a semi-flush light and a bath fan', () => {
+  const m = make([
+    { kind: 'semiFlush', x: 2000, y: 1800, joist: '+x' },
+    { kind: 'exhaust', x: 4000, y: 1800 },
+  ]);
+  it('the light hangs on a box, the fan is a grille flush with the ceiling and needs no box', () => {
+    expect(m.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(m.of(m.ids[0]!).some((x) => x.id.endsWith('#box'))).toBe(true);
+    const fan = m.of(m.ids[1]!);
+    expect(fan.some((x) => x.id.endsWith('#box'))).toBe(false);
+    expect(fan.find((x) => x.id.endsWith('#light'))!.catalogItemId).toBe(
+      'electrical.fan.bath-110cfm',
+    );
+    expect(fan.some((x) => x.id.includes('#display/slot-'))).toBe(true);
+    expect(m.holes.length).toBeGreaterThanOrEqual(1);
+  });
+});

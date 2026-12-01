@@ -66355,6 +66355,91 @@
         "department": "Electrical"
       },
       "source": "seed"
+    },
+    {
+      "id": "electrical.light.semi-flush",
+      "name": "Semi-flush drum light, LED, 14\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 355,
+          "y": 355,
+          "z": 230
+        },
+        "insertion": "bottomCenter",
+        "model": "semiflush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.bath-110cfm",
+      "name": "Bath exhaust fan 110 CFM, 1.0 sone, 10 x 10 in grille",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "fan",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 280,
+          "y": 280,
+          "z": 20
+        },
+        "insertion": "bottomCenter",
+        "model": "exhaustfan"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f6f6f2",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
     }
   ]
 }

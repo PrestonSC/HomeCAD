@@ -60,6 +60,8 @@ const CEILING_AS: Readonly<Record<string, FixtureKind>> = {
   chandelier: 'chandelier',
   fan: 'ceilingFan',
   track: 'trackLight',
+  semiFlush: 'ceilingLight',
+  exhaust: 'ceilingFan',
   smoke: 'smokeAlarm',
   recessed: 'recessedLight',
   wafer: 'recessedLight',
