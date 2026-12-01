@@ -1,4 +1,4 @@
-import { currentUser } from '@homecad/sync';
+import { currentUser, readLinkHash, signInWithLink } from '@homecad/sync';
 import { useEffect, useState } from 'react';
 import { configured, getCloud } from './cloud';
 import { Banner } from './Banner';
@@ -18,13 +18,27 @@ export function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
+  const [linkError, setLinkError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!configured()) return;
     const cloud = getCloud();
-    void currentUser(cloud).then((u) => {
-      setUser(u);
-      if (u) void queue.flush();
-    });
+    // coming back from the emailed sign-in link: the address carries the session (or why the link failed)
+    const link = readLinkHash(window.location.hash);
+    if (link)
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#/');
+    const arrived =
+      link?.kind === 'session'
+        ? signInWithLink(cloud, link).then((r) => {
+            if (!r.ok) setLinkError(r.message);
+          })
+        : Promise.resolve(link?.kind === 'error' ? setLinkError(link.message) : undefined);
+    void arrived
+      .then(() => currentUser(cloud))
+      .then((u) => {
+        setUser(u);
+        if (u) void queue.flush();
+      });
     const { data } = cloud.auth.onAuthStateChange((_event, session) =>
       setUser(session?.user ? { userId: session.user.id, email: session.user.email ?? '' } : null),
     );
@@ -47,7 +61,7 @@ export function App() {
         <p className="muted">Loading…</p>
       </main>
     );
-  if (user === null) return <SignIn />;
+  if (user === null) return <SignIn notice={linkError} />;
   return (
     <>
       <Banner />

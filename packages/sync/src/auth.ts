@@ -84,3 +84,41 @@ export async function currentUser(cloud: Cloud): Promise<{ userId: string; email
   const u = data.session?.user;
   return u ? { userId: u.id, email: u.email ?? '' } : null;
 }
+
+/** What the sign-in link's address carries when it brings you back: a session to adopt, or the reason the link did not work. */
+export type LinkResult =
+  | { readonly kind: 'session'; readonly accessToken: string; readonly refreshToken: string }
+  | { readonly kind: 'error'; readonly message: string };
+
+/** Reads the address fragment Supabase puts on the sign-in link (`#access_token=…&refresh_token=…`, or `#error_description=…`). `null` when it is neither. */
+export function readLinkHash(hash: string): LinkResult | null {
+  const q = new URLSearchParams(hash.replace(/^#\/?/, ''));
+  const access = q.get('access_token');
+  const refresh = q.get('refresh_token');
+  if (access && refresh) return { kind: 'session', accessToken: access, refreshToken: refresh };
+  const err = q.get('error_description') ?? q.get('error');
+  if (err)
+    return {
+      kind: 'error',
+      message: /expired|invalid/i.test(err)
+        ? 'That sign-in link has expired or was already used: ask for a new one'
+        : friendly(err.replace(/\+/g, ' ')),
+    };
+  return null;
+}
+
+/** Signs in with the link's session. */
+export async function signInWithLink(
+  cloud: Cloud,
+  link: Extract<LinkResult, { kind: 'session' }>,
+): Promise<AuthResult<{ userId: string; email: string }>> {
+  const { data, error } = await cloud.auth.setSession({
+    access_token: link.accessToken,
+    refresh_token: link.refreshToken,
+  });
+  if (error) return fail(error);
+  const u = data.session?.user;
+  return u
+    ? { ok: true, value: { userId: u.id, email: u.email ?? '' } }
+    : { ok: false, message: 'Sign-in did not return a user' };
+}
