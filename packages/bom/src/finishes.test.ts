@@ -125,19 +125,64 @@ describe('12 ft × 12 ft room, 8 ft walls, a door and a window', () => {
     expect(r.list.lines.some((l) => l.lineKey.startsWith('paint.interior.eggshell'))).toBe(true);
   });
 
-  it('floors it with LVP: 144 sq ft is 7 boxes of 23.6 sq ft with waste, and underlayment', () => {
+  it('floors it with LVP planks: laid and cut, about 7 boxes with the cuts, and underlayment', () => {
     const r = room((_w, f) => [
       asm('flooring', { surfaces: [`${f.id}#top`], transitions: { lengths: [38 * IN] } }),
     ]);
-    const box = r.list.lines.find((l) => l.lineKey.startsWith('flooring.lvp.generic'))!;
-    expect(box.netQuantity).toBeCloseTo(144 / 23.6, 1);
+    // every board is counted, the cut ones whole: 144 sq ft of 7 x 48 in planks with the cuts at the walls
+    const box = r.list.lines.find((l) => l.lineKey.startsWith('flooring.lvp.oak-7x48'))!;
     expect(box.quantity).toBeGreaterThanOrEqual(7);
+    expect(box.quantity).toBeLessThanOrEqual(10);
+    expect(r.result.parts.filter((p) => p.id.includes('#plank/')).length).toBeGreaterThan(30);
     expect(r.list.lines.some((l) => l.lineKey.startsWith('flooring.underlayment.foam-3mm'))).toBe(
       true,
     );
     expect(r.list.lines.some((l) => l.lineKey.startsWith('flooring.transition.reducer'))).toBe(
       true,
     );
+  });
+});
+
+describe('floor coverings by installation', () => {
+  const floorWith = (params: Record<string, unknown>) =>
+    room((_w, f) => [asm('flooring', { surfaces: [`${f.id}#top`], ...params })]);
+  const keys = (r: ReturnType<typeof floorWith>) =>
+    r.list.lines.map((l) => l.lineKey.split('|')[0]!);
+  it('solid hardwood is nailed: cleat nails and rosin paper, no foam', () => {
+    const r = floorWith({ product: 'flooring.hardwood.oak-red-3_25' });
+    expect(keys(r)).toEqual(
+      expect.arrayContaining([
+        'flooring.hardwood.oak-red-3_25',
+        'fastener.nail.flooring-cleat-2in',
+        'flooring.underlayment.rosin-paper',
+      ]),
+    );
+    expect(keys(r)).not.toContain('flooring.underlayment.foam-3mm');
+  });
+  it('vinyl plank that is glued down takes adhesive by the gallon, and none of the foam', () => {
+    const r = floorWith({ product: 'flooring.lvp.walnut-6x36' });
+    expect(keys(r)).toContain('flooring.adhesive.vinyl');
+    expect(keys(r)).not.toContain('flooring.underlayment.foam-3mm');
+  });
+  it('laminate floats on foam; carpet is a slab with pad and tack strip', () => {
+    expect(keys(floorWith({ product: 'flooring.laminate.oak-8mm' }))).toContain(
+      'flooring.underlayment.foam-3mm',
+    );
+    const c = floorWith({ product: 'flooring.carpet.plush' });
+    expect(keys(c)).toEqual(
+      expect.arrayContaining([
+        'flooring.carpet.plush',
+        'flooring.carpet.pad-8lb',
+        'flooring.tack-strip',
+      ]),
+    );
+    expect(c.result.parts.some((p) => p.id.includes('#display/slab/'))).toBe(true);
+  });
+  it('herringbone and direction change the layout but not what is bought, much', () => {
+    const a = floorWith({ product: 'flooring.laminate.oak-8mm', pattern: 'herringbone90' });
+    const b = floorWith({ product: 'flooring.laminate.oak-8mm', direction: 90 });
+    expect(a.result.parts.filter((p) => p.id.includes('#plank/')).length).toBeGreaterThan(30);
+    expect(b.result.parts.filter((p) => p.id.includes('#plank/')).length).toBeGreaterThan(15);
   });
 });
 

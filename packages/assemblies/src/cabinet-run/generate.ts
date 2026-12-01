@@ -1,6 +1,8 @@
 import { TRANSFORM_IDENTITY, type Diagnostic } from '@homecad/core';
 import { z } from 'zod';
 import { splitRun } from '../lib/stock';
+import { paletteFrom } from '../furnishing/kit';
+import { buildModel, hasModel } from '../furnishing/models';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
 const IN = 25.4;
@@ -97,6 +99,25 @@ export function generateCabinetRun(p: CabinetRunParams, ctx: GenContext): GenRes
         dims: { kind: 'unit' },
         layer: 'cabinets',
       });
+      // drawn in detail, facing the front of the run (-y)
+      const model = ctx.catalog.get(id)?.unit?.model;
+      if (model && hasModel(model)) {
+        const it = ctx.catalog.get(id)!;
+        parts.push(
+          ...buildModel(
+            model,
+            { w: size.x, d: size.y, h: size.z },
+            paletteFrom(it.appearance?.color ?? '#d9c7a5', false),
+            {},
+            {
+              x: x + size.x / 2,
+              y: back === undefined ? size.y / 2 : back - size.y / 2,
+              z,
+              yaw: Math.PI,
+            },
+          ).map((q) => ({ ...q, roleKey: `${key}/${i}/${q.roleKey}` })),
+        );
+      }
       xs.push(x + size.x / 2);
       x += size.x;
     });

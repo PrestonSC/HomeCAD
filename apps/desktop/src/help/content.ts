@@ -46,6 +46,10 @@ export const GROUPS: readonly string[] = [
   'Basic tools',
   'Outdoor builds',
   'Building a house',
+  'Furniture and appliances',
+  'Plumbing',
+  'Electrical',
+  'Heating, cooling and gas',
   'The site',
   'Looks and finishes',
   'Lists and prices',
@@ -699,9 +703,208 @@ export const TOPICS: readonly Topic[] = [
         p: 'A roof is a rafter-framed gable, hip or shed over a rectangle. In the example it was placed on top of the upper walls; select it and change the pitch (rise in 12), overhangs, rafter size and fascia in Properties.',
       },
       {
+        p: 'The roof is a full shingle system, all in the Material List: OSB sheathing, underlayment held with cap nails, ice and water shield up the eaves (as many courses as it takes to reach 24 inches inside the wall), drip edge, starter strip, architectural shingles with roofing nails, ridge caps, a ridge vent along the ridge (or box vents when you turn it off), and roof cement. Set the number of pipe boots and the length of any wall that meets the roof (step flashing) under Flashing in Properties. Problems tells you if the attic has too little vent area.',
+      },
+      {
         p: 'The ceiling covers a room outline with furring or joists and drywall, with taped joints.',
       },
       { example: 'house-with-roof', label: 'See a house with a roof' },
+    ],
+  },
+  tool(
+    'build-furniture',
+    'Furniture and appliances',
+    'Furniture, TVs and appliances',
+    'Beds, dressers, sofas, tables, TVs, refrigerators and more, placed from the Catalog.',
+    'place',
+    [
+      {
+        steps: [
+          'Open the Catalog tab and choose the Furniture or Appliance category (or search: queen, dresser, television 55, refrigerator). Double-click an item to choose it.',
+          'Choose Place part. Click where the item goes, then click the way its front faces. Click the same spot twice to leave it facing up the page. Place part stays on, so you can put down the next one.',
+          'A TV on a stand: set the working plane height or move it up afterwards with Properties (a 24 inch stand puts the TV at 24 inches).',
+        ],
+      },
+      {
+        p: 'The built-in pieces are drawn in detail at real sizes and colours, from flat pieces: a refrigerator has doors, handles and a kick plate, a range has an oven door with a window, burners and knobs, a cabinet has shaker doors, drawers and pulls, a bed has a headboard, rails, mattress and pillows. They are generic, not a particular brand. The range includes: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
+      },
+      { h: 'Making your own' },
+      {
+        steps: [
+          'In the Catalog, choose + New item. Give it a name, a kind (furniture, appliance or other), a shape (block or round), a width, depth and height (type 5\', 30" or 90 cm; a bare number is in inches, or millimetres in a metric project), a colour and an optional price.',
+          'Or select any item and choose Make my own version: it starts as a copy you can resize and rename.',
+          'Your items are saved inside the project file, appear in the Catalog under their kind, and are placed and counted like any other. Remove from this project takes one away again.',
+          'Tick Keep it in my library (it is on by default) and the item is also kept on this computer for every project: it shows in the Catalog whatever is open, and using it copies it into the project so the project file carries it. Export library saves them all as a file you can keep or open on another computer with Import library.',
+        ],
+      },
+      {
+        tip: 'To build something out of boards instead (a workbench or a bookcase you will make yourself), draw it with parts and group it as a component: then the Cut List and Material List count the lumber.',
+      },
+    ],
+    'furnished-home',
+  ),
+  tool(
+    'build-fixture',
+    'Plumbing',
+    'Fixtures',
+    'Toilets, sinks, tubs, showers, a washer box, a dishwasher and a water heater, with their traps and stops.',
+    'build-toilet',
+    [
+      {
+        steps: [
+          'Choose Plumbing and a fixture. Click where its back goes, against the wall, then click the way it faces (into the room).',
+          'Each fixture is a real item in the Material List and brings its own hardware: a toilet gets a closet flange, wax ring, angle stop and supply line; a sink gets a P-trap, two stops and two supply lines; a water heater gets an expansion tank and shut-off valves.',
+          'Connection points (hot, cold, drain, vent) are marked when you pick a pipe tool, and the Problems panel tells you if one has nothing joined to it.',
+        ],
+      },
+      {
+        tip: 'Toilets drain through the floor 12 inches from the wall (3 inch pipe); sinks and washers drain through the wall at their rough-in height.',
+      },
+    ],
+    'bathroom-kitchen-plumbing',
+  ),
+  tool(
+    'build-pipe',
+    'Plumbing',
+    'Pipes: drain, vent, hot and cold',
+    'Click a fixture connection, then where the pipe should go: the route is worked out for you.',
+    'pipe-drain',
+    [
+      {
+        steps: [
+          'Choose Plumbing → Drain pipe (or Vent, Hot, Cold). The connections of that kind are marked on the fixtures. Click one to start.',
+          'Move the cursor: a see-through route is proposed, with square turns, kept clear of fixtures. Drains drop into the joist bay and then fall a quarter inch for every foot; supplies and vents leave straight up or down.',
+          'Click another fixture connection, or on an existing pipe of the same kind, to finish and join it (a tee is counted). Click anywhere else to fix the route to that point and carry on from there.',
+          'Enter finishes where you are. Escape steps back one turn, then cancels. Each pipe is one undo step.',
+        ],
+      },
+      {
+        p: 'Drains are ABS and sized from the fixture units they carry (a toilet needs 3 inch); vents are ABS, and hot and cold lines are PEX in red and blue with brass fittings and clamps. The Material List has the pipe by stock length, elbows and tees, hangers every 32 inches (PEX) or 4 feet (drain), clamps, solvent cement and pipe insulation on hot lines.',
+      },
+      {
+        p: 'Problems warns of a drain that falls less than a quarter inch a foot or runs uphill, a drain too small for its fixture units, a vent under 1-1/2 inch, and any fixture connection with nothing joined to it.',
+      },
+    ],
+    'bathroom-kitchen-plumbing',
+  ),
+  tool(
+    'build-electrical',
+    'Electrical',
+    'Panels, devices and cables',
+    'A panel, receptacles, switches, lights and alarms, joined by cables with the right size for the breaker.',
+    'build-panel',
+    [
+      {
+        steps: [
+          'Choose Electrical and a device (panel, receptacle, switch, light…). For one on a wall, click where its back goes, against the wall, then the way it faces. They go at the usual heights: receptacles 16 inches up, switches 48 inches.',
+          'Choose Electrical → Electrical cable. The power connections are marked: click the panel, then the device it feeds. The cable is routed for you and sized by the load: 14/2 on a 15 amp breaker for lights, 12/2 on 20 amps for receptacles, 10/3 on 30 amps for a dryer, 6/3 on 50 amps for a range.',
+          'To carry on to the next device, start the next cable at the device you have just wired: it is on the same circuit, with the same cable. Each cable that leaves the panel starts a new circuit.',
+        ],
+      },
+      {
+        p: 'The Material List has the panel, the cable by the roll, staples every 4-1/2 feet, boxes, cover plates, wire connectors and clamps. Problems warns when a breaker is bigger than its cable allows, when a circuit is loaded past 80 percent of its breaker, when the voltage drop is over 3 percent, when a receptacle you marked "Wet" has no ground-fault protection at or before it on its circuit, and when a device has no cable or there is no smoke alarm.',
+      },
+      {
+        tip: 'Select a receptacle and tick Wet for a bathroom, kitchen counter, garage, basement or outdoor receptacle. A GFCI receptacle protects itself and everything wired after it.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-duct',
+    'Heating, cooling and gas',
+    'Ducts, equipment and registers',
+    'A furnace or air handler with supply and return ducts sized for their airflow.',
+    'build-furnace',
+    [
+      {
+        steps: [
+          'Place the equipment (furnace, air handler, condenser) and the registers, grilles and fans, from HVAC and gas.',
+          'Choose Supply duct (or Return, or Exhaust). Click a register, then the furnace connection, or click an existing duct of the same kind to branch from it with a tee. The duct is sized from the airflow it carries: a 6 inch flex duct takes about 80 CFM, 8 inch about 170, 10 inch about 315.',
+          'Range hood and dryer exhaust are drawn as rigid metal duct, the code says no flex there. Click the fan, then anywhere outside the wall.',
+        ],
+      },
+      {
+        p: 'The Material List has the duct, elbows, collars, tees, hangers, foil tape, mastic, zip ties and duct wrap. Problems warns of a duct too small for its air, long flex runs, and a return that is under 80 percent of the supply.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-gas',
+    'Heating, cooling and gas',
+    'Gas pipe',
+    'Black iron pipe from the meter to each appliance, sized from the load.',
+    'pipe-gas',
+    [
+      {
+        p: 'Place a gas meter and the gas appliances (furnace, range, dryer, fireplace, water heater), then use Gas pipe: click an appliance connection, then the meter, or the side of a pipe already run. A pipe that joins another adds its appliance load to it, so the shared pipe is sized for both. Problems errors when a run is too small for its load (IFGC table 402.4: for example 1/2 inch carries 82 thousand BTU over 40 feet).',
+      },
+      {
+        p: 'Each appliance brings its shut-off valve, flexible connector and sediment trap, and the Material List counts straps, fittings and thread sealant rated for gas.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-lowvoltage',
+    'Electrical',
+    'Data, coax and thermostat wire',
+    'Cat 6, RG6 and thermostat cable between jacks, the media panel and equipment.',
+    'cable-low',
+    [
+      {
+        p: 'Place data and coax jacks, a media panel and a thermostat, then use Low-voltage cable: click a jack, then the media panel (or from the thermostat to the furnace). The cable type follows from the devices at its ends. Keep low-voltage cable at least 12 inches from power cable where it runs alongside.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  {
+    id: 'floors-tile',
+    group: 'Looks and finishes',
+    title: 'Flooring and tile',
+    summary: 'Hardwood, laminate, vinyl plank, carpet and tile, with everything under them.',
+    blocks: [
+      {
+        p: 'Select a floor and choose Flooring or Tile in Properties. Boards are laid and drawn: a random stagger, running bond, stack or herringbone, along x or y, whole where they fit and cut at the walls, with a gap at the edge for the floor to move. Choose the product from solid hardwood (red or white oak, maple, hickory, walnut, cherry), engineered hardwood, bamboo, laminate, vinyl plank (click, glue-down or rigid core), cork, carpet or sheet vinyl.',
+      },
+      {
+        p: 'The installation decides what goes under it and what holds it: solid hardwood is nailed (cleat nails over rosin paper), glue-down plank takes adhesive by the gallon, click-lock floors float on foam or their own pad, and carpet gets a pad, tack strip round the walls and seam tape. A warning tells you if you float solid hardwood.',
+      },
+      {
+        p: 'Tile is a system: cement board with screws and mesh tape on a wood floor, an uncoupling membrane (or crack-isolation sheet) as the barrier between the tile and what moves under it, thinset by the bag (the trowel is chosen from the tile size, and large tile is back-buttered), spacers for the joint, leveling clips on big tile, grout (sanded for 1/8 inch joints and up, unsanded under that, with a warning if you choose wrong), a caulked movement joint round the edge, and optional sealer.',
+      },
+      { example: 'flooring-and-tile', label: 'See the four floors' },
+    ],
+  },
+  {
+    id: 'windows-doors',
+    group: 'Building a house',
+    title: 'Windows and doors',
+    summary:
+      'Double-hung, slider, casement, awning, picture windows and many door styles, drawn in detail.',
+    blocks: [
+      {
+        p: 'Choose a door or window in the Catalog (double-click it), then Building → Door or Window and click on a wall: the rough opening is made to its size, with a header and trim. Windows come as double-hung, single-hung, slider, casement, awning, picture, hopper and skylight in many sizes, with colonial grid versions and white, black and bronze frames. Doors come as flush, six-panel, shaker, glass French, steel and fiberglass entry doors, sliding patio doors, garage doors, bifold closet doors and a barn door.',
+      },
+      {
+        p: 'They are drawn in detail: frame, sashes, glass, grid bars, sill, hardware, door panels, hinges and levers. Select an opening to change its frame colour and which way a door is hinged.',
+      },
+    ],
+  },
+  {
+    id: 'trusses-joists',
+    group: 'Building a house',
+    title: 'Trusses and I-joists',
+    summary: 'Roof trusses of seven kinds, I-joists and open-web floor trusses.',
+    blocks: [
+      {
+        p: 'Select a roof and set Framing → System to Trusses. Choose fink (the W), king post, queen post, howe, scissor (a vaulted ceiling), attic (a room in the roof) or, on a shed roof, mono trusses. They are placed at the spacing you set (24 inches is usual), counted by span with the hurricane ties and lateral bracing, and drawn from their chords and webs. Trusses are engineered by the manufacturer: Problems reminds you to send them the plan and loads. Hip roofs keep their rafters.',
+      },
+      {
+        p: 'For floors, set the joist item to an I-joist (9-1/2 to 18 inch, drawn as a real I with a thin web) or an open-web floor truss (12 to 20 inch, drawn with chords and webs). Both are counted by length like any joist, and the framing, hangers and subfloor follow.',
+      },
+      { example: 'house-with-roof', label: 'See trusses and floor framing' },
     ],
   },
   {

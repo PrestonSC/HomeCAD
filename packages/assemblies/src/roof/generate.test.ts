@@ -156,3 +156,90 @@ describe('roof: options and checks', () => {
     expect(IN).toBeGreaterThan(0);
   });
 });
+
+describe('roof covering system (ice shield, vents, nails, flashing)', () => {
+  const g = make();
+  const cos = Math.cos(Math.atan(0.5));
+  const rules = (role: string) =>
+    (
+      g.find(role) as unknown as {
+        fastening?: { rules: Array<{ catalogItemId: string; value: number }> };
+      }
+    ).fastening?.rules ?? [];
+
+  it('lays ice and water shield up the eaves to 24 in inside the wall', () => {
+    // the eaves are 2 × 32 ft; 12 in of overhang plus 24 in is 36 in of plan, 40.2 in up the slope: two 36 in courses
+    expect(area(g, 'iceShield')).toBeCloseTo(2 * 32 * FT * 2 * 914.4, -2);
+    expect(g.r.diagnostics.map((d) => d.code)).toContain('ROOF_ICE_SHIELD_COURSES');
+    expect((36 * IN) / cos / 914.4).toBeGreaterThan(1);
+  });
+
+  it('vents the ridge, and says so when there is not enough air', () => {
+    expect(g.count('ridgeVent/')).toBeGreaterThanOrEqual(7); // a foot short at each end of 32 ft, in 4 ft pieces
+    expect(g.r.diagnostics.map((d) => d.code)).not.toContain('ROOF_NEEDS_VENTILATION');
+    const none = make({ ventilation: { ridgeVent: null, boxVents: 1 } });
+    expect(none.r.diagnostics.map((d) => d.code)).toContain('ROOF_NEEDS_VENTILATION');
+    // with no ridge vent and no number given, as many box vents as the attic needs
+    const auto = make({ ventilation: { ridgeVent: null } });
+    expect(auto.count('boxVent/')).toBeGreaterThanOrEqual(4);
+    expect(auto.r.diagnostics.map((d) => d.code)).not.toContain('ROOF_NEEDS_VENTILATION');
+  });
+
+  it('counts roofing nails, cap nails and cement, and the flashing', () => {
+    const sqft = area(g, 'roofing') / SQFT;
+    expect(
+      rules('roofing').find((r) => r.catalogItemId === 'fastener.nail.roofing-1_25in')!.value,
+    ).toBe(Math.ceil(sqft * 2.6));
+    expect(rules('underlayment')[0]!.catalogItemId).toBe('fastener.nail.cap-1in');
+    const f = make({ flashing: { stepLength: 10 * FT, pipeBoots: 2 } });
+    const fr = (
+      f.find('roofing') as unknown as {
+        fastening: { rules: Array<{ catalogItemId: string; value: number }> };
+      }
+    ).fastening.rules;
+    expect(fr.find((r) => r.catalogItemId === 'hardware.flashing.step-4x4x8')!.value).toBe(
+      Math.ceil((10 * FT) / cos / (5.625 * IN)),
+    );
+    expect(f.count('pipeBoot/')).toBe(2);
+  });
+});
+
+describe('truss roofs', () => {
+  const t = make({ framing: { system: 'trusses', trussType: 'fink' } });
+  it('replaces the rafters, ridge and ceiling joists with trusses at 24 in, counted by span, with ties and bracing', () => {
+    expect(t.count('rafters/')).toBe(0);
+    expect(t.roles.filter((k) => k === 'ridge' || k.startsWith('ridge/'))).toHaveLength(0);
+    // 30 ft long at 24 in: 16 trusses
+    const trusses = t.roles.filter((k) => /^truss\/\d+$/.test(k));
+    expect(trusses).toHaveLength(16);
+    const first = t.find('truss/0');
+    expect((first.dims as { length: number }).length).toBeCloseTo(24 * FT, 3); // the span
+    expect(first.catalogItemId).toBe('engineered.truss.roof-fink');
+    const rules = (
+      first as unknown as { fastening: { rules: Array<{ catalogItemId: string; value: number }> } }
+    ).fastening.rules;
+    expect(rules[0]).toMatchObject({ catalogItemId: 'hardware.hurricane-tie', value: 2 });
+    expect(t.count('bracing/')).toBe(2);
+    // the members are drawn: two chords and four webs make 7 or so pieces each
+    expect(t.roles.filter((k) => k.startsWith('display/0/')).length).toBeGreaterThanOrEqual(6);
+  });
+  it('the sheathing and shingles still cover the roof, and the truss type can change', () => {
+    expect(area(t, 'roofing') / SQFT).toBeCloseTo(930, -1);
+    expect(
+      make({ framing: { system: 'trusses', trussType: 'scissor' } }).find('truss/0').catalogItemId,
+    ).toBe('engineered.truss.roof-scissor');
+    // a shed roof always takes mono trusses; a hip roof keeps its rafters and says so
+    expect(
+      make({ form: 'shed', framing: { system: 'trusses' } }).find('truss/0').catalogItemId,
+    ).toBe('engineered.truss.roof-mono');
+    const hip = make({ form: 'hip', framing: { system: 'trusses' } });
+    expect(hip.r.diagnostics.map((d) => d.code)).toContain('ROOF_TRUSS_HIP');
+    expect(hip.count('rafters/')).toBeGreaterThan(10);
+  });
+  it('warns about a king post that is too wide, and says trusses are engineered', () => {
+    const k = make({ framing: { system: 'trusses', trussType: 'king' } });
+    expect(k.r.diagnostics.map((d) => d.code)).toEqual(
+      expect.arrayContaining(['TRUSS_KING_TOO_WIDE', 'TRUSS_ENGINEERED']),
+    );
+  });
+});

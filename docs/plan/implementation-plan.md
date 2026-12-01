@@ -245,6 +245,36 @@ The level of detail asked for: real construction logic, not shapes. Done in this
 | P14-09 | Plumbing checks in Problems: drain slope, trap arm length, fixture unit load vs pipe size, missing vents, a fixture with no supply or drain | warnings with the fixture selected on click |
 | P14-10 | Help topics, an example project (a bathroom and kitchen with routed lines), and the stress test updated | |
 
+**P15: Electrical, HVAC, gas and low voltage**
+| ID | Task | Acceptance |
+|---|---|---|
+| P15-01 | Catalog: panels, breakers (plain, AFCI, GFCI), receptacles, switches, lights, fans, detectors, boxes, NM-B cable by gauge, SE cable, Cat 6, coax, thermostat wire; furnace, air handler, condenser, registers, grilles, round duct (flex and metal) and fittings, tape, mastic, hangers, flues, filters, fans; black iron gas pipe and fittings, valves, connectors, sediment traps, meter set | seed items with real sizes and placeholder prices |
+| P15-02 | `fixture` generalised to every device and piece of equipment: power, supply, return, exhaust, gas and low-voltage connection points with heights, loads (VA, volts, breaker, cable), airflow and BTU; its own hardware counted | place each kind; connections are marked; Material List has its hardware |
+| P15-03 | `cableRun` and `ductRun` assemblies, and gas on `pipeRun`: stock lengths, bends, staples/hangers, tape, mastic, clamps; checks for cable against breaker, voltage drop, duct size against airflow, flex length, rigid exhaust, gas pipe against appliance load | table-driven tests |
+| P15-04 | One run tool for every medium, with auto-route: cable (circuit sized from the loads), duct (sized from the airflow, tees add to the branch they join), gas (a joining pipe adds its load) | draw a circuit panel → receptacle → receptacle; duct register → furnace; gas furnace → meter |
+| P15-05 | Project checks in Problems: circuit load over 80 % of its breaker, wet receptacles without ground-fault protection, no smoke alarm, return air under 80 % of supply, no thermostat, any device connection with nothing joined | example project has none |
+| P15-06 | Help topics, an example project and the stress test updated | |
+
+**P16: Furniture, appliances and items of your own**
+| ID | Task | Acceptance |
+|---|---|---|
+| P16-01 | Catalog categories `furniture` and `appliance`: beds, nightstands, dressers, wardrobes, sofas, chairs, tables, desks, shelving, outdoor furniture, TVs 32 to 75 in, kitchen, laundry and utility appliances, and more built-in cabinets (vanities, pantry, tall, laundry, garage, countertops), all generic blocks at real sizes | search finds each; Material List counts them |
+| P16-02 | Place part takes a second click for the way a furniture or appliance item faces | a bed faces the way the second click points |
+| P16-03 | Items of your own: `catalog.addItem` and `catalog.removeItem`; Catalog → New item (name, kind, shape, size in the project's units, colour, price) and Make my own version on any unit item; saved in the project | create, place, count, remove, undo |
+| P16-05 | Detailed models instead of blocks: a `furnishing` assembly and a model library (refrigerators, ranges, dishwashers, washers, TVs, cabinets, beds, dressers, sofas, tables, chairs, shelving, fixtures, equipment) built from `display.mat.*` pieces; cabinet runs, fixtures and made items use them | each modelled item draws from many pieces inside its size and is counted once |
+| P16-04 | Help topic, a furnished example project and the stress test updated | |
+
+**P17: Catalog depth, openings, framing, flooring, library**
+| ID | Task | Acceptance |
+|---|---|---|
+| P17-01 | Flooring that is drawn: planks (solid, engineered, laminate, vinyl, bamboo) in a stagger, bond, stack or herringbone layout; installation (nail, staple, glue, float) decides underlayment, fasteners and adhesive; sheet goods and carpet drawn as a slab with pad and tack strip | each installation lists its layers |
+| P17-02 | Tile system: cement board with screws and tape, uncoupling or crack-isolation membrane, thinset by trowel, spacers, leveling clips, grout checks, movement-joint caulk, sealer; more tile sizes and kinds | the bathroom example lists the whole system |
+| P17-03 | Detailed windows (eight styles, many sizes, grid, colours) and doors (flush, panel, shaker, French, entry, slider, garage, bifold, barn); the opening tool takes the item chosen in the Catalog | each draws from many pieces |
+| P17-04 | Service and wiring: utility pole, service pole, meter, transformer, panel feed, counted breakers (plain, arc-fault, ground-fault), panel spaces check; more light kinds; wired and plumbed appliances | the electrical example runs pole to meter to panel to circuits |
+| P17-05 | Framing: I-joists drawn as I sections, open-web floor trusses, roof trusses (fink, king, queen, howe, scissor, attic, mono) with ties and bracing | a truss roof is counted by span and drawn |
+| P17-06 | A personal library of made items kept on the computer, exported and imported as a file | survives a reload; copies into a project on use |
+| P17-07 | Catalog audit: consistent sizes and nominal names, gutters, house wrap, vinyl siding, sump, mailbox and other missing items | audit script clean |
+
 ## Definition of Done (every task)
 1. The acceptance criteria are met, with tests committed (unit/golden/e2e as applicable).
 2. `pnpm lint && pnpm typecheck && pnpm test` pass. CI is green.

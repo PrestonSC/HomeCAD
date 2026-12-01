@@ -103,3 +103,151 @@ describe('the deck example has every connector and fastener on its material list
     expect(qty('fastener.bolt.hex-1_2x6') % 2).toBe(0);
   });
 });
+
+describe('the plumbing example is complete and sound', () => {
+  it('has every fixture joined to every pipe it needs, no pipe errors, and a full material list', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const { plumbingProblems } = await import('../app/plumbing');
+    const doc = buildExample('bathroom-kitchen-plumbing');
+    const runs = Object.values(doc.assemblies).filter((a) => a.type === 'pipeRun');
+    expect(runs.length).toBeGreaterThanOrEqual(14);
+    expect(plumbingProblems(doc).map((p) => p.message)).toEqual([]);
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(
+      r.diagnostics
+        .filter((d) => d.severity === 'error' || /^PIPE_/.test(d.code))
+        .map((d) => d.code),
+    ).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'plumbing.fixture.toilet',
+      'plumbing.fixture.lavatory',
+      'plumbing.fixture.tub',
+      'plumbing.fixture.kitchen-sink',
+      'plumbing.fixture.water-heater',
+      'plumbing.flange.closet-3in',
+      'plumbing.wax-ring',
+      'plumbing.trap.p-trap-1_5in',
+      'plumbing.trap.p-trap-2in',
+      'plumbing.valve.stop-quarter-turn',
+      'plumbing.pipe.abs-3in',
+      'plumbing.pipe.pex-1_2in-blue',
+      'plumbing.pipe.pex-1_2in-red',
+      'plumbing.fitting.pex-clamp-1_2in',
+      'plumbing.hanger.strap-2in',
+      'plumbing.cement.abs',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});
+
+describe('the electrical, HVAC and gas example is complete and sound', () => {
+  it('has every device connected, no errors, and the hardware on its material list', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const { plumbingProblems } = await import('../app/plumbing');
+    const { utilityProblems } = await import('../app/utilities');
+    const doc = buildExample('electrical-hvac-gas');
+    expect(plumbingProblems(doc).map((p) => p.message)).toEqual([]);
+    expect(
+      utilityProblems(doc)
+        .filter((p) => p.severity === 'warning')
+        .map((p) => p.message),
+    ).toEqual([]);
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(
+      r.diagnostics
+        .filter((d) => d.severity === 'error' || d.severity === 'warning')
+        .map((d) => `${d.code}: ${d.message}`),
+    ).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'electrical.panel.main-200a',
+      'electrical.breaker.20a',
+      'electrical.breaker.afci-20a',
+      'electrical.wire.se-4-0',
+      'electrical.meter.socket-200a',
+      'electrical.outlet.duplex-20a',
+      'electrical.outlet.gfci-15a',
+      'electrical.switch.single-pole',
+      'electrical.detector.smoke-co',
+      'electrical.wire.nm-b-12-2',
+      'electrical.wire.nm-b-14-2',
+      'electrical.wire.nm-b-6-3',
+      'electrical.staple.nm-pack',
+      'electrical.box.new-work-1gang',
+      'electrical.connector.wire-nut-pack',
+      'electrical.wire.thermostat-18-5',
+      'electrical.low-voltage.jack-cat6',
+      'hvac.furnace.gas-80k',
+      'hvac.duct.flex-6in',
+      'hvac.duct.metal-6in',
+      'hvac.fitting.collar-6in',
+      'hvac.tape.foil',
+      'hvac.mastic',
+      'hvac.strap.hanger',
+      'hvac.flue.b-vent-4in',
+      'plumbing.pipe.gas-black-1_2in',
+      'plumbing.valve.gas-ball-1_2in',
+      'plumbing.gas.flex-connector-1_2in',
+      'plumbing.gas.thread-sealant',
+      'appliance.range-gas',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});
+
+describe('the furnished example', () => {
+  it('has the furniture and appliances on its material list, counted', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const doc = buildExample('furnished-home');
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const qty = (id: string) => list.lines.find((l) => l.catalogItemId === id)?.netQuantity ?? 0;
+    expect(qty('furniture.bed-queen')).toBe(1);
+    expect(qty('furniture.nightstand')).toBe(2);
+    expect(qty('furniture.dining-chair')).toBe(8);
+    expect(qty('appliance.tv-65')).toBe(1);
+    expect(qty('appliance.fridge-french-36')).toBe(1);
+  });
+});
+
+describe('the flooring example has every layer on its material list', () => {
+  it('counts boards, nails, paper, adhesive-free click vinyl, carpet, pad, tack strip and the whole tile system', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const doc = buildExample('flooring-and-tile');
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(r.diagnostics.filter((d) => d.severity === 'error').map((d) => d.code)).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'flooring.hardwood.oak-red-3_25',
+      'fastener.nail.flooring-cleat-2in',
+      'flooring.underlayment.rosin-paper',
+      'flooring.lvp.spc-9x60',
+      'flooring.carpet.plush',
+      'flooring.carpet.pad-8lb',
+      'flooring.tack-strip',
+      'tile.porcelain.12x24',
+      'sheet.cementboard.1_2',
+      'fastener.screw.cement-board-1_25in',
+      'tile.mesh-tape',
+      'tile.membrane.uncoupling',
+      'masonry.thinset.mortar',
+      'tile.grout.sanded',
+      'tile.spacer.1_8',
+      'tile.caulk.silicone',
+      'tile.sealer',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});

@@ -6,7 +6,9 @@ import {
   type Command,
   type ProjectDocument,
 } from '@homecad/core';
-import { AssemblyTool, type AssemblyKind } from './assembly-tool';
+import { AssemblyTool, isFixtureKind, type AssemblyKind } from './assembly-tool';
+import { PlaceTool } from './place-tool';
+import { RunTool, type RunMode } from './run-tool';
 import { harness } from './test-env';
 
 export const FT = 304.8;
@@ -67,11 +69,76 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     if (step?.error) throw new Error(`${kind}: ${step.error}`);
     h.run(step);
     const type =
-      kind === 'door' || kind === 'window' ? 'opening' : kind === 'groundPaint' ? 'yardZone' : kind;
+      kind === 'door' || kind === 'window'
+        ? 'opening'
+        : kind === 'groundPaint'
+          ? 'yardZone'
+          : isFixtureKind(kind)
+            ? 'fixture'
+            : kind;
     const made = newest(type as Assembly['type']);
     if (options.params)
       run({ type: 'assembly.updateParams', payload: { id: made.id, patch: options.params } });
     return options.name ? rename(made, options.name) : doc().assemblies[made.id]!;
+  };
+  /**
+   * Runs a pipe with the real tool: a click on the connection it starts at, then the clicks after it (a waypoint turns the route
+   * there, a connection or pipe ends it), then Enter if it is still open.
+   */
+  const run_ = (
+    mode: RunMode,
+    from: { x: number; y: number },
+    clicks: ReadonlyArray<readonly [number, number]>,
+    name?: string,
+  ): Assembly => {
+    const z = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    h.state.plane = levelPlane(z);
+    h.state.selection = [];
+    const tool = new RunTool(h.env(), mode);
+    const first = tool.click(h.point(from.x, from.y, z));
+    if (first?.error) throw new Error(`${mode}: ${first.error}`);
+    let step;
+    for (const [x, y] of clicks) {
+      tool.pointerMove(h.point(x, y, z));
+      step = tool.click(h.point(x, y, z)) ?? step;
+      if (step?.error) throw new Error(`${mode}: ${step.error}`);
+      if (step?.commands?.length) break;
+    }
+    if (!step?.commands?.length) step = tool.confirm();
+    if (!step?.commands?.length) throw new Error(`${mode}: nothing was drawn`);
+    h.run(step);
+    const made = newest(`${mode.slice(0, mode.indexOf('-'))}Run` as Assembly['type']);
+    return name ? rename(made, name) : doc().assemblies[made.id]!;
+  };
+  /** Runs a pipe with the real tool: a click on the connection it starts at, then the clicks after it (a waypoint turns the route there, a connection or run ends it), then Enter if it is still open. */
+  const pipe = (
+    system: 'cold' | 'hot' | 'drain' | 'vent' | 'gas',
+    from: { x: number; y: number },
+    clicks: ReadonlyArray<readonly [number, number]>,
+    name?: string,
+  ): Assembly => run_(`pipe-${system}`, from, clicks, name);
+  /**
+   * Places a catalog item the way a person does: Place part, then a click where it goes and, for furniture and appliances, a click
+   * for the way its front faces. `z` is the height it stands at (a TV on a stand).
+   */
+  const place = (
+    itemId: string,
+    at: readonly [number, number],
+    facing?: readonly [number, number],
+    z = 0,
+  ): Assembly | undefined => {
+    const base = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
+    h.state.plane = levelPlane(base + z);
+    h.state.activeItemId = itemId;
+    const tool = new PlaceTool(h.env());
+    let step = tool.click(h.point(at[0], at[1], base + z));
+    if (facing) step = tool.click(h.point(facing[0], facing[1], base + z)) ?? step;
+    else if (!step?.commands?.length) step = tool.click(h.point(at[0], at[1], base + z)) ?? step;
+    if (step?.error) throw new Error(`place ${itemId}: ${step.error}`);
+    if (!step?.commands?.length) throw new Error(`place ${itemId}: nothing was placed`);
+    h.run(step);
+    h.state.activeItemId = null;
+    return undefined;
   };
   const rect = (
     kind: AssemblyKind,
@@ -170,5 +237,22 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
   });
 
-  return { h, registry, run, doc, phases, inPhase, newest, rename, draw, rect, opening, make, at };
+  return {
+    h,
+    registry,
+    run,
+    doc,
+    phases,
+    inPhase,
+    newest,
+    rename,
+    draw,
+    rect,
+    pipe,
+    runTool: run_,
+    place,
+    opening,
+    make,
+    at,
+  };
 }

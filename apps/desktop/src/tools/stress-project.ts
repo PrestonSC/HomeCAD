@@ -9,6 +9,7 @@ import { arrangeViewports } from '@homecad/drawings';
 import type { ResolvedPart } from '@homecad/geometry';
 import { elevationViewFor, newSheet, planViewFor, sectionFor, type Side } from '../app/drawings';
 import { finishAssembly, type FinishKind } from '../app/finishes';
+import { connectionsOf } from '../app/plumbing';
 import { createBuilder, ft, IN } from './project-builder';
 
 /** Pictures and plans that come from files; the caller supplies them so this module stays free of file access. */
@@ -28,8 +29,23 @@ export function buildStressProject(assets: StressAssets): {
   doc: ProjectDocument;
   assets: Record<string, Uint8Array>;
 } {
-  const { h, registry, run, doc, phases, inPhase, newest, draw, rect, opening, make, at } =
-    createBuilder();
+  const {
+    h,
+    registry,
+    run,
+    doc,
+    phases,
+    inPhase,
+    newest,
+    draw,
+    rect,
+    pipe,
+    runTool,
+    place,
+    opening,
+    make,
+    at,
+  } = createBuilder();
 
   // ─────────────────────────────── the project ───────────────────────────────
   run({ type: 'project.rename', payload: { name: 'Hillside lot: stress test' } } as Command);
@@ -338,6 +354,159 @@ export function buildStressProject(assets: StressAssets): {
         placement: { ...cab.placement, position: { ...cab.placement.position, z: ft(3) } },
       },
     });
+  }
+
+  // plumbing: a toilet and sink on the west wall, the kitchen sink on the north wall and a water heater, with routed lines
+  {
+    const face = 70; // a wall's inside face
+    draw(
+      'toilet',
+      [
+        [hx0 + face, hy0 + ft(4)],
+        [hx0 + ft(2), hy0 + ft(4)],
+      ],
+      { name: 'Toilet' },
+    );
+    draw(
+      'lavatory',
+      [
+        [hx0 + face, hy0 + ft(7)],
+        [hx0 + ft(2), hy0 + ft(7)],
+      ],
+      { name: 'Bathroom sink' },
+    );
+    draw(
+      'kitchenSink',
+      [
+        [hx0 + ft(8), hy1 - face],
+        [hx0 + ft(8), hy1 - ft(2)],
+      ],
+      { name: 'Kitchen sink' },
+    );
+    draw(
+      'waterHeater',
+      [
+        [hx0 + face, hy0 + ft(10)],
+        [hx0 + ft(3), hy0 + ft(10)],
+      ],
+      { name: 'Water heater' },
+    );
+    const conn = (kind: string, system: string) =>
+      connectionsOf(doc()).find((c) => c.fixtureKind === kind && c.system === system)!.pos;
+    const stack = { x: hx0 + ft(1), y: hy0 + ft(5.5) };
+    pipe('drain', conn('toilet', 'drain'), [[stack.x, stack.y]], 'Toilet drain');
+    pipe('drain', conn('lavatory', 'drain'), [[stack.x, stack.y]], 'Bathroom sink drain');
+    pipe('vent', conn('lavatory', 'vent'), [[stack.x, stack.y]], 'Bathroom sink vent');
+    pipe('vent', conn('toilet', 'vent'), [[stack.x, stack.y]], 'Toilet vent');
+    const cold = conn('waterHeater', 'cold');
+    const hot = conn('waterHeater', 'hot');
+    const lavCold = conn('lavatory', 'cold');
+    const lavHot = conn('lavatory', 'hot');
+    pipe('cold', cold, [[lavCold.x, lavCold.y]], 'Cold to the bathroom');
+    pipe('hot', hot, [[lavHot.x, lavHot.y]], 'Hot to the bathroom');
+    pipe(
+      'cold',
+      lavCold,
+      [[conn('toilet', 'cold').x, conn('toilet', 'cold').y]],
+      'Cold to the toilet',
+    );
+    pipe(
+      'drain',
+      conn('kitchenSink', 'drain'),
+      [
+        [hx0 + ft(5), hy1 - ft(4)],
+        [stack.x, stack.y],
+      ],
+      'Kitchen drain',
+    );
+  }
+
+  // electrical, heating and gas: a panel with a receptacle circuit and a light circuit, a furnace with ducts, a thermostat and gas
+  {
+    const face = 70;
+    const put = (kind: string, x: number, y: number, dx: number, dy: number, name: string) =>
+      draw(
+        kind as never,
+        [
+          [x, y],
+          [x + dx, y + dy],
+        ],
+        { name },
+      );
+    put('panel', hx0 + face, hy0 + ft(14), ft(1), 0, 'Main panel');
+    put('receptacle', hx0 + face, hy0 + ft(16), ft(1), 0, 'Receptacle 1');
+    put('receptacle', hx0 + face, hy0 + ft(18), ft(1), 0, 'Receptacle 2');
+    put('switch', hx0 + face, hy0 + ft(20), ft(1), 0, 'Switch');
+    put('ceilingLight', hx0 + ft(8), hy0 + ft(18), 0, ft(1), 'Ceiling light');
+    put('smokeAlarm', hx0 + ft(8), hy0 + ft(14), 0, ft(1), 'Smoke alarm');
+    put('thermostat', hx0 + face, hy0 + ft(22), ft(1), 0, 'Thermostat');
+    put('furnace', hx0 + ft(20), hy0 + face, 0, ft(1.5), 'Furnace');
+    put('gasMeter', hx0 + ft(24), hy0 + face, 0, ft(1), 'Gas meter');
+    put('supplyRegister', hx0 + ft(16), hy0 + ft(6), 0, ft(1), 'Supply register');
+    put('returnGrille', hx0 + ft(12), hy0 + face, 0, ft(1), 'Return grille');
+    const at = (name: string, system: string, cname?: string) =>
+      connectionsOf(doc()).find(
+        (c) =>
+          doc().assemblies[c.fixtureId]!.name === name &&
+          c.system === system &&
+          (!cname || c.name === cname),
+      )!.pos;
+    const to = (name: string, system: string, cname?: string): [number, number] => {
+      const q = at(name, system, cname);
+      return [q.x, q.y];
+    };
+    const panel = at('Main panel', 'power');
+    runTool('cable-power', panel, [to('Receptacle 1', 'power')], 'Receptacle circuit');
+    runTool(
+      'cable-power',
+      at('Receptacle 1', 'power'),
+      [to('Receptacle 2', 'power')],
+      'Receptacle circuit 2',
+    );
+    runTool('cable-power', panel, [to('Switch', 'power')], 'Light circuit');
+    runTool(
+      'cable-power',
+      at('Switch', 'power'),
+      [to('Ceiling light', 'power')],
+      'Switch to light',
+    );
+    runTool(
+      'cable-power',
+      at('Ceiling light', 'power'),
+      [to('Smoke alarm', 'power')],
+      'Light to alarm',
+    );
+    runTool('cable-power', panel, [to('Furnace', 'power')], 'Furnace circuit');
+    runTool(
+      'cable-low',
+      at('Thermostat', 'low'),
+      [to('Furnace', 'low', 'Thermostat')],
+      'Thermostat wire',
+    );
+    runTool(
+      'duct-supply',
+      at('Supply register', 'supply'),
+      [to('Furnace', 'supply')],
+      'Supply duct',
+    );
+    runTool('duct-return', at('Return grille', 'return'), [to('Furnace', 'return')], 'Return duct');
+    pipe('gas', at('Furnace', 'gas'), [to('Gas meter', 'gas')], 'Gas to the furnace');
+  }
+
+  // furniture and appliances from the catalog: a bedroom and a living room, placed the way a person does
+  {
+    const w = 70;
+    const x0 = hx0 + ft(28);
+    const y0 = hy0 + ft(14);
+    place('furniture.bed-queen', [x0 + ft(4), y0 + ft(2)], [x0 + ft(4), y0 + ft(10)]);
+    place('furniture.nightstand', [x0 + ft(1.4), y0 + 8 * IN], [x0 + ft(1.4), y0 + ft(10)]);
+    place('furniture.nightstand', [x0 + ft(6.6), y0 + 8 * IN], [x0 + ft(6.6), y0 + ft(10)]);
+    place('furniture.dresser-6', [x0 + ft(10), y0 + ft(7)], [x0, y0 + ft(7)]);
+    place('furniture.sofa-3', [x0 + ft(4), y0 + ft(14)], [x0 + ft(4), y0 + ft(18)]);
+    place('furniture.tv-stand-60', [x0 + ft(4), y0 + ft(20)], [x0 + ft(4), y0 + ft(14)]);
+    place('appliance.tv-55', [x0 + ft(4), y0 + ft(20)], [x0 + ft(4), y0 + ft(14)], 24 * IN);
+    place('appliance.fridge-french-36', [x0 + ft(12), y0 + ft(20)], [x0 + ft(12), y0 + ft(14)]);
+    void w;
   }
 
   // the stair to the upper floor

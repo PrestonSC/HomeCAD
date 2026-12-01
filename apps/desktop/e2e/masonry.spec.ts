@@ -62,8 +62,8 @@ test.describe('masonry, retaining walls and pools', () => {
     await type(page, '0,0');
     await type(page, "10'");
     await expect(page.getByTestId('properties-assembly')).toContainText('cabinetRun');
-    // 4 base cabinets, 4 pulls, 2 countertop pieces
-    await expect.poll(() => parts(page), { timeout: 15_000 }).toBe(10);
+    // 4 base cabinets, each counted and drawn from many pieces (carcass, doors, drawers, pulls), 4 pulls, 2 countertop pieces
+    await expect.poll(() => parts(page), { timeout: 15_000 }).toBe(80); // 3 + 1 cabinets of about 18 pieces each, the counted ones not drawn
   });
 
   test('place a tree: it draws, and the plant is what gets bought', async ({ page }) => {

@@ -49,7 +49,8 @@ describe('5 ft × 8 ft bathroom floor, 12" porcelain, stacked, 1/8" joints', () 
     }
   });
   it('thinset under and grout between', () => {
-    expect(mm3(m.find('thinset'))).toBeCloseTo(5 * FT * 8 * FT * 3, -3);
+    // a 12 in tile takes a 1/4 x 3/8 trowel: a 50 lb bag (15.57 million mm³) covers 80 sq ft
+    expect(mm3(m.find('thinset'))).toBeCloseTo(((5 * 8) / 80) * 15_574_265.6256, -3);
     const grout = mm3(m.find('grout'));
     // the joints and the cut strips' kerf: a few percent of the area, as deep as a tile
     expect(grout).toBeGreaterThan(0);
@@ -98,5 +99,79 @@ describe('patterns, backer and a wall', () => {
     const codes = p.resolve().diagnostics.map((d) => d.code);
     expect(codes).toContain('TILE_NO_ITEM');
     expect(codes).toContain('FINISH_SURFACE_MISSING');
+  });
+});
+
+describe('tile system: barrier, thinset by trowel, spacers, caulk, backer fixings', () => {
+  const sys = (params: Record<string, unknown>) => {
+    const p = project([floorDefinition as never, tileDefinition as never]);
+    const floor = p.addAssembly('floor', {
+      outline: {
+        outer: [
+          { x: 0, y: 0 },
+          { x: 5 * FT, y: 0 },
+          { x: 5 * FT, y: 8 * FT },
+          { x: 0, y: 8 * FT },
+        ],
+      },
+    });
+    const id = p.addAssembly('tile', { surfaces: [`${floor}#top`], ...params });
+    const r = p.resolve();
+    const mine = r.parts.filter((x) => x.assemblyId === id);
+    return {
+      mine,
+      codes: r.diagnostics.map((d) => d.code),
+      find: (k: string) => mine.find((x) => x.id.endsWith(`#${k}`)),
+      rules: (k: string) =>
+        (
+          mine.find((x) => x.id.endsWith(`#${k}`)) as unknown as {
+            fastening?: { rules: Array<{ catalogItemId: string; value: number }> };
+          }
+        )?.fastening?.rules ?? [],
+    };
+  };
+  it('puts an uncoupling membrane under the tile and thinset on both sides of it', () => {
+    const none = sys({});
+    const barrier = sys({ membrane: 'tile.membrane.uncoupling' });
+    expect(barrier.find('membrane')).toBeDefined();
+    expect(none.find('membrane')).toBeUndefined();
+    expect(mm3(barrier.find('thinset')!)).toBeCloseTo(2 * mm3(none.find('thinset')!), -3);
+  });
+  it('picks the trowel by tile size: large format takes more thinset, and clips', () => {
+    const small = sys({ tileItem: 'tile.12x12-porcelain' });
+    const large = sys({ tileItem: 'tile.porcelain.24x48' });
+    const perSqFt = (m: ReturnType<typeof sys>) => mm3(m.find('thinset')!) / (5 * 8);
+    expect(perSqFt(large)).toBeGreaterThan(perSqFt(small) * 2);
+    expect(large.rules('thinset').map((r) => r.catalogItemId)).toContain('tile.leveling-clips');
+    expect(small.rules('thinset').map((r) => r.catalogItemId)).not.toContain('tile.leveling-clips');
+  });
+  it('counts spacers for the joint, caulk and backer rod round the edge, and screws and tape for backer board', () => {
+    const m = sys({ joint: 3.175, backerItem: 'sheet.cementboard.1_2' });
+    const ids = m.rules('thinset').map((r) => r.catalogItemId);
+    expect(ids).toEqual(
+      expect.arrayContaining(['tile.spacer.1_8', 'tile.caulk.silicone', 'tile.backer-rod']),
+    );
+    const edge = 2 * (5 + 8) * FT;
+    expect(
+      m.rules('thinset').find((r) => r.catalogItemId === 'tile.caulk.silicone')!.value,
+    ).toBeCloseTo(edge / 7620, 3);
+    const backer = m.mine.find((x) => x.id.includes('#backer/'))! as unknown as {
+      fastening?: { rules: Array<{ catalogItemId: string }> };
+    };
+    expect(backer.fastening?.rules.map((r) => r.catalogItemId)).toEqual([
+      'fastener.screw.cement-board-1_25in',
+      'tile.mesh-tape',
+    ]);
+  });
+  it('warns when the grout does not suit the joint', () => {
+    expect(sys({ joint: 1.6, groutItem: 'tile.grout.sanded' }).codes).toContain(
+      'TILE_GROUT_SANDED_NARROW',
+    );
+    expect(sys({ joint: 9.5, groutItem: 'tile.grout.unsanded' }).codes).toContain(
+      'TILE_GROUT_UNSANDED_WIDE',
+    );
+    expect(sys({ joint: 3.175, groutItem: 'tile.grout.sanded' }).codes).not.toContain(
+      'TILE_GROUT_SANDED_NARROW',
+    );
   });
 });

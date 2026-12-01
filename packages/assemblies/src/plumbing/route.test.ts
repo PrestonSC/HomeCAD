@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { joinRoutes, routePipe, segmentHitsBox } from './route';
+
+const FT = 304.8;
+
+describe('routePipe', () => {
+  it('runs a sink drain through the wall to a stack with a quarter inch a foot', () => {
+    const r = routePipe({ x: 0, y: 0, z: 450 }, { system: 'drain', to: { x: 10 * FT, y: 0 } });
+    expect(r.points).toHaveLength(2);
+    const [a, b] = r.points as unknown as [{ x: number; z: number }, { x: number; z: number }];
+    expect(a.z - b.z).toBeCloseTo((10 * FT) / 48, 3); // 2.5 in
+    expect(r.reachable).toBe(true);
+  });
+  it('drops a toilet drain into the joist bay before it turns, and keeps the fall to the stack', () => {
+    const r = routePipe(
+      { x: 0, y: 305, z: 0 },
+      { system: 'drain', to: { x: 6 * FT, y: 4 * FT, z: -600 } },
+    );
+    expect(r.points[0]!.z).toBe(0);
+    expect(r.points[1]!).toMatchObject({ x: 0, y: 305, z: -150 });
+    // a drop of 150, then it falls over the whole horizontal run, then drops the rest of the way
+    const horizontal = 6 * FT + (4 * FT - 305);
+    const end = r.points.at(-1)!;
+    expect(end.z).toBe(-600);
+    const beforeDrop = r.points.at(-2)!;
+    expect(beforeDrop.z).toBeCloseTo(-150 - horizontal / 48, 1);
+    expect(r.reachable).toBe(true);
+  });
+  it('is not reachable when the stack is too high for the fall', () => {
+    const r = routePipe(
+      { x: 0, y: 0, z: 450 },
+      { system: 'drain', to: { x: 3 * FT, y: 0, z: 440 } },
+    );
+    expect(r.reachable).toBe(false);
+  });
+  it('goes round an obstacle by choosing the other way', () => {
+    const box = { min: { x: 3000, y: -300, z: 0 }, max: { x: 3600, y: 300, z: 2000 } };
+    const r = routePipe(
+      { x: 0, y: 0, z: 1000 },
+      { system: 'cold', to: { x: 6000, y: 3000 }, obstacles: [box] },
+    );
+    for (let i = 0; i + 1 < r.points.length; i++)
+      expect(segmentHitsBox(r.points[i]!, r.points[i + 1]!, box, 70)).toBe(false);
+    expect(r.points.every((p) => p.z === 1000)).toBe(true);
+  });
+  it('sends a vent up to where it is going', () => {
+    const r = routePipe({ x: 0, y: 0, z: 800 }, { system: 'vent', to: { x: 0, y: 0, z: 2600 } });
+    expect(r.points).toEqual([
+      { x: 0, y: 0, z: 800 },
+      { x: 0, y: 0, z: 2600 },
+    ]);
+  });
+  it('joins routes end to end and drops points on a straight line', () => {
+    const j = joinRoutes(
+      [
+        { x: 0, y: 0, z: 0 },
+        { x: 100, y: 0, z: 0 },
+      ],
+      [
+        { x: 100, y: 0, z: 0 },
+        { x: 200, y: 0, z: 0 },
+      ],
+    );
+    expect(j).toHaveLength(2);
+  });
+});

@@ -33,6 +33,8 @@ export const CatalogCategory = z.enum([
   'electrical',
   'landscape',
   'pool',
+  'furniture',
+  'appliance',
   'misc',
 ]);
 export const CatalogKind = z.enum(['linear', 'sheet', 'unit', 'bulk', 'coverage']);
@@ -139,6 +141,8 @@ export const CatalogItem = z
         size: Vec3Schema,
         insertion: z.enum(['bottomCenter', 'origin']).optional(),
         asset: z.string().optional(),
+        /** A built-in model that draws it in detail (`fridge:french`, `bed`, `cabinet:base`): the item is then counted but not drawn as a block. */
+        model: z.string().optional(),
         fastener: FastenerSpec.optional(),
       })
       .optional(),

@@ -40,7 +40,7 @@
       "enum": [
         "lumber", "pt-lumber", "engineered", "sheet", "masonry", "concrete", "aggregate", "fastener", "hardware",
         "decking", "trim", "roofing", "siding", "insulation", "drywall", "paint", "flooring", "tile", "door",
-        "window", "plumbing", "electrical", "landscape", "pool", "misc"
+        "window", "plumbing", "electrical", "landscape", "pool", "furniture", "appliance", "misc"
       ]
     },
     "price": {
@@ -145,6 +145,7 @@
             "size": { "$ref": "#/$defs/vec3" },
             "insertion": { "enum": ["bottomCenter", "origin"] },
             "asset": { "type": "string" },
+            "model": { "type": "string" },
             "fastener": {
               "type": "object", "required": ["type", "length", "diameter", "head"], "additionalProperties": false,
               "properties": {

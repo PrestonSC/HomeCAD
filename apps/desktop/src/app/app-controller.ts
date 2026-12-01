@@ -1,4 +1,7 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
+import { plumbingProblems } from './plumbing';
+import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
+import { utilityProblems } from './utilities';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
@@ -6,6 +9,7 @@ import {
   DocumentStore,
   SelectionStore,
   builtinCommands,
+  type CatalogItem,
   type PhaseFilter,
   type ProjectDocument,
 } from '@homecad/core';
@@ -69,6 +73,8 @@ export interface AppSnapshot {
   readonly recents: readonly RecentFile[];
   /** Unsaved work found at startup that the user can bring back. */
   readonly recoverable: readonly RecoveryEntry[];
+  /** The person's own catalog items, kept on this computer for every project. */
+  readonly library: readonly CatalogItem[];
   /** The catalog item chosen in the browser: what the Place Part tool will place. */
   readonly activeCatalogItemId: string | null;
   readonly notice: Notice | null;
@@ -103,6 +109,14 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
   return { ...result, diagnostics: [...result.diagnostics, ...extra] };
 }
 
+/** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
+export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
+  const extra = [...plumbingProblems(doc), ...utilityProblems(doc)];
+  return extra.length === 0
+    ? result
+    : { ...result, diagnostics: [...result.diagnostics, ...extra] };
+}
+
 export const windowTitle = (name: string, dirty: boolean): string =>
   `${dirty ? '● ' : ''}${name} — HomeCAD`;
 
@@ -119,6 +133,7 @@ export class AppController {
   private file: FileRef | null = null;
   private recents: readonly RecentFile[] = [];
   private recoverable: readonly RecoveryEntry[] = [];
+  private library: readonly CatalogItem[] = [];
   /** A recovered project counts as unsaved until it is saved, even though its history is empty. */
   private recovered = false;
   /** Files that go into the saved project beside it (imported underlays), by bare name. */
@@ -158,6 +173,7 @@ export class AppController {
     );
     this.snapshot = this.compute();
     void this.syncTitle();
+    void this.loadLibrary();
   }
 
   private readonly engine = new AssemblyEngine(createDefaultRegistry());
@@ -192,9 +208,9 @@ export class AppController {
     if (this.resolved?.doc !== doc)
       this.resolved = {
         doc,
-        result: withSetbacks(
+        result: withPlumbing(
           doc,
-          this.engine.resolve(doc, this.catalog(), { site: this.terrain() }),
+          withSetbacks(doc, this.engine.resolve(doc, this.catalog(), { site: this.terrain() })),
         ),
       };
     return this.resolved.result;
@@ -461,6 +477,7 @@ export class AppController {
       redoLabel: this.bus.redoLabel(),
       recents: this.recents,
       recoverable: this.recoverable,
+      library: this.library,
       activeCatalogItemId: this.activeCatalogItemId,
       fasteners: this.fastenerMode,
       siteView: this.siteViewState,
@@ -816,7 +833,65 @@ export class AppController {
     if (!r.ok) this.say('error', r.error.message);
   }
 
+  /** Reads the personal library from this computer. */
+  async loadLibrary(): Promise<void> {
+    try {
+      const bytes = await this.platform.readAppFile(LIBRARY_FILE);
+      const r = bytes ? parseLibrary(new TextDecoder().decode(bytes)) : null;
+      this.library = r?.ok ? r.items : [];
+    } catch {
+      this.library = [];
+    }
+    this.refresh();
+  }
+
+  private async writeLibrary(items: readonly CatalogItem[]): Promise<void> {
+    this.library = items;
+    this.refresh();
+    await this.platform.writeAppFile(
+      LIBRARY_FILE,
+      new TextEncoder().encode(serializeLibrary(items)),
+    );
+  }
+
+  /** Keeps an item for every project: it shows in the Catalog whatever is open. */
+  saveToLibrary = this.guarded(async (item: CatalogItem) => {
+    await this.writeLibrary(mergeLibrary(this.library, [item]));
+    this.say('info', `"${item.name}" is in your library: it is in the Catalog of every project.`);
+  });
+
+  removeFromLibrary = this.guarded(async (id: string) => {
+    await this.writeLibrary(this.library.filter((i) => i.id !== id));
+    this.say('info', 'Removed from your library. Projects that already use it keep their copy.');
+  });
+
+  /** The library as a file to share or keep: it can be imported on another computer. */
+  async exportLibrary(): Promise<void> {
+    if (this.library.length === 0)
+      return this.say('info', 'Your library is empty: save an item to it first.');
+    await this.exportFile(
+      new TextEncoder().encode(serializeLibrary(this.library)),
+      'homecad-library.json',
+      'application/json',
+    );
+  }
+
+  importLibrary = this.guarded(async (bytes: Uint8Array) => {
+    const r = parseLibrary(new TextDecoder().decode(bytes));
+    if (!r.ok) return this.say('error', r.message);
+    await this.writeLibrary(mergeLibrary(this.library, r.items));
+    this.say(
+      'info',
+      `Added ${r.items.length} item${r.items.length === 1 ? '' : 's'} to your library${r.skipped ? ` (${r.skipped} could not be read)` : ''}.`,
+    );
+  });
+
   setActiveCatalogItem(id: string | null): void {
+    // an item from the library is copied into the project the first time it is used, so the project file carries it
+    if (id && !this.catalog().has(id)) {
+      const item = this.library.find((i) => i.id === id);
+      if (item) this.bus.dispatch({ type: 'catalog.addItem', payload: { item } });
+    }
     if (id === this.activeCatalogItemId) return;
     this.activeCatalogItemId = id;
     this.refresh();

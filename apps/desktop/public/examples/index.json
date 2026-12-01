@@ -36,6 +36,30 @@
     "file": "house-with-roof.hcad"
   },
   {
+    "id": "bathroom-kitchen-plumbing",
+    "title": "Bathroom and kitchen plumbing with routed pipes",
+    "description": "A toilet, bathroom sink and tub on one wall, a kitchen sink and a water heater, with drain, vent, hot and cold lines each drawn with the Plumbing tools. Pick a pipe tool, click a fixture connection (marked), then click where it should go: a see-through route is proposed with square turns and the right fall; click a connection to finish or anywhere to turn and carry on. Problems checks drain fall and size, and that every fixture is connected; the Material List has the pipe, fittings, traps, stops, hangers and cement.",
+    "file": "bathroom-kitchen-plumbing.hcad"
+  },
+  {
+    "id": "electrical-hvac-gas",
+    "title": "Electrical, heating and cooling, gas and data",
+    "description": "A panel with circuits to receptacles, a switch, lights and a smoke alarm; a gas furnace with supply and return ducts, a thermostat, a condenser, and a gas range and hood with a gas meter; and a data jack. Everything was drawn with the Electrical, HVAC and gas and Low voltage tools: click a device connection, then where the cable, duct or pipe goes. Problems checks cable size against the breaker, circuit load, ground-fault protection in wet places, duct airflow, gas pipe capacity, and that every device is connected.",
+    "file": "electrical-hvac-gas.hcad"
+  },
+  {
+    "id": "furnished-home",
+    "title": "Furnished rooms: beds, dressers, TVs and appliances",
+    "description": "A living room, bedroom and kitchen furnished from the Catalog: a queen bed with nightstands, a dresser and wardrobe, a sofa, coffee table and TV on a stand, a dining table with chairs, and a refrigerator, dishwasher, washer and dryer. Choose Catalog → Furniture or Appliance, double-click an item, then use Place part: click where it goes, then the way its front faces. Use Catalog → New item to make a piece of your own size, or Make my own version on any item.",
+    "file": "furnished-home.hcad"
+  },
+  {
+    "id": "flooring-and-tile",
+    "title": "Floors: hardwood, vinyl plank, carpet and a tiled bathroom",
+    "description": "Four floors in one house: solid oak nailed down over rosin paper, click-lock vinyl plank on foam, carpet with pad and tack strip, and a bathroom floor of porcelain tile on cement board and an uncoupling membrane, set in thinset and grouted, with spacers and a caulked movement joint at the walls. Select a floor and change the product, pattern or installation in Properties; the Material List counts boards by the box, nails, paper, adhesive, thinset by the bag, grout, membrane, spacers and caulk.",
+    "file": "flooring-and-tile.hcad"
+  },
+  {
     "id": "lot-and-trees",
     "title": "Sloping lot with setbacks, grading and trees",
     "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",

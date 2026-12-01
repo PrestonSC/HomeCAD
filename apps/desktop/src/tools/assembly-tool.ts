@@ -1,9 +1,12 @@
 import {
   createDefaultRegistry,
+  FIXTURE_KINDS,
+  FIXTURES,
   stairCalc,
   joinWalls,
   worldTransformOf,
   type AssemblyDefinition,
+  type FixtureKind,
   type WallLine,
 } from '@homecad/assemblies';
 import {
@@ -49,6 +52,7 @@ export type AssemblyKind =
   | 'retainingWall'
   | 'pool'
   | 'cabinetRun'
+  | FixtureKind
   | 'door'
   | 'window';
 
@@ -73,6 +77,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'retainingWall', label: 'Retaining wall' },
   { kind: 'pool', label: 'Pool' },
   { kind: 'cabinetRun', label: 'Cabinets' },
+  ...FIXTURE_KINDS.map((k) => ({ kind: k, label: FIXTURES[k].label })),
 ];
 
 const labelOf = (k: AssemblyKind): string => ASSEMBLY_KINDS.find((x) => x.kind === k)?.label ?? k;
@@ -129,13 +134,20 @@ const MODE: Record<AssemblyKind, Mode> = {
   retainingWall: 'line',
   pool: 'rect',
   cabinetRun: 'line',
+  ...(Object.fromEntries(FIXTURE_KINDS.map((k) => [k, 'line'])) as Record<FixtureKind, Mode>),
   door: 'host',
   window: 'host',
 };
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
-  k === 'door' || k === 'window' ? 'opening' : k === 'groundPaint' ? 'yardZone' : k;
+  k === 'door' || k === 'window'
+    ? 'opening'
+    : k === 'groundPaint'
+      ? 'yardZone'
+      : isFixtureKind(k)
+        ? 'fixture'
+        : k;
 
 /** A wall as a line on the ground: where it starts, and where its centre line ends. */
 function wallLine(a: Assembly): WallLine {
@@ -150,13 +162,26 @@ function wallLine(a: Assembly): WallLine {
 }
 
 /** What belongs to a floor of a building rather than to the site. */
-const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set(['wall', 'floor', 'foundation']);
+const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set([
+  'wall',
+  'floor',
+  'foundation',
+  ...FIXTURE_KINDS,
+]);
 
 const LINE_NAMES: Partial<Record<AssemblyKind, string>> = {
   masonryWall: 'Masonry wall',
   retainingWall: 'Retaining wall (the exposed face is on the right as you draw)',
   cabinetRun: 'Cabinets (the fronts face the right as you draw)',
+  ...(Object.fromEntries(
+    FIXTURE_KINDS.map((k) => [
+      k,
+      FIXTURES[k].label + ' (click its back at the wall, then the way it faces)',
+    ]),
+  ) as Partial<Record<AssemblyKind, string>>),
 };
+export const isFixtureKind = (k: string): k is FixtureKind =>
+  (FIXTURE_KINDS as readonly string[]).includes(k);
 
 /**
  * Draws a new assembly (ui-ux.md §2). A deck, slab or patio takes two corners (or a typed width and depth); a fence or railing
@@ -486,6 +511,14 @@ export class AssemblyTool implements Tool {
       this.points = [];
       return err('Too short: draw it at least a foot long');
     }
+    if (isFixtureKind(this.kind))
+      // the fixture reaches along its +y, so turn it a quarter back from the way it faces
+      return this.create(
+        a,
+        { kind: this.kind, raise: FIXTURES[this.kind].mount ?? 0 },
+        {},
+        { rotation: quatRotationZ(Math.atan2(dy, dx) - Math.PI / 2) },
+      );
     return this.create(
       a,
       this.kind === 'cabinetRun'
@@ -776,7 +809,16 @@ export class AssemblyTool implements Tool {
     if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
     const door = this.kind === 'door';
-    const width = door ? 38 * IN : 36.5 * IN;
+    // a door or window chosen in the Catalog sets the unit and the rough opening round it
+    const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+    const pick =
+      chosen?.category === (door ? 'door' : 'window') && chosen.unit && chosen.unit.size.z > 300
+        ? chosen
+        : undefined;
+    const width = pick ? pick.unit!.size.x + 0.5 * IN : door ? 38 * IN : 36.5 * IN;
+    const rough = pick ? pick.unit!.size.z + 0.5 * IN : door ? 82 * IN : 36.5 * IN;
+    // a window's head is at 80 in, like the doors'; low windows keep a 36 in sill
+    const sill = door ? 0 : pick ? Math.max(12 * IN, Math.min(36 * IN, 80 * IN - rough)) : 36 * IN;
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const offset = Math.round(local.x);
     if (offset - width / 2 - 2 * 38.1 < 0 || offset + width / 2 + 2 * 38.1 > length)
@@ -799,9 +841,10 @@ export class AssemblyTool implements Tool {
         ...base,
         kind: this.kind,
         offset,
-        sillHeight: door ? 0 : 36 * IN,
+        sillHeight: sill,
         roughWidth: width,
-        roughHeight: door ? 82 * IN : 36.5 * IN,
+        roughHeight: rough,
+        ...(pick ? { fixtureItemId: pick.id } : {}),
       },
       relations: [],
       overrides: {},

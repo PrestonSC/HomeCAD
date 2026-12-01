@@ -5,6 +5,7 @@ import { patioAroundPool } from '../app/pool-patio';
 import { elevationViewFor, newSheet, planViewFor, type Side } from '../app/drawings';
 import { finishAssembly, type FinishKind } from '../app/finishes';
 import { AssemblyEngine } from '@homecad/assemblies';
+import { connectionsOf } from '../app/plumbing';
 import { createBuilder, ft, IN } from './project-builder';
 
 export interface ExampleInfo {
@@ -379,7 +380,13 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
             [0, 0],
             [x1, y1],
           ],
-          { name: i === 0 ? 'Main floor framing' : 'Upper floor framing' },
+          {
+            name: i === 0 ? 'Main floor framing' : 'Upper floor framing',
+            // the upper floor is open-web trusses, the main floor I-joists
+            params: {
+              joistItem: i === 0 ? 'engineered.ijoist.11_875' : 'engineered.floortruss.14in',
+            },
+          },
         );
       }
       h.state.activeLevelId = null;
@@ -409,9 +416,451 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
       make(
         'roof',
         'Gable roof',
-        { form: 'gable', width: x1, depth: y1, pitch: 6 },
+        {
+          form: 'gable',
+          width: x1,
+          depth: y1,
+          pitch: 6,
+          framing: { system: 'trusses', trussType: 'fink' },
+        },
         { placement: at(0, 0, ft(17)) },
       );
+    },
+  },
+  {
+    id: 'bathroom-kitchen-plumbing',
+    title: 'Bathroom and kitchen plumbing with routed pipes',
+    description:
+      'A toilet, bathroom sink and tub on one wall, a kitchen sink and a water heater, with drain, vent, hot and cold lines each drawn with the Plumbing tools. Pick a pipe tool, click a fixture connection (marked), then click where it should go: a see-through route is proposed with square turns and the right fall; click a connection to finish or anywhere to turn and carry on. Problems checks drain fall and size, and that every fixture is connected; the Material List has the pipe, fittings, traps, stops, hangers and cement.',
+    build: (b) => {
+      const { draw, pipe, doc, h } = b;
+      const { level } = room(b, 0, 0, ft(16), ft(12));
+      h.state.activeLevelId = level;
+      const wall = 70; // the inside face of a wall
+      // a bathroom along the west wall, facing the room (+x)
+      draw(
+        'toilet',
+        [
+          [wall, ft(3)],
+          [ft(2), ft(3)],
+        ],
+        { name: 'Toilet' },
+      );
+      draw(
+        'lavatory',
+        [
+          [wall, ft(6)],
+          [ft(2), ft(6)],
+        ],
+        { name: 'Bathroom sink' },
+      );
+      draw(
+        'tub',
+        [
+          [wall, ft(9.5)],
+          [ft(2), ft(9.5)],
+        ],
+        { name: 'Tub' },
+      );
+      // the kitchen sink on the north wall, facing south, and the water heater on the east wall, facing west
+      draw(
+        'kitchenSink',
+        [
+          [ft(12), ft(12) - wall],
+          [ft(12), ft(10.5)],
+        ],
+        { name: 'Kitchen sink' },
+      );
+      draw(
+        'waterHeater',
+        [
+          [ft(16) - wall, ft(2)],
+          [ft(14), ft(2)],
+        ],
+        { name: 'Water heater' },
+      );
+      const at = (kind: string, system: string, name?: string) => {
+        const c = connectionsOf(doc()).find(
+          (x) => x.fixtureKind === kind && x.system === system && (!name || x.name === name),
+        );
+        if (!c) throw new Error(`no ${system} connection on ${kind}`);
+        return c.pos;
+      };
+      const stack = { x: ft(1.2), y: ft(4.5) };
+      // drains: each to the stack, the sink's joins the toilet's pipe
+      pipe('drain', at('toilet', 'drain'), [[stack.x, stack.y]], 'Toilet drain');
+      pipe('drain', at('lavatory', 'drain'), [[stack.x, stack.y]], 'Bathroom sink drain');
+      pipe('drain', at('tub', 'drain'), [[stack.x, stack.y]], 'Tub drain');
+      pipe(
+        'drain',
+        at('kitchenSink', 'drain'),
+        [
+          [ft(8), ft(10)],
+          [stack.x, stack.y],
+        ],
+        'Kitchen drain',
+      );
+      // vents up to the stack
+      pipe('vent', at('toilet', 'vent'), [[stack.x, stack.y]], 'Toilet vent');
+      pipe('vent', at('lavatory', 'vent'), [[stack.x, stack.y]], 'Bathroom sink vent');
+      pipe('vent', at('tub', 'vent'), [[stack.x, stack.y]], 'Tub vent');
+      pipe(
+        'vent',
+        at('kitchenSink', 'vent'),
+        [
+          [ft(8), ft(10.5)],
+          [stack.x, stack.y],
+        ],
+        'Kitchen vent',
+      );
+      // cold and hot from the water heater
+      const cold = at('waterHeater', 'cold');
+      const hot = at('waterHeater', 'hot');
+      pipe(
+        'cold',
+        cold,
+        [
+          [ft(14), ft(7)],
+          [at('lavatory', 'cold').x, at('lavatory', 'cold').y],
+        ],
+        'Cold to the bathroom',
+      );
+      pipe(
+        'hot',
+        hot,
+        [
+          [ft(14.5), ft(7)],
+          [at('lavatory', 'hot').x, at('lavatory', 'hot').y],
+        ],
+        'Hot to the bathroom',
+      );
+      pipe(
+        'cold',
+        at('lavatory', 'cold'),
+        [[at('toilet', 'cold').x, at('toilet', 'cold').y]],
+        'Cold to the toilet',
+      );
+      pipe(
+        'hot',
+        at('lavatory', 'hot'),
+        [[at('tub', 'hot').x, at('tub', 'hot').y]],
+        'Hot to the tub',
+      );
+      pipe(
+        'cold',
+        at('lavatory', 'cold'),
+        [[at('tub', 'cold').x, at('tub', 'cold').y]],
+        'Cold to the tub',
+      );
+      pipe(
+        'cold',
+        at('kitchenSink', 'cold'),
+        [
+          [ft(13), ft(9)],
+          [ft(14), ft(7)],
+        ],
+        'Cold to the kitchen',
+      );
+      pipe(
+        'hot',
+        at('kitchenSink', 'hot'),
+        [
+          [ft(13.5), ft(9)],
+          [ft(14.5), ft(7)],
+        ],
+        'Hot to the kitchen',
+      );
+      h.state.activeLevelId = null;
+    },
+  },
+  {
+    id: 'electrical-hvac-gas',
+    title: 'Electrical, heating and cooling, gas and data',
+    description:
+      'A panel with circuits to receptacles, a switch, lights and a smoke alarm; a gas furnace with supply and return ducts, a thermostat, a condenser, and a gas range and hood with a gas meter; and a data jack. Everything was drawn with the Electrical, HVAC and gas and Low voltage tools: click a device connection, then where the cable, duct or pipe goes. Problems checks cable size against the breaker, circuit load, ground-fault protection in wet places, duct airflow, gas pipe capacity, and that every device is connected.',
+    build: (b) => {
+      const { draw, runTool: run, pipe, doc, h } = b;
+      const { level } = room(b, 0, 0, ft(16), ft(12));
+      h.state.activeLevelId = level;
+      const wall = 70;
+      const face = (kind: string, x: number, y: number, dx: number, dy: number, name: string) =>
+        draw(
+          kind as never,
+          [
+            [x, y],
+            [x + dx, y + dy],
+          ],
+          { name },
+        );
+      // west wall: panel, thermostat, data jack and receptacles, facing east
+      face('panel', wall, ft(2), ft(1), 0, 'Main panel');
+      face('thermostat', wall, ft(4), ft(1), 0, 'Thermostat');
+      face('receptacle', wall, ft(6), ft(1), 0, 'Receptacle W1');
+      face('dataJack', wall, ft(8), ft(1), 0, 'Data jack');
+      face('receptacle', wall, ft(10), ft(1), 0, 'Receptacle W2');
+      face('mediaPanel', wall, ft(11.4), ft(1), 0, 'Media panel');
+      // north wall: kitchen: GFCI receptacle, gas range and hood, facing south
+      face('gfciReceptacle', ft(4), ft(12) - wall, 0, -ft(1), 'Counter receptacle (GFCI)');
+      face('receptacle', ft(6), ft(12) - wall, 0, -ft(1), 'Counter receptacle 2');
+      face('gasRange', ft(12), ft(12) - wall, 0, -ft(1), 'Gas range');
+      face('rangeHood', ft(12), ft(12) - wall, 0, -ft(1), 'Range hood');
+      // south wall: switch, return grille and furnace, facing north
+      face('switch', ft(4), wall, 0, ft(1), 'Light switch');
+      face('returnGrille', ft(10), wall, 0, ft(1), 'Return grille');
+      face('furnace', ft(13), wall, 0, ft(1.5), 'Furnace');
+      // east wall: gas meter, smoke alarm on the ceiling, a light, and floor registers
+      face('gasMeter', ft(16) - wall, ft(9), -ft(1), 0, 'Gas meter');
+      face('smokeAlarm', ft(11), ft(7), 0, ft(1), 'Smoke and CO alarm');
+      face('ceilingLight', ft(8), ft(6), 0, ft(1), 'Ceiling light');
+      face('supplyRegister', ft(2), ft(11), ft(1), 0, 'Supply register 1');
+      face('supplyRegister', ft(6), ft(2), 0, ft(1), 'Supply register 2');
+      face('ceilingDiffuser', ft(14), ft(8), 0, ft(1), 'Ceiling diffuser');
+      // the service: a meter on the outside of the west wall, and a pole across the yard
+      h.state.activeLevelId = null;
+      face('meter', -wall, ft(2), -ft(1), 0, 'Electric meter');
+      face('utilityPole', -ft(18), ft(2), -ft(1), 0, 'Utility pole');
+      // outside: the condenser, on its pad
+      face('condenser', ft(18), ft(3), ft(1), 0, 'Condenser');
+      h.state.activeLevelId = level;
+      const fx = (name: string) =>
+        Object.values(doc().assemblies).find((a) => a.type === 'fixture' && a.name === name)!;
+      const at = (name: string, system: string, cname?: string) => {
+        const c = connectionsOf(doc()).find(
+          (x) => x.fixtureId === fx(name).id && x.system === system && (!cname || x.name === cname),
+        );
+        if (!c) throw new Error(`no ${system} connection on ${name}`);
+        return c.pos;
+      };
+      const to = (name: string, system: string, cname?: string): [number, number] => {
+        const p = at(name, system, cname);
+        return [p.x, p.y];
+      };
+      // service: the drop from the pole to the meter, and the feed from the meter to the panel
+      run(
+        'cable-power',
+        at('Utility pole', 'power'),
+        [to('Electric meter', 'power', 'Line (from the utility)')],
+        'Service drop',
+      );
+      run(
+        'cable-power',
+        at('Electric meter', 'power', 'Load (to the panel)'),
+        [to('Main panel', 'power', 'Feed (from the meter)')],
+        'Meter to the panel',
+      );
+      // circuits from the panel, device to device along each
+      const panel = at('Main panel', 'power');
+      run('cable-power', panel, [to('Receptacle W1', 'power')], 'Circuit 1: west receptacles');
+      run(
+        'cable-power',
+        at('Receptacle W1', 'power'),
+        [to('Receptacle W2', 'power')],
+        'Circuit 1 to W2',
+      );
+      run(
+        'cable-power',
+        panel,
+        [to('Counter receptacle (GFCI)', 'power')],
+        'Circuit 2: kitchen counter',
+      );
+      run(
+        'cable-power',
+        at('Counter receptacle (GFCI)', 'power'),
+        [to('Counter receptacle 2', 'power')],
+        'Circuit 2 to the second',
+      );
+      run('cable-power', panel, [to('Light switch', 'power')], 'Circuit 3: lights');
+      run(
+        'cable-power',
+        at('Light switch', 'power'),
+        [to('Ceiling light', 'power')],
+        'Switch to the light',
+      );
+      run(
+        'cable-power',
+        at('Ceiling light', 'power'),
+        [to('Smoke and CO alarm', 'power')],
+        'Light to the alarm',
+      );
+      run('cable-power', panel, [to('Furnace', 'power')], 'Circuit 4: furnace');
+      run('cable-power', panel, [to('Gas range', 'power')], 'Circuit 5: range (gas, 120 V)');
+      run(
+        'cable-power',
+        at('Gas range', 'power'),
+        [to('Range hood', 'power')],
+        'Range to the hood',
+      );
+      run('cable-power', panel, [to('Condenser', 'power')], 'Circuit 6: condenser');
+      run('cable-power', panel, [to('Media panel', 'power')], 'Circuit 7: media panel');
+      run('cable-low', at('Data jack', 'low'), [to('Media panel', 'low')], 'Data cable');
+      // low voltage: the thermostat to the furnace
+      run(
+        'cable-low',
+        at('Thermostat', 'low'),
+        [to('Furnace', 'low', 'Thermostat')],
+        'Thermostat wire',
+      );
+      // air: each register to the furnace's supply, the return grille to its return, the hood out through the wall
+      run(
+        'duct-supply',
+        at('Supply register 1', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 1',
+      );
+      run(
+        'duct-supply',
+        at('Supply register 2', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 2',
+      );
+      run(
+        'duct-supply',
+        at('Ceiling diffuser', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 3',
+      );
+      run('duct-return', at('Return grille', 'return'), [to('Furnace', 'return')], 'Return duct');
+      run('duct-exhaust', at('Range hood', 'exhaust'), [[ft(12), ft(14)]], 'Range hood exhaust');
+      // gas: the furnace and the range both to the meter
+      pipe('gas', at('Furnace', 'gas'), [to('Gas meter', 'gas')], 'Gas to the furnace');
+      pipe(
+        'gas',
+        at('Gas range', 'gas'),
+        [[ft(14), ft(10)], to('Gas meter', 'gas')],
+        'Gas to the range',
+      );
+      h.state.activeLevelId = null;
+    },
+  },
+  {
+    id: 'furnished-home',
+    title: 'Furnished rooms: beds, dressers, TVs and appliances',
+    description:
+      'A living room, bedroom and kitchen furnished from the Catalog: a queen bed with nightstands, a dresser and wardrobe, a sofa, coffee table and TV on a stand, a dining table with chairs, and a refrigerator, dishwasher, washer and dryer. Choose Catalog → Furniture or Appliance, double-click an item, then use Place part: click where it goes, then the way its front faces. Use Catalog → New item to make a piece of your own size, or Make my own version on any item.',
+    build: (b) => {
+      const { place, h } = b;
+      const { level } = room(b, 0, 0, ft(26), ft(16));
+      h.state.activeLevelId = level;
+      const w = 70; // a wall's inside face
+      const N = ft(16) - w; // the north wall
+      // living room (west): sofa facing the TV on the west wall
+      place('furniture.tv-stand-72', [w + 9 * IN, ft(8)], [ft(8), ft(8)]);
+      place('appliance.tv-65', [w + 9 * IN, ft(8)], [ft(8), ft(8)], 24 * IN);
+      place('furniture.sofa-3', [ft(8.5), ft(8)], [w, ft(8)]);
+      place('furniture.coffee-table', [ft(5.5), ft(8)], [w, ft(8)]);
+      place('furniture.armchair', [ft(6.5), ft(4.2)], [ft(6.5), ft(8)]);
+      place('furniture.side-table', [ft(8.5), ft(5.2)], [ft(8.5), ft(8)]);
+      place('furniture.bookshelf', [ft(4), N - 6 * IN], [ft(4), ft(8)]);
+      // bedroom (east): the bed's head on the north wall
+      place('furniture.bed-queen', [ft(21), N - 42 * IN], [ft(21), ft(1)]);
+      place('furniture.nightstand', [ft(21) - 44 * IN, N - 8 * IN], [ft(21) - 44 * IN, ft(1)]);
+      place('furniture.nightstand', [ft(21) + 44 * IN, N - 8 * IN], [ft(21) + 44 * IN, ft(1)]);
+      place('furniture.dresser-6', [ft(24), w + 9 * IN], [ft(24), ft(8)]);
+      place('furniture.wardrobe', [ft(15.5), N - 11 * IN], [ft(15.5), ft(8)]);
+      place('appliance.tv-43', [ft(24), w + 9 * IN], [ft(24), ft(8)], 34 * IN);
+      // kitchen and dining (south): appliances along the wall
+      place('appliance.fridge-french-36', [ft(11), w + 17 * IN], [ft(11), ft(8)]);
+      place('appliance.dishwasher-24', [ft(13.5), w + 12 * IN], [ft(13.5), ft(8)]);
+      place('appliance.washer-front', [ft(16), w + 16 * IN], [ft(16), ft(8)]);
+      place('appliance.dryer-front', [ft(18.4), w + 16 * IN], [ft(18.4), ft(8)]);
+      place('furniture.dining-table-6', [ft(11.5), ft(10.5)], [ft(18), ft(10.5)]);
+      for (const x of [-27, -9, 9, 27])
+        for (const side of [-1, 1])
+          place(
+            'furniture.dining-chair',
+            [ft(11.5) + x * IN, ft(10.5) + side * 24 * IN],
+            [ft(11.5) + x * IN, ft(10.5)],
+          );
+      h.state.activeLevelId = null;
+    },
+  },
+  {
+    id: 'flooring-and-tile',
+    title: 'Floors: hardwood, vinyl plank, carpet and a tiled bathroom',
+    description:
+      'Four floors in one house: solid oak nailed down over rosin paper, click-lock vinyl plank on foam, carpet with pad and tack strip, and a bathroom floor of porcelain tile on cement board and an uncoupling membrane, set in thinset and grouted, with spacers and a caulked movement joint at the walls. Select a floor and change the product, pattern or installation in Properties; the Material List counts boards by the box, nails, paper, adhesive, thinset by the bag, grout, membrane, spacers and caulk.',
+    build: (b) => {
+      const { draw, doc, run, h } = b;
+      const fresh = doc().settings.currentPhaseId;
+      const structure = h.env().ids();
+      run({
+        type: 'structure.create',
+        payload: {
+          structure: {
+            id: structure,
+            name: 'House',
+            kind: 'house',
+            phaseCreatedId: fresh,
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            levelIds: [],
+          },
+        },
+      } as Command);
+      const level = h.env().ids();
+      run({
+        type: 'level.create',
+        payload: {
+          level: {
+            id: level,
+            name: 'Main floor',
+            structureId: structure,
+            phaseCreatedId: fresh,
+            elevation: 0,
+            height: ft(8),
+            defaultWallHeight: ft(8),
+          },
+        },
+      } as Command);
+      h.state.activeLevelId = level;
+      const rooms: Array<[string, number, number, number, number]> = [
+        ['Living room floor', 0, 0, ft(16), ft(14)],
+        ['Hall floor', ft(16), 0, ft(26), ft(14)],
+        ['Bedroom floor', 0, ft(14), ft(16), ft(26)],
+        ['Bathroom floor', ft(16), ft(14), ft(26), ft(26)],
+      ];
+      for (const [name, x0, y0, x1, y1] of rooms)
+        draw(
+          'floor',
+          [
+            [x0, y0],
+            [x1, y1],
+          ],
+          { name },
+        );
+      const floors = Object.values(doc().assemblies).filter((a) => a.type === 'floor');
+      const top = (n: string) => `${floors.find((f) => f.name === n)!.id}#top`;
+      const put = (
+        kind: 'flooring' | 'tile',
+        surface: string,
+        name: string,
+        params: Record<string, unknown>,
+      ) => {
+        const a = finishAssembly(doc(), kind, [surface], h.env().ids);
+        run({
+          type: 'assembly.create',
+          payload: { assembly: { ...a, name, params: { ...a.params, ...params } } },
+        });
+      };
+      put('flooring', top('Living room floor'), 'Oak floor', {
+        product: 'flooring.hardwood.oak-red-3_25',
+        expansionGap: 19,
+      });
+      put('flooring', top('Hall floor'), 'Vinyl plank hall', {
+        product: 'flooring.lvp.spc-9x60',
+        pattern: 'random',
+        direction: 90,
+      });
+      put('flooring', top('Bedroom floor'), 'Carpet', { product: 'flooring.carpet.plush' });
+      put('tile', top('Bathroom floor'), 'Bathroom tile', {
+        tileItem: 'tile.porcelain.12x24',
+        pattern: 'runningBond',
+        joint: 3.175,
+        groutItem: 'tile.grout.sanded',
+        backerItem: 'sheet.cementboard.1_2',
+        membrane: 'tile.membrane.uncoupling',
+        sealer: true,
+      });
+      h.state.activeLevelId = null;
     },
   },
   {
