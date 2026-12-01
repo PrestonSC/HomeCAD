@@ -1,6 +1,6 @@
 -- pgTAP: row-level security is on for every table, the policies are all there, and removing one fails the run.
 begin;
-select plan(12);
+select plan(14);
 
 select ok((select relrowsecurity from pg_class where oid = 'public.cloud_projects'::regclass), 'cloud_projects has row-level security');
 select ok((select relrowsecurity from pg_class where oid = 'public.material_lists'::regclass), 'material_lists has row-level security');
@@ -21,6 +21,19 @@ select is((select count(*)::int from pg_policies where schemaname = 'public' and
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename = 'material_list_items'), 4, 'material_list_items policies');
 select is((select count(*)::int from pg_policies where schemaname = 'public' and tablename = 'material_lists'), 4, 'material_lists policies');
 select has_function('public', 'publish_material_list', 'the publish RPC exists');
+
+-- signed-in users can reach every table (the policies decide which rows); not-signed-in visitors can reach none
+select is(
+  (select count(*)::int from unnest(array['cloud_projects', 'material_lists', 'material_list_items', 'list_members', 'list_invites']) t
+     where not (has_table_privilege('authenticated', 'public.' || t, 'select')
+       and has_table_privilege('authenticated', 'public.' || t, 'insert')
+       and has_table_privilege('authenticated', 'public.' || t, 'update')
+       and has_table_privilege('authenticated', 'public.' || t, 'delete'))),
+  0, 'signed-in users have table privileges');
+select is(
+  (select count(*)::int from unnest(array['cloud_projects', 'material_lists', 'material_list_items', 'list_members', 'list_invites']) t
+     where has_table_privilege('anon', 'public.' || t, 'select')),
+  0, 'anon has none');
 
 select * from finish();
 rollback;
