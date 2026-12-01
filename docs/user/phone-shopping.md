@@ -3,7 +3,7 @@
 You build on the computer and shop from your phone. Only the shopping list goes to the cloud, never your design.
 
 ## One-time setup
-1. Open the phone app's address (your own HomeCAD Lists site) on your phone. Enter your email and tap **Email me a sign-in link**. Open the email on the same phone and tap the link.
+1. Open the phone app's address (your own HomeCAD Lists site) on your phone. Enter your email and tap **Email me a sign-in link**. Open the email on the same phone and tap the link (or type the six-digit code if the email shows one). If the link says it has expired, ask for a new one: each link works once.
 2. On the phone, under **Computer sign-in password**, set a password (8 or more characters). The computer app signs in with it.
 3. **Add to Home Screen** from the browser menu so it opens like an app. It works offline after the first visit.
 

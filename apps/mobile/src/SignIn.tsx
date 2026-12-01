@@ -3,11 +3,11 @@ import { useState, type FormEvent } from 'react';
 import { getCloud } from './cloud';
 
 /** Email, then the six-digit code that arrives by email. */
-export function SignIn() {
+export function SignIn({ notice = null }: { readonly notice?: string | null }) {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(notice);
   const [busy, setBusy] = useState(false);
 
   const send = async (e: FormEvent): Promise<void> => {
