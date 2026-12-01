@@ -62,6 +62,7 @@ import {
   umbrella,
   wardrobe,
 } from './furniture';
+import { door, window } from './openings';
 import { Kit, paletteFrom, type Palette } from './kit';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
@@ -121,6 +122,8 @@ export const MODELS: Readonly<Record<string, Model>> = {
   smoke: smokeAlarm,
   thermostat,
   plate,
+  window,
+  door,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

@@ -2,6 +2,8 @@ import type { Diagnostic } from '@homecad/core';
 import { z } from 'zod';
 import headers from '../../data/span-tables/irc-headers.json';
 import { nominalOf } from '../lib/span-tables';
+import { paletteFrom } from '../furnishing/kit';
+import { buildModel, hasModel } from '../furnishing/models';
 import { placeLinear } from '../lib/layout';
 import { profileSize } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -35,6 +37,14 @@ export const OpeningParams = z.object({
     })
     .default({ item: 'lumber.spf.2x8', plies: 2 }),
   fixtureItemId: z.string().optional(),
+  /** Which side a door is hinged (seen from the room). */
+  hinge: z.enum(['left', 'right']).default('right'),
+  /** The frame colour, when it is not the product's own. */
+  frameColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable()
+    .default(null),
   trim: z
     .object({
       casingItem: z.string().nullable().default('trim.casing-2_25'),
@@ -68,6 +78,20 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
     dims: { kind: 'unit' },
     layer: 'fixture',
   });
+  // a model draws it in detail (frame, sashes, glass, grilles, hardware, panels); the counted unit is then not drawn
+  const item = ctx.catalog.get(fixture);
+  const model = item?.unit?.model;
+  const unitSize = item?.unit?.size;
+  if (model && unitSize && hasModel(model) && ctx.lod !== 'massing')
+    parts.push(
+      ...buildModel(
+        model,
+        { w: unitSize.x, d: unitSize.y, h: unitSize.z },
+        paletteFrom(p.frameColor ?? item.appearance?.color ?? '#f4f4f2', false),
+        { hinge: p.hinge },
+        { x: p.offset, y: 0, z: zb },
+      ),
+    );
   if (p.kind === 'window' && p.sillHeight < 1)
     diagnostics.push({
       severity: 'warning',

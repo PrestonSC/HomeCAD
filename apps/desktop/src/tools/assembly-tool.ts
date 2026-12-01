@@ -809,7 +809,16 @@ export class AssemblyTool implements Tool {
     if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
     const door = this.kind === 'door';
-    const width = door ? 38 * IN : 36.5 * IN;
+    // a door or window chosen in the Catalog sets the unit and the rough opening round it
+    const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+    const pick =
+      chosen?.category === (door ? 'door' : 'window') && chosen.unit && chosen.unit.size.z > 300
+        ? chosen
+        : undefined;
+    const width = pick ? pick.unit!.size.x + 0.5 * IN : door ? 38 * IN : 36.5 * IN;
+    const rough = pick ? pick.unit!.size.z + 0.5 * IN : door ? 82 * IN : 36.5 * IN;
+    // a window's head is at 80 in, like the doors'; low windows keep a 36 in sill
+    const sill = door ? 0 : pick ? Math.max(12 * IN, Math.min(36 * IN, 80 * IN - rough)) : 36 * IN;
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const offset = Math.round(local.x);
     if (offset - width / 2 - 2 * 38.1 < 0 || offset + width / 2 + 2 * 38.1 > length)
@@ -832,9 +841,10 @@ export class AssemblyTool implements Tool {
         ...base,
         kind: this.kind,
         offset,
-        sillHeight: door ? 0 : 36 * IN,
+        sillHeight: sill,
         roughWidth: width,
-        roughHeight: door ? 82 * IN : 36.5 * IN,
+        roughHeight: rough,
+        ...(pick ? { fixtureItemId: pick.id } : {}),
       },
       relations: [],
       overrides: {},

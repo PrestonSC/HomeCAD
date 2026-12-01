@@ -10,6 +10,7 @@ and colour (a finish colour), so it is drawn and picked but never counted, cut o
 Frame: the middle of the footprint on the floor, the front along +y. `buildModel(spec, size, palette, args, at)` returns the pieces, moved and turned into the caller's frame.
 
 Used by:
+
 - the **`furnishing`** assembly (`item`, optional `model`, `width`/`depth`/`height`, `color`, `hinge`): what Place part makes for an item with a model; role keys `item` and `display/<piece>-<n>`;
 - **`cabinetRun`**: every cabinet in the run is drawn facing the front of the run (`base/<i>/display/...`);
 - **`fixture`**: toilets, tubs, showers, sinks, water heaters, furnaces, condensers, panels, registers, fans, lights, plates and jacks.

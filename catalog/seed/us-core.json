@@ -1958,7 +1958,8 @@
       "nominal": "5/0 x 6/8",
       "tags": [
         "door",
-        "exterior"
+        "exterior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -1967,7 +1968,8 @@
           "y": 127.0,
           "z": 2032.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=french"
       },
       "variants": [
         {
@@ -2000,7 +2002,8 @@
       "nominal": "16x7",
       "tags": [
         "door",
-        "garage"
+        "garage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2009,7 +2012,8 @@
           "y": 76.2,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=garage"
       },
       "variants": [
         {
@@ -2042,7 +2046,8 @@
       "nominal": "9x7",
       "tags": [
         "door",
-        "garage"
+        "garage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2051,7 +2056,8 @@
           "y": 76.2,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=garage"
       },
       "variants": [
         {
@@ -2084,7 +2090,8 @@
       "nominal": "3/0 x 6/8",
       "tags": [
         "door",
-        "exterior"
+        "exterior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2093,7 +2100,8 @@
           "y": 119.0625,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=exterior"
       },
       "variants": [
         {
@@ -2126,7 +2134,8 @@
       "nominal": "3/0 x 6/8",
       "tags": [
         "door",
-        "exterior"
+        "exterior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2135,7 +2144,8 @@
           "y": 119.0625,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=exterior"
       },
       "variants": [
         {
@@ -2168,7 +2178,8 @@
       "nominal": "2/0 x 6/8",
       "tags": [
         "door",
-        "interior"
+        "interior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2177,7 +2188,8 @@
           "y": 115.8875,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
       },
       "variants": [
         {
@@ -2210,7 +2222,8 @@
       "nominal": "2/4 x 6/8",
       "tags": [
         "door",
-        "interior"
+        "interior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2219,7 +2232,8 @@
           "y": 115.8875,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
       },
       "variants": [
         {
@@ -2256,7 +2270,8 @@
           "y": 115.8875,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
       },
       "variants": [
         {
@@ -2280,7 +2295,8 @@
         "department": "Doors"
       },
       "tags": [
-        "door"
+        "door",
+        "nodraw"
       ],
       "nominal": "2/6 x 6/8",
       "source": "seed"
@@ -2293,7 +2309,8 @@
       "nominal": "2/8 x 6/8",
       "tags": [
         "door",
-        "interior"
+        "interior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2302,7 +2319,8 @@
           "y": 115.8875,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
       },
       "variants": [
         {
@@ -2335,7 +2353,8 @@
       "nominal": "3/0 x 6/8",
       "tags": [
         "door",
-        "interior"
+        "interior",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2344,7 +2363,8 @@
           "y": 115.8875,
           "z": 2070.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
       },
       "variants": [
         {
@@ -2377,7 +2397,8 @@
       "nominal": "6/0 x 6/8",
       "tags": [
         "door",
-        "patio"
+        "patio",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -2386,7 +2407,8 @@
           "y": 127.0,
           "z": 2032.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "door:style=slider"
       },
       "variants": [
         {
@@ -21232,7 +21254,8 @@
       "nominal": "3624",
       "tags": [
         "window",
-        "basement"
+        "basement",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21241,7 +21264,8 @@
           "y": 82.55,
           "z": 596.9
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
       },
       "variants": [
         {
@@ -21278,7 +21302,8 @@
           "y": 82.55,
           "z": 1206.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
       },
       "variants": [
         {
@@ -21302,7 +21327,8 @@
         "department": "Windows"
       },
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "nominal": "3040",
       "source": "seed"
@@ -21315,7 +21341,8 @@
       "nominal": "2246",
       "tags": [
         "skylight",
-        "roof"
+        "roof",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21324,7 +21351,8 @@
           "y": 76.2,
           "z": 1181.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=skylight"
       },
       "variants": [
         {
@@ -21356,7 +21384,8 @@
       "kind": "unit",
       "nominal": "24x36",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21365,7 +21394,8 @@
           "y": 82.55,
           "z": 901.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
       },
       "variants": [
         {
@@ -21397,7 +21427,8 @@
       "kind": "unit",
       "nominal": "30x30",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21406,7 +21437,8 @@
           "y": 82.55,
           "z": 749.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=awning"
       },
       "variants": [
         {
@@ -21438,7 +21470,8 @@
       "kind": "unit",
       "nominal": "36x36",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21447,7 +21480,8 @@
           "y": 82.55,
           "z": 901.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung,grid=2x2"
       },
       "variants": [
         {
@@ -21479,7 +21513,8 @@
       "kind": "unit",
       "nominal": "36x60",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21488,7 +21523,8 @@
           "y": 82.55,
           "z": 1511.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
       },
       "variants": [
         {
@@ -21520,7 +21556,8 @@
       "kind": "unit",
       "nominal": "48x48",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21529,7 +21566,8 @@
           "y": 82.55,
           "z": 1206.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
       },
       "variants": [
         {
@@ -21561,7 +21599,8 @@
       "kind": "unit",
       "nominal": "60x48",
       "tags": [
-        "window"
+        "window",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21570,7 +21609,8 @@
           "y": 82.55,
           "z": 1206.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
       },
       "variants": [
         {
@@ -39797,6 +39837,2958 @@
         "department": "Flooring"
       },
       "source": "seed"
+    },
+    {
+      "id": "window.double-hung.24x36",
+      "name": "Double-hung vinyl window 24\" x 36\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 82.5,
+          "z": 901.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 190,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "24x36"
+    },
+    {
+      "id": "window.double-hung.24x48",
+      "name": "Double-hung vinyl window 24\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 215,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "24x48"
+    },
+    {
+      "id": "window.double-hung.28x48",
+      "name": "Double-hung vinyl window 28\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 698.5,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 235,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "28x48"
+    },
+    {
+      "id": "window.double-hung.30x48",
+      "name": "Double-hung vinyl window 30\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 255,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x48"
+    },
+    {
+      "id": "window.double-hung.30x60",
+      "name": "Double-hung vinyl window 30\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 290,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x60"
+    },
+    {
+      "id": "window.double-hung.36x48",
+      "name": "Double-hung vinyl window 36\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 295,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x48"
+    },
+    {
+      "id": "window.double-hung.36x72",
+      "name": "Double-hung vinyl window 36\" x 72\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1816.1
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 370,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x72"
+    },
+    {
+      "id": "window.double-hung.48x60",
+      "name": "Double-hung vinyl window 48\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x60"
+    },
+    {
+      "id": "window.single-hung.30x48",
+      "name": "Single-hung vinyl window 30\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "single-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=single-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 205,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x48"
+    },
+    {
+      "id": "window.single-hung.36x60",
+      "name": "Single-hung vinyl window 36\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "single-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=single-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 255,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.slider.36x24",
+      "name": "Sliding vinyl window 36\" x 24\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "slider",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 596.9
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x24"
+    },
+    {
+      "id": "window.slider.48x36",
+      "name": "Sliding vinyl window 48\" x 36\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "slider",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 901.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 265,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x36"
+    },
+    {
+      "id": "window.slider.60x36",
+      "name": "Sliding vinyl window 60\" x 36\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "slider",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1511.3,
+          "y": 82.5,
+          "z": 901.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 330,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "60x36"
+    },
+    {
+      "id": "window.slider.72x48",
+      "name": "Sliding vinyl window 72\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "slider",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1816.1,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 440,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "72x48"
+    },
+    {
+      "id": "window.casement.24x36",
+      "name": "Casement vinyl window 24\" x 36\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 82.5,
+          "z": 901.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 255,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "24x36"
+    },
+    {
+      "id": "window.casement.24x48",
+      "name": "Casement vinyl window 24\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 285,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "24x48"
+    },
+    {
+      "id": "window.casement.30x48",
+      "name": "Casement vinyl window 30\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 325,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x48"
+    },
+    {
+      "id": "window.casement.30x60",
+      "name": "Casement vinyl window 30\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 365,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x60"
+    },
+    {
+      "id": "window.casement.36x60",
+      "name": "Casement vinyl window 36\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 410,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.casement.48x60",
+      "name": "Casement vinyl window 48\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 720,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x60"
+    },
+    {
+      "id": "window.awning.30x30",
+      "name": "Awning vinyl window 30\" x 30\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "awning",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 82.5,
+          "z": 749.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=awning"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 200,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "30x30"
+    },
+    {
+      "id": "window.awning.36x24",
+      "name": "Awning vinyl window 36\" x 24\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "awning",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 596.9
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=awning"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x24"
+    },
+    {
+      "id": "window.awning.36x36",
+      "name": "Awning vinyl window 36\" x 36\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "awning",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 901.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=awning"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 235,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x36"
+    },
+    {
+      "id": "window.awning.48x24",
+      "name": "Awning vinyl window 48\" x 24\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "awning",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 596.9
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=awning"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 250,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x24"
+    },
+    {
+      "id": "window.picture.36x48",
+      "name": "Picture (fixed) vinyl window 36\" x 48\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1206.5
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 230,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x48"
+    },
+    {
+      "id": "window.picture.48x60",
+      "name": "Picture (fixed) vinyl window 48\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 330,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x60"
+    },
+    {
+      "id": "window.picture.60x60",
+      "name": "Picture (fixed) vinyl window 60\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1511.3,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 410,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "60x60"
+    },
+    {
+      "id": "window.picture.72x60",
+      "name": "Picture (fixed) vinyl window 72\" x 60\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1816.1,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 520,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "72x60"
+    },
+    {
+      "id": "window.picture.72x72",
+      "name": "Picture (fixed) vinyl window 72\" x 72\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1816.1,
+          "y": 82.5,
+          "z": 1816.1
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 610,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "72x72"
+    },
+    {
+      "id": "window.hopper.32x16",
+      "name": "Hopper vinyl window 32\" x 16\"",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hopper",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 800.1,
+          "y": 82.5,
+          "z": 393.7
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=hopper"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 140,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "32x16"
+    },
+    {
+      "id": "window.double-hung.36x60",
+      "name": "Double-hung vinyl window 36\" x 60\" with colonial grid (3 x 2)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung,grid=3x2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 330,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f2",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.double-hung.36x60-black",
+      "name": "Double hung window 36\" x 60\" (black frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 370,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.double-hung.36x60-bronze",
+      "name": "Double hung window 36\" x 60\" (bronze frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "double-hung",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=double-hung"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 370,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4636",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.picture.48x60-black",
+      "name": "Picture window 48\" x 60\" (black frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x60"
+    },
+    {
+      "id": "window.picture.48x60-bronze",
+      "name": "Picture window 48\" x 60\" (bronze frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "picture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=picture"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4636",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "48x60"
+    },
+    {
+      "id": "window.casement.36x60-black",
+      "name": "Casement window 36\" x 60\" (black frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 510,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.casement.36x60-bronze",
+      "name": "Casement window 36\" x 60\" (bronze frame)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "casement",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 82.5,
+          "z": 1511.3
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=casement"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 510,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4636",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed",
+      "nominal": "36x60"
+    },
+    {
+      "id": "window.skylight.fixed-30x30",
+      "name": "Fixed skylight 30\" x 30\" (curb mount)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "skylight",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 762.0,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=skylight"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8aa0b0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.skylight.vented-22x46",
+      "name": "Venting skylight 22-1/2\" x 46-1/2\" (solar powered)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "skylight",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 571.5,
+          "y": 1181.1,
+          "z": 101.6
+        },
+        "insertion": "bottomCenter",
+        "model": "window:style=skylight"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 880,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8aa0b0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Windows"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "door.interior.flush-24x80",
+      "name": "Interior flush door 24\" x 80\" (hollow core, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=flush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/0 x 6/8"
+    },
+    {
+      "id": "door.interior.panel6-24x80",
+      "name": "Interior six-panel door 24\" x 80\" (molded, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 144,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/0 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-24x80",
+      "name": "Interior shaker door 24\" x 80\" (two-panel, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 596.9,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 174,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/0 x 6/8"
+    },
+    {
+      "id": "door.interior.flush-28x80",
+      "name": "Interior flush door 28\" x 80\" (hollow core, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 698.5,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=flush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 123,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/4 x 6/8"
+    },
+    {
+      "id": "door.interior.panel6-28x80",
+      "name": "Interior six-panel door 28\" x 80\" (molded, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 698.5,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/4 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-28x80",
+      "name": "Interior shaker door 28\" x 80\" (two-panel, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 698.5,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 178,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/4 x 6/8"
+    },
+    {
+      "id": "door.interior.flush-30x80",
+      "name": "Interior flush door 30\" x 80\" (hollow core, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=flush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 125,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/8"
+    },
+    {
+      "id": "door.interior.panel6-30x80",
+      "name": "Interior six-panel door 30\" x 80\" (molded, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 150,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-30x80",
+      "name": "Interior shaker door 30\" x 80\" (two-panel, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 180,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/8"
+    },
+    {
+      "id": "door.interior.flush-32x80",
+      "name": "Interior flush door 32\" x 80\" (hollow core, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 800.1,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=flush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 127,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/8 x 6/8"
+    },
+    {
+      "id": "door.interior.panel6-32x80",
+      "name": "Interior six-panel door 32\" x 80\" (molded, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 800.1,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 152,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/8 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-32x80",
+      "name": "Interior shaker door 32\" x 80\" (two-panel, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 800.1,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 182,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/8 x 6/8"
+    },
+    {
+      "id": "door.interior.flush-36x80",
+      "name": "Interior flush door 36\" x 80\" (hollow core, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=flush"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 131,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.interior.panel6-36x80",
+      "name": "Interior six-panel door 36\" x 80\" (molded, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=panel6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 156,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-36x80",
+      "name": "Interior shaker door 36\" x 80\" (two-panel, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 186,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.interior.shaker-solid-36x80",
+      "name": "Interior shaker door 36\" x 80\" (solid core, primed)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=shaker"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.interior.glass-french-30x80",
+      "name": "Interior glass French door 30\" x 80\" (single, 10 lite)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "glass",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 749.3,
+          "y": 119.1,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=french"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/8"
+    },
+    {
+      "id": "door.exterior.steel-36x80-6panel",
+      "name": "Exterior steel door 36\" x 80\" (six panel, insulated, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=exterior"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 340,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a3b2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.exterior.fiberglass-craftsman-36x80",
+      "name": "Exterior fiberglass craftsman door 36\" x 80\" (lite over panels)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=craftsman"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 560,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5a4a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.exterior.fiberglass-36x80-black",
+      "name": "Exterior fiberglass door 36\" x 80\" (six panel, black)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=exterior"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 520,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/8"
+    },
+    {
+      "id": "door.french.double-72x80",
+      "name": "French door pair 72\" x 80\" (exterior, 10 lite each, prehung)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "glass",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1816.1,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=french"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 980,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "6/0 x 6/8"
+    },
+    {
+      "id": "door.slider.patio-96x80",
+      "name": "Sliding patio door 96\" x 80\" (vinyl, double glass)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "glass",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2425.7,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 980,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "8/0 x 6/8"
+    },
+    {
+      "id": "door.slider.patio-60x80",
+      "name": "Sliding patio door 60\" x 80\" (vinyl, double glass)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "glass",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1511.3,
+          "y": 139.7,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=slider"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 720,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "5/0 x 6/8"
+    },
+    {
+      "id": "door.garage.8x7",
+      "name": "Garage door 8' x 7' (insulated steel, windows)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "garage",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2425.7,
+          "y": 76.2,
+          "z": 2120.9
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=garage"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 780,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "8/0 x 7/0"
+    },
+    {
+      "id": "door.garage.10x8",
+      "name": "Garage door 10' x 8' (insulated steel, windows)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "garage",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3035.3,
+          "y": 76.2,
+          "z": 2425.7
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=garage"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1080,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "10/0 x 8/0"
+    },
+    {
+      "id": "door.closet.bifold-louvered-48x80",
+      "name": "Closet bifold doors 48\" x 80\" (louvered)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "closet",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1206.5,
+          "y": 76.2,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=bifold"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 140,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "4/0 x 6/8"
+    },
+    {
+      "id": "door.closet.bifold-louvered-72x80",
+      "name": "Closet bifold doors 72\" x 80\" (louvered, two pair)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "closet",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1816.1,
+          "y": 76.2,
+          "z": 2019.3
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=bifold"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6df",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "6/0 x 6/8"
+    },
+    {
+      "id": "door.barn.sliding-36x84",
+      "name": "Sliding barn door 36\" x 84\" with track (interior)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 901.7,
+          "y": 76.2,
+          "z": 2120.9
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=barn"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4a35",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 7/0"
     }
   ]
 }
