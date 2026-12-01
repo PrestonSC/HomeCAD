@@ -37060,6 +37060,2743 @@
         "metalness": 0.1
       },
       "source": "seed"
+    },
+    {
+      "id": "flooring.hardwood.oak-red-3_25",
+      "name": "Solid red oak 3/4\" x 3-1/4\" (nail-down, 48\" avg length)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "oak"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 82.5,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-18",
+          "label": "box of 18 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 18
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a58",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.oak-white-5",
+      "name": "Solid white oak 3/4\" x 5\" (nail-down)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "oak"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 127.0,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c4a47a",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.maple-2_25",
+      "name": "Solid hard maple 3/4\" x 2-1/4\" (nail-down)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "maple"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 57.1,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-26",
+          "label": "box of 26 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 26
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e1c699",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.hickory-5",
+      "name": "Solid hickory 3/4\" x 5\" (nail-down)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "hickory"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 127.0,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 88,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a97e55",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.walnut-5",
+      "name": "Solid walnut 3/4\" x 5\" (nail-down)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "walnut"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 127.0,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 150,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b3f2a",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.cherry-3_25",
+      "name": "Solid cherry 3/4\" x 3-1/4\" (nail-down)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "solid",
+        "cherry"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 82.5,
+          "z": 19.05
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-18",
+          "label": "box of 18 (20 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 120,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 18
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9c5d3d",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.bamboo-strand-5",
+      "name": "Strand bamboo 9/16\" x 5\" (click)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "bamboo"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 127.0,
+          "z": 14.22
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (26 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c19a6b",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.engineered-oak-5",
+      "name": "Engineered oak 1/2\" x 5\" (glue or staple)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "engineered",
+        "oak"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 127.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-15",
+          "label": "box of 15 (25 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 15
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0834f",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.engineered-oak-7_5",
+      "name": "Engineered white oak 9/16\" x 7-1/2\" (wide plank, click)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "engineered",
+        "oak"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 190.5,
+          "z": 14.22
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-6",
+          "label": "box of 6 (23.3 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 138,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 6
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ad83",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.hardwood.engineered-hickory-6",
+      "name": "Engineered hickory 1/2\" x 6\" (click)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "hardwood",
+        "engineered",
+        "hickory"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 152.4,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (24 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a47a52",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.laminate.oak-8mm",
+      "name": "Laminate 8 mm x 7-1/2\" (click, oak look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "laminate"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1209.0,
+          "y": 190.5,
+          "z": 7.87
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (24.9 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b59a76",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.laminate.gray-12mm",
+      "name": "Laminate 12 mm x 7-1/2\" water-resistant (click, gray oak look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "laminate"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1209.0,
+          "y": 190.5,
+          "z": 11.94
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-7",
+          "label": "box of 7 (17.7 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 7
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8f8b84",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.laminate.walnut-10mm",
+      "name": "Laminate 10 mm x 8\" (click, walnut look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "laminate"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 203.2,
+          "z": 9.91
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-7",
+          "label": "box of 7 (20.4 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 7
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4a35",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.lvp.oak-7x48",
+      "name": "Luxury vinyl plank 7\" x 48\" (click, oak look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "lvp",
+        "vinyl"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 177.8,
+          "z": 5.08
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (23.6 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9b7b58",
+        "roughness": 0.45
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.lvp.spc-9x60",
+      "name": "Rigid core (SPC) vinyl plank 9\" x 60\" with pad (click, gray)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "lvp",
+        "vinyl",
+        "spc"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 228.6,
+          "z": 7.11
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-6",
+          "label": "box of 6 (22.6 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 72,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 6
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8780",
+        "roughness": 0.45
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.lvp.walnut-6x36",
+      "name": "Luxury vinyl plank 6\" x 36\" (glue-down, walnut look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "lvp",
+        "vinyl",
+        "glue"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 152.4,
+          "z": 2.54
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-24",
+          "label": "box of 24 (36 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 24
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6d4c37",
+        "roughness": 0.45
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "flooring.lvt.stone-12x24",
+      "name": "Luxury vinyl tile 12\" x 24\" (click, stone look)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "plank",
+        "lvt",
+        "vinyl"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 304.8,
+          "z": 5.08
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (24 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a9a49a",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed",
+      "wasteFactor": 0.08
+    },
+    {
+      "id": "tile.porcelain.24x48",
+      "name": "Porcelain tile 24\" x 48\" large format (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "large-format"
+      ],
+      "nominal": "24x48",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 609.6,
+          "z": 9.91
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-2",
+          "label": "box of 2 (16.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6d2ca",
+        "roughness": 0.3
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.porcelain.12x12-wood",
+      "name": "Porcelain tile 6\" x 36\" wood look",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wood-look"
+      ],
+      "nominal": "6x36",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 152.4,
+          "z": 9.52
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (15.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a6a",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.porcelain.8x48-wood",
+      "name": "Porcelain tile 8\" x 48\" wood look",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wood-look"
+      ],
+      "nominal": "8x48",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 203.2,
+          "z": 9.91
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-6",
+          "label": "box of 6 (16.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 6
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a7a59",
+        "roughness": 0.55
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.ceramic.4x4-wall",
+      "name": "Ceramic wall tile 4\" x 4\" (white gloss)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall"
+      ],
+      "nominal": "4x4",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 101.6,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-56",
+          "label": "box of 56 (6.2 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 56
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f1",
+        "roughness": 0.2
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.ceramic.6x6-wall",
+      "name": "Ceramic wall tile 6\" x 6\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall"
+      ],
+      "nominal": "6x6",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 7.11
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-25",
+          "label": "box of 25 (6.2 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#ecebe4",
+        "roughness": 0.25
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.ceramic.3x12-wall",
+      "name": "Ceramic wall tile 3\" x 12\" (glossy)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall",
+        "subway"
+      ],
+      "nominal": "3x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 76.2,
+          "z": 7.62
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-25",
+          "label": "box of 25 (6.2 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9eee9",
+        "roughness": 0.2
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.ceramic.4x12-wall",
+      "name": "Ceramic wall tile 4\" x 12\" (matte)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall",
+        "subway"
+      ],
+      "nominal": "4x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 101.6,
+          "z": 7.62
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-20",
+          "label": "box of 20 (6.7 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 20
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8ddd8",
+        "roughness": 0.45
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.glass.2x8-wall",
+      "name": "Glass wall tile 2\" x 8\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall",
+        "glass"
+      ],
+      "nominal": "2x8",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 50.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-30",
+          "label": "box of 30 (3.3 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 30
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9fc2bf",
+        "roughness": 0.1
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.marble.12x12",
+      "name": "Marble tile 12\" x 12\" polished",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "marble",
+        "stone"
+      ],
+      "nominal": "12x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 9.52
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (10.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e5e2dc",
+        "roughness": 0.15
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.slate.12x12",
+      "name": "Slate tile 12\" x 12\" (natural cleft)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "slate",
+        "stone"
+      ],
+      "nominal": "12x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (10.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a5f62",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.travertine.12x24",
+      "name": "Travertine tile 12\" x 24\" honed",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "stone"
+      ],
+      "nominal": "12x24",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 304.8,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-8",
+          "label": "box of 8 (16.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 8
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8c8a8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.hex.2in-mosaic",
+      "name": "Hexagon mosaic 2\" on a 12\" x 12\" sheet (porcelain)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "nominal": "12x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (10.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f0ea",
+        "roughness": 0.35
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.penny-round.mosaic",
+      "name": "Penny round mosaic on a 12\" x 12\" sheet",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "nominal": "12x12",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-10",
+          "label": "box of 10 (10.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f3a45",
+        "roughness": 0.25
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.quarry.6x6",
+      "name": "Quarry tile 6\" x 6\" (red, unglazed)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "nominal": "6x6",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-44",
+          "label": "box of 44 (11.0 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 44
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a1472f",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.cement-encaustic.8x8",
+      "name": "Cement tile 8\" x 8\" (patterned)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "decorative"
+      ],
+      "nominal": "8x8",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 15.75
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box-12",
+          "label": "box of 12 (5.3 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 12
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6a8a8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring - Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.membrane.uncoupling",
+      "name": "Uncoupling membrane (decoupling sheet, 5 mm) 323 sq ft roll",
+      "category": "tile",
+      "kind": "coverage",
+      "tags": [
+        "tile",
+        "membrane",
+        "barrier"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (323 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 470,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 30007681.9
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e3da",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.membrane.crack-isolation",
+      "name": "Crack isolation membrane (self-adhering sheet) 100 sq ft roll",
+      "category": "tile",
+      "kind": "coverage",
+      "tags": [
+        "tile",
+        "membrane",
+        "barrier"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (100 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 130,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a8088",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.backer.foam-board",
+      "name": "Foam tile backer board 1/2\" 4x8 (waterproof, no thinset needed on the face)",
+      "category": "tile",
+      "kind": "coverage",
+      "tags": [
+        "tile",
+        "backer"
+      ],
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "sheet (32 sq ft)",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2972897.3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4aa3d8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.underlayment.rosin-paper",
+      "name": "Rosin paper 500 sq ft roll (under nail-down hardwood)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "underlayment"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (500 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 46451520.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a972",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.underlayment.felt-15lb-floor",
+      "name": "15 lb felt 432 sq ft roll (under nail-down hardwood)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "underlayment"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (432 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 36,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 40134113.3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.underlayment.sound-iso",
+      "name": "Sound-isolating underlayment 2 mm 100 sq ft roll (floating floors)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "underlayment"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (100 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8f9a86",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.vapor-barrier.6mil",
+      "name": "Vapor barrier film 6 mil, 400 sq ft roll",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "barrier"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (400 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 37161216.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0d0d8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.adhesive.urethane",
+      "name": "Wood floor urethane adhesive (per gallon, about 40 sq ft)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "adhesive"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~40 sq ft)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3716121.6
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8c8a8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.adhesive.vinyl",
+      "name": "Vinyl plank pressure-sensitive adhesive (per gallon, about 100 sq ft)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "adhesive"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~100 sq ft)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e0d0",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.levelling.compound",
+      "name": "Self-levelling underlayment 50 lb bag (about 25 sq ft at 1/8\")",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "prep"
+      ],
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag (25 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 36,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2322576.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b4aa",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.sheet-vinyl.12ft",
+      "name": "Sheet vinyl 12 ft wide (per sq ft, roll)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "vinyl",
+        "sheet"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (180 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 270,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 16722547.2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8a890",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.carpet.berber",
+      "name": "Carpet, loop pile (12 ft roll, per sq ft)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "carpet"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (180 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 360,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 16722547.2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a89f91",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.carpet.plush",
+      "name": "Carpet, plush cut pile (12 ft roll)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "carpet"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (180 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 450,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 16722547.2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8f8a82",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.linoleum.marmoleum",
+      "name": "Linoleum sheet 6 ft wide (roll)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "linoleum"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (108 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 460,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 10033528.3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a9a74",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.cork.click",
+      "name": "Cork floating floor 11 mm planks (box)",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "floor",
+        "cork"
+      ],
+      "variants": [
+        {
+          "id": "box",
+          "label": "box (22 sq ft)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 66,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2043866.9
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c49a6c",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.nail.flooring-cleat-2in",
+      "name": "Flooring cleat nails 2\" (box of 1,000, for a flooring nailer)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "nail"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "box of 1,000",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 36,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1000
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b0b0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.staple.flooring-1_5in",
+      "name": "Flooring staples 1-1/2\" (box of 1,000)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "staple"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "box of 1,000",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 30,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1000
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b0b0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.spacer.1_8",
+      "name": "Tile spacers 1/8\" (bag of 200)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "bag of 200",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 200
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.spacer.1_16",
+      "name": "Tile spacers 1/16\" (bag of 200)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "bag of 200",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 200
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.spacer.3_16",
+      "name": "Tile spacers 3/16\" (bag of 200)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "bag of 200",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 200
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.leveling-clips",
+      "name": "Tile leveling clips (bag of 100) and wedges",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "bag of 100",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.caulk.silicone",
+      "name": "Silicone tile caulk 10 oz (movement joints, corners, tub edge)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "caulk"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 250
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.backer-rod",
+      "name": "Backer rod 3/8\" x 20 ft (movement joints)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 10,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "20 ft",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#888888",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mesh-tape",
+      "name": "Alkali-resistant mesh tape 2\" x 50 ft (cement board seams)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "50 ft",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 50
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.sealer",
+      "name": "Grout and stone sealer 1 qt",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 80,
+          "z": 180
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cfd8dc",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.edge-trim.schluter",
+      "name": "Metal tile edge trim 8 ft (aluminum or stainless)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "trim"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 20,
+          "y": 10,
+          "z": 2438
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.tack-strip",
+      "name": "Carpet tack strip 4 ft (bundle of 10)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "carpet"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 10,
+          "z": 1219
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle of 10 (40 ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8b090",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.seam-tape",
+      "name": "Carpet seam tape 15 ft (hot-melt)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "carpet"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 75,
+          "y": 10,
+          "z": 10
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8c8c8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.t-molding",
+      "name": "T-molding 94\" (floating floors, doorways)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "transition"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 10,
+          "z": 2388
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a6a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.end-cap",
+      "name": "End cap molding 94\" (at sliding doors and fireplaces)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "transition"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 10,
+          "z": 2388
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a6a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.threshold",
+      "name": "Threshold 36\" (tile to hardwood)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "transition"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 10,
+          "z": 914
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8a070",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.stair-nose",
+      "name": "Stair nose 78\" (to match the floor)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "floor",
+        "transition",
+        "stair"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 75,
+          "y": 30,
+          "z": 1981
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a6a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
     }
   ]
 }
