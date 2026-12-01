@@ -41,9 +41,11 @@ import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
 import { useDiagnostics } from '../panels/use-diagnostics';
 import { PlanPanel } from '../panels/PlanPanel';
+import { RenderPanel } from '../panels/RenderPanel';
 import { ToolBar } from '../tools/ToolBar';
 import { ToolManager } from '../tools/tool-manager';
 import { useScenePartsSync, useSiteSync } from '../viewport/use-scene-parts';
+import { ContextMenuHost } from './ContextMenuHost';
 import { ViewportBridge, ViewportPanel } from '../viewport/ViewportPanel';
 import { useKeymap } from './use-keymap';
 import { useLayout } from './use-layout';
@@ -361,6 +363,7 @@ export function Shell() {
 
   return (
     <div className="shell" data-testid="shell">
+      <ContextMenuHost zoomTo={bridge.zoomToItems} />
       <header className="topbar">
         {!nativeActive && <MenuBar menus={menuModel} onRun={run} />}
         <ProjectName
@@ -455,6 +458,8 @@ export function Shell() {
             >
               {layout.centerTab === '3d' ? (
                 <ViewportPanel bridge={bridge} />
+              ) : layout.centerTab === 'render' ? (
+                <RenderPanel bridge={bridge} />
               ) : (
                 <PlanPanel bridge={bridge} />
               )}

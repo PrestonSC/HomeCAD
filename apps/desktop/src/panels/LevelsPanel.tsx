@@ -98,7 +98,11 @@ export function LevelsPanel() {
     <details className="levels" data-testid="panel-levels" open>
       <summary>Levels</summary>
       {structures.length === 0 && (
-        <p className="muted">No building yet. Add one to draw walls and floors on its levels.</p>
+        <p className="muted">
+          No building yet. You do not need one: draw walls and floors straight on the ground, or
+          select walls and use “Build a floor on top of these walls”. Add a building only when you
+          want several storeys.
+        </p>
       )}
       {structures.map((s) => (
         <div key={s.id} className="structure" data-testid="structure">

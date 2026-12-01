@@ -2,6 +2,7 @@ import { barDiagram, sheetDiagram, type Diagram } from '@homecad/bom';
 import type { StockPiece, PlannedSheet } from '@homecad/bom';
 
 const PX_WIDTH = 640;
+const MAX_SHEET_PX = 300;
 
 /** One stock piece or sheet drawn to scale. The same geometry feeds the PDF, so what you see is what is printed. */
 export function CutDiagram({
@@ -19,9 +20,26 @@ export function CutDiagram({
   /** A sheet: pieces are written width × height, not by their long side. */
   readonly sheet?: boolean;
 }) {
-  const scale = PX_WIDTH / diagram.width;
-  const w = diagram.width * scale;
-  const h = Math.max(diagram.height * scale, 28);
+  // a sheet is drawn lying down (its long side across) and never taller than MAX_SHEET_PX, so a 4 × 8 sheet is a wide card, not a tower
+  const turned = Boolean(sheet) && diagram.height > diagram.width;
+  const d: Diagram = turned
+    ? {
+        ...diagram,
+        width: diagram.height,
+        height: diagram.width,
+        pieces: diagram.pieces.map((p) => ({
+          ...p,
+          x: p.y,
+          y: p.x,
+          width: p.height,
+          height: p.width,
+        })),
+        waste: [],
+      }
+    : diagram;
+  const scale = sheet ? Math.min(PX_WIDTH / d.width, MAX_SHEET_PX / d.height) : PX_WIDTH / d.width;
+  const w = d.width * scale;
+  const h = Math.max(d.height * scale, 28);
   const fits = (rw: number, rh: number, chars: number): boolean =>
     rw * scale > chars * 6 && rh * scale > 14;
   return (
@@ -32,10 +50,10 @@ export function CutDiagram({
       data-testid={testId}
       viewBox={`0 0 ${w} ${h}`}
       width="100%"
-      style={{ maxWidth: PX_WIDTH }}
+      style={{ maxWidth: w }}
     >
       <rect x={0} y={0} width={w} height={h} className="cd-stock" />
-      {diagram.waste.map((r, i) => (
+      {d.waste.map((r, i) => (
         <rect
           key={i}
           x={r.x * scale}
@@ -45,7 +63,7 @@ export function CutDiagram({
           className="cd-waste"
         />
       ))}
-      {diagram.pieces.map((p) => (
+      {d.pieces.map((p) => (
         <g key={p.id} data-piece={p.label}>
           <rect
             x={p.x * scale}
@@ -55,11 +73,14 @@ export function CutDiagram({
             className="cd-piece"
           />
           {(() => {
+            const wholeSheet = sheet && p.width >= d.width * 0.98 && p.height >= d.height * 0.98;
             const text = !format
               ? p.label
-              : sheet
-                ? `${format(p.width)} × ${format(p.height)}`
-                : format(Math.max(p.width, p.height));
+              : wholeSheet
+                ? `whole sheet ${format(p.width)} × ${format(p.height)}`
+                : sheet
+                  ? `${format(p.width)} × ${format(p.height)}`
+                  : format(Math.max(p.width, p.height));
             const ok = fits(p.width, p.height, text.length);
             return (
               ok && (

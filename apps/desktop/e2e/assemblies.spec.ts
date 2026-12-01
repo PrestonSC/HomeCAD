@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- these tests reach into the app through the test hook */
 import { expect, test, type Page } from '@playwright/test';
 import { open, pickTool } from './helpers';
 
@@ -280,6 +281,41 @@ test.describe('drawing assemblies', () => {
 });
 
 test.describe('walls', () => {
+  test('a floor on top of the walls is one click, with no level needed', async ({ page }) => {
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await open(page, '/?testhooks');
+    await pickTool(page, 'build-wall');
+    for (const pt of ['0,0', "12',0", "12',10'", "0,10'", '0,0']) await type(pt);
+    await page.keyboard.press('Escape');
+    const walls = () =>
+      page.evaluate(() =>
+        Object.values((window as any).__homecad.store.getDoc().assemblies)
+          .filter((a: any) => a.type === 'wall')
+          .map((a: any) => a.id),
+      );
+    await expect.poll(async () => (await walls()).length).toBe(4);
+    await page.evaluate(
+      (ids) => {
+        (window as any).__homecad.selection.select(
+          (ids as string[]).map((id) => ({ kind: 'assembly', id })),
+          'replace',
+        );
+      },
+      await walls(),
+    );
+    await page.evaluate((ids) => (window as any).__homecad.buildFloorOnWalls(ids), await walls());
+    const floor = await page.evaluate(() =>
+      Object.values((window as any).__homecad.store.getDoc().assemblies).find(
+        (a: any) => a.type === 'floor',
+      ),
+    );
+    expect(floor).toBeTruthy();
+    expect((floor as any).placement.position.z).toBeGreaterThan(2400);
+    expect((floor as any).params.outline.outer).toHaveLength(4);
+  });
   test('draw a room, put in a door and a window, and see the framing, sheets and fixtures on the list', async ({
     page,
   }) => {

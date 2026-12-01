@@ -76,7 +76,7 @@ export const TOPICS: readonly Topic[] = [
           'Top: the menus (File, Edit, View, Tools, Help), the project name and the undo and redo buttons.',
           'Below that: the toolbar. Select is the arrow you come back to; Parts, Modify, Outdoor, Building and Cut are menus of tools.',
           'Left panel: Project (what is in the file), Catalog (materials), Layers, Site and Views.',
-          'Middle: the 3D view, and a Plan tab for a top-down view of one floor.',
+          'Middle: the 3D view, a Plan tab for a top-down view of one floor, and a Render tab for a clean picture with lighting you set up.',
           'Right panel: Properties of whatever is selected.',
           'Bottom drawer: Material List, Cut List, Problems and History. Press Ctrl+J to show or hide it.',
         ],
@@ -616,6 +616,24 @@ export const TOPICS: readonly Topic[] = [
       { example: 'house-with-roof', label: 'See a two-storey house' },
     ],
   },
+  {
+    id: 'floor-on-walls',
+    group: 'Building a house',
+    title: 'A floor on top of walls',
+    summary: 'One click builds a floor over your walls. No level or building needed.',
+    blocks: [
+      {
+        steps: [
+          'Select the walls (click one, or Ctrl-click several; the Project tab can select them all).',
+          'Right-click and choose “Build a floor on top of these walls”, or press the same button in Properties.',
+          'The floor follows the walls’ corners and sits at the top of them, ready for walls to be drawn on it. Change its joists, spacing or subfloor in Properties.',
+        ],
+      },
+      {
+        tip: 'You only need a building with levels when you want several storeys that you switch between. Walls and floors work fine straight on the ground.',
+      },
+    ],
+  },
   tool(
     'build-wall',
     'Building a house',
@@ -936,6 +954,9 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
+        p: 'Right-click any row (or a part in the 3D view) for quick actions: zoom to it, hide, group, move to a group, explode, delete. Delete removes the selection.',
+      },
+      {
         p: 'If you explode an assembly into parts, select one of the parts and use "Rebuild the assembly": it comes back with the settings it had and the parts made from it are replaced.',
       },
     ],
@@ -1148,6 +1169,28 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         p: 'Click the "Shaded" button in the corner of the 3D view to switch to Realistic: wood grain, brick, drywall and other textures drawn on the surfaces, with shadows from the sun. It is only how the view looks; nothing in the project changes.',
+      },
+    ],
+  },
+  {
+    id: 'render-view',
+    group: 'Looks and finishes',
+    title: 'The Render tab',
+    summary: 'See the model on its own, lit the way you choose, and save a picture.',
+    blocks: [
+      {
+        p: 'The Render tab (Ctrl+3) shows the model with no grid, guides, outlines or tools: just the building, the sky, the sun and the shadows. Orbit and zoom as in the 3D view.',
+      },
+      {
+        steps: [
+          'Start from a preset: Sunny day, Golden hour, Overcast, Dusk or Studio.',
+          'Aim the sun with Sun heading (the compass direction it shines from) and Sun height; set how strong it is, how much sky light there is, and the exposure.',
+          'Change the sky colours, turn shadows on or off, and show or hide the site’s ground. A flat ground disc is there for studio looks, but it hides anything dug below ground (a pool), so leave it off for those.',
+          'Save picture writes a PNG of what you see. Hide the settings with the button in the corner to see the whole view.',
+        ],
+      },
+      {
+        p: 'Your choices are remembered on this computer. They are not part of the project file.',
       },
     ],
   },

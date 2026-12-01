@@ -136,6 +136,12 @@ test.describe('material list and cut list', () => {
     await expect(page.getByTestId('cut-bar')).toHaveCount(1);
     await expect(page.getByTestId('cut-pattern')).toHaveAttribute('data-count', '10');
     await expect(page.getByTestId('cut-sheet')).toHaveCount(1);
+    // a sheet is drawn lying down, never a tower, and says how big each piece is
+    const sheet = page.getByTestId('cut-sheet');
+    const box = (await sheet.boundingBox())!;
+    expect(box.height).toBeLessThanOrEqual(305);
+    expect(box.width).toBeGreaterThan(box.height);
+    await expect(sheet.locator('text').first()).toContainText('×');
     await expect(page.getByTestId('cut-bar').first().locator('[data-piece]')).toHaveCount(1);
     await expect(
       page.getByTestId('cut-bar').first().locator('[data-piece]').first(),

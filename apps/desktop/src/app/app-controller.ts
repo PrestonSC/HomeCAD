@@ -1,4 +1,10 @@
-import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
+import {
+  AssemblyEngine,
+  createDefaultRegistry,
+  explodeCommand,
+  type EngineResult,
+} from '@homecad/assemblies';
+import { floorOnWalls } from './floor-on-walls';
 import { upgradeLegacyParts } from './legacy-upgrade';
 import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
@@ -728,6 +734,105 @@ export class AppController {
   private freeSelectedParts(): string[] {
     const doc = this.store.getDoc();
     return this.freeSelected().filter((id) => doc.parts[id]);
+  }
+
+  /** Deletes the selected parts and assemblies (an assembly takes what is hosted on it, and its own parts, with it): one undo step. Groups are not deleted: ungroup them. */
+  deleteItems(items: readonly SelectionItem[]): void {
+    const doc = this.store.getDoc();
+    const asm = items.flatMap((i) => (i.kind === 'assembly' && doc.assemblies[i.id] ? [i.id] : []));
+    const gone = new Set(asm);
+    const parts = items.flatMap((i) => {
+      if (i.kind !== 'part') return [];
+      const p = doc.parts[i.id];
+      // a part an assembly owns goes with the assembly
+      return p && !(p.ownerAssemblyId && gone.has(p.ownerAssemblyId)) ? [i.id] : [];
+    });
+    if (asm.length + parts.length === 0)
+      return this.say('error', 'Select parts or assemblies to delete');
+    const r = this.bus.transaction(
+      asm.length + parts.length === 1 ? 'Delete' : `Delete ${asm.length + parts.length} things`,
+      (tx) => {
+        if (parts.length > 0) tx.dispatch({ type: 'part.delete', payload: { ids: parts } });
+        for (const id of asm) tx.dispatch({ type: 'assembly.delete', payload: { id } });
+      },
+    );
+    if (!r.ok) return this.say('error', r.error.message);
+    this.selection.clear();
+  }
+
+  /** Deletes what is selected (the Delete key). */
+  deleteSelection(): void {
+    this.deleteItems(this.selection.selection.items);
+  }
+
+  /** Hides or shows the selected parts and assemblies. */
+  setItemsHidden(items: readonly SelectionItem[], hidden: boolean): void {
+    const doc = this.store.getDoc();
+    const r = this.bus.transaction(hidden ? 'Hide' : 'Show', (tx) => {
+      for (const i of items) {
+        if (i.kind === 'part' && doc.parts[i.id])
+          tx.dispatch({ type: 'part.update', payload: { id: i.id, patch: { hidden } } });
+        else if (i.kind === 'assembly' && doc.assemblies[i.id])
+          tx.dispatch({ type: 'assembly.update', payload: { id: i.id, patch: { hidden } } });
+      }
+    });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
+  /** Builds a floor on top of the selected walls: no level needed. Returns whether one was made. */
+  buildFloorOnWalls(ids: readonly string[]): boolean {
+    const doc = this.store.getDoc();
+    const f = floorOnWalls(doc, ids);
+    if (!f) {
+      this.say('info', 'Select some walls first, then build the floor on them.');
+      return false;
+    }
+    const def = createDefaultRegistry().get('floor');
+    if (!def) return false;
+    const base = def.defaults({
+      settings: doc.settings,
+      catalog: { get: () => undefined },
+    }) as Record<string, unknown>;
+    const n = Object.values(doc.assemblies).filter((a) => a.type === 'floor').length;
+    const id = appIds();
+    const assembly = {
+      id,
+      type: 'floor',
+      name: `Floor ${n + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: doc.settings.currentPhaseId,
+      host: f.host,
+      placement: { position: f.position, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: { ...base, outline: { outer: f.outline } },
+      relations: [],
+      overrides: {},
+    };
+    const r = this.bus.dispatch({
+      type: 'assembly.create',
+      payload: { assembly: assembly as never },
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    this.selection.select([{ kind: 'assembly', id }], 'replace');
+    this.say('info', 'Built a floor on top of the walls. Change it in Properties.');
+    return true;
+  }
+
+  /** Turns an assembly into ordinary parts (it can be rebuilt from one of them). */
+  explodeAssembly(id: string): void {
+    const out = this.parts().outputs.get(id);
+    if (!out) return;
+    const r = this.bus.dispatch(explodeCommand(this.store.getDoc(), id, out, appIds));
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
+  /** Brings back an assembly that was exploded, replacing the parts made from it. */
+  rebuildExploded(id: string): void {
+    const r = this.bus.dispatch({ type: 'assembly.restore', payload: { id } });
+    if (r.ok) this.selection.select([{ kind: 'assembly', id }], 'replace');
+    else this.say('error', r.error.message);
   }
 
   /** The group new things go into as they are drawn or placed (`null`: they stay loose). */

@@ -6,10 +6,11 @@ import {
   useMemo,
   useRef,
   useState,
-  type DragEvent,
+  type PointerEvent as ReactPointerEvent,
   type KeyboardEvent,
 } from 'react';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
+import { contextMenu } from '../app/context-menu';
 import {
   ancestorsOf,
   buildTree,
@@ -29,11 +30,12 @@ export function groupColor(id: string): string {
     '#0891b2',
     '#db2777',
     '#65a30d',
-    '#ea580c',
+    '#dc2626',
   ];
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return palette[h % palette.length]!;
+  // FNV-1a over the whole id (ids end in random characters, so a plain sum bunches groups into the same colour)
+  let h = 0x811c9dc5;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return palette[(h >>> 8) % palette.length]!;
 }
 
 const itemKeyOf = (n: TreeNode): string | null => (n.item ? selectionKey(n.item) : null);
@@ -75,6 +77,18 @@ export function ProjectTree() {
 
   const [editing, setEditing] = useState<string | null>(null);
   const [dropKey, setDropKey] = useState<string | null>(null);
+  // a right-click menu on a group can ask for it to be renamed here
+  useEffect(() => {
+    contextMenu.renameRequested = (id) => {
+      setExpanded((e) => new Set([...e, 'groups']));
+      setEditing(`group:${id}`);
+    };
+    return () => {
+      contextMenu.renameRequested = null;
+    };
+  }, []);
+  const [ghost, setGhost] = useState<{ x: number; y: number; label: string } | null>(null);
+  const suppressClick = useRef(false);
   const anchor = useRef<string | null>(null);
   const choose = (row: Row, e: { ctrlKey: boolean; shiftKey: boolean; metaKey: boolean }): void => {
     const c = clickSelection(rows, anchor.current, row, {
@@ -142,28 +156,58 @@ export function ProjectTree() {
     e.preventDefault();
   };
 
-  const DRAG_TYPE = 'application/x-homecad-items';
-  const dragStart = (e: DragEvent<HTMLDivElement>, item: SelectionItem): void => {
-    // dragging a selected row takes the whole selection with it; any other row goes alone
+  // Dragging a row onto a group (done with the pointer itself: the webview's own drag and drop is not reliable in a desktop app).
+  // Dragging a selected row takes the whole selection with it; any other row goes alone. Dropping on a group, or on any row inside it,
+  // moves it there; dropping on the Groups heading takes it out of its group.
+  const pressDrag = (e: ReactPointerEvent<HTMLDivElement>, item: SelectionItem): void => {
+    if (e.button !== 0) return;
     const sel = selection.items.some((i) => selectionKey(i) === selectionKey(item))
       ? selection.items
       : [item];
-    const movable = sel.filter((i) => i.kind === 'assembly' || i.kind === 'part');
-    e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(movable));
-    e.dataTransfer.effectAllowed = 'move';
+    const items = sel.filter((i) => i.kind === 'assembly' || i.kind === 'part');
+    const st = {
+      items,
+      sx: e.clientX,
+      sy: e.clientY,
+      active: false,
+      target: null as string | null,
+    };
+    const targetAt = (x: number, y: number): string | null => {
+      const el = (document.elementFromPoint(x, y) as HTMLElement | null)?.closest(
+        '[data-drop-group]',
+      );
+      return el ? el.getAttribute('data-drop-group') : null;
+    };
+    const move = (ev: PointerEvent): void => {
+      if (!st.active && Math.hypot(ev.clientX - st.sx, ev.clientY - st.sy) < 6) return;
+      if (!st.active) document.body.style.userSelect = 'none';
+      st.active = true;
+      st.target = targetAt(ev.clientX, ev.clientY);
+      setDropKey(st.target);
+      setGhost({
+        x: ev.clientX,
+        y: ev.clientY,
+        label: items.length === 1 ? 'Move 1 item' : `Move ${items.length} items`,
+      });
+    };
+    const end = (ev: PointerEvent): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      document.body.style.userSelect = '';
+      setGhost(null);
+      setDropKey(null);
+      if (!st.active) return;
+      // the click that follows a drag is not a selection
+      suppressClick.current = true;
+      setTimeout(() => (suppressClick.current = false), 0);
+      const t = ev.type === 'pointercancel' ? null : targetAt(ev.clientX, ev.clientY);
+      if (t !== null) app.moveToGroup(items, t === '' ? null : t);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
   };
-  const dropOn = (e: DragEvent<HTMLDivElement>, groupId: string | null): void => {
-    e.preventDefault();
-    setDropKey(null);
-    try {
-      const items = JSON.parse(e.dataTransfer.getData(DRAG_TYPE) || '[]') as SelectionItem[];
-      if (items.length > 0) app.moveToGroup(items, groupId);
-    } catch {
-      /* not ours */
-    }
-  };
-  const acceptsDrop = (e: DragEvent<HTMLDivElement>): boolean =>
-    e.dataTransfer.types.includes(DRAG_TYPE);
 
   if (rows.length === 0) return <p className="muted">Nothing here yet.</p>;
   const picked = selection.items.filter((i) => i.kind === 'assembly' || i.kind === 'part').length;
@@ -276,7 +320,12 @@ export function ProjectTree() {
               data-selected={selected}
               data-hidden={node.hidden ? 'true' : undefined}
               data-testid={`tree-${node.key}`}
-              data-drop={dropKey === node.key ? 'true' : undefined}
+              data-drop={
+                dropKey !== null &&
+                ((gid !== null && gid === dropKey) || (node.key === 'groups' && dropKey === ''))
+                  ? 'true'
+                  : undefined
+              }
               data-in-group={
                 node.key.startsWith('group:') && node.kind !== 'group' ? 'true' : undefined
               }
@@ -287,24 +336,28 @@ export function ProjectTree() {
                   : {}),
               }}
               data-active-group={gid !== null && gid === activeGroupId ? 'true' : undefined}
-              draggable={node.item?.kind === 'assembly' || node.item?.kind === 'part'}
-              onDragStart={(e) => node.item && dragStart(e, node.item)}
-              onDragOver={(e) => {
-                // a group takes what is dropped on it; so does the Groups heading (to take things out of their group)
-                if ((node.kind === 'group' || node.key === 'groups') && acceptsDrop(e)) {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = 'move';
-                  if (dropKey !== node.key) setDropKey(node.key);
-                }
+              data-drop-group={
+                gid !== null ? gid : node.key === 'groups' ? '' : (rowGroup ?? undefined)
+              }
+              onPointerDown={(e) => {
+                if (node.item?.kind === 'assembly' || node.item?.kind === 'part')
+                  pressDrag(e, node.item);
               }}
-              onDragLeave={() => dropKey === node.key && setDropKey(null)}
-              onDrop={(e) => {
-                if (gid !== null) dropOn(e, gid);
-                else if (node.key === 'groups') dropOn(e, null);
+              onContextMenu={(e) => {
+                const item = node.item;
+                if (!item) return;
+                e.preventDefault();
+                // the menu is for the selection; a row outside it becomes the selection first
+                const inside = selection.items.some((i) => selectionKey(i) === selectionKey(item));
+                const items = inside ? selection.items : [item];
+                if (!inside) app.selection.select([item], 'replace');
+                setFocusKey(node.key);
+                contextMenu.open({ x: e.clientX, y: e.clientY, items, source: 'tree' });
               }}
               onDoubleClick={() => node.kind === 'group' && setEditing(node.key)}
               onFocus={() => setFocusKey(node.key)}
               onClick={(e) => {
+                if (suppressClick.current) return;
                 setFocusKey(node.key);
                 if (node.item) choose({ node, depth, expanded: open }, e);
                 else if (node.kind !== 'more') toggle(node.key);
@@ -361,7 +414,7 @@ export function ProjectTree() {
                     app.setActiveGroup(gid === activeGroupId ? null : gid);
                   }}
                 >
-                  {gid === activeGroupId ? '● new things go here' : '○'}
+                  {gid === activeGroupId ? '●' : '○'}
                 </button>
               ) : null}
               {node.hidden ? <span className="tree-badge">hidden</span> : null}
@@ -369,6 +422,15 @@ export function ProjectTree() {
           );
         })}
       </div>
+      {ghost ? (
+        <div
+          className="drag-ghost"
+          data-testid="drag-ghost"
+          style={{ left: ghost.x + 12, top: ghost.y + 8 }}
+        >
+          {ghost.label}
+        </div>
+      ) : null}
     </>
   );
 }

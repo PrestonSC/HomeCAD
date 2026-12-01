@@ -425,6 +425,20 @@ function AssemblyEditor({
         }
       />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
+      {assembly.type === 'wall' && (
+        <button
+          type="button"
+          data-testid="floor-on-wall"
+          title="Builds a floor over this wall, at the top of it. Select several walls first to floor a whole room. No level needed."
+          onClick={() =>
+            app.buildFloorOnWalls(
+              app.selection.selection.items.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])),
+            )
+          }
+        >
+          Build a floor on top of this wall
+        </button>
+      )}
       {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}

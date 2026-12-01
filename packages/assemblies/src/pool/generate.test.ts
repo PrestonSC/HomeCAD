@@ -304,7 +304,7 @@ describe('pool details: steps, rails, ladder, lights, colours, plumbing', () => 
     expect(tees.length).toBeGreaterThanOrEqual(4);
     expect(elbows.every((x) => x.catalogItemId === 'plumbing.fitting.pvc-elbow-2in')).toBe(true);
     // each fitting sits at an end of some pipe (it joins pipes, it does not float)
-    const pipes = m.mine.filter((x) => /#plumbing\/(suction|return)\//.test(x.id));
+    const pipes = m.mine.filter((x) => /#plumbing\/(suction|return|pump|heater)\//.test(x.id));
     const ends = pipes.flatMap((q) => [q.bbox.min, q.bbox.max]);
     for (const e of elbows) {
       const c = { x: (e.bbox.min.x + e.bbox.max.x) / 2, y: (e.bbox.min.y + e.bbox.max.y) / 2 };
@@ -316,6 +316,79 @@ describe('pool details: steps, rails, ladder, lights, colours, plumbing', () => 
       elbows.length,
     );
     expect(m.diag).toContain('POOL_PLUMBING');
+  });
+  it('plumbs the pump, filter and heater in: suction to the pump, pump to filter, filter to the returns', () => {
+    const at = (id: string) => m.mine.find((x) => x.id.endsWith(id))!;
+    const pump = at('#equipment/pump');
+    const filter = at('#equipment/filter');
+    const near = (
+      a: { x: number; y: number; z: number },
+      b: { x: number; y: number; z: number },
+      d = 400,
+    ) => Math.hypot(a.x - b.x, a.y - b.y) < d;
+    const pipeEnds = (re: RegExp) =>
+      m.mine.filter((x) => re.test(x.id)).flatMap((q) => [q.bbox.min, q.bbox.max]);
+    const pc = {
+      x: (pump.bbox.min.x + pump.bbox.max.x) / 2,
+      y: (pump.bbox.min.y + pump.bbox.max.y) / 2,
+      z: 0,
+    };
+    const fc = {
+      x: (filter.bbox.min.x + filter.bbox.max.x) / 2,
+      y: (filter.bbox.min.y + filter.bbox.max.y) / 2,
+      z: 0,
+    };
+    // pipe reaches the pump (suction) and leaves it for the filter
+    expect(pipeEnds(/#plumbing\/suction\/pump/).some((e) => near(e, pc, 500))).toBe(true);
+    expect(pipeEnds(/#plumbing\/pump\/filter/).some((e) => near(e, pc, 500))).toBe(true);
+    expect(pipeEnds(/#plumbing\/pump\/filter/).some((e) => near(e, fc, 500))).toBe(true);
+    // and the return line leaves the filter
+    expect(pipeEnds(/#plumbing\/return\/header/).some((e) => near(e, fc, 500))).toBe(true);
+    // with a heater, the water goes through it on the way to the returns
+    const h = make({ fittings: { heater: true } });
+    expect(h.mine.some((x) => x.id.includes('#plumbing/heater/in'))).toBe(true);
+    expect(h.mine.some((x) => x.id.includes('#plumbing/return/header'))).toBe(true);
+  });
+  it('main drains sit on the floor, even on a small pool, at least 3 ft apart, and are piped from their own sump', () => {
+    for (const dims of [
+      { length: 32 * FT, width: 16 * FT },
+      { length: 14 * FT, width: 8 * FT },
+      { length: 10 * FT, width: 4 * FT },
+    ]) {
+      const c = make({
+        shape: { kind: 'rectangle', length: dims.length, width: dims.width, cornerRadius: 0 },
+        depthProfile: { shallow: 3.5 * FT, deep: 8 * FT, breakAt: 0.4, transitionLength: 12 * FT },
+      });
+      const drains = c.mine.filter((x) => /#fittings\/drain\/\d+$/.test(x.id));
+      expect(drains.length).toBeGreaterThanOrEqual(1);
+      const depthHere = (x: number) => {
+        const t = c.r.parts.find(
+          (q) => q.id.includes('display/floor/') && q.bbox.min.x <= x && q.bbox.max.x >= x,
+        );
+        return t ? -t.bbox.max.z : NaN;
+      };
+      for (const d of drains) {
+        const cx = (d.bbox.min.x + d.bbox.max.x) / 2;
+        // the drain sits on the floor beneath it, not floating above it
+        expect(Math.abs(-d.bbox.min.z - depthHere(cx))).toBeLessThan(200);
+        expect(cx).toBeGreaterThan(0);
+        expect(cx).toBeLessThan(dims.length);
+      }
+      if (drains.length > 1) {
+        const ys = drains.map((d) => (d.bbox.min.y + d.bbox.max.y) / 2).sort((a, b) => a - b);
+        expect(ys[1]! - ys[0]!).toBeGreaterThanOrEqual(3 * FT - 5);
+      }
+      // each has pipe from its sump
+      expect(
+        c.mine.filter((x) => /#plumbing\/suction\/drain\//.test(x.id)).length,
+      ).toBeGreaterThanOrEqual(drains.length * 2);
+    }
+    // a pool too narrow for two drains has one, and says so
+    const narrow = make({
+      shape: { kind: 'rectangle', length: 10 * FT, width: 4 * FT, cornerRadius: 0 },
+    });
+    expect(narrow.mine.filter((x) => /#fittings\/drain\/\d+$/.test(x.id))).toHaveLength(1);
+    expect(narrow.diag).toContain('POOL_DRAIN_SPACING');
   });
   it('colours: the finish, the tile, the coping and the bare shotcrete are each their own', () => {
     const c = make({
