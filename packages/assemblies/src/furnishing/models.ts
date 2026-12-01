@@ -84,6 +84,14 @@ import {
 import { door, window } from './openings';
 import {
   baluster,
+  dishRack,
+  dryingRack,
+  faucet,
+  floorRegister,
+  hamper,
+  ironingBoard,
+  potRack,
+  wasteBin,
   bathAccessory,
   blinds,
   camera,
@@ -212,6 +220,14 @@ export const MODELS: Readonly<Record<string, Model>> = {
   opener: garageOpener,
   trimblock: trimBlock,
   hearth: hearthSet,
+  faucet,
+  bin: wasteBin,
+  potrack: potRack,
+  dryrack: dryingRack,
+  ironing: ironingBoard,
+  hamper,
+  dishrack: dishRack,
+  floorreg: floorRegister,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

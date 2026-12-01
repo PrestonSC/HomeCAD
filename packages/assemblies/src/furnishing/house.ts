@@ -1213,3 +1213,396 @@ export const hearthSet: Model = (k, { w, d, h }, c, a) => {
     );
   }
 };
+
+/** A faucet on a deck or wall: spout, base, handle(s). `kind` kitchen (high arc, pull-down head), bath (low arc, two handles with `two=1`), utility (tall with a hose thread), wall (wall-mount pot filler on two arms). */
+export const faucet: Model = (k, { w, d, h }, c, a) => {
+  const kind = a['kind'] ?? 'kitchen';
+  const f = c.main;
+  const y0 = -d / 2;
+  if (kind === 'wall') {
+    k.box('plate', 'chrome', f, -w * 0.4, y0, h * 0.35, w * 0.4, y0 + 8, h * 0.65);
+    k.box('arm1', 'chrome', f, -w * 0.3, y0 + 8, h * 0.45, -w * 0.3 + 14, y0 + d * 0.5, h * 0.55);
+    k.box('arm2', 'chrome', f, w * 0.3 - 14, y0 + d * 0.5, h * 0.45, w * 0.3, y0 + d, h * 0.55);
+    k.box(
+      'spout',
+      'chrome',
+      f,
+      -w * 0.3,
+      y0 + d * 0.5,
+      h * 0.45,
+      w * 0.3,
+      y0 + d * 0.5 + 14,
+      h * 0.55,
+    );
+    k.disc('valve', 'chrome', f, -w * 0.3, y0 + 24, 14, h * 0.7, h * 0.85, 10);
+    k.disc('valve', 'chrome', f, w * 0.3, y0 + 24, 14, h * 0.7, h * 0.85, 10);
+    return;
+  }
+  const r = Math.min(w, d) * 0.14;
+  k.disc('base', 'chrome', f, 0, y0 + d * 0.3, r * 1.4, 0, h * 0.08, 18);
+  k.disc('body', 'chrome', f, 0, y0 + d * 0.3, r, h * 0.08, h * (kind === 'bath' ? 0.5 : 0.62), 16);
+  const arc = kind === 'kitchen' ? h * 0.9 : kind === 'utility' ? h * 0.85 : h * 0.6;
+  k.disc('neck', 'chrome', f, 0, y0 + d * 0.3, r * 0.7, h * 0.5, arc, 14);
+  k.box('spout', 'chrome', f, -r * 0.7, y0 + d * 0.3, arc - r * 1.4, r * 0.7, y0 + d * 0.85, arc);
+  k.disc('nozzle', 'chrome', shade(f, 0.85), 0, y0 + d * 0.85, r * 0.9, arc - r * 2.6, arc, 14);
+  if (a['two'] === '1') {
+    for (const sx of [-1, 1]) {
+      k.disc('valve', 'chrome', f, sx * w * 0.38, y0 + d * 0.3, r * 0.9, 0, h * 0.35, 12);
+      k.box(
+        'handle',
+        'chrome',
+        f,
+        sx * w * 0.38 - r * 0.3,
+        y0 + d * 0.3 - r * 2.4,
+        h * 0.3,
+        sx * w * 0.38 + r * 0.3,
+        y0 + d * 0.3,
+        h * 0.38,
+      );
+    }
+  } else
+    k.box(
+      'lever',
+      'chrome',
+      f,
+      r,
+      y0 + d * 0.3 - r * 0.4,
+      h * 0.45,
+      w * 0.46,
+      y0 + d * 0.3 + r * 0.4,
+      h * 0.45 + r * 0.8,
+    );
+};
+
+/** A waste bin: round (`kind=round`), square step bin with a lid and pedal, or a pair of pull-out bins on a frame (`kind=double`). */
+export const wasteBin: Model = (k, { w, d, h }, c, a) => {
+  const kind = a['kind'] ?? 'step';
+  if (kind === 'double') {
+    k.box('frame', 'metal', '#8a8a88', -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.08);
+    for (const sx of [-1, 1]) {
+      k.box(
+        'bin',
+        'satin',
+        c.main,
+        sx * w * 0.5 - (sx > 0 ? w * 0.46 : 0),
+        -d * 0.45,
+        h * 0.08,
+        sx * w * 0.5 - (sx > 0 ? 0 : -w * 0.46) - sx * w * 0.04,
+        d * 0.45,
+        h * 0.9,
+      );
+      k.box(
+        'lid',
+        'satin',
+        shade(c.main, 0.85),
+        sx * w * 0.5 - (sx > 0 ? w * 0.46 : 0),
+        -d * 0.45,
+        h * 0.9,
+        sx * w * 0.5 - (sx > 0 ? 0 : -w * 0.46) - sx * w * 0.04,
+        d * 0.45,
+        h,
+      );
+    }
+    return;
+  }
+  const r = Math.min(w, d) / 2;
+  if (kind === 'round') {
+    k.disc('body', 'satin', c.main, 0, 0, r, 0, h * 0.92, 24);
+    k.disc('lid', 'satin', shade(c.main, 0.8), 0, 0, r * 1.02, h * 0.92, h, 24);
+    k.disc('base', 'rubber', '#222222', 0, 0, r * 0.96, 0, h * 0.03, 24);
+    k.disc('rim', 'metal', shade(c.main, 1.2), 0, 0, r * 1.03, h * 0.88, h * 0.92, 24);
+    k.disc('knob', 'metal', '#222222', 0, 0, r * 0.18, h * 0.97, h, 8);
+    return;
+  }
+  k.box('body', 'satin', c.main, -w / 2, -d / 2, h * 0.04, w / 2, d / 2, h * 0.9);
+  k.box(
+    'lid',
+    'satin',
+    shade(c.main, 0.8),
+    -w / 2 - 4,
+    -d / 2 - 4,
+    h * 0.9,
+    w / 2 + 4,
+    d / 2 + 4,
+    h,
+  );
+  k.box('base', 'rubber', '#222222', -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.04);
+  k.box('pedal', 'rubber', '#222222', -w * 0.2, d / 2, 0, w * 0.2, d / 2 + 25, h * 0.05);
+};
+
+/** A pot rack: a bar or a grid on chains from the ceiling (`kind=ceiling`) or a wall rail, with S-hooks and pots hung from it. */
+export const potRack: Model = (k, { w, d, h }, c, a) => {
+  const wall = a['kind'] === 'wall';
+  const top = wall ? h * 0.6 : h * 0.45;
+  if (!wall)
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1]) {
+        k.disc('chain', 'metal', '#555555', sx * (w / 2 - 20), sy * (d / 2 - 20), 5, top, h, 6);
+        k.disc(
+          'canopy',
+          'metal',
+          '#555555',
+          sx * (w / 2 - 20),
+          sy * (d / 2 - 20),
+          20,
+          h - 10,
+          h,
+          10,
+        );
+      }
+  k.box(
+    'bar-front',
+    'metal',
+    c.main,
+    -w / 2,
+    wall ? -d / 2 : d / 2 - 20,
+    top,
+    w / 2,
+    wall ? -d / 2 + 22 : d / 2,
+    top + 20,
+  );
+  if (!wall) {
+    k.box('bar-back', 'metal', c.main, -w / 2, -d / 2, top, w / 2, -d / 2 + 20, top + 20);
+    for (const sx of [-1, 1])
+      k.box(
+        'end',
+        'metal',
+        c.main,
+        sx * (w / 2) - 10,
+        -d / 2,
+        top,
+        sx * (w / 2) + 10,
+        d / 2,
+        top + 20,
+      );
+  }
+  const n = Math.max(3, Math.round(w / 180));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (w * (i + 0.5)) / n;
+    const y = wall ? -d / 2 + 11 : d / 2 - 10;
+    k.box('hook', 'metal', '#333333', x - 3, y - 3, top - 70, x + 3, y + 3, top);
+    k.disc(
+      'pot',
+      i % 2 ? 'metal' : 'chrome',
+      i % 2 ? '#3a3a3a' : '#b8b8b4',
+      x,
+      y + (wall ? 60 : 0),
+      90 - (i % 3) * 15,
+      top - 260 + (i % 3) * 20,
+      top - 70,
+      18,
+    );
+  }
+};
+
+/** A folding clothes-drying rack (A-frame with rods) or a wall-mounted fold-down one (`kind=wall`). */
+export const dryingRack: Model = (k, { w, d, h }, c, a) => {
+  if (a['kind'] === 'wall') {
+    k.box('mount', 'wood', '#a9835a', -w / 2, -d / 2, h * 0.7, w / 2, -d / 2 + 25, h);
+    for (let i = 0; i < 5; i++)
+      k.box(
+        'rod',
+        'wood',
+        c.main,
+        -w / 2 + 20,
+        -d / 2 + 25 + i * ((d - 25) / 5),
+        h * 0.74 + (i % 2) * 6,
+        w / 2 - 20,
+        -d / 2 + 25 + i * ((d - 25) / 5) + 14,
+        h * 0.78 + (i % 2) * 6,
+      );
+    return;
+  }
+  for (const sy of [-1, 1])
+    k.bar(
+      'leg',
+      'metal',
+      c.main,
+      { x: -w / 2, y: sy * d * 0.45, z: 0 },
+      { x: -w / 2, y: sy * d * 0.05, z: h },
+      22,
+      10,
+      { x: 1, y: 0, z: 0 },
+    );
+  for (const sy of [-1, 1])
+    k.bar(
+      'leg',
+      'metal',
+      c.main,
+      { x: w / 2, y: sy * d * 0.45, z: 0 },
+      { x: w / 2, y: sy * d * 0.05, z: h },
+      22,
+      10,
+      { x: 1, y: 0, z: 0 },
+    );
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    k.box(
+      'rod',
+      'metal',
+      c.main,
+      -w / 2,
+      d * 0.45 * (1 - t) * 0 + -d * 0.45 + (d * 0.45 - d * 0.05) * t - 4,
+      h * t - 4,
+      w / 2,
+      -d * 0.45 + (d * 0.45 - d * 0.05) * t + 4,
+      h * t + 4,
+    );
+    k.box(
+      'rod',
+      'metal',
+      c.main,
+      -w / 2,
+      d * 0.45 - (d * 0.45 - d * 0.05) * t - 4,
+      h * t - 4,
+      w / 2,
+      d * 0.45 - (d * 0.45 - d * 0.05) * t + 4,
+      h * t + 4,
+    );
+  }
+};
+
+/** A folding ironing board: padded top with the pointed nose, a rest, and crossing legs. `kind=wall` is a built-in fold-down cabinet board. */
+export const ironingBoard: Model = (k, { w, d, h }, c) => {
+  k.box('top', 'fabric', c.main, -w / 2, -d / 2, h * 0.9, w * 0.3, d / 2, h);
+  k.box('nose', 'fabric', c.main, w * 0.3, -d * 0.25, h * 0.9, w / 2, d * 0.25, h);
+  k.box('rest', 'metal', '#888888', -w / 2, -d * 0.4, h * 0.84, -w * 0.38, d * 0.4, h * 0.9);
+  for (const sx of [-0.3, 0.3]) {
+    k.bar(
+      'leg',
+      'metal',
+      '#888888',
+      { x: w * sx, y: -d * 0.4, z: 0 },
+      { x: w * (sx > 0 ? 0.1 : -0.1), y: d * 0.4, z: h * 0.9 },
+      18,
+      8,
+      { x: 0, y: 1, z: 0 },
+    );
+    k.bar(
+      'leg',
+      'metal',
+      '#888888',
+      { x: w * sx, y: d * 0.4, z: 0 },
+      { x: w * (sx > 0 ? 0.1 : -0.1), y: -d * 0.4, z: h * 0.9 },
+      18,
+      8,
+      { x: 0, y: 1, z: 0 },
+    );
+  }
+};
+
+/** A laundry hamper: a basket on short legs with a hinged lid (`kind=sorter`: three bags on a frame). */
+export const hamper: Model = (k, { w, d, h }, c, a) => {
+  if (a['kind'] === 'sorter') {
+    k.box('frame', 'metal', '#555555', -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.06);
+    for (const [i, col] of ['#d9d2c0', '#6f8fa8', '#555a60'].entries())
+      k.box(
+        'bag',
+        'fabric',
+        col,
+        -w / 2 + (w * i) / 3 + 6,
+        -d * 0.45,
+        h * 0.06,
+        -w / 2 + (w * (i + 1)) / 3 - 6,
+        d * 0.45,
+        h * 0.95,
+      );
+    return;
+  }
+  k.box('basket', 'fabric', c.main, -w / 2, -d / 2, h * 0.08, w / 2, d / 2, h * 0.88);
+  for (let i = 1; i < 6; i++)
+    k.box(
+      'weave',
+      'fabric',
+      shade(c.main, 0.88),
+      -w / 2 - 2,
+      -d / 2 - 2,
+      h * (0.08 + i * 0.13),
+      w / 2 + 2,
+      -d / 2,
+      h * (0.08 + i * 0.13) + 14,
+    );
+  k.box('lid', 'wood', '#a9835a', -w / 2 - 4, -d / 2 - 4, h * 0.88, w / 2 + 4, d / 2 + 4, h);
+  for (const sx of [-1, 1])
+    for (const sy of [-1, 1])
+      k.box(
+        'foot',
+        'wood',
+        '#a9835a',
+        sx * (w / 2 - 20) - 15,
+        sy * (d / 2 - 20) - 15,
+        0,
+        sx * (w / 2 - 20) + 15,
+        sy * (d / 2 - 20) + 15,
+        h * 0.08,
+      );
+};
+
+/** A dish drying rack: a tray with a plate rack, a cup rack and a utensil holder. */
+export const dishRack: Model = (k, { w, d, h }, c) => {
+  k.box('tray', 'matte', c.main, -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.12);
+  for (let i = 0; i < 9; i++)
+    k.box(
+      'plate-wire',
+      'metal',
+      '#999999',
+      -w * 0.45 + i * ((w * 0.55) / 8),
+      -d * 0.4,
+      h * 0.12,
+      -w * 0.45 + i * ((w * 0.55) / 8) + 5,
+      d * 0.1,
+      h * 0.8,
+    );
+  k.box(
+    'plate-base',
+    'metal',
+    '#999999',
+    -w * 0.45,
+    -d * 0.4,
+    h * 0.12,
+    w * 0.12,
+    d * 0.1,
+    h * 0.2,
+  );
+  k.disc('utensils', 'matte', shade(c.main, 0.9), w * 0.33, -d * 0.2, 55, h * 0.12, h * 0.6, 14);
+  for (let i = 0; i < 4; i++)
+    k.box(
+      'cup-peg',
+      'metal',
+      '#999999',
+      w * 0.1 + i * 34,
+      d * 0.2,
+      h * 0.12,
+      w * 0.1 + i * 34 + 6,
+      d * 0.2 + 6,
+      h * 0.55,
+    );
+};
+
+/** A floor register (a louvered grille set in a frame, with a damper lever) or a baseboard return. */
+export const floorRegister: Model = (k, { w, d, h }, c) => {
+  k.box('frame', 'metal', c.main, -w / 2, -d / 2, 0, w / 2, d / 2, h);
+  const n = Math.floor((d - 30) / 12);
+  for (let i = 0; i < n; i++)
+    k.bar(
+      'louver',
+      'metal',
+      shade(c.main, 0.8),
+      { x: -w / 2 + 14, y: -d / 2 + 15 + i * 12, z: h * 0.2 },
+      { x: w / 2 - 14, y: -d / 2 + 15 + i * 12 + 8, z: h * 0.8 },
+      4,
+      6,
+      { x: 0, y: 1, z: 0 },
+    );
+  k.box(
+    'lever',
+    'metal',
+    shade(c.main, 1.3),
+    w / 2 - 22,
+    -d / 2,
+    h * 0.2,
+    w / 2 - 10,
+    -d / 2 + 14,
+    h * 0.9,
+  );
+};

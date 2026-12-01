@@ -57230,6 +57230,1661 @@
         "department": "Fans"
       },
       "source": "seed"
+    },
+    {
+      "id": "kitchen.faucet-pulldown-chrome",
+      "name": "Kitchen faucet, high arc pull-down, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 203.2,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=kitchen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-single-chrome",
+      "name": "Bathroom faucet, single handle, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-widespread-chrome",
+      "name": "Bathroom faucet, widespread two-handle, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath,two=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.faucet-pulldown-nickel",
+      "name": "Kitchen faucet, high arc pull-down, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 203.2,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=kitchen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-single-nickel",
+      "name": "Bathroom faucet, single handle, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-widespread-nickel",
+      "name": "Bathroom faucet, widespread two-handle, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath,two=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.faucet-pulldown-black",
+      "name": "Kitchen faucet, high arc pull-down, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 203.2,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=kitchen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-single-black",
+      "name": "Bathroom faucet, single handle, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-widespread-black",
+      "name": "Bathroom faucet, widespread two-handle, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath,two=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.faucet-pulldown-brass",
+      "name": "Kitchen faucet, high arc pull-down, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 203.2,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=kitchen"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-single-brass",
+      "name": "Bathroom faucet, single handle, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-widespread-brass",
+      "name": "Bathroom faucet, widespread two-handle, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 152.4,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=bath,two=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.faucet-utility",
+      "name": "Utility sink faucet with hose thread, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "laundry",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=utility"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.pot-filler-wall",
+      "name": "Wall-mount pot filler, folding double arm, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 406.4,
+          "z": 254.0
+        },
+        "insertion": "bottomCenter",
+        "model": "faucet:kind=wall"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.bin-step-13gal",
+      "name": "Step-on waste bin 13 gal, stainless",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "bin",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406.4,
+          "y": 330.2,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter",
+        "model": "bin:kind=step"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.bin-round-30gal",
+      "name": "Round kitchen bin 30 gal with lid, stainless",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "bin",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 457.2,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "bin:kind=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.bin-pullout-double",
+      "name": "Double pull-out waste bin for a 15\" cabinet",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "bin",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 508.0,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "bin:kind=double"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8a88",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.pot-rack-ceiling-36",
+      "name": "Ceiling pot rack 36\" x 16\" with hooks and pots",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "rack",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 406.4,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "potrack"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.pot-rack-wall-36",
+      "name": "Wall pot rail 36\" with hooks and pots",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "rack",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 254.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "potrack:kind=wall"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2d",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "kitchen.dish-rack",
+      "name": "Dish drying rack with plate rack, cup rack and utensil holder",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 355.6,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "dishrack"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa0a6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Kitchen"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.drying-rack-folding",
+      "name": "Folding clothes drying rack, A-frame",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "laundry",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1016.0,
+          "y": 609.6,
+          "z": 1066.8
+        },
+        "insertion": "bottomCenter",
+        "model": "dryrack"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.drying-rack-wall",
+      "name": "Fold-down wall drying rack 28\" (wood)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "laundry",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 711.2,
+          "y": 457.2,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "dryrack:kind=wall"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c7a46f",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.ironing-board",
+      "name": "Ironing board 54\" x 14\", padded, adjustable height",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "laundry",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1371.6,
+          "y": 355.6,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "ironing"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 39,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6f8fa8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.hamper-basket",
+      "name": "Laundry hamper, woven basket with lid",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "laundry",
+        "bedroom",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 355.6,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter",
+        "model": "hamper"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 49,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d2c0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "laundry.hamper-sorter",
+      "name": "Three-bag laundry sorter on a rolling frame",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "laundry",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 355.6,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "hamper:kind=sorter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#555a60",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Laundry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.register.floor-4x10",
+      "name": "Floor register 4x10 with damper",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "floor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254.0,
+          "y": 101.6,
+          "z": 20.32
+        },
+        "insertion": "bottomCenter",
+        "model": "floorreg"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.register.floor-4x12",
+      "name": "Floor register 4x12 with damper",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "floor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 101.6,
+          "z": 20.32
+        },
+        "insertion": "bottomCenter",
+        "model": "floorreg"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.register.floor-6x14",
+      "name": "Floor register 6x14 with damper",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "floor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 152.4,
+          "z": 20.32
+        },
+        "insertion": "bottomCenter",
+        "model": "floorreg"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.reducer-1_75",
+      "name": "Reducer strip 1-3/4\" (hard floor to lower floor), oak",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -22.224999999999998,
+            "y": -6.35
+          },
+          {
+            "x": 22.224999999999998,
+            "y": -6.35
+          },
+          {
+            "x": 22.225,
+            "y": 6.35
+          },
+          {
+            "x": 13.335,
+            "y": 5.08
+          },
+          {
+            "x": 0.0,
+            "y": 1.27
+          },
+          {
+            "x": -13.335,
+            "y": -2.54
+          },
+          {
+            "x": -22.225,
+            "y": -3.81
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "6.5ft",
+          "label": "6.5 ft",
+          "length": 1981.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c7a46f",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.t-molding-1_75",
+      "name": "T-molding 1-3/4\" (equal height floors), oak",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -22.224999999999998,
+            "y": -7.619999999999999
+          },
+          {
+            "x": 22.224999999999998,
+            "y": -7.619999999999999
+          },
+          {
+            "x": 22.225,
+            "y": 0.0
+          },
+          {
+            "x": 17.78,
+            "y": 1.524
+          },
+          {
+            "x": 4.445,
+            "y": 5.334
+          },
+          {
+            "x": 0.0,
+            "y": 7.62
+          },
+          {
+            "x": -4.445,
+            "y": 5.334
+          },
+          {
+            "x": -17.78,
+            "y": 1.524
+          },
+          {
+            "x": -22.225,
+            "y": 0.0
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "6.5ft",
+          "label": "6.5 ft",
+          "length": 1981.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c7a46f",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.end-cap-1_5",
+      "name": "End cap 1-1/2\" (flooring to door or slider), oak",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -19.049999999999997,
+            "y": -8.889999999999999
+          },
+          {
+            "x": 19.049999999999997,
+            "y": -8.889999999999999
+          },
+          {
+            "x": 19.05,
+            "y": -3.556
+          },
+          {
+            "x": 11.43,
+            "y": 5.334
+          },
+          {
+            "x": 0.0,
+            "y": 8.89
+          },
+          {
+            "x": -11.43,
+            "y": 7.112
+          },
+          {
+            "x": -19.05,
+            "y": 5.334
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "6.5ft",
+          "label": "6.5 ft",
+          "length": 1981.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c7a46f",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.carpet-strip-1_5",
+      "name": "Carpet-to-hard-floor transition 1-1/2\", brass",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -19.049999999999997,
+            "y": -5.08
+          },
+          {
+            "x": 19.049999999999997,
+            "y": -5.08
+          },
+          {
+            "x": 19.05,
+            "y": 0.0
+          },
+          {
+            "x": 13.335,
+            "y": 2.032
+          },
+          {
+            "x": 0.0,
+            "y": 3.048
+          },
+          {
+            "x": -13.335,
+            "y": 2.032
+          },
+          {
+            "x": -19.05,
+            "y": 0.0
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8000000000002,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.threshold-marble-4",
+      "name": "Marble saddle threshold 4\" x 36\"",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -50.8,
+            "y": -7.619999999999999
+          },
+          {
+            "x": 50.8,
+            "y": -7.619999999999999
+          },
+          {
+            "x": 50.8,
+            "y": -4.572
+          },
+          {
+            "x": 40.64,
+            "y": 0.0
+          },
+          {
+            "x": 15.24,
+            "y": 6.096
+          },
+          {
+            "x": -15.24,
+            "y": 6.096
+          },
+          {
+            "x": -40.64,
+            "y": 0.0
+          },
+          {
+            "x": -50.8,
+            "y": -4.572
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "3ft",
+          "label": "3 ft",
+          "length": 914.4000000000001,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6e0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.transition.stair-edge-vinyl",
+      "name": "Vinyl stair-edge trim 2-1/4\" (LVP stairs)",
+      "category": "trim",
+      "kind": "linear",
+      "spec": {
+        "rating": "finished"
+      },
+      "tags": [
+        "trim",
+        "floor",
+        "transition"
+      ],
+      "profile": {
+        "type": "polygon",
+        "points": [
+          {
+            "x": -28.575,
+            "y": -11.43
+          },
+          {
+            "x": 28.575,
+            "y": -11.43
+          },
+          {
+            "x": 28.575,
+            "y": 11.43
+          },
+          {
+            "x": -5.715,
+            "y": 11.43
+          },
+          {
+            "x": -14.287,
+            "y": 10.287
+          },
+          {
+            "x": -22.86,
+            "y": 2.286
+          },
+          {
+            "x": -28.575,
+            "y": -4.572
+          }
+        ]
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8000000000002,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6b45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
     }
   ]
 }
