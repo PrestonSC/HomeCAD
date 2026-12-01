@@ -271,7 +271,9 @@ describe('furniture and appliances take a second click for the way they face', (
     close(quatRotate(second.placement.rotation, { x: 0, y: 1, z: 0 }), { x: 0, y: 1, z: 0 });
   });
   it('other units still place with one click', () => {
-    const { h, tool } = setup((i) => i.kind === 'unit' && i.category === 'hardware');
+    const { h, tool } = setup(
+      (i) => i.kind === 'unit' && i.category === 'hardware' && /^hardware\.(?!door\.)/.test(i.id),
+    );
     h.run(tool.click(h.point(100, 100)));
     expect(Object.values(h.doc().parts)).toHaveLength(1);
   });

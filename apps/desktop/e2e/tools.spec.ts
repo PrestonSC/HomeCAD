@@ -449,7 +449,11 @@ test('a part with a cut is drawn with the cut: the exact shape arrives from the 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0');
   await pickTool(page, 'miter');
-  await click(page, 1100, 0, 38);
+  // the board is only pickable once its mesh is ready, so click until the tool has it
+  await expect(async () => {
+    await click(page, 1100, 0, 38);
+    await expect(page.getByTestId('tool-prompt')).toContainText('angle', { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await commandLine(page).fill('45');
   await commandLine(page).press('Enter');
   // the cut part shows its uncut shape at once, then the exact one: no stand-in is left over

@@ -127,6 +127,18 @@ import {
   ventBox,
 } from './equipment';
 import { Kit, paletteFrom, type Palette } from './kit';
+import {
+  alarmPanel,
+  bedding,
+  bidet,
+  cabinetHardware,
+  plant,
+  recircPump,
+  shopMachine,
+  sprinkler,
+  tankless,
+  windowHardware,
+} from './more';
 import { bikeRack, hotTub, ladder, pergola, playset, shed, toolChest } from './outdoor';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
@@ -254,6 +266,16 @@ export const MODELS: Readonly<Record<string, Model>> = {
   pergola,
   playset,
   hottub: hotTub,
+  winhw: windowHardware,
+  cabhw: cabinetHardware,
+  bidet,
+  tankless,
+  recirc: recircPump,
+  sprinkler,
+  alarmpanel: alarmPanel,
+  shop: shopMachine,
+  plant,
+  bedding,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

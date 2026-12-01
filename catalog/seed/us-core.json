@@ -60706,6 +60706,2664 @@
         "department": "Outdoor Structures"
       },
       "source": "seed"
+    },
+    {
+      "id": "window.hardware.sash-lock-nickel",
+      "name": "Sash lock with keeper, nickel (double-hung)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 25.4,
+          "z": 30.48
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=sash,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.sash-lock-black",
+      "name": "Sash lock with keeper, black (double-hung)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 25.4,
+          "z": 30.48
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=sash,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.sash-lock-brass",
+      "name": "Sash lock with keeper, brass (double-hung)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 25.4,
+          "z": 30.48
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=sash,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.sash-lock-bronze",
+      "name": "Sash lock with keeper, bronze (double-hung)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 25.4,
+          "z": 30.48
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=sash,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.crank-casement",
+      "name": "Casement crank operator with folding handle and operator arm, white",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127.0,
+          "y": 50.8,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=crank,finish=white"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.crank-casement-bronze",
+      "name": "Casement crank operator with folding handle and operator arm, bronze",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127.0,
+          "y": 50.8,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=crank,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 30,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.tilt-latch",
+      "name": "Tilt latch pair for double-hung sash, white",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 63.5,
+          "y": 20.32,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=tilt"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.screen-24x36",
+      "name": "Window screen 24\" x 36\" (aluminium frame, fibreglass mesh)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "screen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 20.32,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=screen,finish=white"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 26.64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.screen-30x48",
+      "name": "Window screen 30\" x 48\" (aluminium frame, fibreglass mesh)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "screen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 20.32,
+          "z": 1219.2
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=screen,finish=white"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.screen-36x60",
+      "name": "Window screen 36\" x 60\" (aluminium frame, fibreglass mesh)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "screen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 20.32,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=screen,finish=white"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 39.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "window.hardware.screen-48x60",
+      "name": "Window screen 48\" x 60\" (aluminium frame, fibreglass mesh)",
+      "category": "window",
+      "kind": "unit",
+      "tags": [
+        "window",
+        "screen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.2,
+          "y": 20.32,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "winhw:kind=screen,finish=white"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Window Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-3-nickel",
+      "name": "Cabinet bar pull 3\" centres, nickel",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-5-nickel",
+      "name": "Cabinet bar pull 5\" centres, nickel",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-8-nickel",
+      "name": "Cabinet bar pull 8\" centres, nickel",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.knob-1_25-nickel",
+      "name": "Cabinet knob 1-1/4\", nickel",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 30.48,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=knob,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-3-black",
+      "name": "Cabinet bar pull 3\" centres, black",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-5-black",
+      "name": "Cabinet bar pull 5\" centres, black",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-8-black",
+      "name": "Cabinet bar pull 8\" centres, black",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.knob-1_25-black",
+      "name": "Cabinet knob 1-1/4\", black",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 30.48,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=knob,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1e1e20",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-3-brass",
+      "name": "Cabinet bar pull 3\" centres, brass",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-5-brass",
+      "name": "Cabinet bar pull 5\" centres, brass",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-8-brass",
+      "name": "Cabinet bar pull 8\" centres, brass",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.knob-1_25-brass",
+      "name": "Cabinet knob 1-1/4\", brass",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 30.48,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=knob,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-3-bronze",
+      "name": "Cabinet bar pull 3\" centres, bronze",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-5-bronze",
+      "name": "Cabinet bar pull 5\" centres, bronze",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-8-bronze",
+      "name": "Cabinet bar pull 8\" centres, bronze",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.knob-1_25-bronze",
+      "name": "Cabinet knob 1-1/4\", bronze",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 30.48,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=knob,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-3-chrome",
+      "name": "Cabinet bar pull 3\" centres, chrome",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-5-chrome",
+      "name": "Cabinet bar pull 5\" centres, chrome",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.pull-8-chrome",
+      "name": "Cabinet bar pull 8\" centres, chrome",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 228.6,
+          "y": 30.48,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=pull,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.knob-1_25-chrome",
+      "name": "Cabinet knob 1-1/4\", chrome",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 30.48,
+          "z": 31.75
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=knob,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.cup-pull-3",
+      "name": "Cup / bin pull 3\", brass",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 30.48,
+          "z": 38.1
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=cup,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.slide-full-18",
+      "name": "Drawer slides, full extension soft-close, 18\" (pair)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 50.8,
+          "z": 45.72
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=slide"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8a88",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.slide-full-22",
+      "name": "Drawer slides, full extension soft-close, 22\" (pair)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 558.8,
+          "y": 50.8,
+          "z": 45.72
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=slide"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 17,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8a88",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.hinge-concealed",
+      "name": "Concealed European hinge, 110 degree, soft-close, full overlay (each)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60.96,
+          "y": 40.64,
+          "z": 22.86
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=hinge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "cabinet.hardware.soft-close-damper",
+      "name": "Soft-close damper for cabinet door (each)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "cabinet",
+        "hardware",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38.1,
+          "y": 15.24,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "cabhw:kind=softclose"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Cabinet Hardware"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.bidet-seat-electric",
+      "name": "Electronic bidet seat with heated seat, dryer and remote",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "bidet",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 482.6,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "bidet:kind=seat"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 329,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.bidet-floor",
+      "name": "Standalone bidet with faucet, vitreous china",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "bidet",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 660.4,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "bidet"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.heater-tankless-gas-199k",
+      "name": "Tankless gas water heater 199,000 BTU, condensing, 6.6 GPM",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water-heater",
+        "tankless",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 431.8,
+          "y": 254.0,
+          "z": 711.2
+        },
+        "insertion": "bottomCenter",
+        "model": "tankless"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1450,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.heater-tankless-electric-27kw",
+      "name": "Tankless electric water heater 27 kW, point-of-use",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water-heater",
+        "tankless",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 431.8,
+          "y": 101.6,
+          "z": 533.4
+        },
+        "insertion": "bottomCenter",
+        "model": "tankless"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pump-recirc-hot",
+      "name": "Hot water recirculating pump with timer and thermostat",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "pump",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 177.8,
+          "y": 127.0,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "recirc"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a78c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.sprinkler-pendant",
+      "name": "Fire sprinkler head, pendant, 155 F, 1/2\" NPT",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fire",
+        "sprinkler",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 50.8,
+          "z": 55.88
+        },
+        "insertion": "bottomCenter",
+        "model": "sprinkler"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Fire Protection"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.sprinkler-sidewall",
+      "name": "Fire sprinkler head, horizontal sidewall",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fire",
+        "sprinkler",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 63.5,
+          "y": 63.5,
+          "z": 88.9
+        },
+        "insertion": "bottomCenter",
+        "model": "sprinkler"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Fire Protection"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.alarm-panel",
+      "name": "Fire alarm control panel, addressable, with battery backup",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "fire",
+        "panel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 101.6,
+          "z": 457.2
+        },
+        "insertion": "bottomCenter",
+        "model": "alarmpanel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 480,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Fire Protection"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.pull-station",
+      "name": "Fire alarm manual pull station",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "fire",
+        "alarm",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127.0,
+          "y": 63.5,
+          "z": 139.7
+        },
+        "insertion": "bottomCenter",
+        "model": "alarmpanel:kind=pull"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Fire Protection"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "workshop.table-saw-10",
+      "name": "Table saw 10\" contractor, cast iron top, fence and miter gauge",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "workshop",
+        "saw",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1117.6,
+          "y": 711.2,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "shop:kind=tablesaw"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5560",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Workshop Machines"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "workshop.drill-press-floor",
+      "name": "Drill press 15\", floor model",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "workshop",
+        "drill",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508.0,
+          "y": 406.4,
+          "z": 1625.6
+        },
+        "insertion": "bottomCenter",
+        "model": "shop:kind=drill"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 479,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5560",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Workshop Machines"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "workshop.compressor-30gal",
+      "name": "Air compressor 30 gal, 175 psi, two-stage",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "workshop",
+        "air",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 457.2,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "shop:kind=compressor"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c23a2a",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Workshop Machines"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "workshop.bandsaw-14",
+      "name": "Bandsaw 14\", cast iron, with fence",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "workshop",
+        "saw",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 660.4,
+          "y": 508.0,
+          "z": 1676.4
+        },
+        "insertion": "bottomCenter",
+        "model": "shop:kind=bandsaw"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 529,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5560",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Workshop Machines"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "workshop.bench-grinder-8",
+      "name": "Bench grinder 8\", two wheels with guards",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "workshop",
+        "grinder",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508.0,
+          "y": 254.0,
+          "z": 355.6
+        },
+        "insertion": "bottomCenter",
+        "model": "shop:kind=grinder"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5560",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Workshop Machines"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-boston-fern",
+      "name": "Boston fern in terracotta pot",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355.6,
+          "y": 355.6,
+          "z": 609.6
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=fern"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a8a4a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-snake-plant",
+      "name": "Snake plant in pot",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=fern"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a7a3a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-areca-palm-5-ft",
+      "name": "Areca palm, 5 ft",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=palm"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f9a4a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-fiddle-leaf-fig-tree-6-ft",
+      "name": "Fiddle-leaf fig tree, 6 ft",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.6,
+          "y": 609.6,
+          "z": 1828.8
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=tree"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a7a3a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-rubber-tree-5-ft",
+      "name": "Rubber tree, 5 ft",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 558.8,
+          "y": 558.8,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=tree"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6a3a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-jade-plant-succulent",
+      "name": "Jade plant (succulent) in pot",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 254.0
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=succulent"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5aa86a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-aloe-vera",
+      "name": "Aloe vera in pot",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=succulent"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6aa86a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.plant-hanging-pothos-basket",
+      "name": "Hanging pothos basket",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "plant",
+        "decor",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "plant:kind=hanging"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a8a4a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plants and Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bedroom.bedding-twin-f2efe6",
+      "name": "Bedding set, twin, white duvet",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "bedroom",
+        "bedding",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 990.6,
+          "y": 1905.0,
+          "z": 203.2
+        },
+        "insertion": "bottomCenter",
+        "model": "bedding"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe6",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Bedding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bedroom.bedding-queen-a8a8a4",
+      "name": "Bedding set, queen, grey duvet",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "bedroom",
+        "bedding",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 2032.0,
+          "z": 203.2
+        },
+        "insertion": "bottomCenter",
+        "model": "bedding"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a8a8a4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Bedding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bedroom.bedding-king-2a3a5a",
+      "name": "Bedding set, king, navy duvet",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "bedroom",
+        "bedding",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1930.4,
+          "y": 2032.0,
+          "z": 203.2
+        },
+        "insertion": "bottomCenter",
+        "model": "bedding"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 179,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a3a5a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Bedding"
+      },
+      "source": "seed"
     }
   ]
 }
