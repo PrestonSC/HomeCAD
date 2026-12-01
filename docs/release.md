@@ -24,3 +24,7 @@ If one-click updating is wanted later, it needs the Tauri updater plugin, a sign
 
 ## Opening `.hcad` files by double-click
 The installers register the `.hcad` file type. Opening a file that way starts the app, but the app does not yet read the file path it is started with: use File → Open for now.
+
+## Send to phone needs the Supabase address in the build
+
+The app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` when it is built. Without them, Send to phone says the copy "was built without a Supabase address". The release workflow takes them from repository **variables** with those names (Settings → Secrets and variables → Actions → Variables). Use the project's URL and its anon (public) key from the Supabase dashboard (Project Settings → API); never the service key. Installers built before the variables were set do not have them: release again, or build locally with `.env.local` in `apps/desktop`.
