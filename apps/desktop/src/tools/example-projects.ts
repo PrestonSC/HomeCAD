@@ -775,6 +775,95 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     },
   },
   {
+    id: 'flooring-and-tile',
+    title: 'Floors: hardwood, vinyl plank, carpet and a tiled bathroom',
+    description:
+      'Four floors in one house: solid oak nailed down over rosin paper, click-lock vinyl plank on foam, carpet with pad and tack strip, and a bathroom floor of porcelain tile on cement board and an uncoupling membrane, set in thinset and grouted, with spacers and a caulked movement joint at the walls. Select a floor and change the product, pattern or installation in Properties; the Material List counts boards by the box, nails, paper, adhesive, thinset by the bag, grout, membrane, spacers and caulk.',
+    build: (b) => {
+      const { draw, doc, run, h } = b;
+      const fresh = doc().settings.currentPhaseId;
+      const structure = h.env().ids();
+      run({
+        type: 'structure.create',
+        payload: {
+          structure: {
+            id: structure,
+            name: 'House',
+            kind: 'house',
+            phaseCreatedId: fresh,
+            transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            levelIds: [],
+          },
+        },
+      } as Command);
+      const level = h.env().ids();
+      run({
+        type: 'level.create',
+        payload: {
+          level: {
+            id: level,
+            name: 'Main floor',
+            structureId: structure,
+            phaseCreatedId: fresh,
+            elevation: 0,
+            height: ft(8),
+            defaultWallHeight: ft(8),
+          },
+        },
+      } as Command);
+      h.state.activeLevelId = level;
+      const rooms: Array<[string, number, number, number, number]> = [
+        ['Living room floor', 0, 0, ft(16), ft(14)],
+        ['Hall floor', ft(16), 0, ft(26), ft(14)],
+        ['Bedroom floor', 0, ft(14), ft(16), ft(26)],
+        ['Bathroom floor', ft(16), ft(14), ft(26), ft(26)],
+      ];
+      for (const [name, x0, y0, x1, y1] of rooms)
+        draw(
+          'floor',
+          [
+            [x0, y0],
+            [x1, y1],
+          ],
+          { name },
+        );
+      const floors = Object.values(doc().assemblies).filter((a) => a.type === 'floor');
+      const top = (n: string) => `${floors.find((f) => f.name === n)!.id}#top`;
+      const put = (
+        kind: 'flooring' | 'tile',
+        surface: string,
+        name: string,
+        params: Record<string, unknown>,
+      ) => {
+        const a = finishAssembly(doc(), kind, [surface], h.env().ids);
+        run({
+          type: 'assembly.create',
+          payload: { assembly: { ...a, name, params: { ...a.params, ...params } } },
+        });
+      };
+      put('flooring', top('Living room floor'), 'Oak floor', {
+        product: 'flooring.hardwood.oak-red-3_25',
+        expansionGap: 19,
+      });
+      put('flooring', top('Hall floor'), 'Vinyl plank hall', {
+        product: 'flooring.lvp.spc-9x60',
+        pattern: 'random',
+        direction: 90,
+      });
+      put('flooring', top('Bedroom floor'), 'Carpet', { product: 'flooring.carpet.plush' });
+      put('tile', top('Bathroom floor'), 'Bathroom tile', {
+        tileItem: 'tile.porcelain.12x24',
+        pattern: 'runningBond',
+        joint: 3.175,
+        groutItem: 'tile.grout.sanded',
+        backerItem: 'sheet.cementboard.1_2',
+        membrane: 'tile.membrane.uncoupling',
+        sealer: true,
+      });
+      h.state.activeLevelId = null;
+    },
+  },
+  {
     id: 'lot-and-trees',
     title: 'Sloping lot with setbacks, grading and trees',
     description:

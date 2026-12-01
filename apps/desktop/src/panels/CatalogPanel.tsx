@@ -2,6 +2,7 @@ import { resolverForProject } from '@homecad/catalog';
 import type { CatalogItem } from '@homecad/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, useAppState } from '../app/app-context';
+import { libraryCatalog } from '../app/user-library';
 import { CustomItemDialog } from '../dialogs/CustomItemDialog';
 import { usePlatform } from '../platform/context';
 import {
@@ -18,8 +19,12 @@ import {
 export function CatalogPanel() {
   const app = useApp();
   const platform = usePlatform();
-  const { doc, activeCatalogItemId } = useAppState();
-  const resolver = useMemo(() => resolverForProject(doc), [doc]);
+  const { doc, activeCatalogItemId, library } = useAppState();
+  // the person's own library sits between the project's items and the built-in ones
+  const resolver = useMemo(
+    () => resolverForProject(doc, { user: library.length ? [libraryCatalog(library)] : [] }),
+    [doc, library],
+  );
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CatalogItem['category'] | null>(null);
@@ -99,6 +104,31 @@ export function CatalogPanel() {
       >
         + New item…
       </button>
+      <div className="catalog-library">
+        <button
+          type="button"
+          data-testid="library-export"
+          disabled={library.length === 0}
+          onClick={() => void app.exportLibrary()}
+          title="Save your library as a file you can keep or open on another computer"
+        >
+          Export library…
+        </button>
+        <label className="button-like">
+          Import library…
+          <input
+            type="file"
+            accept=".json,application/json"
+            data-testid="library-import"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void f.arrayBuffer().then((b) => void app.importLibrary(new Uint8Array(b)));
+            }}
+          />
+        </label>
+      </div>
       <p className="muted" data-testid="catalog-count">
         {result.total === 0
           ? 'No items match.'
@@ -132,13 +162,27 @@ export function CatalogPanel() {
           </li>
         ))}
       </ul>
-      {detail ? <ItemDetail item={detail} onCopy={() => setCustom({ from: detail })} /> : null}
+      {detail ? (
+        <ItemDetail
+          item={detail}
+          inLibrary={library.some((i) => i.id === detail.id)}
+          onCopy={() => setCustom({ from: detail })}
+        />
+      ) : null}
       {custom ? <CustomItemDialog from={custom.from} onClose={() => setCustom(null)} /> : null}
     </div>
   );
 }
 
-function ItemDetail({ item, onCopy }: { readonly item: CatalogItem; readonly onCopy: () => void }) {
+function ItemDetail({
+  item,
+  inLibrary,
+  onCopy,
+}: {
+  readonly item: CatalogItem;
+  readonly inLibrary: boolean;
+  readonly onCopy: () => void;
+}) {
   const app = useApp();
   const { doc, activeCatalogItemId } = useAppState();
   const resolver = useMemo(() => resolverForProject(doc), [doc]);
@@ -192,6 +236,26 @@ function ItemDetail({ item, onCopy }: { readonly item: CatalogItem; readonly onC
         <button type="button" data-testid="catalog-copy" onClick={onCopy}>
           Make my own version…
         </button>
+      ) : null}
+      {item.source === 'project' || item.source === 'user' ? (
+        inLibrary ? (
+          <button
+            type="button"
+            data-testid="library-remove"
+            onClick={() => void app.removeFromLibrary(item.id)}
+          >
+            Remove from my library
+          </button>
+        ) : (
+          <button
+            type="button"
+            data-testid="library-save"
+            title="Keep this item for every project, on this computer"
+            onClick={() => void app.saveToLibrary(item)}
+          >
+            Save to my library
+          </button>
+        )
       ) : null}
       {item.source === 'project' ? (
         <button

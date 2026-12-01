@@ -41767,9 +41767,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 596.9,
+          "x": 622.3,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=flush"
@@ -41811,9 +41811,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 596.9,
+          "x": 622.3,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=panel6"
@@ -41855,9 +41855,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 596.9,
+          "x": 622.3,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -41899,9 +41899,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 698.5,
+          "x": 723.9,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=flush"
@@ -41943,9 +41943,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 698.5,
+          "x": 723.9,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=panel6"
@@ -41987,9 +41987,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 698.5,
+          "x": 723.9,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -42031,9 +42031,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 749.3,
+          "x": 774.7,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=flush"
@@ -42075,9 +42075,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 749.3,
+          "x": 774.7,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=panel6"
@@ -42119,9 +42119,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 749.3,
+          "x": 774.7,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -42163,9 +42163,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 800.1,
+          "x": 825.5,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=flush"
@@ -42207,9 +42207,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 800.1,
+          "x": 825.5,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=panel6"
@@ -42251,9 +42251,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 800.1,
+          "x": 825.5,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -42295,9 +42295,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=flush"
@@ -42339,9 +42339,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=panel6"
@@ -42383,9 +42383,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -42427,9 +42427,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=shaker"
@@ -42472,9 +42472,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 749.3,
+          "x": 774.7,
           "y": 119.1,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=french"
@@ -42516,9 +42516,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=exterior"
@@ -42560,9 +42560,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=craftsman"
@@ -42604,9 +42604,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=exterior"
@@ -42649,9 +42649,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 1816.1,
+          "x": 1841.5,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=french"
@@ -42694,9 +42694,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 2425.7,
+          "x": 2451.1,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=slider"
@@ -42739,9 +42739,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 1511.3,
+          "x": 1536.7,
           "y": 139.7,
-          "z": 2019.3
+          "z": 2044.7
         },
         "insertion": "bottomCenter",
         "model": "door:style=slider"
@@ -42961,9 +42961,9 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 901.7,
+          "x": 927.1,
           "y": 76.2,
-          "z": 2120.9
+          "z": 2146.3
         },
         "insertion": "bottomCenter",
         "model": "door:style=barn"
@@ -45133,6 +45133,963 @@
       },
       "store": {
         "department": "Lumber - Engineered"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.k5-aluminum-10ft",
+      "name": "Aluminum K-style gutter 5\" x 10 ft (white)",
+      "category": "misc",
+      "kind": "linear",
+      "tags": [
+        "gutter",
+        "exterior"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 127,
+        "thickness": 76
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.downspout-2x3-10ft",
+      "name": "Aluminum downspout 2\" x 3\" x 10 ft (white)",
+      "category": "misc",
+      "kind": "linear",
+      "tags": [
+        "gutter",
+        "downspout",
+        "exterior"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76,
+        "thickness": 51
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.corner-inside",
+      "name": "Gutter inside corner K-style 5\" (white)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 160,
+          "y": 160,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.corner-outside",
+      "name": "Gutter outside corner K-style 5\" (white)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 160,
+          "y": 160,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.end-cap",
+      "name": "Gutter end cap with seal, K-style 5\"",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 60,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.outlet",
+      "name": "Gutter drop outlet for 2\" x 3\" downspout",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 80,
+          "z": 70
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.elbow-a",
+      "name": "Downspout elbow A (front-facing) 2\" x 3\"",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter",
+        "downspout"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.hanger-hidden",
+      "name": "Hidden gutter hangers with screws (pack of 10, one per 24\")",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 20,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "pack of 10",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.sealant",
+      "name": "Gutter and flashing sealant 10 oz",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter",
+        "sealant"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 250
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.splash-block",
+      "name": "Concrete splash block 24\" x 12\"",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter",
+        "downspout"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 305,
+          "z": 70
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a0a09a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.downspout-extension",
+      "name": "Downspout extension 4 ft flexible",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter",
+        "downspout"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 50,
+          "z": 1219
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "gutter.guard-4ft",
+      "name": "Gutter guard mesh 5\" x 4 ft",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "gutter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127,
+          "y": 1219,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Gutters"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.housewrap.9x100",
+      "name": "House wrap 9 ft x 100 ft (900 sq ft roll, 10 year)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wrap"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (900 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 145,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 83612736.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f4f4",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.housewrap-tape",
+      "name": "House wrap seam tape 2\" x 165 ft",
+      "category": "siding",
+      "kind": "unit",
+      "tags": [
+        "siding",
+        "wrap",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a040",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.vinyl.d4-100sqft",
+      "name": "Vinyl lap siding D4 (a square, 100 sq ft)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "vinyl"
+      ],
+      "variants": [
+        {
+          "id": "square",
+          "label": "square (100 sq ft)",
+          "purchaseUnit": "square",
+          "price": {
+            "amount": 118,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4c8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.vinyl.j-channel-12ft",
+      "name": "Vinyl J-channel 3/4\" x 12-1/2 ft",
+      "category": "siding",
+      "kind": "linear",
+      "tags": [
+        "siding",
+        "vinyl",
+        "trim"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 19,
+        "thickness": 25
+      },
+      "variants": [
+        {
+          "id": "12.5ft",
+          "label": "12.5 ft",
+          "length": 3810.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.vinyl.corner-post-10ft",
+      "name": "Vinyl outside corner post 10 ft",
+      "category": "siding",
+      "kind": "linear",
+      "tags": [
+        "siding",
+        "vinyl",
+        "trim"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76,
+        "thickness": 76
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.vinyl.starter-12ft",
+      "name": "Vinyl starter strip 12 ft",
+      "category": "siding",
+      "kind": "linear",
+      "tags": [
+        "siding",
+        "vinyl",
+        "trim"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 60,
+        "thickness": 20
+      },
+      "variants": [
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6000000000004,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.sump.pump-1_3hp",
+      "name": "Sump pump 1/3 HP cast iron, submersible",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "sump",
+        "basement"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 250,
+          "z": 350
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a5a6a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.sump.basin-18x24",
+      "name": "Sump basin 18\" x 24\" with lid",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "sump",
+        "basement"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457,
+          "y": 457,
+          "z": 610
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.sump.check-valve-1_5in",
+      "name": "Sump check valve 1-1/2\"",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "sump",
+        "valve"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "misc.mailbox.post-kit",
+      "name": "Mailbox with 4x4 post and mount, cedar",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "exterior",
+        "yard"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 500,
+          "z": 1300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a5a3a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Exterior"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "misc.house-numbers",
+      "name": "House numbers 4\" (set of four)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "exterior"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 20,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Exterior"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.doorbell-kit",
+      "name": "Wired doorbell kit (button, chime, transformer)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 50,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
       },
       "source": "seed"
     }

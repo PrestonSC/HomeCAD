@@ -734,6 +734,7 @@ export const TOPICS: readonly Topic[] = [
           'In the Catalog, choose + New item. Give it a name, a kind (furniture, appliance or other), a shape (block or round), a width, depth and height (type 5\', 30" or 90 cm; a bare number is in inches, or millimetres in a metric project), a colour and an optional price.',
           'Or select any item and choose Make my own version: it starts as a copy you can resize and rename.',
           'Your items are saved inside the project file, appear in the Catalog under their kind, and are placed and counted like any other. Remove from this project takes one away again.',
+          'Tick Keep it in my library (it is on by default) and the item is also kept on this computer for every project: it shows in the Catalog whatever is open, and using it copies it into the project so the project file carries it. Export library saves them all as a file you can keep or open on another computer with Import library.',
         ],
       },
       {
@@ -858,6 +859,54 @@ export const TOPICS: readonly Topic[] = [
     ],
     'electrical-hvac-gas',
   ),
+  {
+    id: 'floors-tile',
+    group: 'Looks and finishes',
+    title: 'Flooring and tile',
+    summary: 'Hardwood, laminate, vinyl plank, carpet and tile, with everything under them.',
+    blocks: [
+      {
+        p: 'Select a floor and choose Flooring or Tile in Properties. Boards are laid and drawn: a random stagger, running bond, stack or herringbone, along x or y, whole where they fit and cut at the walls, with a gap at the edge for the floor to move. Choose the product from solid hardwood (red or white oak, maple, hickory, walnut, cherry), engineered hardwood, bamboo, laminate, vinyl plank (click, glue-down or rigid core), cork, carpet or sheet vinyl.',
+      },
+      {
+        p: 'The installation decides what goes under it and what holds it: solid hardwood is nailed (cleat nails over rosin paper), glue-down plank takes adhesive by the gallon, click-lock floors float on foam or their own pad, and carpet gets a pad, tack strip round the walls and seam tape. A warning tells you if you float solid hardwood.',
+      },
+      {
+        p: 'Tile is a system: cement board with screws and mesh tape on a wood floor, an uncoupling membrane (or crack-isolation sheet) as the barrier between the tile and what moves under it, thinset by the bag (the trowel is chosen from the tile size, and large tile is back-buttered), spacers for the joint, leveling clips on big tile, grout (sanded for 1/8 inch joints and up, unsanded under that, with a warning if you choose wrong), a caulked movement joint round the edge, and optional sealer.',
+      },
+      { example: 'flooring-and-tile', label: 'See the four floors' },
+    ],
+  },
+  {
+    id: 'windows-doors',
+    group: 'Building a house',
+    title: 'Windows and doors',
+    summary:
+      'Double-hung, slider, casement, awning, picture windows and many door styles, drawn in detail.',
+    blocks: [
+      {
+        p: 'Choose a door or window in the Catalog (double-click it), then Building → Door or Window and click on a wall: the rough opening is made to its size, with a header and trim. Windows come as double-hung, single-hung, slider, casement, awning, picture, hopper and skylight in many sizes, with colonial grid versions and white, black and bronze frames. Doors come as flush, six-panel, shaker, glass French, steel and fiberglass entry doors, sliding patio doors, garage doors, bifold closet doors and a barn door.',
+      },
+      {
+        p: 'They are drawn in detail: frame, sashes, glass, grid bars, sill, hardware, door panels, hinges and levers. Select an opening to change its frame colour and which way a door is hinged.',
+      },
+    ],
+  },
+  {
+    id: 'trusses-joists',
+    group: 'Building a house',
+    title: 'Trusses and I-joists',
+    summary: 'Roof trusses of seven kinds, I-joists and open-web floor trusses.',
+    blocks: [
+      {
+        p: 'Select a roof and set Framing → System to Trusses. Choose fink (the W), king post, queen post, howe, scissor (a vaulted ceiling), attic (a room in the roof) or, on a shed roof, mono trusses. They are placed at the spacing you set (24 inches is usual), counted by span with the hurricane ties and lateral bracing, and drawn from their chords and webs. Trusses are engineered by the manufacturer: Problems reminds you to send them the plan and loads. Hip roofs keep their rafters.',
+      },
+      {
+        p: 'For floors, set the joist item to an I-joist (9-1/2 to 18 inch, drawn as a real I with a thin web) or an open-web floor truss (12 to 20 inch, drawn with chords and webs). Both are counted by length like any joist, and the framing, hangers and subfloor follow.',
+      },
+      { example: 'house-with-roof', label: 'See trusses and floor framing' },
+    ],
+  },
   {
     id: 'components-groups',
     group: 'Building a house',

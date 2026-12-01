@@ -218,3 +218,36 @@ describe('the furnished example', () => {
     expect(qty('appliance.fridge-french-36')).toBe(1);
   });
 });
+
+describe('the flooring example has every layer on its material list', () => {
+  it('counts boards, nails, paper, adhesive-free click vinyl, carpet, pad, tack strip and the whole tile system', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const doc = buildExample('flooring-and-tile');
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(r.diagnostics.filter((d) => d.severity === 'error').map((d) => d.code)).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'flooring.hardwood.oak-red-3_25',
+      'fastener.nail.flooring-cleat-2in',
+      'flooring.underlayment.rosin-paper',
+      'flooring.lvp.spc-9x60',
+      'flooring.carpet.plush',
+      'flooring.carpet.pad-8lb',
+      'flooring.tack-strip',
+      'tile.porcelain.12x24',
+      'sheet.cementboard.1_2',
+      'fastener.screw.cement-board-1_25in',
+      'tile.mesh-tape',
+      'tile.membrane.uncoupling',
+      'masonry.thinset.mortar',
+      'tile.grout.sanded',
+      'tile.spacer.1_8',
+      'tile.caulk.silicone',
+      'tile.sealer',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});

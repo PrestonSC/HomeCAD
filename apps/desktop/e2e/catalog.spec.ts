@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './helpers';
+import { open, waitForAppFile } from './helpers';
 
 const catalog = (page: Page) => page.getByTestId('panel-catalog');
 
@@ -157,6 +157,7 @@ test.describe('furniture, appliances and items of your own', () => {
     await expect(page.getByTestId('custom-error')).toContainText('name');
     await page.getByTestId('custom-name').fill('Test workbench');
     await page.getByTestId('custom-width').fill("7'");
+    await page.getByTestId('custom-keep').uncheck(); // only for this project
     await page.getByTestId('custom-create').click();
     await expect(page.getByTestId('dialog-custom-item')).toHaveCount(0);
     await page.getByTestId('catalog-search').fill('Test workbench');
@@ -175,5 +176,29 @@ test.describe('furniture, appliances and items of your own', () => {
     await page.getByTestId('catalog-copy').click();
     await expect(page.getByTestId('custom-name')).toHaveValue(/\(mine\)/);
     await expect(page.getByTestId('custom-width')).toHaveValue(/5'/);
+  });
+});
+
+test.describe('my library', () => {
+  test('a made item is kept for every project: it is still there after a reload, and using it copies it into the project', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-new-item').click();
+    await page.getByTestId('custom-name').fill('Library bench');
+    await page.getByTestId('custom-create').click();
+    await waitForAppFile(page, 'user-library.json');
+    await page.reload();
+    await page.getByTestId('shell').waitFor();
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-search').fill('Library bench');
+    await expect(catalog(page).locator('.catalog-item').first()).toContainText('Library bench');
+    // using it puts a copy in the project, so the project file carries it
+    await catalog(page).locator('.catalog-item').first().dblclick();
+    await page.getByTestId('catalog-item-custom.library-bench').click();
+    await expect(page.getByTestId('library-remove')).toBeVisible();
+    await page.getByTestId('library-remove').click();
+    await expect(page.getByTestId('library-save')).toBeVisible(); // it is still in the project
   });
 });

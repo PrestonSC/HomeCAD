@@ -38,6 +38,7 @@ export function CustomItemDialog({
         },
   );
   const [error, setError] = useState<string | null>(null);
+  const [keep, setKeep] = useState(true);
   const resolver = useMemo(() => resolverForProject(doc), [doc]);
   const set = <K extends keyof CustomItemForm>(k: K, v: CustomItemForm[K]): void =>
     setF((p) => ({ ...p, [k]: v }));
@@ -47,6 +48,7 @@ export function CustomItemDialog({
     if (!r.ok) return setError(r.message);
     const res = app.bus.dispatch({ type: 'catalog.addItem', payload: { item: r.item } });
     if (!res.ok) return setError(res.error.message);
+    if (keep) void app.saveToLibrary({ ...r.item, source: 'user' });
     app.setActiveCatalogItem(r.item.id);
     app.notify(
       'info',
@@ -159,6 +161,15 @@ export function CustomItemDialog({
           type 5&apos;, 30&quot;, 90 cm. The item is saved in this project and appears in the
           Material List like any other.
         </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={keep}
+            onChange={(e) => setKeep(e.target.checked)}
+            data-testid="custom-keep"
+          />{' '}
+          Keep it in my library (every project, this computer)
+        </label>
         {error ? (
           <p role="alert" className="error" data-testid="custom-error">
             {error}

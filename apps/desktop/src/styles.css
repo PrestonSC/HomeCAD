@@ -1602,3 +1602,21 @@ input[type='color'] {
   margin: 6px 0;
   width: 100%;
 }
+.catalog-library {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.catalog-library > * {
+  flex: 1;
+  text-align: center;
+}
+.button-like {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.9em;
+}

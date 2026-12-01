@@ -54,6 +54,12 @@
     "file": "furnished-home.hcad"
   },
   {
+    "id": "flooring-and-tile",
+    "title": "Floors: hardwood, vinyl plank, carpet and a tiled bathroom",
+    "description": "Four floors in one house: solid oak nailed down over rosin paper, click-lock vinyl plank on foam, carpet with pad and tack strip, and a bathroom floor of porcelain tile on cement board and an uncoupling membrane, set in thinset and grouted, with spacers and a caulked movement joint at the walls. Select a floor and change the product, pattern or installation in Properties; the Material List counts boards by the box, nails, paper, adhesive, thinset by the bag, grout, membrane, spacers and caulk.",
+    "file": "flooring-and-tile.hcad"
+  },
+  {
     "id": "lot-and-trees",
     "title": "Sloping lot with setbacks, grading and trees",
     "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",
