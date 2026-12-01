@@ -27,19 +27,24 @@ describe('enclosures', () => {
       const parts = build(i);
       expect(parts.length, i.id).toBeGreaterThan(5);
       const { x, y, z } = i.unit!.size;
-      const max = (f: (p: (typeof parts)[number]) => number) => Math.max(...parts.map(f));
-      expect(
-        max((p) => p.bbox?.max.x ?? 0),
-        i.id,
-      ).toBeLessThanOrEqual(x / 2 + 20);
-      expect(
-        max((p) => p.bbox?.max.z ?? 0),
-        i.id,
-      ).toBeLessThanOrEqual(z + 40);
-      expect(
-        max((p) => p.bbox?.max.y ?? 0),
-        i.id,
-      ).toBeLessThanOrEqual(y / 2 + 20);
+      let maxX = 0;
+      let maxY = 0;
+      let maxZ = 0;
+      for (const p of parts) {
+        const d = p.dims as {
+          outline?: { outer: Array<{ x: number; y: number }> };
+          thicknessOverride?: number;
+        };
+        for (const q of d.outline?.outer ?? []) {
+          maxX = Math.max(maxX, Math.abs(q.x));
+          maxY = Math.max(maxY, Math.abs(q.y));
+        }
+        maxZ = Math.max(maxZ, p.transform.position.z + (d.thicknessOverride ?? 0));
+      }
+      expect(maxX, i.id).toBeLessThanOrEqual(x / 2 + 20);
+      expect(maxY, i.id).toBeLessThanOrEqual(y / 2 + 20);
+      expect(maxZ, i.id).toBeLessThanOrEqual(z + 40);
+      expect(maxZ, i.id).toBeGreaterThan(z * 0.9);
     }
   });
   it('a reptile enclosure has two glass doors and vents on the front', () => {

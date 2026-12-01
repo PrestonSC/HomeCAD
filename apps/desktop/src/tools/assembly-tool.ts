@@ -73,6 +73,8 @@ export type AssemblyKind =
   | 'door'
   | 'window'
   | 'wallBox'
+  | 'cased'
+  | 'closet'
   | 'rack'
   | 'ceilingMount'
   | 'ceilingRecessed';
@@ -93,6 +95,8 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'interiorWall', label: 'Interior wall' },
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
+  { kind: 'cased', label: 'Open doorway (cased opening)' },
+  { kind: 'closet', label: 'Closet shelves and rod' },
   { kind: 'wallBox', label: 'Outlet or switch box' },
   { kind: 'rack', label: 'Equipment rack' },
   { kind: 'ceilingMount', label: 'Ceiling light (on a box)' },
@@ -166,13 +170,15 @@ const MODE: Record<AssemblyKind, Mode> = {
   door: 'host',
   window: 'host',
   wallBox: 'host',
+  cased: 'host',
+  closet: 'host',
   ceilingMount: 'host',
   ceilingRecessed: 'host',
 };
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
-  k === 'door' || k === 'window'
+  k === 'door' || k === 'window' || k === 'cased'
     ? 'opening'
     : k === 'ceilingMount' || k === 'ceilingRecessed'
       ? 'ceilingFixture'
@@ -286,7 +292,11 @@ export class AssemblyTool implements Tool {
             ? 'Ceiling light: click the ceiling where it goes. Its box lands beside the nearest joist; Alt keeps it where you click'
             : this.kind === 'ceilingRecessed'
               ? 'Recessed light: click the ceiling where it goes. It moves into the bay if it is on a joist; Alt keeps it where you click'
-              : `${labelOf(this.kind)}: click on a wall where it goes`;
+              : this.kind === 'closet'
+                ? 'Closet: click the wall at the middle of the closet. It goes on the side you click and is 6 ft wide by 2 ft deep; change it in Properties'
+                : this.kind === 'cased'
+                  ? 'Open doorway: click on a wall where it goes. It is framed and cased with no door in it; change its size in Properties'
+                  : `${labelOf(this.kind)}: click on a wall where it goes`;
       case 'walls':
         return n === 0
           ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
@@ -304,7 +314,9 @@ export class AssemblyTool implements Tool {
           ? 'Stairs: click the middle of the top step, where they meet the deck or floor'
           : 'Stairs: click the way they go down (they reach as far as their rise needs)';
       case 'point':
-        return 'Footing: click where it goes';
+        return this.kind === 'rack'
+          ? 'Equipment rack: click the floor where it stands'
+          : 'Footing: click where it goes';
     }
   }
 
@@ -340,7 +352,9 @@ export class AssemblyTool implements Tool {
         ? this.boxAt(input)
         : this.isCeilingKind
           ? this.ceilingAt(input)
-          : this.openingAt(input);
+          : this.kind === 'closet'
+            ? this.closetAt(input)
+            : this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -1180,6 +1194,44 @@ export class AssemblyTool implements Tool {
     };
   }
 
+  /** A closet fitted behind a wall opening: where the wall was clicked, on the side clicked, 6 ft wide and 2 ft deep. */
+  private closetAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for closets');
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall where the closet goes');
+    const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const width = Math.min(72 * IN, Math.max(24 * IN, length - 4 * IN));
+    const offset = Math.round(Math.max(width / 2, Math.min(length - width / 2, local.x)));
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const n = Object.values(env.doc.assemblies).filter((a) => a.type === 'closet').length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'closet',
+      name: `Closet ${n + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: wall.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: { ...base, offset, width, side: local.y >= 0 ? 'interior' : 'exterior' },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: 'Add closet',
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
   private openingAt(input: PointerInput): ToolStep {
     const { env, def } = this;
     if (!def) return err('There is no generator for openings');
@@ -1188,14 +1240,24 @@ export class AssemblyTool implements Tool {
     const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
     if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
-    const door = this.kind === 'door';
+    const door = this.kind === 'door' || this.kind === 'cased';
+    const cased = this.kind === 'cased';
     // a door or window chosen in the Catalog sets the unit and the rough opening round it
     const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
     const pick =
-      chosen?.category === (door ? 'door' : 'window') && chosen.unit && chosen.unit.size.z > 300
+      !cased &&
+      chosen?.category === (door ? 'door' : 'window') &&
+      chosen.unit &&
+      chosen.unit.size.z > 300
         ? chosen
         : undefined;
-    const width = pick ? pick.unit!.size.x + 0.5 * IN : door ? 38 * IN : 36.5 * IN;
+    const width = pick
+      ? pick.unit!.size.x + 0.5 * IN
+      : cased
+        ? 72 * IN
+        : door
+          ? 38 * IN
+          : 36.5 * IN;
     const rough = pick ? pick.unit!.size.z + 0.5 * IN : door ? 82 * IN : 36.5 * IN;
     // a window's head is at 80 in, like the doors'; low windows keep a 36 in sill
     const sill = door ? 0 : pick ? Math.max(12 * IN, Math.min(36 * IN, 80 * IN - rough)) : 36 * IN;

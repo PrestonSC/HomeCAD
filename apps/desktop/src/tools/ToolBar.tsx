@@ -80,7 +80,17 @@ const GROUPS: readonly ToolGroup[] = [
   {
     id: 'building',
     label: 'Building',
-    items: build(['wall', 'interiorWall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
+    items: build([
+      'wall',
+      'interiorWall',
+      'door',
+      'window',
+      'cased',
+      'closet',
+      'floor',
+      'foundation',
+      'cabinetRun',
+    ]),
   },
   {
     id: 'plumbing',

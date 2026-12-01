@@ -242,7 +242,12 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     (['l', 'r'] as const).forEach((side, i) => {
       stud(`${key}/king/${side}`, claim(kingX[i]!), zPlateTop, zTopBottom);
       // the trimmer stands on the plate (or the floor, for a door) and carries the header
-      stud(`${key}/jack/${side}`, claim(jackX[i]!), o.p.kind === 'door' ? base : zPlateTop, o.top);
+      stud(
+        `${key}/jack/${side}`,
+        claim(jackX[i]!),
+        o.p.kind !== 'window' ? base : zPlateTop,
+        o.top,
+      );
     });
     const [hw] = profileSize(headerItem(o));
     const span = o.xr - o.xl + 2 * STUD_T;
@@ -300,7 +305,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   // ── plates ──
   const bottomItem = p.plates.bottomItem ?? p.studItem;
   const supports = [...studXs].sort((a, b) => a - b);
-  const doors = opens.filter((o) => o.p.kind === 'door');
+  const doors = opens.filter((o) => o.p.kind !== 'window');
   const bottomRuns: Array<[number, number]> = [];
   let cursor = startX;
   for (const d of doors) {

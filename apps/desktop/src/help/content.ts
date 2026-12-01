@@ -1279,6 +1279,21 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'closets',
+    group: 'Building a house',
+    title: 'Open doorways and closets',
+    summary: 'A wide opening with no door, and a closet with a rod and shelves behind it.',
+    blocks: [
+      {
+        steps: [
+          'Doors and windows > "Open doorway (cased opening)", then click a wall. It is a 6 ft wide opening framed to the floor with a header and casing, and no door. Change its width and height in Properties (a wide opening gets a header warning if the header is too small).',
+          '"Closet shelves and rod" then click the wall where the closet is. It goes on the side you click, 6 ft wide and 2 ft deep: set width, depth, rod height (or double hang), the top shelf, extra shelves and wire or wood shelving in Properties. Rods and shelves are counted in the stock lengths (48, 72, 96 in).',
+          'Problems warns when a closet is too shallow for hangers or the shelf is too close to the rod.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'move-3d',
     group: 'Selecting and changing',
     title: 'Moving things in 3D',
