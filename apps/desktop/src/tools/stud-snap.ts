@@ -132,7 +132,7 @@ export function joistExtentsOf(parts: Iterable<ResolvedPart>, toLocal: Transform
   const out: JoistExtent[] = [];
   for (const part of parts) {
     const role = part.id.slice(part.id.indexOf('#') + 1);
-    if (!part.id.includes('#') || !/^(joists|truss|trusses)\//.test(role)) continue;
+    if (!part.id.includes('#') || !/^(joists|truss|trusses|rafters)\//.test(role)) continue;
     const { min, max } = part.localBounds;
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -297,4 +297,42 @@ export function recessedGrid(
   const mid = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
   if (out.length === 0 && inside(mid.x, mid.y)) out.push(mid);
   return out;
+}
+
+/**
+ * The placement of a sloped ceiling: flat at `z` it faces down; sloped, it rises `rise` inches in 12 toward `directionDeg` (0 is +x, counter-
+ * clockwise). Its lights and the drywall are in its own frame, so they tilt with it. The ceiling's origin stays where it is.
+ */
+export function slopedPlacement(
+  position: { x: number; y: number; z: number },
+  rise: number,
+  directionDeg: number,
+): Transform {
+  const tilt = -Math.atan(rise / 12);
+  const yaw = (directionDeg * Math.PI) / 180;
+  // first tilt about the ceiling's own y (so x rises), then turn the whole thing to the direction
+  const qy = { x: 0, y: Math.sin(tilt / 2), z: 0, w: Math.cos(tilt / 2) };
+  const qz = { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) };
+  const rotation = {
+    x: qz.w * qy.x + qz.x * qy.w + qz.y * qy.z - qz.z * qy.y,
+    y: qz.w * qy.y - qz.x * qy.z + qz.y * qy.w + qz.z * qy.x,
+    z: qz.w * qy.z + qz.x * qy.y - qz.y * qy.x + qz.z * qy.w,
+    w: qz.w * qy.w - qz.x * qy.x - qz.y * qy.y - qz.z * qy.z,
+  };
+  return { position, rotation };
+}
+
+/** The slope of a placement, as rise in 12 and the direction it rises (degrees), or `null` for a level one. */
+export function slopeOf(rotation: { x: number; y: number; z: number; w: number }): {
+  rise: number;
+  direction: number;
+} | null {
+  // where the ceiling's own x axis points
+  const { x, y, z, w } = rotation;
+  const ax = 1 - 2 * (y * y + z * z);
+  const ay = 2 * (x * y + z * w);
+  const az = 2 * (x * z - y * w);
+  const flat = Math.hypot(ax, ay);
+  if (Math.abs(az) < 1e-6 || flat < 1e-9) return null;
+  return { rise: (az / flat) * 12, direction: (Math.atan2(ay, ax) * 180) / Math.PI };
 }

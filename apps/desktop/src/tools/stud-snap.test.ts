@@ -1,6 +1,13 @@
 import type { ResolvedPart } from '@homecad/geometry';
 import { describe, expect, it } from 'vitest';
-import { recessedGrid, snapBoxToStud, snapHeight, type StudExtent } from './stud-snap';
+import {
+  recessedGrid,
+  slopedPlacement,
+  slopeOf,
+  snapBoxToStud,
+  snapHeight,
+  type StudExtent,
+} from './stud-snap';
 
 const IN = 25.4;
 // studs 1-1/2 in thick at 16 in on centre from the start of a 12 ft wall, 92-5/8 in tall
@@ -169,5 +176,15 @@ describe('a grid of recessed lights', () => {
   });
   it('a tiny ceiling gets one light in the middle', () => {
     expect(recessedGrid(room(900, 900), 1200, 600)).toEqual([{ x: 450, y: 450 }]);
+  });
+});
+
+describe('a sloped ceiling', () => {
+  it('rises toward the direction given, and reads back the same', () => {
+    const t = slopedPlacement({ x: 1, y: 2, z: 3000 }, 6, 90);
+    const s = slopeOf(t.rotation)!;
+    expect(s.rise).toBeCloseTo(6, 3);
+    expect(s.direction).toBeCloseTo(90, 3);
+    expect(slopeOf(slopedPlacement({ x: 0, y: 0, z: 0 }, 0, 0).rotation)).toBeNull();
   });
 });

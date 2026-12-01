@@ -7,7 +7,12 @@ import {
   type EngineResult,
 } from '@homecad/assemblies';
 import { floorOnWalls } from './floor-on-walls';
-import { joistExtentsOf, recessedGrid, snapRecessedOffJoists } from '../tools/stud-snap';
+import {
+  joistExtentsOf,
+  recessedGrid,
+  slopedPlacement,
+  snapRecessedOffJoists,
+} from '../tools/stud-snap';
 import { connectionsOf } from './plumbing';
 import { circuitsOf } from './utilities';
 import { upgradeLegacyParts } from './legacy-upgrade';
@@ -902,6 +907,18 @@ export class AppController {
    * Wires a switch box to the lights it turns on: a power cable from the switch to each light (a switch leg), up the wall and across the
    * ceiling, in the size the switch's circuit needs (14/2 white on a 15 A breaker, 12/2 yellow on 20 A, 10/2 orange on 30 A).
    */
+  /** Tilts a ceiling to a pitch (inches of rise in 12) rising toward a direction: 0 makes it level again. */
+  setCeilingSlope(ceilingId: string, rise: number, directionDeg: number): boolean {
+    const a = this.store.getDoc().assemblies[ceilingId];
+    if (!a || a.type !== 'ceiling') return false;
+    const r = this.bus.dispatch({
+      type: 'assembly.place',
+      payload: { id: a.id, placement: slopedPlacement(a.placement.position, rise, directionDeg) },
+    });
+    if (!r.ok) this.notify('error', r.error.message);
+    return r.ok;
+  }
+
   layoutRecessedLights(ceilingId: string, spacing: number, margin: number): number {
     const doc = this.store.getDoc();
     const ceiling = doc.assemblies[ceilingId];

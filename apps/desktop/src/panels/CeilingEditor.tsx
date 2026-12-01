@@ -1,5 +1,6 @@
 import type { Assembly } from '@homecad/core';
 import { useState } from 'react';
+import { slopeOf } from '../tools/stud-snap';
 import type { AppController } from '../app/app-controller';
 
 const FT = 304.8;
@@ -13,8 +14,39 @@ export function CeilingEditor({
   readonly app: AppController;
 }) {
   const [feet, setFeet] = useState(4);
+  const slope = slopeOf(assembly.placement.rotation);
+  const [dir, setDir] = useState(Math.round(slope?.direction ?? 0));
   return (
     <section className="ceiling-layout" data-testid="ceiling-layout">
+      <h4>Slope</h4>
+      <label className="field">
+        <span>Pitch</span>
+        <select
+          value={String(Math.round(slope?.rise ?? 0))}
+          data-testid="ceiling-pitch"
+          onChange={(e) => app.setCeilingSlope(assembly.id, Number(e.target.value), dir)}
+        >
+          <option value="0">Level</option>
+          {[2, 3, 4, 5, 6, 8, 9, 12].map((r) => (
+            <option key={r} value={r}>
+              {r} in 12
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Rises toward (degrees from east)</span>
+        <input
+          type="number"
+          value={dir}
+          data-testid="ceiling-direction"
+          onChange={(e) => {
+            const d = Number(e.target.value) || 0;
+            setDir(d);
+            if (slope) app.setCeilingSlope(assembly.id, slope.rise, d);
+          }}
+        />
+      </label>
       <h4>Recessed lights</h4>
       <label className="field">
         <span>Spacing</span>
