@@ -45,6 +45,33 @@ function countFor(
 }
 
 /**
+ * Screw spots for a drywall sheet, to GA-216 / IRC R702.3.5: along the edges every 8 in and 3/8 in in from them, and across the field
+ * every `fieldIn` (16 in on walls, 12 in on ceilings). Sheet-local coordinates, centred on the sheet's middle.
+ */
+export function drywallScrewSpots(w: number, h: number, fieldIn: number): Array<[number, number]> {
+  const inset = (3 / 8) * MM_PER_IN;
+  const x0 = -w / 2 + inset;
+  const x1 = w / 2 - inset;
+  const y0 = -h / 2 + inset;
+  const y1 = h / 2 - inset;
+  const along = (a: number, b: number, step: number): number[] => {
+    const n = Math.max(1, Math.ceil((b - a) / step));
+    return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+  };
+  const out: Array<[number, number]> = [];
+  const edge = 8 * MM_PER_IN;
+  for (const x of along(x0, x1, edge)) out.push([x, y0], [x, y1]);
+  for (const y of along(y0, y1, edge).slice(1, -1)) out.push([x0, y], [x1, y]);
+  const step = fieldIn * MM_PER_IN;
+  for (const y of along(y0, y1, step).slice(1, -1))
+    for (const x of along(x0, x1, step).slice(1, -1)) out.push([x, y]);
+  return out;
+}
+
+/** True for the drywall screws the code pattern applies to. */
+const isDrywallScrew = (id: string): boolean => id.includes('screw.drywall');
+
+/**
  * The fasteners a part's rules call for, as drawable units standing on its top face, so a deck can show its screws. For display
  * only: the material list counts from the rules, not from these. A linear part gets two rows down its length; a sheet or unit a
  * grid over its face. At most `limit` are made for one part.
@@ -70,8 +97,15 @@ export function fastenerInstances(
     const size = item?.unit?.size;
     if (!item || !size) return;
     const n = Math.min(limit, Math.max(0, Math.round(countFor(part, rule, w, h))));
-    const spots: Array<[number, number]> = [];
-    if (part.dims.kind === 'linear') {
+    let spots: Array<[number, number]> = [];
+    if (part.dims.kind === 'sheet' && isDrywallScrew(rule.catalogItemId)) {
+      // the code pattern; ceilings (denser rule) get 12 in in the field, walls 16 in
+      const cx = (min.x + max.x) / 2;
+      const cy = (min.y + max.y) / 2;
+      spots = drywallScrewSpots(w, h, rule.value >= 1.6 ? 12 : 16)
+        .slice(0, limit)
+        .map(([a, b]) => [cx + a, cy + b]);
+    } else if (part.dims.kind === 'linear') {
       const cols = Math.ceil(n / 2);
       for (let i = 0; i < n; i++) {
         const col = i >> 1;

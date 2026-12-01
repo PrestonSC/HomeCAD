@@ -104,18 +104,18 @@
       "name": "#6 x 1-1/4\" drywall screw (coarse)",
       "variant": "5 lb box",
       "quantity": 1,
-      "net": 0.625,
+      "net": 0.8742857142857143,
       "unit": "box",
       "extPrice": 31
     },
     {
-      "lineKey": "fastener.screw.drywall-1_625in|box-5lb",
+      "lineKey": "fastener.screw.drywall-1_625in|box-1lb",
       "name": "#6 x 1.625\" drywall screw (coarse)",
-      "variant": "5 lb box",
-      "quantity": 1,
-      "net": 0.6451063829787234,
+      "variant": "1 lb box",
+      "quantity": 6,
+      "net": 4.987234042553191,
       "unit": "box",
-      "extPrice": 31
+      "extPrice": 51
     },
     {
       "lineKey": "fastener.screw.wood-8-2_0in|box-5lb",
@@ -712,7 +712,7 @@
       "extPrice": 390
     }
   ],
-  "total": 18903.21,
+  "total": 18923.21,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,

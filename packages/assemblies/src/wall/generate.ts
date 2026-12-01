@@ -75,8 +75,9 @@ const sheetFasteners: Record<string, FasteningSpec> = {
   sheathing: {
     rules: [{ catalogItemId: 'fastener.nail.common-8d', pattern: 'perSqFt', value: 2.2 }],
   } as FasteningSpec,
+  /** GA-216: 8 in on the edges, 16 in in the field is about 1.4 screws a square foot. */
   drywall: {
-    rules: [{ catalogItemId: 'fastener.screw.drywall-1_25in', pattern: 'perSqFt', value: 1 }],
+    rules: [{ catalogItemId: 'fastener.screw.drywall-1_25in', pattern: 'perSqFt', value: 1.4 }],
   } as FasteningSpec,
 };
 

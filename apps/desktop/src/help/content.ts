@@ -878,6 +878,24 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'walls-finishes',
+    group: 'Looks and finishes',
+    title: 'Drywall, paint, brick and stone',
+    summary:
+      'Screws in the code pattern, painted walls, painted block basements, brick and stone veneer.',
+    blocks: [
+      {
+        p: 'Drywall is screwed to the code pattern (GA-216, IRC R702.3.5): every 8 inches along the edges and every 16 inches across the field on walls, every 12 inches on ceilings. The screws are drawn that way and counted in the Material List (about 1.4 a square foot on a wall, 1.7 on a ceiling).',
+      },
+      {
+        p: 'Select a wall face (or a block wall) and choose Paint in Properties: pick the colour and the number of coats, with or without primer. Block walls take block filler first, then masonry paint, elastomeric coating or basement waterproofing paint.',
+      },
+      {
+        p: 'Brick or stone: select a wall or block wall and choose Brick or stone veneer. Brick stands off the wall on a 1 inch air gap, held by ties (one for each 2.67 square feet) over flashing with weep holes no more than 33 inches apart. Thin and manufactured stone is stuck on over metal lath and a scratch coat. Pick the unit from the Masonry catalog.',
+      },
+    ],
+  },
+  {
     id: 'windows-doors',
     group: 'Building a house',
     title: 'Windows and doors',

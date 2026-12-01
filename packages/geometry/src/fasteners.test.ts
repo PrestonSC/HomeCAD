@@ -91,3 +91,20 @@ describe('fastener instances', () => {
     expect(baseIdOf('plain')).toBe('plain');
   });
 });
+
+describe('drywall screw pattern', () => {
+  it('spaces edge screws 8 in apart and field screws 16 in (walls) or 12 in (ceilings)', async () => {
+    const { drywallScrewSpots } = await import('./fasteners');
+    const wall = drywallScrewSpots(1219.2, 2438.4, 16);
+    const ceiling = drywallScrewSpots(1219.2, 2438.4, 12);
+    expect(wall.length).toBeGreaterThan(40);
+    expect(wall.length / 32).toBeCloseTo(1.4, 0);
+    expect(ceiling.length).toBeGreaterThan(wall.length);
+    const xs = [...new Set(wall.map(([x]) => Math.round(x)))].sort((a, b) => a - b);
+    expect(xs[0]).toBeCloseTo(-1219.2 / 2 + 9.5, 0);
+    // no two screws closer than a few inches
+    for (const [i, a] of wall.entries())
+      for (const b of wall.slice(i + 1))
+        expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(60);
+  });
+});

@@ -46916,6 +46916,277 @@
         "department": "Plumbing"
       },
       "source": "seed"
+    },
+    {
+      "id": "masonry.tie.corrugated",
+      "name": "Corrugated veneer tie 7/8\" x 6-1/2\" (galvanized)",
+      "category": "masonry",
+      "kind": "unit",
+      "tags": [
+        "veneer",
+        "tie"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 22,
+          "y": 165,
+          "z": 1
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#888888",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "masonry.weep.vent",
+      "name": "Weep hole vent (plastic or rope wick), 3/8\" x 3\"",
+      "category": "masonry",
+      "kind": "unit",
+      "tags": [
+        "veneer",
+        "weep"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 10,
+          "y": 76,
+          "z": 65
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bbbbbb",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "masonry.flashing.through-wall",
+      "name": "Through-wall flashing, self-adhered membrane 12\" wide (roll 75 ft)",
+      "category": "masonry",
+      "kind": "coverage",
+      "tags": [
+        "veneer",
+        "flashing"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "75 ft roll (12 in)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 6967728
+          },
+          "default": true
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 1
+      },
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "masonry.lath.metal-2_5lb",
+      "name": "Expanded metal lath 2.5 lb, 27\" x 96\" (self-furred)",
+      "category": "masonry",
+      "kind": "coverage",
+      "tags": [
+        "veneer",
+        "lath"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "27 x 96 in sheet",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 1672254
+          },
+          "default": true
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 1
+      },
+      "appearance": {
+        "color": "#999999",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.primer.block-filler",
+      "name": "Masonry block filler / primer (fills the pores of concrete block)",
+      "category": "paint",
+      "kind": "coverage",
+      "tags": [
+        "primer",
+        "masonry"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~70 sq ft)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 6503213
+          },
+          "default": true
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 1
+      },
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.masonry.elastomeric",
+      "name": "Elastomeric masonry coating (waterproofs and bridges hairline cracks)",
+      "category": "paint",
+      "kind": "coverage",
+      "tags": [
+        "masonry"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~60 sq ft at 2 coats)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 5574000
+          },
+          "default": true
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 2
+      },
+      "appearance": {
+        "color": "#e6e4dc",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.masonry.drylok",
+      "name": "Waterproofing masonry paint for basement walls",
+      "category": "paint",
+      "kind": "coverage",
+      "tags": [
+        "masonry",
+        "basement"
+      ],
+      "variants": [
+        {
+          "id": "gallon",
+          "label": "1 gallon (~70 sq ft)",
+          "purchaseUnit": "gallon",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 6503213
+          },
+          "default": true
+        }
+      ],
+      "coverage": {
+        "coatsDefault": 2
+      },
+      "appearance": {
+        "color": "#ececea",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
     }
   ]
 }

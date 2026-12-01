@@ -1,12 +1,13 @@
 import { createDefaultRegistry, type ResolvedSurface } from '@homecad/assemblies';
 import type { Assembly, ProjectDocument } from '@homecad/core';
 
-export type FinishKind = 'paint' | 'flooring' | 'tile' | 'trimRun';
+export type FinishKind = 'paint' | 'flooring' | 'tile' | 'veneer' | 'trimRun';
 
 export const FINISH_LABELS: Readonly<Record<FinishKind, string>> = {
   paint: 'Paint',
   flooring: 'Flooring',
   tile: 'Tile',
+  veneer: 'Brick or stone veneer',
   trimRun: 'Baseboard',
 };
 
@@ -14,7 +15,7 @@ export const FINISH_LABELS: Readonly<Record<FinishKind, string>> = {
 export function finishesFor(surface: Pick<ResolvedSurface, 'kind'>): readonly FinishKind[] {
   switch (surface.kind) {
     case 'wall':
-      return ['paint', 'tile', 'trimRun'];
+      return ['paint', 'tile', 'veneer', 'trimRun'];
     case 'floor':
       return ['flooring', 'tile'];
     case 'ceiling':

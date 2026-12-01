@@ -35,6 +35,7 @@ export * from './pool/generate';
 export * from './paint/generate';
 export * from './flooring/generate';
 export * from './tile/generate';
+export * from './veneer/generate';
 export * from './trim-run/generate';
 export * from './cabinet-run/generate';
 export * from './lib/surfaces';

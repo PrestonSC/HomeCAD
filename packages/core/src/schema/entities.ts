@@ -203,6 +203,7 @@ export const AssemblyType = z.enum([
   'trimRun',
   'flooring',
   'tile',
+  'veneer',
   'paint',
   'cabinetRun',
   'fixture',
