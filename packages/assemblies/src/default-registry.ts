@@ -28,6 +28,7 @@ import {
   fixtureDefinition,
   pipeRunDefinition,
 } from './plumbing/generate';
+import { furnishingDefinition } from './furnishing/generate';
 import { AssemblyRegistry } from './registry';
 import { slabDefinition } from './slab/generate';
 
@@ -62,5 +63,6 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(pipeRunDefinition)
     .register(cableRunDefinition)
     .register(ductRunDefinition)
+    .register(furnishingDefinition)
     .register(treeDefinition);
 }

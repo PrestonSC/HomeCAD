@@ -1,6 +1,6 @@
 # @homecad/catalog
 
-Catalog loading and resolution (docs/design/materials-catalog.md). The item *schema* lives in `@homecad/core`
+Catalog loading and resolution (docs/design/materials-catalog.md). The item _schema_ lives in `@homecad/core`
 because project files embed catalog snapshots; this package adds everything that works with catalogs.
 
 - `parseCatalog` validates a catalog file (and rejects duplicate ids).

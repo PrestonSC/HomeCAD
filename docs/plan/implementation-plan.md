@@ -261,6 +261,7 @@ The level of detail asked for: real construction logic, not shapes. Done in this
 | P16-01 | Catalog categories `furniture` and `appliance`: beds, nightstands, dressers, wardrobes, sofas, chairs, tables, desks, shelving, outdoor furniture, TVs 32 to 75 in, kitchen, laundry and utility appliances, and more built-in cabinets (vanities, pantry, tall, laundry, garage, countertops), all generic blocks at real sizes | search finds each; Material List counts them |
 | P16-02 | Place part takes a second click for the way a furniture or appliance item faces | a bed faces the way the second click points |
 | P16-03 | Items of your own: `catalog.addItem` and `catalog.removeItem`; Catalog → New item (name, kind, shape, size in the project's units, colour, price) and Make my own version on any unit item; saved in the project | create, place, count, remove, undo |
+| P16-05 | Detailed models instead of blocks: a `furnishing` assembly and a model library (refrigerators, ranges, dishwashers, washers, TVs, cabinets, beds, dressers, sofas, tables, chairs, shelving, fixtures, equipment) built from `display.mat.*` pieces; cabinet runs, fixtures and made items use them | each modelled item draws from many pieces inside its size and is counted once |
 | P16-04 | Help topic, a furnished example project and the stress test updated | |
 
 ## Definition of Done (every task)

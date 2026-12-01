@@ -726,7 +726,7 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
-        p: 'The built-in pieces are generic blocks at real sizes with real colours: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
+        p: 'The built-in pieces are drawn in detail at real sizes and colours, from flat pieces: a refrigerator has doors, handles and a kick plate, a range has an oven door with a window, burners and knobs, a cabinet has shaker doors, drawers and pulls, a bed has a headboard, rails, mattress and pillows. They are generic, not a particular brand. The range includes: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
       },
       { h: 'Making your own' },
       {

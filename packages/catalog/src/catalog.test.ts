@@ -9,7 +9,13 @@ const item = (id: string, extra: Record<string, unknown> = {}) => ({
   variants: [{ id: 'each', label: 'each', purchaseUnit: 'each' }],
   ...extra,
 });
-const file = (items: unknown[], extra: Record<string, unknown> = {}) => ({ catalogId: 'test.lib', version: 2, units: 'mm', items, ...extra });
+const file = (items: unknown[], extra: Record<string, unknown> = {}) => ({
+  catalogId: 'test.lib',
+  version: 2,
+  units: 'mm',
+  items,
+  ...extra,
+});
 
 describe('parseCatalog', () => {
   it('accepts a valid catalog', () => {
@@ -34,8 +40,12 @@ describe('parseCatalog', () => {
     expect(!r.ok && r.error).toMatchObject({ code: 'DUPLICATE_ITEM', itemId: 'a.b' });
   });
   it('rejects unknown categories in categoryDefaults', () => {
-    expect(parseCatalog(file([item('a.b')], { categoryDefaults: { lumber: { wasteFactor: 0.05 } } })).ok).toBe(true);
-    const r = parseCatalog(file([item('a.b')], { categoryDefaults: { unobtainium: { wasteFactor: 0.05 } } }));
+    expect(
+      parseCatalog(file([item('a.b')], { categoryDefaults: { lumber: { wasteFactor: 0.05 } } })).ok,
+    ).toBe(true);
+    const r = parseCatalog(
+      file([item('a.b')], { categoryDefaults: { unobtainium: { wasteFactor: 0.05 } } }),
+    );
     expect(!r.ok && r.error.message).toMatch(/unobtainium/);
   });
   it('explains where validation failed', () => {

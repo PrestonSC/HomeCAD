@@ -166,6 +166,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
     label: 'Kitchen sink',
     item: 'plumbing.fixture.kitchen-sink',
     dfu: 2,
+    mount: 650, // the rim sits at counter height, 34-1/2 in
     connections: [
       c('Drain', 'drain', '2', 0, 0, 450),
       c('Cold', 'cold', '1/2', -100, 0, 500),

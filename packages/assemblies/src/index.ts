@@ -51,3 +51,6 @@ export * from './lib/display';
 export * from './plumbing/fixtures';
 export * from './plumbing/generate';
 export * from './plumbing/route';
+export * from './furnishing/generate';
+export { buildModel, hasModel, parseModel, MODELS } from './furnishing/models';
+export { paletteFrom, type Palette } from './furnishing/kit';

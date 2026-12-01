@@ -258,14 +258,17 @@ describe('furniture and appliances take a second click for the way they face', (
     tool.pointerMove(h.point(3000, 2000));
     expect(tool.preview().boxes).toHaveLength(1);
     h.run(tool.click(h.point(3000, 2000))); // faces +x
-    const bed = Object.values(h.doc().parts)[0]!;
-    expect(bed.transform.position).toMatchObject({ x: 1000, y: 2000 });
+    // a bed has a model, so it is placed as a furnishing: the product is counted, the model drawn
+    const bed = Object.values(h.doc().assemblies)[0]!;
+    expect(bed.type).toBe('furnishing');
+    expect(bed.params['item']).toBe('furniture.bed-queen');
+    expect(bed.placement.position).toMatchObject({ x: 1000, y: 2000 });
     // its own +y now points along +x
-    close(quatRotate(bed.transform.rotation, { x: 0, y: 1, z: 0 }), { x: 1, y: 0, z: 0 });
+    close(quatRotate(bed.placement.rotation, { x: 0, y: 1, z: 0 }), { x: 1, y: 0, z: 0 });
     tool.click(h.point(5000, 0));
     h.run(tool.click(h.point(5010, 5))); // too close to say: it keeps the default facing
-    const second = Object.values(h.doc().parts).at(-1)!;
-    close(quatRotate(second.transform.rotation, { x: 0, y: 1, z: 0 }), { x: 0, y: 1, z: 0 });
+    const second = Object.values(h.doc().assemblies).at(-1)!;
+    close(quatRotate(second.placement.rotation, { x: 0, y: 1, z: 0 }), { x: 0, y: 1, z: 0 });
   });
   it('other units still place with one click', () => {
     const { h, tool } = setup((i) => i.kind === 'unit' && i.category === 'hardware');

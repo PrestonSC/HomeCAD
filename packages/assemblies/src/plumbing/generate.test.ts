@@ -29,7 +29,7 @@ describe('fixtures', () => {
     for (const kind of Object.keys(FIXTURES)) {
       const m = run('fixture', { kind });
       expect(m.codes).not.toContain('FIXTURE_NO_ITEM');
-      expect(m.parts).toHaveLength(1);
+      expect(m.parts.length).toBeGreaterThanOrEqual(1);
       for (const h of FIXTURES[kind as keyof typeof FIXTURES].hardware)
         expect(rules(m.find('body')).map((r) => r.catalogItemId)).toContain(h.item);
     }

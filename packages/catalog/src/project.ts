@@ -10,7 +10,10 @@ export interface ProjectResolverOptions {
 }
 
 /** Builds the resolver a project should use: its own items, user libraries, and the catalogs it enables. */
-export function resolverForProject(doc: ProjectDocument, options: ProjectResolverOptions = {}): CatalogResolver {
+export function resolverForProject(
+  doc: ProjectDocument,
+  options: ProjectResolverOptions = {},
+): CatalogResolver {
   const seed = lookupBundled(doc.settings.catalogIds).catalogs;
   return new CatalogResolver({
     project: doc.catalog.items,
@@ -25,7 +28,10 @@ export function resolverForProject(doc: ProjectDocument, options: ProjectResolve
  * strings (and object keys, e.g. `preferVariants`) under the sections that can reference items and keeps those
  * that resolve. Generators that pick items implicitly must declare them separately (P5-01).
  */
-export function collectReferencedItemIds(doc: ProjectDocument, resolver: CatalogResolver): Set<string> {
+export function collectReferencedItemIds(
+  doc: ProjectDocument,
+  resolver: CatalogResolver,
+): Set<string> {
   const used = new Set<string>();
   const visit = (v: unknown): void => {
     if (typeof v === 'string') {
@@ -55,7 +61,11 @@ export function collectReferencedItemIds(doc: ProjectDocument, resolver: Catalog
  *  - snapshots nothing refers to any more are dropped.
  * Pure: the input document is not modified.
  */
-export function snapshotCatalog(doc: ProjectDocument, resolver: CatalogResolver, extraIds: Iterable<string> = []): ProjectDocument {
+export function snapshotCatalog(
+  doc: ProjectDocument,
+  resolver: CatalogResolver,
+  extraIds: Iterable<string> = [],
+): ProjectDocument {
   const used = collectReferencedItemIds(doc, resolver);
   for (const id of extraIds) if (resolver.has(id)) used.add(id);
 
@@ -71,7 +81,11 @@ export function snapshotCatalog(doc: ProjectDocument, resolver: CatalogResolver,
       items.set(id, existing); // keep the frozen copy: it is what the project was designed with
     } else if (origin && origin.layer !== 'project') {
       const item = resolver.get(id)!;
-      items.set(id, { ...item, source: 'snapshot', ...(origin.catalog ? { snapshotOf: origin.catalog } : {}) });
+      items.set(id, {
+        ...item,
+        source: 'snapshot',
+        ...(origin.catalog ? { snapshotOf: origin.catalog } : {}),
+      });
     }
   }
   const sorted = [...items.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -100,12 +114,23 @@ export function diffSnapshots(doc: ProjectDocument, library: CatalogResolver): S
     if (!lib || !origin || origin.layer === 'project' || !origin.catalog) continue;
     const lengths = (i: CatalogItem) => i.variants.map((v) => [v.id, v.length, v.sheetSize]);
     const prices = (i: CatalogItem) => i.variants.map((v) => [v.id, v.price?.amount]);
-    const geometryChanged = !same([snap.profile, snap.sheet, snap.unit?.size, lengths(snap)], [lib.profile, lib.sheet, lib.unit?.size, lengths(lib)]);
+    const geometryChanged = !same(
+      [snap.profile, snap.sheet, snap.unit?.size, lengths(snap)],
+      [lib.profile, lib.sheet, lib.unit?.size, lengths(lib)],
+    );
     const priceChanged = !same(prices(snap), prices(lib));
     const { source: _s, snapshotOf: _o, ...snapRest } = snap;
     const { source: _s2, snapshotOf: _o2, ...libRest } = lib;
     const changed = !same(snapRest, libRest) || snap.snapshotOf !== origin.catalog;
-    if (changed) out.push({ id: snap.id, snapshotOf: snap.snapshotOf, libraryCatalog: origin.catalog, changed, geometryChanged, priceChanged });
+    if (changed)
+      out.push({
+        id: snap.id,
+        snapshotOf: snap.snapshotOf,
+        libraryCatalog: origin.catalog,
+        changed,
+        geometryChanged,
+        priceChanged,
+      });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }

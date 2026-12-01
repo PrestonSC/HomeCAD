@@ -23,6 +23,14 @@ describe('custom catalog items', () => {
     expect(r.item.variants[0]!.price?.amount).toBe(250);
     expect(r.item.source).toBe('project');
   });
+  it('a made item can look like a bed: it carries the model and is counted but not drawn as a block', () => {
+    const r = buildCustomItem({ ...form, look: 'bed' }, new Set(), imperial);
+    expect(r.ok && r.item.unit?.model).toBe('bed');
+    expect(r.ok && r.item.tags).toContain('nodraw');
+    const plain = buildCustomItem(form, new Set(), imperial);
+    expect(plain.ok && plain.item.unit?.model).toBeUndefined();
+    expect(plain.ok && plain.item.tags).not.toContain('nodraw');
+  });
   it('reads bare numbers as millimetres in a metric project', () => {
     const r = buildCustomItem(
       { ...form, width: '1500', depth: '700', height: '75 cm' },

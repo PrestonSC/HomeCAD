@@ -22,12 +22,12 @@ describe('takeoff by kind', () => {
   it('sheets: each piece with its rectangle, and whether it can turn', () => {
     const p = project();
     const grained = p.item(
-      ((i: { kind: string; sheet?: { grain: string } }) =>
-        i.kind === 'sheet' && i.sheet?.grain === 'length') as never,
+      ((i: { kind: string; tags?: string[]; sheet?: { grain: string } }) =>
+        i.kind === 'sheet' && i.sheet?.grain === 'length' && !i.tags?.includes('display')) as never,
     );
     const plain = p.item(
-      ((i: { kind: string; sheet?: { grain: string } }) =>
-        i.kind === 'sheet' && i.sheet?.grain === 'none') as never,
+      ((i: { kind: string; tags?: string[]; sheet?: { grain: string } }) =>
+        i.kind === 'sheet' && i.sheet?.grain === 'none' && !i.tags?.includes('display')) as never,
     );
     p.add(grained.id, rect(600, 1200));
     if (plain) p.add(plain.id, rect(300, 400));

@@ -25,7 +25,18 @@ export function buildSearchIndex(items: readonly CatalogItem[]): SearchIndexEntr
   return items.map((item) => ({
     item,
     name: item.name.toLowerCase(),
-    haystack: [item.id, item.name, item.nominal, item.category, item.kind, item.store?.department, ...(item.tags ?? []), item.spec?.species, item.spec?.grade, item.spec?.treatment]
+    haystack: [
+      item.id,
+      item.name,
+      item.nominal,
+      item.category,
+      item.kind,
+      item.store?.department,
+      ...(item.tags ?? []),
+      item.spec?.species,
+      item.spec?.grade,
+      item.spec?.treatment,
+    ]
       .filter((s): s is string => typeof s === 'string')
       .join(' ')
       .toLowerCase(),
@@ -36,7 +47,12 @@ export function buildSearchIndex(items: readonly CatalogItem[]): SearchIndexEntr
  * Every whitespace-separated token must appear somewhere (AND). Ranking: whole-name match, then name starts
  * with the query, then token hits in the name, then everything else; ties break alphabetically by name.
  */
-export function searchIndex(index: readonly SearchIndexEntry[], query: string, filter: ItemFilter = {}, limit = 50): CatalogItem[] {
+export function searchIndex(
+  index: readonly SearchIndexEntry[],
+  query: string,
+  filter: ItemFilter = {},
+  limit = 50,
+): CatalogItem[] {
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
   const scored: Array<{ item: CatalogItem; score: number }> = [];
   for (const e of index) {
@@ -48,10 +64,19 @@ export function searchIndex(index: readonly SearchIndexEntry[], query: string, f
       if (e.name === q) score += 100;
       else if (e.name.startsWith(q)) score += 60;
       score += 5 * tokens.filter((t) => e.name.includes(t)).length;
-      score += 2 * tokens.filter((t) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(e.name)).length;
+      score +=
+        2 *
+        tokens.filter((t) =>
+          new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(e.name),
+        ).length;
     }
     scored.push({ item: e.item, score });
   }
-  scored.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name) || a.item.id.localeCompare(b.item.id));
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.item.name.localeCompare(b.item.name) ||
+      a.item.id.localeCompare(b.item.id),
+  );
   return scored.slice(0, limit).map((s) => s.item);
 }

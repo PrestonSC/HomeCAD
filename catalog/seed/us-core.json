@@ -3119,7 +3119,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -3128,7 +3129,8 @@
           "y": 66.04,
           "z": 38.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
       },
       "variants": [
         {
@@ -21602,7 +21604,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21611,7 +21614,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21645,7 +21649,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21654,7 +21659,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21688,7 +21694,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21697,7 +21704,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21731,7 +21739,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21740,7 +21749,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21774,7 +21784,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21783,7 +21794,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21817,7 +21829,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21826,7 +21839,8 @@
           "y": 609.5999999999999,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -21860,7 +21874,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21869,7 +21884,8 @@
           "y": 304.79999999999995,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -21903,7 +21919,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21912,7 +21929,8 @@
           "y": 304.79999999999995,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -21946,7 +21964,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21955,7 +21974,8 @@
           "y": 304.79999999999995,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -21989,7 +22009,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -21998,7 +22019,8 @@
           "y": 304.79999999999995,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -22032,7 +22054,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -22041,7 +22064,8 @@
           "y": 304.79999999999995,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -22111,7 +22135,8 @@
       "kind": "unit",
       "tags": [
         "cabinet",
-        "hardware"
+        "hardware",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23338,7 +23363,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "bathroom"
+        "bathroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23347,7 +23373,8 @@
           "y": 700,
           "z": 780
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "toilet"
       },
       "variants": [
         {
@@ -23379,7 +23406,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "bathroom"
+        "bathroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23388,7 +23416,8 @@
           "y": 460,
           "z": 850
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity,drawers=0"
       },
       "variants": [
         {
@@ -23420,7 +23449,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23429,7 +23459,8 @@
           "y": 560,
           "z": 230
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "ksink"
       },
       "variants": [
         {
@@ -23462,7 +23493,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "bathroom"
+        "bathroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23471,7 +23503,8 @@
           "y": 760,
           "z": 400
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tub"
       },
       "variants": [
         {
@@ -23503,7 +23536,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "bathroom"
+        "bathroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23512,7 +23546,8 @@
           "y": 915,
           "z": 2000
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "shower"
       },
       "variants": [
         {
@@ -23585,7 +23620,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -23594,7 +23630,8 @@
           "y": 560,
           "z": 1520
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "waterheater"
       },
       "variants": [
         {
@@ -23627,7 +23664,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23636,7 +23674,8 @@
           "y": 600,
           "z": 850
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "dishwasher"
       },
       "variants": [
         {
@@ -26242,7 +26281,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "panel"
+        "panel",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26251,7 +26291,8 @@
           "y": 100,
           "z": 760
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "panel"
       },
       "variants": [
         {
@@ -26283,7 +26324,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "panel"
+        "panel",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26292,7 +26334,8 @@
           "y": 100,
           "z": 510
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "panel"
       },
       "variants": [
         {
@@ -26770,7 +26813,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26779,7 +26823,8 @@
           "y": 66,
           "z": 38
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate"
       },
       "variants": [
         {
@@ -26811,7 +26856,8 @@
       "kind": "unit",
       "tags": [
         "device",
-        "gfci"
+        "gfci",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26820,7 +26866,8 @@
           "y": 66,
           "z": 45
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate"
       },
       "variants": [
         {
@@ -26932,7 +26979,8 @@
       "kind": "unit",
       "tags": [
         "device",
-        "gfci"
+        "gfci",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -26941,7 +26989,8 @@
           "y": 100,
           "z": 60
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate"
       },
       "variants": [
         {
@@ -27012,7 +27061,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27021,7 +27071,8 @@
           "y": 66,
           "z": 38
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
       },
       "variants": [
         {
@@ -27092,7 +27143,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "light"
+        "light",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -27101,7 +27153,8 @@
           "y": 355,
           "z": 70
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "light"
       },
       "variants": [
         {
@@ -27132,7 +27185,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "light"
+        "light",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27141,7 +27195,8 @@
           "y": 120,
           "z": 110
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "vanity-light"
       },
       "variants": [
         {
@@ -27174,7 +27229,8 @@
       "kind": "unit",
       "tags": [
         "light",
-        "fan"
+        "fan",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -27183,7 +27239,8 @@
           "y": 1320,
           "z": 380
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fan"
       },
       "variants": [
         {
@@ -27294,7 +27351,8 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "detector"
+        "detector",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -27303,7 +27361,8 @@
           "y": 130,
           "z": 45
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "smoke"
       },
       "variants": [
         {
@@ -28185,7 +28244,8 @@
       "kind": "unit",
       "tags": [
         "low-voltage",
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28194,7 +28254,8 @@
           "y": 66,
           "z": 30
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate:kind=jack"
       },
       "variants": [
         {
@@ -28226,7 +28287,8 @@
       "kind": "unit",
       "tags": [
         "low-voltage",
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28235,7 +28297,8 @@
           "y": 66,
           "z": 20
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "plate:kind=jack"
       },
       "variants": [
         {
@@ -28308,7 +28371,8 @@
       "kind": "unit",
       "tags": [
         "low-voltage",
-        "panel"
+        "panel",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28317,7 +28381,8 @@
           "y": 100,
           "z": 360
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "panel"
       },
       "variants": [
         {
@@ -28350,7 +28415,8 @@
       "kind": "unit",
       "tags": [
         "low-voltage",
-        "hvac"
+        "hvac",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -28359,7 +28425,8 @@
           "y": 90,
           "z": 30
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "thermostat"
       },
       "variants": [
         {
@@ -28391,7 +28458,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28400,7 +28468,8 @@
           "y": 700,
           "z": 1000
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "furnace"
       },
       "variants": [
         {
@@ -28433,7 +28502,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28442,7 +28512,8 @@
           "y": 760,
           "z": 760
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "condenser"
       },
       "variants": [
         {
@@ -28517,7 +28588,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28526,7 +28598,8 @@
           "y": 760,
           "z": 760
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "condenser"
       },
       "variants": [
         {
@@ -28559,7 +28632,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "equipment"
+        "equipment",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28568,7 +28642,8 @@
           "y": 600,
           "z": 1300
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "furnace"
       },
       "variants": [
         {
@@ -28683,7 +28758,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "register"
+        "register",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28692,7 +28768,8 @@
           "y": 100,
           "z": 20
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "register"
       },
       "variants": [
         {
@@ -28724,7 +28801,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "register"
+        "register",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -28733,7 +28811,8 @@
           "y": 200,
           "z": 30
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "register"
       },
       "variants": [
         {
@@ -28765,7 +28844,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "register"
+        "register",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28774,7 +28854,8 @@
           "y": 510,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "register:style=return,face=wall"
       },
       "variants": [
         {
@@ -31265,7 +31346,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31274,7 +31356,8 @@
           "y": 680,
           "z": 920
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "range:fuel=gas"
       },
       "variants": [
         {
@@ -31307,7 +31390,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31316,7 +31400,8 @@
           "y": 760,
           "z": 990
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "laundry"
       },
       "variants": [
         {
@@ -31348,7 +31433,8 @@
       "category": "appliance",
       "kind": "unit",
       "tags": [
-        "appliance"
+        "appliance",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31357,7 +31443,8 @@
           "y": 680,
           "z": 920
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "range:fuel=electric"
       },
       "variants": [
         {
@@ -31389,7 +31476,8 @@
       "category": "appliance",
       "kind": "unit",
       "tags": [
-        "appliance"
+        "appliance",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31398,7 +31486,8 @@
           "y": 760,
           "z": 990
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "laundry"
       },
       "variants": [
         {
@@ -31709,7 +31798,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31718,7 +31808,8 @@
           "y": 863.6,
           "z": 1778.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fridge:style=french"
       },
       "variants": [
         {
@@ -31751,7 +31842,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31760,7 +31852,8 @@
           "y": 787.4,
           "z": 1676.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fridge:style=top"
       },
       "variants": [
         {
@@ -31794,7 +31887,8 @@
       "tags": [
         "appliance",
         "kitchen",
-        "bar"
+        "bar",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31803,7 +31897,8 @@
           "y": 609.6,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fridge:style=single"
       },
       "variants": [
         {
@@ -31836,7 +31931,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31845,7 +31941,8 @@
           "y": 622.3,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "dishwasher"
       },
       "variants": [
         {
@@ -31878,7 +31975,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31887,7 +31985,8 @@
           "y": 406.4,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "microwave:style=otr"
       },
       "variants": [
         {
@@ -31920,7 +32019,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31929,7 +32029,8 @@
           "y": 406.4,
           "z": 304.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "microwave"
       },
       "variants": [
         {
@@ -31962,7 +32063,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31971,7 +32073,8 @@
           "y": 533.4,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cooktop"
       },
       "variants": [
         {
@@ -32004,7 +32107,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32013,7 +32117,8 @@
           "y": 609.6,
           "z": 736.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "oven"
       },
       "variants": [
         {
@@ -32046,7 +32151,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32055,7 +32161,8 @@
           "y": 787.4,
           "z": 990.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "laundry"
       },
       "variants": [
         {
@@ -32088,7 +32195,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32097,7 +32205,8 @@
           "y": 787.4,
           "z": 990.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "laundry"
       },
       "variants": [
         {
@@ -32130,7 +32239,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32139,7 +32249,8 @@
           "y": 787.4,
           "z": 1955.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "laundry:stack=1"
       },
       "variants": [
         {
@@ -32172,7 +32283,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32181,7 +32293,8 @@
           "y": 558.8,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "freezer-chest"
       },
       "variants": [
         {
@@ -32214,7 +32327,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32223,7 +32337,8 @@
           "y": 736.6,
           "z": 1701.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fridge:style=single"
       },
       "variants": [
         {
@@ -32256,7 +32371,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32265,7 +32381,8 @@
           "y": 304.8,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "heater"
       },
       "variants": [
         {
@@ -32297,7 +32414,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32306,7 +32424,8 @@
           "y": 609.6,
           "z": 1117.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "softener"
       },
       "variants": [
         {
@@ -32338,7 +32457,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32347,7 +32467,8 @@
           "y": 508.0,
           "z": 254.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "hood"
       },
       "variants": [
         {
@@ -32381,7 +32502,8 @@
       "tags": [
         "appliance",
         "tv",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32390,7 +32512,8 @@
           "y": 88.9,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tv"
       },
       "variants": [
         {
@@ -32424,7 +32547,8 @@
       "tags": [
         "appliance",
         "tv",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32433,7 +32557,8 @@
           "y": 88.9,
           "z": 571.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tv"
       },
       "variants": [
         {
@@ -32467,7 +32592,8 @@
       "tags": [
         "appliance",
         "tv",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32476,7 +32602,8 @@
           "y": 88.9,
           "z": 711.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tv"
       },
       "variants": [
         {
@@ -32510,7 +32637,8 @@
       "tags": [
         "appliance",
         "tv",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32519,7 +32647,8 @@
           "y": 88.9,
           "z": 838.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tv"
       },
       "variants": [
         {
@@ -32553,7 +32682,8 @@
       "tags": [
         "appliance",
         "tv",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32562,7 +32692,8 @@
           "y": 88.9,
           "z": 965.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tv"
       },
       "variants": [
         {
@@ -32595,7 +32726,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32604,7 +32736,8 @@
           "y": 101.6,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "soundbar"
       },
       "variants": [
         {
@@ -32637,7 +32770,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32646,7 +32780,8 @@
           "y": 431.8,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "tower"
       },
       "variants": [
         {
@@ -32678,7 +32813,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "electronics"
+        "electronics",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32687,7 +32823,8 @@
           "y": 203.2,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "monitor"
       },
       "variants": [
         {
@@ -32720,7 +32857,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32729,7 +32867,8 @@
           "y": 508.0,
           "z": 1219.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fan-pedestal"
       },
       "variants": [
         {
@@ -32761,7 +32900,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32770,7 +32910,8 @@
           "y": 203.2,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "heater"
       },
       "variants": [
         {
@@ -32802,7 +32943,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "utility"
+        "utility",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32811,7 +32953,8 @@
           "y": 304.8,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "purifier"
       },
       "variants": [
         {
@@ -32844,7 +32987,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "bed"
+        "bed",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32853,7 +32997,8 @@
           "y": 2032.0,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bed"
       },
       "variants": [
         {
@@ -32886,7 +33031,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "bed"
+        "bed",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32895,7 +33041,8 @@
           "y": 2032.0,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bed"
       },
       "variants": [
         {
@@ -32928,7 +33075,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "bed"
+        "bed",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32937,7 +33085,8 @@
           "y": 2159.0,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bed"
       },
       "variants": [
         {
@@ -32970,7 +33119,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "bed"
+        "bed",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32979,7 +33129,8 @@
           "y": 2159.0,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bed"
       },
       "variants": [
         {
@@ -33013,7 +33164,8 @@
         "furniture",
         "bedroom",
         "bed",
-        "kids"
+        "kids",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33022,7 +33174,8 @@
           "y": 2032.0,
           "z": 1676.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bed:bunk=1"
       },
       "variants": [
         {
@@ -33055,7 +33208,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "kids"
+        "kids",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33064,7 +33218,8 @@
           "y": 1371.6,
           "z": 1016.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "crib"
       },
       "variants": [
         {
@@ -33096,7 +33251,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "bedroom"
+        "bedroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33105,7 +33261,8 @@
           "y": 406.4,
           "z": 660.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:rows=2,legs=1"
       },
       "variants": [
         {
@@ -33138,7 +33295,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33147,7 +33305,8 @@
           "y": 457.2,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:cols=2,rows=3"
       },
       "variants": [
         {
@@ -33180,7 +33339,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33189,7 +33349,8 @@
           "y": 457.2,
           "z": 1320.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:rows=5"
       },
       "variants": [
         {
@@ -33222,7 +33383,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33231,7 +33393,8 @@
           "y": 457.2,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:cols=3,rows=3"
       },
       "variants": [
         {
@@ -33264,7 +33427,8 @@
       "tags": [
         "furniture",
         "bedroom",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33273,7 +33437,8 @@
           "y": 558.8,
           "z": 1828.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "wardrobe"
       },
       "variants": [
         {
@@ -33305,7 +33470,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "bedroom"
+        "bedroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33314,7 +33480,8 @@
           "y": 406.4,
           "z": 457.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "ottoman"
       },
       "variants": [
         {
@@ -33347,7 +33514,8 @@
       "tags": [
         "furniture",
         "living",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33356,7 +33524,8 @@
           "y": 965.2,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=3"
       },
       "variants": [
         {
@@ -33389,7 +33558,8 @@
       "tags": [
         "furniture",
         "living",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33398,7 +33568,8 @@
           "y": 2159.0,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=4"
       },
       "variants": [
         {
@@ -33431,7 +33602,8 @@
       "tags": [
         "furniture",
         "living",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33440,7 +33612,8 @@
           "y": 914.4,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=2"
       },
       "variants": [
         {
@@ -33473,7 +33646,8 @@
       "tags": [
         "furniture",
         "living",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33482,7 +33656,8 @@
           "y": 914.4,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=1"
       },
       "variants": [
         {
@@ -33515,7 +33690,8 @@
       "tags": [
         "furniture",
         "living",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33524,7 +33700,8 @@
           "y": 965.2,
           "z": 1041.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=1,recline=1"
       },
       "variants": [
         {
@@ -33556,7 +33733,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "living"
+        "living",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33565,7 +33743,8 @@
           "y": 609.6,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "ottoman"
       },
       "variants": [
         {
@@ -33598,7 +33777,8 @@
       "tags": [
         "furniture",
         "living",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33607,7 +33787,8 @@
           "y": 609.6,
           "z": 457.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect,shelf=1"
       },
       "variants": [
         {
@@ -33640,7 +33821,8 @@
       "tags": [
         "furniture",
         "living",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33649,7 +33831,8 @@
           "y": 558.8,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect,shelf=1"
       },
       "variants": [
         {
@@ -33682,7 +33865,8 @@
       "tags": [
         "furniture",
         "living",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33691,7 +33875,8 @@
           "y": 355.6,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect"
       },
       "variants": [
         {
@@ -33724,7 +33909,8 @@
       "tags": [
         "furniture",
         "living",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33733,7 +33919,8 @@
           "y": 457.2,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:doors=1"
       },
       "variants": [
         {
@@ -33766,7 +33953,8 @@
       "tags": [
         "furniture",
         "living",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33775,7 +33963,8 @@
           "y": 457.2,
           "z": 609.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:doors=1"
       },
       "variants": [
         {
@@ -33808,7 +33997,8 @@
       "tags": [
         "furniture",
         "living",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33817,7 +34007,8 @@
           "y": 304.8,
           "z": 1828.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "shelf:n=5"
       },
       "variants": [
         {
@@ -33850,7 +34041,8 @@
       "tags": [
         "furniture",
         "living",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33859,7 +34051,8 @@
           "y": 355.6,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "shelf:n=6"
       },
       "variants": [
         {
@@ -33892,7 +34085,8 @@
       "tags": [
         "furniture",
         "living",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -33901,7 +34095,8 @@
           "y": 914.4,
           "z": 431.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=round,legs=1"
       },
       "variants": [
         {
@@ -33933,7 +34128,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "living"
+        "living",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33942,7 +34138,8 @@
           "y": 304.8,
           "z": 1371.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "mantel"
       },
       "variants": [
         {
@@ -33975,7 +34172,8 @@
       "tags": [
         "furniture",
         "dining",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -33984,7 +34182,8 @@
           "y": 914.4,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect"
       },
       "variants": [
         {
@@ -34017,7 +34216,8 @@
       "tags": [
         "furniture",
         "dining",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34026,7 +34226,8 @@
           "y": 1066.8,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect"
       },
       "variants": [
         {
@@ -34059,7 +34260,8 @@
       "tags": [
         "furniture",
         "dining",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -34068,7 +34270,8 @@
           "y": 1219.2,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=round"
       },
       "variants": [
         {
@@ -34101,7 +34304,8 @@
       "tags": [
         "furniture",
         "dining",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34110,7 +34314,8 @@
           "y": 508.0,
           "z": 965.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chair"
       },
       "variants": [
         {
@@ -34143,7 +34348,8 @@
       "tags": [
         "furniture",
         "kitchen",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -34152,7 +34358,8 @@
           "y": 406.4,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chair:style=stool"
       },
       "variants": [
         {
@@ -34185,7 +34392,8 @@
       "tags": [
         "furniture",
         "kitchen",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34194,7 +34402,8 @@
           "y": 762.0,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=drawers,rows=3,top=1"
       },
       "variants": [
         {
@@ -34227,7 +34436,8 @@
       "tags": [
         "furniture",
         "dining",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34236,7 +34446,8 @@
           "y": 457.2,
           "z": 863.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chest:rows=1,cols=3,legs=1"
       },
       "variants": [
         {
@@ -34269,7 +34480,8 @@
       "tags": [
         "furniture",
         "dining",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34278,7 +34490,8 @@
           "y": 406.4,
           "z": 1981.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall,doors=2"
       },
       "variants": [
         {
@@ -34310,7 +34523,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "office"
+        "office",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34319,7 +34533,8 @@
           "y": 762.0,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=desk"
       },
       "variants": [
         {
@@ -34351,7 +34566,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "office"
+        "office",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34360,7 +34576,8 @@
           "y": 1524.0,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=desk"
       },
       "variants": [
         {
@@ -34393,7 +34610,8 @@
       "tags": [
         "furniture",
         "office",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -34402,7 +34620,8 @@
           "y": 660.4,
           "z": 1016.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chair:style=office"
       },
       "variants": [
         {
@@ -34435,7 +34654,8 @@
       "tags": [
         "furniture",
         "office",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34444,7 +34664,8 @@
           "y": 558.8,
           "z": 736.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "filing:rows=2"
       },
       "variants": [
         {
@@ -34478,7 +34699,8 @@
       "tags": [
         "furniture",
         "office",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34487,7 +34709,8 @@
           "y": 635.0,
           "z": 1320.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "filing:rows=4"
       },
       "variants": [
         {
@@ -34521,7 +34744,8 @@
       "tags": [
         "furniture",
         "garage",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34530,7 +34754,8 @@
           "y": 762.0,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=work"
       },
       "variants": [
         {
@@ -34563,7 +34788,8 @@
       "tags": [
         "furniture",
         "garage",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34572,7 +34798,8 @@
           "y": 457.2,
           "z": 1828.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "shelf:style=wire,n=4"
       },
       "variants": [
         {
@@ -34606,7 +34833,8 @@
       "tags": [
         "furniture",
         "kids",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34615,7 +34843,8 @@
           "y": 457.2,
           "z": 508.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bench:style=chest"
       },
       "variants": [
         {
@@ -34648,7 +34877,8 @@
       "tags": [
         "furniture",
         "entry",
-        "storage"
+        "storage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34657,7 +34887,8 @@
           "y": 355.6,
           "z": 508.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bench"
       },
       "variants": [
         {
@@ -34689,7 +34920,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "entry"
+        "entry",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -34698,7 +34930,8 @@
           "y": 406.4,
           "z": 1778.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "coatrack"
       },
       "variants": [
         {
@@ -34730,7 +34963,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "living"
+        "living",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34739,7 +34973,8 @@
           "y": 635.0,
           "z": 1219.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "piano"
       },
       "variants": [
         {
@@ -34771,7 +35006,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "gym"
+        "gym",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34780,7 +35016,8 @@
           "y": 1905.0,
           "z": 1447.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "treadmill"
       },
       "variants": [
         {
@@ -34812,7 +35049,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "rug"
+        "rug",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34821,7 +35059,8 @@
           "y": 3048.0,
           "z": 12.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rug"
       },
       "variants": [
         {
@@ -34853,7 +35092,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "bedroom"
+        "bedroom",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34862,7 +35102,8 @@
           "y": 50.8,
           "z": 1778.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "mirror"
       },
       "variants": [
         {
@@ -34895,7 +35136,8 @@
       "tags": [
         "furniture",
         "outdoor",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34904,7 +35146,8 @@
           "y": 965.2,
           "z": 736.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=rect"
       },
       "variants": [
         {
@@ -34937,7 +35180,8 @@
       "tags": [
         "furniture",
         "outdoor",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34946,7 +35190,8 @@
           "y": 660.4,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "chair"
       },
       "variants": [
         {
@@ -34979,7 +35224,8 @@
       "tags": [
         "furniture",
         "outdoor",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -34988,7 +35234,8 @@
           "y": 863.6,
           "z": 812.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sofa:seats=3"
       },
       "variants": [
         {
@@ -35021,7 +35268,8 @@
       "tags": [
         "furniture",
         "outdoor",
-        "seating"
+        "seating",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35030,7 +35278,8 @@
           "y": 1930.4,
           "z": 355.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "lounge"
       },
       "variants": [
         {
@@ -35062,7 +35311,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "outdoor"
+        "outdoor",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -35071,7 +35321,8 @@
           "y": 2743.2,
           "z": 2438.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "umbrella"
       },
       "variants": [
         {
@@ -35103,7 +35354,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "outdoor"
+        "outdoor",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35112,7 +35364,8 @@
           "y": 609.6,
           "z": 1143.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "grill"
       },
       "variants": [
         {
@@ -35145,7 +35398,8 @@
       "kind": "unit",
       "tags": [
         "furniture",
-        "outdoor"
+        "outdoor",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -35154,7 +35408,8 @@
           "y": 914.4,
           "z": 457.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "firepit"
       },
       "variants": [
         {
@@ -35188,7 +35443,8 @@
       "tags": [
         "furniture",
         "outdoor",
-        "table"
+        "table",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35197,7 +35453,8 @@
           "y": 1524.0,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "table:style=picnic"
       },
       "variants": [
         {
@@ -35230,7 +35487,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35239,7 +35497,8 @@
           "y": 609.6,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base"
       },
       "variants": [
         {
@@ -35273,7 +35532,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35282,7 +35542,8 @@
           "y": 609.6,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=sink"
       },
       "variants": [
         {
@@ -35317,7 +35578,8 @@
         "cabinet",
         "base",
         "kitchen",
-        "corner"
+        "corner",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35326,7 +35588,8 @@
           "y": 914.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=corner"
       },
       "variants": [
         {
@@ -35360,7 +35623,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35369,7 +35633,8 @@
           "y": 609.6,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=drawers,rows=3"
       },
       "variants": [
         {
@@ -35403,7 +35668,8 @@
       "tags": [
         "cabinet",
         "base",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35412,7 +35678,8 @@
           "y": 609.6,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=drawers,rows=3"
       },
       "variants": [
         {
@@ -35446,7 +35713,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35455,7 +35723,8 @@
           "y": 304.8,
           "z": 1066.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -35490,7 +35759,8 @@
         "cabinet",
         "wall",
         "kitchen",
-        "corner"
+        "corner",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35499,7 +35769,8 @@
           "y": 609.6,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -35533,7 +35804,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35542,7 +35814,8 @@
           "y": 609.6,
           "z": 457.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -35576,7 +35849,8 @@
       "tags": [
         "cabinet",
         "tall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35585,7 +35859,8 @@
           "y": 609.6,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall"
       },
       "variants": [
         {
@@ -35619,7 +35894,8 @@
       "tags": [
         "cabinet",
         "tall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35628,7 +35904,8 @@
           "y": 609.6,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall"
       },
       "variants": [
         {
@@ -35662,7 +35939,8 @@
       "tags": [
         "cabinet",
         "tall",
-        "kitchen"
+        "kitchen",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35671,7 +35949,8 @@
           "y": 609.6,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall"
       },
       "variants": [
         {
@@ -35705,7 +35984,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35714,7 +35994,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35748,7 +36029,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35757,7 +36039,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35791,7 +36074,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35800,7 +36084,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35834,7 +36119,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35843,7 +36129,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35877,7 +36164,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35886,7 +36174,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35920,7 +36209,8 @@
       "tags": [
         "cabinet",
         "vanity",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35929,7 +36219,8 @@
           "y": 533.4,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=vanity"
       },
       "variants": [
         {
@@ -35963,7 +36254,8 @@
       "tags": [
         "cabinet",
         "tall",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -35972,7 +36264,8 @@
           "y": 457.2,
           "z": 1828.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall"
       },
       "variants": [
         {
@@ -36005,7 +36298,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "bath"
+        "bath",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36014,7 +36308,8 @@
           "y": 127.0,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -36047,7 +36342,8 @@
       "tags": [
         "cabinet",
         "tall",
-        "entry"
+        "entry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36056,7 +36352,8 @@
           "y": 457.2,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=tall"
       },
       "variants": [
         {
@@ -36089,7 +36386,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36098,7 +36396,8 @@
           "y": 381.0,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -36131,7 +36430,8 @@
       "tags": [
         "cabinet",
         "base",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36140,7 +36440,8 @@
           "y": 558.8,
           "z": 876.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base,top=1"
       },
       "variants": [
         {
@@ -36173,7 +36474,8 @@
       "tags": [
         "cabinet",
         "base",
-        "garage"
+        "garage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36182,7 +36484,8 @@
           "y": 609.6,
           "z": 914.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=base,top=1"
       },
       "variants": [
         {
@@ -36215,7 +36518,8 @@
       "tags": [
         "cabinet",
         "wall",
-        "garage"
+        "garage",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36224,7 +36528,8 @@
           "y": 355.6,
           "z": 762.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "cabinet:kind=wall"
       },
       "variants": [
         {
@@ -36256,7 +36561,8 @@
       "kind": "unit",
       "tags": [
         "cabinet",
-        "closet"
+        "closet",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36265,7 +36571,8 @@
           "y": 355.6,
           "z": 2133.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "shelf:n=4"
       },
       "variants": [
         {
@@ -36297,7 +36604,8 @@
       "kind": "unit",
       "tags": [
         "cabinet",
-        "countertop"
+        "countertop",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36306,7 +36614,8 @@
           "y": 635.0,
           "z": 38.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "countertop"
       },
       "variants": [
         {
@@ -36338,7 +36647,8 @@
       "kind": "unit",
       "tags": [
         "cabinet",
-        "countertop"
+        "countertop",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -36347,7 +36657,8 @@
           "y": 635.0,
           "z": 30.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "countertop"
       },
       "variants": [
         {
@@ -36369,6 +36680,384 @@
       },
       "store": {
         "department": "Kitchen - Cabinets"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.matte",
+      "name": "Surface: matte (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d9d9",
+        "roughness": 0.85
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.satin",
+      "name": "Surface: satin (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d9d9",
+        "roughness": 0.5
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.gloss",
+      "name": "Surface: gloss (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0f0f0",
+        "roughness": 0.25
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.wood",
+      "name": "Surface: wood (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a67c52",
+        "roughness": 0.6
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.metal",
+      "name": "Surface: metal (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.45,
+        "metalness": 0.25
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.chrome",
+      "name": "Surface: chrome (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0e0e0",
+        "roughness": 0.3,
+        "metalness": 0.35
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.glass",
+      "name": "Surface: glass (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#10151a",
+        "roughness": 0.1,
+        "metalness": 0.1
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.fabric",
+      "name": "Surface: fabric (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f98",
+        "roughness": 1.0
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.rubber",
+      "name": "Surface: rubber (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1a1a1a",
+        "roughness": 0.95
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.stone",
+      "name": "Surface: stone (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a4a4a",
+        "roughness": 0.3
+      },
+      "source": "seed"
+    },
+    {
+      "id": "display.mat.screen",
+      "name": "Surface: screen (drawn only, never bought)",
+      "category": "misc",
+      "kind": "sheet",
+      "tags": [
+        "display"
+      ],
+      "sheet": {
+        "width": 1000.0,
+        "length": 1000.0,
+        "thickness": 18.0,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#05070a",
+        "roughness": 0.1,
+        "metalness": 0.1
       },
       "source": "seed"
     }

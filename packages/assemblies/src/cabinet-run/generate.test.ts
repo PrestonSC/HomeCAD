@@ -34,24 +34,20 @@ describe('fillWidths', () => {
 describe('a 10 ft run of base cabinets', () => {
   const m = make();
   it('is 3 × 36" and a 12", standing on the floor, backs to the wall', () => {
-    expect(m.count(/^base\//)).toBe(4);
-    const widths = m.mine
-      .filter((x) => x.id.includes('#base/'))
-      .map((x) => (x.bbox.max.x - x.bbox.min.x) / IN);
-    expect(widths.map((w) => Math.round(w))).toEqual([36, 36, 36, 12]);
-    for (const c of m.mine.filter((x) => x.id.includes('#base/'))) {
-      expect(c.bbox.min.z).toBeCloseTo(0, 3);
-      expect(c.bbox.max.z / IN).toBeCloseTo(34.5, 3);
-      expect(c.bbox.min.y).toBeCloseTo(0, 3);
-      expect(c.bbox.max.y / IN).toBeCloseTo(24, 3);
+    expect(m.count(/^base\/\d+$/)).toBe(4);
+    // the cabinets are drawn in detail, so the counted unit is not drawn: where it stands is its transform
+    const at = m.mine.filter((x) => /#base\/\d+$/.test(x.id)).map((x) => x.worldTransform);
+    expect(at).toHaveLength(4);
+    // 36, 36, 36 and 12 wide, side by side from the start of the run
+    expect(at.map((t) => Math.round(t[12]! / IN))).toEqual([18, 54, 90, 114]);
+    for (const t of at) {
+      expect(t[14]).toBeCloseTo(0, 3); // on the floor
+      expect(t[13]! / IN).toBeCloseTo(12, 3); // 24" deep, backs to the wall at y = 24"
     }
-    // side by side with no gaps
-    const sorted = m.mine
-      .filter((x) => x.id.includes('#base/'))
-      .sort((a, b) => a.bbox.min.x - b.bbox.min.x);
-    for (let i = 1; i < sorted.length; i++)
-      expect(sorted[i]!.bbox.min.x).toBeCloseTo(sorted[i - 1]!.bbox.max.x, 3);
-    expect(sorted.at(-1)!.bbox.max.x / IN).toBeCloseTo(120, 3);
+    // and the detail is there: doors, carcass and pulls
+    expect(m.mine.filter((x) => x.id.includes('#base/0/display/')).length).toBeGreaterThan(8);
+    // the last one ends at 10 ft: 114" is the middle of a 12" cabinet
+    expect(at.at(-1)![12]! / IN + 6).toBeCloseTo(120, 3);
   });
   it('has a countertop on top that reaches past the fronts, cut from 8 ft blanks', () => {
     expect(m.count(/^countertop\//)).toBe(2);
@@ -68,12 +64,11 @@ describe('a 10 ft run of base cabinets', () => {
 describe('wall cabinets and bad input', () => {
   it('wall cabinets hang 54" up with their backs in line with the base', () => {
     const m = make({ wallCabinets: true });
-    const w = m.mine.filter((x) => x.id.includes('#wall/'));
+    const w = m.mine.filter((x) => /#wall\/\d+$/.test(x.id));
     expect(w.length).toBeGreaterThan(2);
     for (const c of w) {
-      expect(c.bbox.min.z / IN).toBeCloseTo(54, 3);
-      expect(c.bbox.max.y / IN).toBeCloseTo(24, 3);
-      expect(c.bbox.min.y / IN).toBeCloseTo(12, 3);
+      expect(c.worldTransform[14]! / IN).toBeCloseTo(54, 3);
+      expect(c.worldTransform[13]! / IN).toBeCloseTo(18, 3); // 12" deep, its back at 24"
     }
   });
   it('a run that does not divide says what is left; an unknown item is an error', () => {

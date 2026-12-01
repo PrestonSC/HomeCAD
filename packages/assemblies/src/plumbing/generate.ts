@@ -1,6 +1,8 @@
 import type { Diagnostic, Vec3 } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
+import { paletteFrom } from '../furnishing/kit';
+import { buildModel, hasModel } from '../furnishing/models';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 import {
@@ -68,6 +70,22 @@ export function generateFixture(p: FixtureParams, ctx: GenContext): GenResult {
       })),
     } as never,
   };
+  // a model draws it in detail; the counted body then is not drawn (its catalog item is tagged nodraw)
+  const model = it?.unit?.model;
+  if (model && hasModel(model)) {
+    const palette = paletteFrom(
+      it?.appearance?.color ?? '#d8d8d8',
+      (it?.appearance?.metalness ?? 0) > 0.5,
+    );
+    const detail = buildModel(
+      model,
+      { w: size.x, d: size.y, h: size.z },
+      palette,
+      {},
+      { x: 0, y: size.y / 2, z: p.raise },
+    );
+    return { parts: [part, ...detail], diagnostics };
+  }
   return { parts: [part], diagnostics };
 }
 

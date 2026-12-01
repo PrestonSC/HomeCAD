@@ -3,6 +3,7 @@ import type { CatalogItem } from '@homecad/core';
 import { resolverForProject } from '@homecad/catalog';
 import {
   CUSTOM_CATEGORIES,
+  LOOKS,
   buildCustomItem,
   formFrom,
   type CustomItemForm,
@@ -75,6 +76,20 @@ export function CustomItemDialog({
             onChange={(e) => set('name', e.target.value)}
             placeholder="Desk, bunk bed, workbench…"
           />
+        </label>
+        <label>
+          Looks like
+          <select
+            data-testid="custom-look"
+            value={f.look ?? ''}
+            onChange={(e) => set('look', e.target.value || null)}
+          >
+            {LOOKS.map((l) => (
+              <option key={l.label} value={l.model ?? ''}>
+                {l.label}
+              </option>
+            ))}
+          </select>
         </label>
         <div className="custom-row">
           <label>

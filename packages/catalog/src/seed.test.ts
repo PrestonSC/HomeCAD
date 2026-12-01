@@ -21,7 +21,9 @@ describe('bundled seed catalog (P1-07 acceptance)', () => {
   it('every item has exactly one default variant, unique variant ids, and a placeholder price', () => {
     for (const i of items) {
       expect(i.variants.filter((v) => v.default).length, `${i.id} defaults`).toBe(1);
-      expect(new Set(i.variants.map((v) => v.id)).size, `${i.id} variant ids`).toBe(i.variants.length);
+      expect(new Set(i.variants.map((v) => v.id)).size, `${i.id} variant ids`).toBe(
+        i.variants.length,
+      );
       for (const v of i.variants) {
         // pieces that only draw something (a tree's discs) are never bought, so they cost nothing
         if (!i.tags?.includes('display'))
@@ -46,12 +48,39 @@ describe('bundled seed catalog (P1-07 acceptance)', () => {
   });
   it('covers every category the design calls for', () => {
     const cats = new Set(items.map((i) => i.category));
-    for (const c of ['lumber', 'pt-lumber', 'engineered', 'sheet', 'drywall', 'decking', 'fastener', 'hardware', 'masonry', 'concrete', 'aggregate', 'roofing', 'siding', 'insulation', 'paint', 'flooring', 'tile', 'door', 'window', 'landscape', 'plumbing', 'electrical', 'pool', 'trim'] as const) {
+    for (const c of [
+      'lumber',
+      'pt-lumber',
+      'engineered',
+      'sheet',
+      'drywall',
+      'decking',
+      'fastener',
+      'hardware',
+      'masonry',
+      'concrete',
+      'aggregate',
+      'roofing',
+      'siding',
+      'insulation',
+      'paint',
+      'flooring',
+      'tile',
+      'door',
+      'window',
+      'landscape',
+      'plumbing',
+      'electrical',
+      'pool',
+      'trim',
+    ] as const) {
       expect(cats.has(c), c).toBe(true);
     }
   });
   it('covers the item kinds the BOM pipeline needs', () => {
-    expect(new Set(items.map((i) => i.kind))).toEqual(new Set(['linear', 'sheet', 'unit', 'bulk', 'coverage']));
+    expect(new Set(items.map((i) => i.kind))).toEqual(
+      new Set(['linear', 'sheet', 'unit', 'bulk', 'coverage']),
+    );
   });
   it('is cached', () => {
     expect(bundledCatalogs()).toBe(bundledCatalogs());

@@ -15,7 +15,10 @@ export const CatalogFile = z.strictObject({
   categoryDefaults: z
     .record(
       z.string(),
-      z.strictObject({ wasteFactor: z.number().min(0).max(1).optional(), department: z.string().optional() }),
+      z.strictObject({
+        wasteFactor: z.number().min(0).max(1).optional(),
+        department: z.string().optional(),
+      }),
     )
     .optional(),
   items: z.array(CatalogItem),
@@ -27,16 +30,25 @@ export function parseCatalog(input: unknown): Result<Catalog, CatalogError> {
   const r = CatalogFile.safeParse(input);
   if (!r.success) {
     const i = r.error.issues[0];
-    return err(catalogError('INVALID_CATALOG', `Invalid catalog at ${i?.path.join('.') || '(root)'}: ${i?.message ?? 'invalid'}`));
+    return err(
+      catalogError(
+        'INVALID_CATALOG',
+        `Invalid catalog at ${i?.path.join('.') || '(root)'}: ${i?.message ?? 'invalid'}`,
+      ),
+    );
   }
   const seen = new Set<string>();
   for (const item of r.data.items) {
-    if (seen.has(item.id)) return err(catalogError('DUPLICATE_ITEM', `Duplicate catalog item '${item.id}'`, { itemId: item.id }));
+    if (seen.has(item.id))
+      return err(
+        catalogError('DUPLICATE_ITEM', `Duplicate catalog item '${item.id}'`, { itemId: item.id }),
+      );
     seen.add(item.id);
   }
   const categories = new Set<string>(CatalogCategory.options);
   for (const key of Object.keys(r.data.categoryDefaults ?? {})) {
-    if (!categories.has(key)) return err(catalogError('INVALID_CATALOG', `Unknown category '${key}' in categoryDefaults`));
+    if (!categories.has(key))
+      return err(catalogError('INVALID_CATALOG', `Unknown category '${key}' in categoryDefaults`));
   }
   return ok(r.data);
 }
@@ -46,4 +58,5 @@ export function parseCatalogRef(ref: string): { catalogId: string; version: numb
   const m = /^([a-z0-9][a-z0-9.-]*)@(\d+)$/.exec(ref);
   return m ? { catalogId: m[1]!, version: Number(m[2]) } : null;
 }
-export const catalogRef = (c: { catalogId: string; version: number }): string => `${c.catalogId}@${c.version}`;
+export const catalogRef = (c: { catalogId: string; version: number }): string =>
+  `${c.catalogId}@${c.version}`;
