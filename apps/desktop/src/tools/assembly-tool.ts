@@ -73,6 +73,7 @@ export type AssemblyKind =
   | 'door'
   | 'window'
   | 'wallBox'
+  | 'rack'
   | 'ceilingMount'
   | 'ceilingRecessed';
 
@@ -93,6 +94,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
   { kind: 'wallBox', label: 'Outlet or switch box' },
+  { kind: 'rack', label: 'Equipment rack' },
   { kind: 'ceilingMount', label: 'Ceiling light (on a box)' },
   { kind: 'ceilingRecessed', label: 'Recessed light (no box)' },
   { kind: 'floor', label: 'Floor' },
@@ -148,6 +150,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   stair: 'stair',
   footing: 'point',
   tree: 'point',
+  rack: 'point',
   yardZone: 'rect',
   groundPaint: 'rect',
   path: 'path',
@@ -511,7 +514,7 @@ export class AssemblyTool implements Tool {
   }
 
   private footingParams(): Record<string, unknown> {
-    return this.kind === 'tree' ? { kind: 'shade' } : { kind: 'pier' };
+    return this.kind === 'tree' ? { kind: 'shade' } : this.kind === 'rack' ? {} : { kind: 'pier' };
   }
 
   private finishRect(a: Vec3, b: Vec3): ToolStep {

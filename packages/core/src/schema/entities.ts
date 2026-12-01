@@ -182,6 +182,7 @@ export const AssemblyType = z.enum([
   'opening',
   'wallBox',
   'ceilingFixture',
+  'rack',
   'floor',
   'slab',
   'roof',

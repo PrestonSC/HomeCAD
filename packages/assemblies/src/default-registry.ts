@@ -17,6 +17,7 @@ import { cabinetRunDefinition } from './cabinet-run/generate';
 import { openingDefinition } from './opening/generate';
 import { wallBoxDefinition } from './wall-box/generate';
 import { ceilingFixtureDefinition } from './ceiling-fixture/generate';
+import { rackDefinition } from './rack/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
 import { roofDefinition } from './roof/generate';
@@ -52,6 +53,7 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(openingDefinition)
     .register(wallBoxDefinition)
     .register(ceilingFixtureDefinition)
+    .register(rackDefinition)
     .register(floorDefinition)
     .register(foundationDefinition)
     .register(roofDefinition)

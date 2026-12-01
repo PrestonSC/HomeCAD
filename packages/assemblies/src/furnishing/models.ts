@@ -24,6 +24,7 @@ import {
 import { cabinet, countertop } from './cabinets';
 import { deviceGroup } from './devices';
 import { outletBox } from './electrical';
+import { accessPoint, rackUnit } from './network';
 import {
   bathFan,
   ceilingFan,
@@ -296,6 +297,8 @@ export const MODELS: Readonly<Record<string, Model>> = {
   poolskimmer: poolSkimmer,
   poolreturn: poolReturn,
   outletbox: outletBox,
+  rackunit: rackUnit,
+  accesspoint: accessPoint,
   devicegroup: deviceGroup,
   pooldrain: poolDrain,
   poolladder: poolLadder,

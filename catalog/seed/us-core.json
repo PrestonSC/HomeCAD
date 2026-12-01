@@ -64749,6 +64749,906 @@
         "department": "Pool"
       },
       "source": "seed"
+    },
+    {
+      "id": "network.unifi.usw-pro-48-poe",
+      "name": "UniFi Switch Pro 48 PoE, 1U rackmount (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 285,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=switch48,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.usw-48-poe",
+      "name": "UniFi Switch 48 PoE, 1U rackmount (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 285,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=switch48,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.usw-24-poe",
+      "name": "UniFi Switch 24 PoE, 1U rackmount (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 285,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=switch24,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 379,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.udm-pro",
+      "name": "UniFi Dream Machine Pro (UDM-Pro), 1U rackmount (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 285,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=gateway,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 379,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.udm-pro-max",
+      "name": "UniFi Dream Machine Pro Max, 1U rackmount (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 285,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=gateway,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 599,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.patch-panel-24",
+      "name": "Patch panel 24-port Cat 6, 1U",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 45,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=patch24,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.patch-panel-48",
+      "name": "Patch panel 48-port Cat 6, 2U",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 45,
+          "z": 88.9
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=patch48,u=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.blank-1u",
+      "name": "Blank panel 1U",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 10,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=blank,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.shelf-1u",
+      "name": "Vented rack shelf 1U, 10\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 254,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=shelf,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.cable-manager-1u",
+      "name": "Horizontal cable manager 1U with fingers",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 60,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=cable,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.pdu-8",
+      "name": "Rack PDU 1U, 8 outlets, 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 150,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=pdu,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.ups-2u",
+      "name": "UPS 1500 VA, 2U rackmount",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 480,
+          "z": 88.9
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=ups,u=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 620,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.server-1u",
+      "name": "Rack server 1U, 8 drive bays",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 600,
+          "z": 44.45
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=server,u=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1800,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.server-2u",
+      "name": "Rack server 2U, 12 drive bays",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rackmount",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 482.6,
+          "y": 650,
+          "z": 88.9
+        },
+        "insertion": "bottomCenter",
+        "model": "rackunit:kind=server,u=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2600,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.u6-pro",
+      "name": "UniFi U6 Pro access point, ceiling (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "ap",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 160,
+          "y": 160,
+          "z": 48
+        },
+        "insertion": "bottomCenter",
+        "model": "accesspoint"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f6f8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.u6-lite",
+      "name": "UniFi U6 Lite access point, ceiling (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "ap",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 160,
+          "y": 160,
+          "z": 33
+        },
+        "insertion": "bottomCenter",
+        "model": "accesspoint"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f6f8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.unifi.udm",
+      "name": "UniFi Dream Machine (UDM), desktop (approx. size)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 110,
+          "y": 110,
+          "z": 273
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f6f8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.42u",
+      "name": "Server rack 42U, 600 x 1000 mm, floor standing",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rack-frame",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 1000,
+          "z": 2010
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 780,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.25u-open",
+      "name": "Open frame rack 25U, 2-post",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rack-frame",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 560,
+          "y": 500,
+          "z": 1330
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 190,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.12u-wall",
+      "name": "Wall-mount rack 12U, 600 x 450 mm, hinged",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rack-frame",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 450,
+          "z": 640
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "network.rack.9u-wall",
+      "name": "Wall-mount rack 9U, 600 x 450 mm",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "network",
+        "rack-frame",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 450,
+          "z": 500
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 170,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.5,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
     }
   ]
 }

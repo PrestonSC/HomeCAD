@@ -99,6 +99,21 @@ describe('a recessed light', () => {
   });
 });
 
+describe('an access point', () => {
+  const m = make([{ kind: 'ap', x: 2000, y: 1500 }]);
+  it('hangs from the finished face with only a cable hole in the drywall, and no box', () => {
+    const mine = m.of(m.ids[0]!);
+    expect(mine.find((x) => x.id.endsWith('#light'))!.catalogItemId).toBe('network.unifi.u6-pro');
+    expect(mine.some((x) => x.id.endsWith('#box'))).toBe(false);
+    const plate = mine.find((x) => x.id.includes('#display/plate-'))!;
+    expect(plate.bbox.max.z).toBeCloseTo(FACE, 0);
+    expect(
+      Math.min(...mine.filter((x) => x.id.includes('#display/')).map((x) => x.bbox.min.z)),
+    ).toBeLessThan(FACE - 20);
+    expect(m.holes).toHaveLength(1);
+  });
+});
+
 describe('the ceiling without lights', () => {
   it('has whole drywall sheets', () => {
     expect(make([]).holes).toHaveLength(0);

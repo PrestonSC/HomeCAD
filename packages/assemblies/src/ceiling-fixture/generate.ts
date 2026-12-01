@@ -44,6 +44,20 @@ export const CEILING_KINDS = {
     box: null,
     hole: 108,
   },
+  ap: {
+    label: 'Wireless access point, U6 Pro (no box)',
+    light: 'network.unifi.u6-pro',
+    box: null,
+    hole: 25,
+    hangs: true,
+  },
+  apLite: {
+    label: 'Wireless access point, U6 Lite (no box)',
+    light: 'network.unifi.u6-lite',
+    box: null,
+    hole: 25,
+    hangs: true,
+  },
 } as const;
 export type CeilingKind = keyof typeof CEILING_KINDS;
 export const CEILING_KIND_IDS = Object.keys(CEILING_KINDS) as [CeilingKind, ...CeilingKind[]];
@@ -103,7 +117,7 @@ export function generateCeilingFixture(p: CeilingFixtureParams, ctx: GenContext)
   const size = lightItem.unit.size;
   const model = lightItem.unit.model;
   if (model && hasModel(model) && ctx.lod !== 'massing') {
-    const isRecessed = spec.box === null;
+    const isRecessed = spec.box === null && !('hangs' in spec);
     parts.push(
       ...buildModel(
         model,
