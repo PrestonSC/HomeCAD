@@ -250,6 +250,47 @@ describe('wall corners and joins', () => {
     expect(j.get('a')!.tees).toEqual([{ at: 2000 }]);
     expect(j.get('a')!.ends.start.kind).toBe('free');
   });
+  it('a butt wall stops at the face of the wall it meets: its own studs do not change its length', () => {
+    const j = joinWalls([
+      { id: 'a', start: { x: 0, y: 0 }, end: { x: 6000, y: 0 } },
+      { id: 'b', start: { x: 6000, y: 0 }, end: { x: 6000, y: 3000 } },
+    ]);
+    const build = (aStud: string, bStud: string) => {
+      const p = project([wallDefinition as never]);
+      const a = p.addAssembly('wall', { length: 6000, studItem: aStud, ends: j.get('a')!.ends });
+      const b = p.addAssembly('wall', { length: 3000, studItem: bStud, ends: j.get('b')!.ends });
+      // the ids are made by the harness: point each end at the other's real id
+      p.run({
+        type: 'assembly.updateParams',
+        payload: {
+          id: a,
+          patch: { ends: { ...j.get('a')!.ends, end: { ...j.get('a')!.ends.end, meets: b } } },
+        },
+      } as never);
+      p.run({
+        type: 'assembly.updateParams',
+        payload: {
+          id: b,
+          patch: { ends: { ...j.get('b')!.ends, start: { ...j.get('b')!.ends.start, meets: a } } },
+        },
+      } as never);
+      const r = p.resolve();
+      const xs = (id: string) =>
+        r.parts.filter((q) => q.assemblyId === id && q.id.includes('plates/bottom'));
+      const ext = (id: string) => {
+        const q = xs(id)[0]!;
+        return [q.bbox.min.x, q.bbox.max.x];
+      };
+      return { a: ext(a), b: ext(b) };
+    };
+    const base = build('lumber.spf.2x4', 'lumber.spf.2x4');
+    // making the butt wall 2x6 changes nothing about where it ends
+    const bigB = build('lumber.spf.2x4', 'lumber.spf.2x6');
+    expect(bigB.b[1]! - bigB.b[0]!).toBeCloseTo(base.b[1]! - base.b[0]!, 3);
+    // making the through wall 2x6 moves the face the butt wall stops at, by half the difference (25.4 mm)
+    const bigA = build('lumber.spf.2x6', 'lumber.spf.2x4');
+    expect(base.b[1]! - base.b[0]! - (bigA.b[1]! - bigA.b[0]!)).toBeCloseTo(25.4, 1);
+  });
   it('walls that do not touch stay free', () => {
     const j = joinWalls([
       { id: 'a', start: { x: 0, y: 0 }, end: { x: 1000, y: 0 } },

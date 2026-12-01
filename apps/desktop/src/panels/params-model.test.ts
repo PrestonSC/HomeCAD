@@ -87,3 +87,19 @@ describe('params model', () => {
     ).toBe(17);
   });
 });
+
+describe('colours and pool settings in the form', () => {
+  it('a colour setting is a colour picker, wherever it sits', async () => {
+    const { PoolParams } = await import('@homecad/assemblies');
+    const leaves = leavesOf(PoolParams as never, PoolParams.parse({}));
+    const colors = leaves.filter((l) => l.kind === 'color').map((l) => l.path.join('.'));
+    expect(colors).toEqual(
+      expect.arrayContaining(['liner.color', 'interior.color', 'shell.color']),
+    );
+    // the steps and the ladder's end are choices and numbers
+    const paths = leaves.map((l) => l.path.join('.'));
+    expect(paths).toEqual(
+      expect.arrayContaining(['steps.kind', 'steps.treads', 'fittings.ladderEnd']),
+    );
+  });
+});

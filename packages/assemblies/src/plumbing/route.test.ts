@@ -64,3 +64,41 @@ describe('routePipe', () => {
     expect(j).toHaveLength(2);
   });
 });
+
+describe('walls', () => {
+  it('prefers the way through fewer walls, and says how many it goes through', () => {
+    // a wall across the x-first way (at x = 3000, from y = −500 to 500) but not across the y-first way
+    const walls = [{ a: { x: 3000, y: -500 }, b: { x: 3000, y: 500 } }];
+    const r = routePipe(
+      { x: 0, y: 0, z: 1000 },
+      { system: 'cold', to: { x: 6000, y: 3000 }, walls },
+    );
+    expect(r.crossings).toBe(0);
+    // with a wall that cannot be avoided, it is counted
+    const long = [{ a: { x: -100, y: 1400 }, b: { x: 7000, y: 1400 } }];
+    expect(
+      routePipe({ x: 0, y: 0, z: 1000 }, { system: 'cold', to: { x: 6000, y: 3000 }, walls: long })
+        .crossings,
+    ).toBe(1);
+  });
+});
+
+describe('route cost', () => {
+  it('takes the way that costs less: a penalty on crossing a line sends the route the other way round', () => {
+    // joists run along y at x = 3000: crossing them (the x-first way) costs, going along y first does not
+    const penalty = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+      Math.min(a.x, b.x) < 3000 && Math.max(a.x, b.x) > 3000 ? 60_000 : 0;
+    const r = routePipe(
+      { x: 0, y: 0, z: 1000 },
+      { system: 'cold', to: { x: 6000, y: 3000 }, penalty },
+    );
+    // it still has to get to x = 6000, so it crosses once, but never along a stretch that straddles 3000 twice
+    const crossings = r.points
+      .slice(1)
+      .filter(
+        (p, i) => Math.min(p.x, r.points[i]!.x) < 3000 && Math.max(p.x, r.points[i]!.x) > 3000,
+      ).length;
+    expect(crossings).toBeLessThanOrEqual(1);
+    expect(r.points.at(-1)).toMatchObject({ x: 6000, y: 3000 });
+  });
+});

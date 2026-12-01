@@ -138,6 +138,8 @@ export const RoofParams = z.object({
       capNail: 'fastener.nail.cap-1in',
       cement: 'roofing.cement.tube',
     }),
+  /** Studs and sheathing in the triangle of wall under each gable end. */
+  gableEnds: z.boolean().default(true),
   dripEdge: z.string().nullable().default('roofing.drip-edge.aluminum'),
   fascia: z.object({ item: z.string() }).nullable().default({ item: 'trim.fascia.composite-1x8' }),
 });
@@ -431,6 +433,74 @@ export function generateRoof(p: RoofParams, ctx: GenContext): GenResult {
         layer: 'framing',
       });
     });
+  }
+
+  // ── gable ends: studs up to the rafters or the end truss, and sheathing over them ──
+  if (p.form === 'gable' && p.gableEnds && ctx.mode === 'full' && ctx.lod !== 'massing') {
+    const stud = 'lumber.spf.2x4';
+    const [sw, st] = profileSize(item(stud));
+    const under = (y: number): number => zPlane(Math.min(y, D - y)) - rw / cos;
+    const sheet = item(p.sheathing.item)?.sheet;
+    for (const [end, x] of [
+      ['w', 0],
+      ['e', W],
+    ] as const) {
+      const sgn = end === 'w' ? 1 : -1;
+      layoutOnCenter(D, 406.4).forEach((y, i) => {
+        if (y < sw / 2 || y > D - sw / 2) return;
+        const top = under(y);
+        if (top < 50) return;
+        parts.push({
+          roleKey: `gableStuds/${end}/${i}`,
+          catalogItemId: stud,
+          transform: placeLinear(
+            { x: x + (sgn * st) / 2, y, z: 0 },
+            { x: x + (sgn * st) / 2, y, z: top },
+            { roll: Math.PI / 2 },
+          ).transform,
+          dims: { kind: 'linear', length: top },
+          layer: 'framing',
+        });
+      });
+      if (sheet) {
+        // the triangle above the plate, in the end plane: x along the span, y up
+        const peak = zPlane(D / 2);
+        const tri: Polygon = {
+          outer: [
+            { x: -eave * 0, y: 0 },
+            { x: D, y: 0 },
+            { x: D / 2, y: peak },
+          ],
+        };
+        for (const c of fillSheets(
+          tri,
+          { width: sheet.length, length: sheet.width },
+          { stagger: true, origin: { x: 0, y: 0 } },
+        )) {
+          parts.push({
+            roleKey: `gableSheathing/${end}/${c.row}/${c.col}`,
+            catalogItemId: p.sheathing.item,
+            transform: {
+              position: { x: end === 'w' ? -sheet.thickness : W, y: 0, z: 0 },
+              rotation: quatFromBasis(
+                { x: 0, y: 1, z: 0 },
+                { x: 0, y: 0, z: 1 },
+                { x: 1, y: 0, z: 0 },
+              ),
+            },
+            dims: {
+              kind: 'sheet',
+              grainAngle: 0, // the sheet's long side runs along the span, like the roof sheets
+              outline: { outer: c.outline.outer.map((q) => ({ x: q.x, y: q.y })) },
+            },
+            fastening: {
+              rules: [{ catalogItemId: 'fastener.nail.common-8d', pattern: 'perSqFt', value: 2.2 }],
+            } as never,
+            layer: 'sheathing',
+          });
+        }
+      }
+    }
   }
 
   // ── trusses: factory trusses at their spacing, each counted by its span and drawn from its chords and webs ──

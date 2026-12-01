@@ -21,6 +21,7 @@ export const Annotation = z.strictObject({
     'sectionMarker',
     'elevationMarker',
     'region',
+    'sketch',
   ]),
   viewId: IdSchema.nullable().optional(),
   levelId: IdSchema.nullable().optional(),
@@ -38,6 +39,8 @@ export const Annotation = z.strictObject({
   polygon: Polygon2.optional(),
   label: z.string().optional(),
   hatch: z.string().optional(),
+  /** A sketch's last point joins its first: it outlines a shape (a room, a pad) rather than a line. */
+  closed: z.boolean().optional(),
 });
 
 export const SavedView = z.strictObject({

@@ -193,3 +193,47 @@ describe('inference from an anchor', () => {
   it('axis lock without an anchor does nothing special', () =>
     expect(findSnap(query(at(900, 130), [], { axisLock: true }))).toBeNull());
 });
+
+describe('corners that are not parts, and a firm grid', () => {
+  const plane = levelPlane(0);
+  const base = (cursor: Vec3, extra: Partial<SnapQuery> = {}): SnapQuery => ({
+    cursor: project(cursor),
+    world: cursor,
+    plane,
+    project,
+    index: new PartIndex([]),
+    worldRadius: 1000,
+    ...extra,
+  });
+  it('snaps to the end of a wall that is not a part', () => {
+    const s = findSnap(
+      base(
+        { x: 2010, y: 30, z: 0 },
+        { points: [{ p: { x: 2000, y: 0, z: 0 }, kind: 'endpoint', name: 'Wall 1' }] },
+      ),
+    )!;
+    expect(s.kind).toBe('endpoint');
+    expect(s.point).toEqual({ x: 2000, y: 0, z: 0 });
+    expect(s.label).toBe('Endpoint · Wall 1');
+  });
+  it('a firm grid lands on the nearest grid point even far from it; a soft one lets go', () => {
+    const cursor = { x: 1234, y: 5678, z: 0 };
+    expect(findSnap(base(cursor, { gridSize: 1000 }))).toBeNull();
+    const firm = findSnap(base(cursor, { gridSize: 1000, gridForce: true }))!;
+    expect(firm.point).toEqual({ x: 1000, y: 6000, z: 0 });
+    expect(firm.kind).toBe('grid');
+  });
+  it('an endpoint still beats a firm grid', () => {
+    const s = findSnap(
+      base(
+        { x: 1210, y: 10, z: 0 },
+        {
+          gridSize: 1000,
+          gridForce: true,
+          points: [{ p: { x: 1200, y: 0, z: 0 }, kind: 'endpoint' }],
+        },
+      ),
+    )!;
+    expect(s.kind).toBe('endpoint');
+  });
+});

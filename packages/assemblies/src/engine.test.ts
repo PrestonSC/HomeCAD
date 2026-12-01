@@ -264,6 +264,26 @@ describe('assembly engine', () => {
     expect(Object.keys(p.doc().parts)).toHaveLength(0);
   });
 
+  it('an exploded assembly can be rebuilt: its settings come back and the parts made from it go', () => {
+    const { p, id } = make();
+    const before = JSON.stringify(p.doc().assemblies[id]!.params);
+    const out = p.resolve().outputs.get(id)!;
+    p.run(explodeCommand(p.doc(), id, out, p.ids));
+    expect(Object.values(p.doc().parts).every((x) => x.explodedFrom === id)).toBe(true);
+    expect(p.bus.dispatch({ type: 'assembly.restore', payload: { id } } as never).ok).toBe(true);
+    expect(JSON.stringify(p.doc().assemblies[id]!.params)).toBe(before);
+    expect(Object.keys(p.doc().parts)).toHaveLength(0);
+    expect(p.resolve().parts.every((x) => x.source === 'generated')).toBe(true);
+    // and the rebuild is undoable
+    p.bus.undo();
+    expect(p.doc().assemblies[id]).toBeUndefined();
+    expect(Object.keys(p.doc().parts)).toHaveLength(3);
+    // something that was never exploded cannot be rebuilt
+    expect(
+      p.bus.dispatch({ type: 'assembly.restore', payload: { id: 'x'.repeat(26) } } as never).ok,
+    ).toBe(false);
+  });
+
   it('refuses to explode an assembly that others are built on', () => {
     const { p, id } = make();
     p.addAssembly(

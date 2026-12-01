@@ -159,3 +159,15 @@ describe('engineered joists', () => {
     expect(lattice.length).toBeGreaterThan(m.count('joists/') * 8);
   });
 });
+
+describe('engineered joist spans', () => {
+  it('an I-joist is checked against a rule-of-thumb span for its depth and spacing', () => {
+    // a 16 ft span on 11-7/8" I-joists at 16": fine (about 20 ft), and said to be checked against the table
+    const ok = make({ joistItem: 'engineered.ijoist.11_875' });
+    expect(ok.r.diagnostics.map((d) => d.code)).toContain('JOIST_SPAN_ENGINEERED');
+    expect(ok.r.diagnostics.map((d) => d.code)).not.toContain('JOIST_SPAN_EXCEEDED');
+    // 24 ft on 9-1/2": over (about 16 ft)
+    const long = make({ joistItem: 'engineered.ijoist.9_5', outline: rect(30 * FT, 24 * FT) });
+    expect(long.r.diagnostics.map((d) => d.code)).toContain('JOIST_SPAN_EXCEEDED');
+  });
+});

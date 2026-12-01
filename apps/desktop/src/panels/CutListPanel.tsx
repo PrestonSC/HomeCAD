@@ -1,6 +1,7 @@
 import { useApp, useBom } from '../app/app-context';
 import { exportCutList } from './bom-export';
 import { BarDiagram, SheetDiagram } from './CutDiagram';
+import { cutSummary, rangeText, sheetPatterns, stockPatterns } from './cut-groups';
 import { ScopeBar } from './ScopeBar';
 
 const mm = (n: number): string => `${Math.round(n)} mm`;
@@ -33,16 +34,30 @@ export function CutListPanel() {
           {built.cuts.map((c) => (
             <section key={c.catalogItemId} data-testid="cut-item" data-item={c.catalogItemId}>
               <h4>
-                {c.name} <span className="muted">· {c.plan.stock.length} boards</span>
+                {c.name}{' '}
+                <span className="muted">
+                  · {c.plan.stock.length} boards in {stockPatterns(c.plan.stock).length} cutting{' '}
+                  {stockPatterns(c.plan.stock).length === 1 ? 'pattern' : 'patterns'}
+                </span>
               </h4>
-              {c.plan.stock.map((s, i) => (
-                <figure key={i}>
+              {stockPatterns(c.plan.stock).map(({ piece: s, count, numbers }) => (
+                <figure key={numbers[0]} data-testid="cut-pattern" data-count={count}>
                   <figcaption>
-                    #{i + 1} · {mm(s.length)} · cuts{' '}
-                    {s.cuts.map((x) => `${x.label ?? x.id} ${mm(x.length)}`).join(', ')} · leftover{' '}
-                    {mm(s.offcut)}
+                    {count > 1 ? (
+                      <strong className="pattern-count">×{count}</strong>
+                    ) : (
+                      <strong>#{numbers[0]}</strong>
+                    )}{' '}
+                    {mm(s.length)} board · cuts{' '}
+                    {count > 1
+                      ? cutSummary(s.cuts)
+                      : s.cuts.map((x) => `${x.label ?? x.id} ${mm(x.length)}`).join(', ')}{' '}
+                    · leftover {mm(s.offcut)}
+                    {count > 1 ? (
+                      <span className="muted"> · boards {rangeText(numbers)}</span>
+                    ) : null}
                   </figcaption>
-                  <BarDiagram stock={s} title={`${c.name} board ${i + 1}`} testId="cut-bar" />
+                  <BarDiagram stock={s} title={`${c.name} board ${numbers[0]}`} testId="cut-bar" />
                 </figure>
               ))}
               {c.plan.unplaceable.length > 0 && (
@@ -56,15 +71,30 @@ export function CutListPanel() {
           {built.sheets.map((c) => (
             <section key={c.catalogItemId} data-testid="sheet-item" data-item={c.catalogItemId}>
               <h4>
-                {c.name} <span className="muted">· {c.plan.sheets.length} sheets</span>
+                {c.name}{' '}
+                <span className="muted">
+                  · {c.plan.sheets.length} sheets in {sheetPatterns(c.plan.sheets).length}{' '}
+                  {sheetPatterns(c.plan.sheets).length === 1 ? 'layout' : 'layouts'}
+                </span>
               </h4>
-              {c.plan.sheets.map((s, i) => (
-                <figure key={i}>
+              {sheetPatterns(c.plan.sheets).map(({ piece: s, count, numbers }) => (
+                <figure key={numbers[0]} data-testid="sheet-pattern" data-count={count}>
                   <figcaption>
-                    #{i + 1} · {mm(s.width)} × {mm(s.length)} · {Math.round(s.utilization * 100)}%
-                    used
+                    {count > 1 ? (
+                      <strong className="pattern-count">×{count}</strong>
+                    ) : (
+                      <strong>#{numbers[0]}</strong>
+                    )}{' '}
+                    {mm(s.width)} × {mm(s.length)} · {Math.round(s.utilization * 100)}% used
+                    {count > 1 ? (
+                      <span className="muted"> · sheets {rangeText(numbers)}</span>
+                    ) : null}
                   </figcaption>
-                  <SheetDiagram sheet={s} title={`${c.name} sheet ${i + 1}`} testId="cut-sheet" />
+                  <SheetDiagram
+                    sheet={s}
+                    title={`${c.name} sheet ${numbers[0]}`}
+                    testId="cut-sheet"
+                  />
                 </figure>
               ))}
               {c.plan.unplaceable.length > 0 && (

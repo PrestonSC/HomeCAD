@@ -11,6 +11,7 @@ import { poolDefinition } from './pool/generate';
 import { paintDefinition } from './paint/generate';
 import { flooringDefinition } from './flooring/generate';
 import { tileDefinition } from './tile/generate';
+import { veneerDefinition } from './veneer/generate';
 import { trimRunDefinition } from './trim-run/generate';
 import { cabinetRunDefinition } from './cabinet-run/generate';
 import { openingDefinition } from './opening/generate';
@@ -57,6 +58,7 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(paintDefinition)
     .register(flooringDefinition)
     .register(tileDefinition)
+    .register(veneerDefinition)
     .register(trimRunDefinition)
     .register(cabinetRunDefinition)
     .register(fixtureDefinition)

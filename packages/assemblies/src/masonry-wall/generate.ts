@@ -1,4 +1,9 @@
-import { TRANSFORM_IDENTITY, type Diagnostic, type PartDims } from '@homecad/core';
+import {
+  composeTransforms,
+  TRANSFORM_IDENTITY,
+  type Diagnostic,
+  type PartDims,
+} from '@homecad/core';
 import { bandAroundPath } from '@homecad/geometry';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
@@ -11,7 +16,13 @@ import {
   type Piece,
 } from '../lib/masonry';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
-import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
+import type {
+  AssemblyDefinition,
+  GeneratedPart,
+  GeneratedSurface,
+  GenContext,
+  GenResult,
+} from '../types';
 
 const IN = 25.4;
 const Pt = z.object({ x: z.number(), y: z.number() });
@@ -506,7 +517,53 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
       dims: bulk(groutVolume),
       layer: 'masonry',
     });
-  return { parts, diagnostics };
+  // the two faces of each run, for paint, stucco, brick or stone veneer (block basement walls are painted or faced like any other)
+  const surfaces: GeneratedSurface[] = [];
+  const TURN_LEFT = { x: 0, y: Math.SQRT1_2, z: Math.SQRT1_2, w: 0 };
+  const TURN_RIGHT = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+  runs.forEach((run, r) => {
+    const sub = runs.length === 1 ? '' : `/${r}`;
+    const a = angle(run);
+    const frame = {
+      position: { x: run.a.x, y: run.a.y, z: z0 },
+      rotation: { x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) },
+    };
+    const box = (x0: number, x1: number, y0: number, y1: number) => [
+      { x: x0, y: y0 },
+      { x: x1, y: y0 },
+      { x: x1, y: y1 },
+      { x: x0, y: y1 },
+    ];
+    const holes = cutOpenings.map((o) => box(o.from, o.to, o.bottom, Math.min(o.top, built)));
+    const mirror = (pts: Array<{ x: number; y: number }>) =>
+      pts.map((q) => ({ x: -q.x, y: q.y })).reverse();
+    surfaces.push({
+      id: `left${sub}`,
+      label: 'Face (left of the path)',
+      kind: 'wall',
+      side: 'interior',
+      outline: {
+        outer: mirror(box(0, run.len, 0, built)),
+        ...(holes.length ? { holes: holes.map(mirror) } : {}),
+      },
+      transform: composeTransforms(frame, {
+        position: { x: 0, y: T / 2, z: 0 },
+        rotation: TURN_LEFT,
+      }),
+    });
+    surfaces.push({
+      id: `right${sub}`,
+      label: 'Face (right of the path)',
+      kind: 'wall',
+      side: 'exterior',
+      outline: { outer: box(0, run.len, 0, built), ...(holes.length ? { holes } : {}) },
+      transform: composeTransforms(frame, {
+        position: { x: 0, y: -T / 2, z: 0 },
+        rotation: TURN_RIGHT,
+      }),
+    });
+  });
+  return { parts, diagnostics, surfaces };
 }
 
 export const masonryWallDefinition: AssemblyDefinition<MasonryWallParams> = {

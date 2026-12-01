@@ -69,9 +69,17 @@ const GROUPS: readonly ToolGroup[] = [
     ]),
   },
   {
+    id: 'sketch',
+    label: 'Sketch',
+    items: [
+      { id: 'sketch-line', label: 'Sketch lines' },
+      { id: 'sketch-rect', label: 'Sketch a rectangle' },
+    ],
+  },
+  {
     id: 'building',
     label: 'Building',
-    items: build(['wall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
+    items: build(['wall', 'interiorWall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
   },
   {
     id: 'plumbing',
@@ -200,6 +208,19 @@ const HINT: Record<string, string> = {
   spacing: 'Spacing, like 16"',
 };
 
+const SNAP_LABELS: Readonly<Record<SnapKind, string>> = {
+  endpoint: 'Endpoints',
+  midpoint: 'Midpoints',
+  center: 'Centres',
+  face: 'Face centres',
+  edge: 'Along an edge',
+  grid: 'Grid',
+  perpendicular: 'Perpendicular to an edge',
+  parallel: 'Parallel to an edge',
+  extension: 'Extend an edge',
+  axis: 'Straight along an axis',
+};
+
 const GRIDS: ReadonlyArray<{ label: string; mm: number | null }> = [
   { label: 'Off', mm: null },
   { label: '25 mm', mm: 25 },
@@ -224,6 +245,10 @@ export function ToolBar({
     lastTool.current = s.toolId;
   }, [s.toolId, input]);
 
+  const lastGrid = useRef(100);
+  useEffect(() => {
+    if (s.gridSize !== null) lastGrid.current = s.gridSize;
+  }, [s.gridSize]);
   const toggle = (kind: SnapKind): void => {
     const next = new Set(s.snaps);
     if (!next.delete(kind)) next.add(kind);
@@ -268,30 +293,71 @@ export function ToolBar({
         <span className="muted" data-testid="plane-label">
           Plane: {s.planeLabel}
         </span>
-        <details className="snap-menu">
-          <summary>Snaps</summary>
-          <div className="snap-list">
-            {[...ALL_SNAPS].map((k) => (
-              <label key={k}>
-                <input type="checkbox" checked={s.snaps.has(k)} onChange={() => toggle(k)} /> {k}
-              </label>
+        <div className="snap-quick" role="group" aria-label="Snapping" data-testid="snap-quick">
+          <label title="Snap to the grid: points land on exact multiples of the grid size">
+            <input
+              type="checkbox"
+              data-testid="snap-grid"
+              checked={s.gridSize !== null}
+              onChange={(e) => tools.setGrid(e.target.checked ? lastGrid.current : null)}
+            />{' '}
+            Grid
+          </label>
+          <select
+            aria-label="Grid size"
+            data-testid="snap-grid-size"
+            value={s.gridSize ?? lastGrid.current}
+            onChange={(e) => {
+              const mm = Number(e.target.value);
+              lastGrid.current = mm;
+              if (s.gridSize !== null) tools.setGrid(mm);
+            }}
+          >
+            {GRIDS.filter((g) => g.mm !== null).map((g) => (
+              <option key={g.label} value={g.mm ?? ''}>
+                {g.label}
+              </option>
             ))}
-            <label>
-              Grid{' '}
-              <select
-                aria-label="Grid"
-                value={s.gridSize ?? ''}
-                onChange={(e) =>
-                  tools.setGrid(e.target.value === '' ? null : Number(e.target.value))
-                }
-              >
-                {GRIDS.map((g) => (
-                  <option key={g.label} value={g.mm ?? ''}>
-                    {g.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+          </select>
+          <label title="Snap to the ends of walls and the corners of slabs, decks and boards">
+            <input
+              type="checkbox"
+              data-testid="snap-endpoint"
+              checked={s.snaps.has('endpoint')}
+              onChange={() => toggle('endpoint')}
+            />{' '}
+            Endpoints
+          </label>
+          <label title="Snap to the middle of a wall or an edge">
+            <input
+              type="checkbox"
+              data-testid="snap-midpoint"
+              checked={s.snaps.has('midpoint')}
+              onChange={() => toggle('midpoint')}
+            />{' '}
+            Midpoints
+          </label>
+          <label title="Keep every line straight along x or y from the last point (holding Shift does this for one click). Use it for square rooms.">
+            <input
+              type="checkbox"
+              data-testid="snap-ortho"
+              checked={s.ortho}
+              onChange={(e) => tools.setOrtho(e.target.checked)}
+            />{' '}
+            Ortho
+          </label>
+        </div>
+        <details className="snap-menu">
+          <summary>More snaps</summary>
+          <div className="snap-list">
+            {[...ALL_SNAPS]
+              .filter((k) => k !== 'endpoint' && k !== 'midpoint' && k !== 'grid')
+              .map((k) => (
+                <label key={k}>
+                  <input type="checkbox" checked={s.snaps.has(k)} onChange={() => toggle(k)} />{' '}
+                  {SNAP_LABELS[k]}
+                </label>
+              ))}
           </div>
         </details>
       </div>

@@ -164,3 +164,86 @@ describe('ToolManager', () => {
     expect(PlaceTool.name).toBe('PlaceTool');
   });
 });
+
+describe('Place part started before an item is chosen', () => {
+  it('takes the item chosen afterwards, so a click in the scene places it', () => {
+    const { app, mgr } = setup();
+    mgr.activate('place');
+    expect(mgr.getState().prompt).toMatch(/Choose something to place/);
+    const brick = app.catalog().search('modular brick', {}, 1)[0]!;
+    app.setActiveCatalogItem(brick.id);
+    expect(mgr.getState().prompt).not.toMatch(/Choose something to place/);
+    expect(mgr.getState().prompt).toMatch(
+      /click where it goes|click the start point|click a corner/,
+    );
+  });
+});
+
+describe('snapping to things that are not parts', () => {
+  it('offers the ends and middle of a wall’s centre line and the corners of a slab', () => {
+    const { app, mgr } = setup();
+    const t = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
+    const common = {
+      typeVersion: 1,
+      phaseCreatedId: app.store.getDoc().settings.currentPhaseId,
+      host: { kind: 'site' },
+      relations: [],
+      overrides: {},
+    };
+    app.bus.dispatch({
+      type: 'assembly.create',
+      payload: {
+        assembly: {
+          id: '0'.repeat(25) + '1',
+          type: 'wall',
+          name: 'North wall',
+          ...common,
+          placement: { ...t, position: { x: 1000, y: 2000, z: 0 } },
+          params: { length: 4000 },
+        },
+      },
+    } as never);
+    const pts = mgr.snapPoints();
+    const ends = pts.filter((p) => p.kind === 'endpoint').map((p) => [p.p.x, p.p.y]);
+    expect(ends).toContainEqual([1000, 2000]);
+    expect(ends).toContainEqual([5000, 2000]);
+    expect(pts.find((p) => p.kind === 'midpoint')!.p).toMatchObject({ x: 3000, y: 2000 });
+    expect(pts[0]!.name).toBe('North wall');
+  });
+  it('Ortho is a setting of its own', () => {
+    const { mgr } = setup();
+    expect(mgr.getState().ortho).toBe(false);
+    mgr.setOrtho(true);
+    expect(mgr.getState().ortho).toBe(true);
+  });
+});
+
+describe('groups', () => {
+  it('new things go into the active group, and the group can be renamed and moved between', () => {
+    const { app, mgr } = setup();
+    const front = app.newGroup('Front Deck')!;
+    const back = app.newGroup('Back Deck')!;
+    expect(app.getSnapshot().activeGroupId).toBe(back);
+    app.setActiveGroup(front);
+    const brick = app.catalog().search('modular brick', {}, 1)[0]!;
+    app.setActiveCatalogItem(brick.id);
+    mgr.activate('place');
+    mgr.click(point(100, 100));
+    const placed = Object.values(app.store.getDoc().assemblies)[0] ?? parts(app)[0]!;
+    expect(placed.groupId).toBe(front);
+    expect(app.store.getDoc().groups[front]!.memberIds).toContain(placed.id);
+    // drag it to the other group
+    app.moveToGroup([{ kind: parts(app).length ? 'part' : 'assembly', id: placed.id }], back);
+    expect(app.store.getDoc().groups[front]!.memberIds).not.toContain(placed.id);
+    expect(app.store.getDoc().groups[back]!.memberIds).toContain(placed.id);
+    // and out of every group
+    app.moveToGroup([{ kind: parts(app).length ? 'part' : 'assembly', id: placed.id }], null);
+    expect(app.store.getDoc().groups[back]!.memberIds).toEqual([]);
+    app.renameGroup(front, '  Porch  ');
+    expect(app.store.getDoc().groups[front]!.name).toBe('Porch');
+    // with no active group, things stay loose
+    app.setActiveGroup(null);
+    mgr.click(point(900, 900));
+    expect(parts(app).filter((p) => p.groupId).length).toBe(0);
+  });
+});

@@ -132,7 +132,9 @@ test.describe('material list and cut list', () => {
     await expect(page.getByTestId('panel-cutlist')).toHaveAttribute('data-status', 'ready', {
       timeout: 15_000,
     });
-    await expect(page.getByTestId('cut-bar')).toHaveCount(10);
+    // ten identical boards are one pattern with a count, not ten drawings
+    await expect(page.getByTestId('cut-bar')).toHaveCount(1);
+    await expect(page.getByTestId('cut-pattern')).toHaveAttribute('data-count', '10');
     await expect(page.getByTestId('cut-sheet')).toHaveCount(1);
     await expect(page.getByTestId('cut-bar').first().locator('[data-piece]')).toHaveCount(1);
     await expect(

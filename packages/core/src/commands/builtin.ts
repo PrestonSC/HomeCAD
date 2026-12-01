@@ -417,7 +417,43 @@ export const assemblyExplode = defineCommand({
     }
     for (const other of Object.values(d.assemblies))
       other.relations = other.relations.filter((r) => r.otherId !== p.id && r.childId !== p.id);
+    // keep what it was, so it can be rebuilt (assembly.restore)
+    const meta = (d.meta ??= {}) as Record<string, unknown>;
+    meta['exploded'] = {
+      ...((meta['exploded'] as object | undefined) ?? {}),
+      [a.id]: JSON.parse(JSON.stringify(a)),
+    };
+    for (const part of p.parts) d.parts[part.id]!.explodedFrom = a.id;
     delete d.assemblies[a.id];
+  },
+});
+
+/**
+ * Rebuilds an assembly that was exploded: it comes back with the settings it had, and the parts that were made from it are removed
+ * (including any that were edited since: they were its generated parts).
+ */
+export const assemblyRestore = defineCommand({
+  type: 'assembly.restore',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Rebuild assembly',
+  apply(d, p) {
+    const saved = ((d.meta?.['exploded'] ?? {}) as Record<string, unknown>)[p.id];
+    if (!saved)
+      throw new CommandError(
+        'NOT_FOUND',
+        'That assembly was not exploded here, so there is nothing to rebuild',
+      );
+    if (d.assemblies[p.id])
+      throw new CommandError('ALREADY_EXISTS', 'That assembly is already there');
+    const a = Assembly.parse(saved);
+    checkBase(d, a);
+    checkHost(d, a.host);
+    for (const part of Object.values(d.parts))
+      if (part.explodedFrom === p.id) delete d.parts[part.id];
+    d.assemblies[a.id] = a;
+    const rest = { ...(d.meta!['exploded'] as Record<string, unknown>) };
+    delete rest[p.id];
+    d.meta!['exploded'] = rest;
   },
 });
 
@@ -1195,6 +1231,62 @@ export const groupCreate = defineCommand({
   },
 });
 
+/** A group with nothing in it yet: somewhere new things can be put. */
+export const groupNew = defineCommand({
+  type: 'group.new',
+  payload: z.strictObject({
+    group: Group.refine((g) => g.memberIds.length === 0, 'it starts empty'),
+  }),
+  label: (p) => `New group "${p.group.name ?? 'group'}"`,
+  apply(d, { group }) {
+    requireNew(d.groups[group.id] !== undefined, 'Group', group.id);
+    checkBase(d, group);
+    d.groups[group.id] = group;
+  },
+});
+
+export const groupRename = defineCommand({
+  type: 'group.rename',
+  payload: z.strictObject({ id: IdSchema, name: z.string().min(1) }),
+  label: (p) => `Rename group to "${p.name}"`,
+  apply(d, p) {
+    const g = d.groups[p.id];
+    if (!g) throw new CommandError('NOT_FOUND', `Group ${p.id} does not exist`);
+    g.name = p.name;
+  },
+});
+
+/**
+ * Moves assemblies and parts into a group (or out of every group, with `to: null`), taking each out of the one it was in. A component's
+ * own group cannot be added to or taken from this way: it is the component.
+ */
+export const groupMoveItems = defineCommand({
+  type: 'group.moveItems',
+  payload: z.strictObject({ ids: z.array(IdSchema).min(1), to: IdSchema.nullable() }),
+  label: (p) =>
+    p.to ? `Move ${p.ids.length} to a group` : `Take ${p.ids.length} out of their group`,
+  apply(d, p) {
+    const target = p.to ? d.groups[p.to] : undefined;
+    if (p.to && !target) throw new CommandError('NOT_FOUND', `Group ${p.to} does not exist`);
+    if (target && (target.meta?.['component'] !== undefined || target.componentId))
+      throw new CommandError('INVALID_STATE', 'That is a component, not a group you can add to');
+    for (const id of p.ids) {
+      const item = d.assemblies[id] ?? requirePart(d, id);
+      const from = item.groupId ? d.groups[item.groupId] : undefined;
+      if (from && (from.meta?.['component'] !== undefined || from.componentId))
+        throw new CommandError(
+          'INVALID_STATE',
+          'That belongs to a component: ungroup the component first',
+        );
+      if (from) from.memberIds = from.memberIds.filter((m) => m !== id);
+      if (target) {
+        item.groupId = target.id;
+        if (!target.memberIds.includes(id)) target.memberIds.push(id);
+      } else delete item.groupId;
+    }
+  },
+});
+
 export const groupUngroup = defineCommand({
   type: 'group.ungroup',
   payload: z.strictObject({ id: IdSchema }),
@@ -1482,6 +1574,10 @@ export const builtinCommands = [
   assemblySetRelations,
   assemblyRetargetOverride,
   assemblyExplode,
+  assemblyRestore,
+  groupNew,
+  groupRename,
+  groupMoveItems,
   assemblyDelete,
   partCreate,
   partPlace,

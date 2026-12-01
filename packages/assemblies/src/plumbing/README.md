@@ -38,3 +38,11 @@ a mounting height (`mount`) and its hardware.
 - App-level checks (`apps/desktop/src/app/utilities.ts`): `CIRCUIT_OVERLOAD` (over 80 % of the breaker), `GFCI_REQUIRED` (a receptacle marked wet with no GFCI device at or before it on its circuit),
   `ELECTRICAL_NO_SMOKE_ALARM`, `HVAC_NO_THERMOSTAT`, `HVAC_RETURN_LOW`, and the "nothing joined to this connection" check for every system.
 - Circuits: every power cable that leaves a panel starts one; cables that carry on from device to device without going back through a panel are on it (`circuitsOf`).
+
+## Holes through framing
+
+`lib/penetrations.ts` (`checkBore`) applies IRC R502.8.1 (a bored hole in a solid joist is at most a third of the depth and 2 in from the top and bottom), the usual I-joist rule (web only, never a
+flange; small holes past 6 in from the support, bigger ones further out, up to 30 % of the depth; the maker's chart governs), open-web floor trusses (pipes and ducts pass through the open panels,
+nothing is cut) and R602.6 for studs (60 % of a non-bearing stud's depth, 40 % of a bearing one's). `apps/desktop/src/app/penetrations.ts` finds where each pipe, cable and duct crosses the joists and
+walls the floors and walls made and reports `FRAMING_BORE_TOO_LARGE`, `FRAMING_BORE_LOCATION`, `FRAMING_STUD_BORE` (warnings), and `FRAMING_HOLES` / `FRAMING_TRUSS_WEB` (information) for allowed ones.
+Notches and bored holes are reported, not drawn into the framing.

@@ -19,6 +19,8 @@ export interface WorldConnection {
   readonly size: string;
   readonly pos: Vec3;
   readonly dfu: number;
+  /** Water supply fixture units of the fixture. */
+  readonly wsfu: number;
   readonly multi: boolean;
   readonly optional: boolean;
   readonly cfm: number;
@@ -49,6 +51,7 @@ export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
         size: c.size,
         pos: transformPoint(world, { x: c.at.x, y: c.at.y, z: c.at.z + raise }),
         dfu: spec.dfu,
+        wsfu: spec.wsfu ?? 0,
         multi: c.multi ?? false,
         optional: c.optional ?? false,
         cfm: c.cfm ?? 0,
@@ -159,6 +162,43 @@ export function plumbingProblems(doc: ProjectDocument): Array<{
       message: `${fixture?.name ?? FIXTURES[c.fixtureKind].label} has no pipe for ${word} (${c.name})`,
       entityId: c.fixtureId,
     });
+  }
+  return out;
+}
+
+const inches = (size: string): number => {
+  const [a, b] = size.split('-');
+  const frac = (t: string): number => {
+    const [n, d] = t.split('/');
+    return d ? Number(n) / Number(d) : Number(n);
+  };
+  return b ? frac(a!) + frac(b) : frac(a!);
+};
+
+/** A vent must be at least half the diameter of the drain it serves (IPC 916.2), and not under 1-1/4 in. */
+export function ventSizeProblems(doc: ProjectDocument): Array<{
+  severity: 'warning';
+  code: string;
+  message: string;
+  entityId: string;
+}> {
+  const runs = Object.values(doc.assemblies).filter((a) => a.type === 'pipeRun');
+  const out: ReturnType<typeof ventSizeProblems> = [];
+  for (const v of runs) {
+    const vp = v.params as { system?: string; size?: string; from?: string | null };
+    if (vp.system !== 'vent' || !vp.from || !vp.size) continue;
+    const drain = runs.find((d) => {
+      const dp = d.params as { system?: string; from?: string | null };
+      return dp.system === 'drain' && dp.from === vp.from;
+    });
+    const dsize = (drain?.params as { size?: string } | undefined)?.size;
+    if (dsize && inches(vp.size) < inches(dsize) / 2 - 1e-6)
+      out.push({
+        severity: 'warning',
+        code: 'PIPE_VENT_SMALL_FOR_DRAIN',
+        message: `${v.name} is ${vp.size}" and the ${dsize}" drain it serves needs a vent of at least ${(inches(dsize) / 2).toFixed(2).replace(/\.?0+$/, '')}" (half its size)`,
+        entityId: v.id,
+      });
   }
   return out;
 }

@@ -33,6 +33,7 @@ import type { GeometryApi } from '../workers/geometry-api';
 import type { WorkerPool } from '../workers/pool';
 import { GeometryCache } from './geometry-cache';
 import { Highlights } from './highlights';
+import { SketchLayer } from './sketch-layer';
 import { PreviewLayer } from './preview-layer';
 import type { SiteDrawing } from './site-drawing';
 import { SiteLayer } from './site-layer';
@@ -68,6 +69,14 @@ export interface ToolHooks {
   plane(): WorkingPlane;
   snaps(): ReadonlySet<SnapKind>;
   gridSize(): number | null;
+  /** Lock to the x or y direction from the last point. */
+  ortho(): boolean;
+  /** Ends and corners that are not parts (a wall's centre line, a slab's corners). */
+  snapPoints(): ReadonlyArray<{
+    p: { x: number; y: number; z: number };
+    kind: 'endpoint' | 'midpoint';
+    name?: string;
+  }>;
   anchor(): { x: number; y: number; z: number } | null;
   pointer(input: PointerInput): void;
   click(input: PointerInput): void;
@@ -138,6 +147,7 @@ export class Viewport3D {
   readonly mode: 'plan' | '3d';
   private readonly highlights = new Highlights();
   private readonly previewLayer = new PreviewLayer();
+  private readonly sketchLayer = new SketchLayer();
   private readonly siteLayer = new SiteLayer();
   private readonly onSiteImage = (): void => {
     this.container.dataset['siteImagesLoaded'] = String(this.siteLayer.loaded);
@@ -248,6 +258,7 @@ export class Viewport3D {
       this.siteLayer.group,
       this.batches.group,
       this.highlights.group,
+      this.sketchLayer.group,
       this.previewLayer.group,
     );
 
@@ -274,6 +285,13 @@ export class Viewport3D {
   private refreshHighlights(): void {
     this.highlights.update(this.batches.table, this.selectedIds, this.shownHover);
     this.container.dataset['outlines'] = String(this.highlights.count);
+    this.invalidate();
+  }
+
+  /** The project's sketches: plain lines over the floor. */
+  setSketch(segments: readonly number[]): void {
+    this.sketchLayer.update(segments);
+    this.container.dataset['sketchLines'] = String(this.sketchLayer.count);
     this.invalidate();
   }
 
@@ -373,8 +391,10 @@ export class Viewport3D {
           worldRadius: Math.max(this.view.distance * 0.05, 200),
           enabled: t.snaps(),
           gridSize: t.gridSize(),
+          gridForce: true,
+          points: t.snapPoints(),
           anchor: t.anchor() ?? undefined,
-          axisLock: e.shiftKey,
+          axisLock: e.shiftKey || t.ortho(),
           nameOf: (p) => t.nameOf(p),
         })
       : null;
@@ -568,6 +588,7 @@ export class Viewport3D {
     for (const c of this.cleanup) c();
     if (this.hoverFrame) cancelAnimationFrame(this.hoverFrame);
     this.previewLayer.dispose();
+    this.sketchLayer.dispose();
     this.siteLayer.dispose();
     this.picker.dispose();
     this.highlights.dispose();
@@ -592,10 +613,21 @@ export class Viewport3D {
   private resize(): void {
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
+    if (w === this.size.width && h === this.size.height && !this.firstResize) return;
+    const first = this.firstResize;
+    this.firstResize = false;
     this.size = { width: w, height: h };
     this.renderer.setSize(w, h, false);
-    this.invalidate();
+    // Resizing clears the canvas. Drawing in the same turn (the observer runs after layout, before the browser paints) means the
+    // new size is shown with the new picture; waiting for the next frame shows a blank or stretched one in between, which flickers
+    // while a splitter is dragged.
+    if (first) this.invalidate();
+    else if (!this.disposed) {
+      this.dirty = false;
+      this.draw();
+    }
   }
+  private firstResize = true;
 
   private tick(now: number): void {
     this.frame = 0;

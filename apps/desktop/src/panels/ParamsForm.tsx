@@ -135,6 +135,25 @@ function LeafField({
           }}
         />
       );
+    case 'color': {
+      const v =
+        typeof leaf.value === 'string' && /^#[0-9a-fA-F]{6}$/.test(leaf.value)
+          ? leaf.value
+          : '#808080';
+      return (
+        <div className="field field-color">
+          <label htmlFor={testId}>{leaf.label}</label>
+          <input
+            id={testId}
+            type="color"
+            data-testid={testId}
+            value={v}
+            onChange={(e) => onSet(leaf.path, e.target.value)}
+          />
+          <span className="muted">{v}</span>
+        </div>
+      );
+    }
     case 'text':
     case 'item':
       return (

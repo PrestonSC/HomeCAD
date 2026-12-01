@@ -1,6 +1,9 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
-import { plumbingProblems } from './plumbing';
+import { upgradeLegacyParts } from './legacy-upgrade';
+import { analyseFraming, withHoles } from './penetrations';
+import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
+import { pricesCsv, pricesFromCsv } from './price-csv';
 import { utilityProblems } from './utilities';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
@@ -12,6 +15,7 @@ import {
   type CatalogItem,
   type PhaseFilter,
   type ProjectDocument,
+  type SelectionItem,
 } from '@homecad/core';
 import {
   PlatformError,
@@ -77,6 +81,8 @@ export interface AppSnapshot {
   readonly library: readonly CatalogItem[];
   /** The catalog item chosen in the browser: what the Place Part tool will place. */
   readonly activeCatalogItemId: string | null;
+  /** The group new things are put into as they are made, or `null` for none. */
+  readonly activeGroupId: string | null;
   readonly notice: Notice | null;
   readonly title: string;
   readonly fasteners: FastenerMode;
@@ -110,11 +116,21 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
 }
 
 /** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
-export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
-  const extra = [...plumbingProblems(doc), ...utilityProblems(doc)];
-  return extra.length === 0
-    ? result
-    : { ...result, diagnostics: [...result.diagnostics, ...extra] };
+export function withPlumbing(
+  doc: ProjectDocument,
+  result: EngineResult,
+  item: (id: string) => CatalogItem | undefined = () => undefined,
+): EngineResult {
+  const framing = analyseFraming(doc, result, item);
+  const extra = [
+    ...plumbingProblems(doc),
+    ...ventSizeProblems(doc),
+    ...utilityProblems(doc),
+    ...framing.problems,
+  ];
+  // the holes the runs make are cut in the joists and studs they pass through
+  const cut = withHoles(result, framing.holes);
+  return extra.length === 0 ? cut : { ...cut, diagnostics: [...cut.diagnostics, ...extra] };
 }
 
 export const windowTitle = (name: string, dirty: boolean): string =>
@@ -140,6 +156,7 @@ export class AppController {
   private assets = new Map<string, Uint8Array>();
   private dxfCache = new Map<string, DxfImport>();
   private activeCatalogItemId: string | null = null;
+  private activeGroup: string | null = null;
   private fastenerMode: FastenerMode = 'off';
   private phaseFilterState: PhaseFilter = 'complete';
   private editExistingState = false;
@@ -211,6 +228,7 @@ export class AppController {
         result: withPlumbing(
           doc,
           withSetbacks(doc, this.engine.resolve(doc, this.catalog(), { site: this.terrain() })),
+          (id) => this.catalog().get(id),
         ),
       };
     return this.resolved.result;
@@ -479,6 +497,8 @@ export class AppController {
       recoverable: this.recoverable,
       library: this.library,
       activeCatalogItemId: this.activeCatalogItemId,
+      activeGroupId:
+        this.activeGroup && this.store.getDoc().groups[this.activeGroup] ? this.activeGroup : null,
       fasteners: this.fastenerMode,
       siteView: this.siteViewState,
       phaseFilter: this.phaseFilterState,
@@ -710,6 +730,65 @@ export class AppController {
     return this.freeSelected().filter((id) => doc.parts[id]);
   }
 
+  /** The group new things go into as they are drawn or placed (`null`: they stay loose). */
+  setActiveGroup(id: string | null): void {
+    if (id && !this.store.getDoc().groups[id]) return;
+    if (id === this.activeGroup) return;
+    this.activeGroup = id;
+    this.refresh();
+  }
+
+  /** A new empty group, which becomes the one new things are put into. */
+  newGroup(name?: string): string | null {
+    const doc = this.store.getDoc();
+    const id = appIds();
+    const n = Object.values(doc.groups).filter((g) => g.meta?.['component'] === undefined).length;
+    const r = this.bus.dispatch({
+      type: 'group.new',
+      payload: {
+        group: {
+          id,
+          name: name?.trim() || `Group ${n + 1}`,
+          phaseCreatedId: doc.settings.currentPhaseId,
+          memberIds: [],
+        },
+      },
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return null;
+    }
+    this.setActiveGroup(id);
+    return id;
+  }
+
+  renameGroup(id: string, name: string): void {
+    const trimmed = name.trim();
+    const g = this.store.getDoc().groups[id];
+    if (!g || trimmed === '' || trimmed === g.name) return;
+    const r = this.bus.dispatch({ type: 'group.rename', payload: { id, name: trimmed } });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
+  /** Puts these assemblies and loose parts in a group, out of whichever they were in (`null`: out of every group). */
+  moveToGroup(items: readonly SelectionItem[], groupId: string | null): void {
+    const doc = this.store.getDoc();
+    const asm = new Set(items.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
+    const ids = items.flatMap((i) => {
+      if (i.kind === 'assembly') return doc.assemblies[i.id] ? [i.id] : [];
+      if (i.kind !== 'part') return [];
+      const p = doc.parts[i.id];
+      // an assembly's own parts go with it
+      return p && !(p.ownerAssemblyId && asm.has(p.ownerAssemblyId)) && !p.ownerAssemblyId
+        ? [i.id]
+        : [];
+    });
+    if (ids.length === 0)
+      return this.say('error', 'Only assemblies and loose parts can be put in a group');
+    const r = this.bus.dispatch({ type: 'group.moveItems', payload: { ids, to: groupId } });
+    if (!r.ok) this.say('error', r.error.message);
+  }
+
   /** Groups the selected parts and assemblies so they select, show and hide as one. */
   groupSelection(): void {
     const ids = this.freeSelected();
@@ -886,6 +965,47 @@ export class AppController {
     );
   });
 
+  /** Every price in use as a spreadsheet: change the ones that moved and bring it back with Import prices. */
+  async exportPrices(): Promise<void> {
+    const csv = pricesCsv(resolverForProject(this.store.getDoc()));
+    await this.exportFile(
+      new TextEncoder().encode('\uFEFF' + csv),
+      'homecad-prices.csv',
+      'text/csv',
+    );
+  }
+
+  /** Takes the prices from an edited sheet as this project's own, in one undo step. */
+  importPrices(bytes: Uint8Array): void {
+    const r = pricesFromCsv(
+      new TextDecoder().decode(bytes),
+      resolverForProject(this.store.getDoc()),
+    );
+    if (r.changes.length === 0)
+      return this.say(
+        r.skipped > 0 ? 'error' : 'info',
+        r.skipped > 0
+          ? `No prices were read from that file (${r.skipped} rows could not be matched). Use a sheet saved with Export prices.`
+          : 'Every price in that file is the one already in use.',
+      );
+    const res = this.bus.transaction(`Update ${r.changes.length} prices`, (tx) => {
+      for (const c of r.changes)
+        tx.dispatch({
+          type: 'catalog.setPrice',
+          payload: {
+            catalogItemId: c.item,
+            variantId: c.variant,
+            price: { amount: c.amount, currency: c.currency },
+          },
+        });
+    });
+    if (!res.ok) return this.say('error', res.error.message);
+    this.say(
+      'info',
+      `Updated ${r.changes.length} price${r.changes.length === 1 ? '' : 's'} for this project${r.skipped ? ` (${r.skipped} rows skipped)` : ''}.`,
+    );
+  }
+
   setActiveCatalogItem(id: string | null): void {
     // an item from the library is copied into the project the first time it is used, so the project file carries it
     if (id && !this.catalog().has(id)) {
@@ -1000,10 +1120,19 @@ export class AppController {
     void this.forgetRecovery(this.store.getDoc().id);
     this.recovered = false;
     this.file = file;
+    // furniture placed before it was drawn from models would be counted but invisible: bring it up to date
+    const up = upgradeLegacyParts(doc, resolverForProject(doc), appIds);
+    doc = up.doc;
+    if (up.changed > 0) this.recovered = true; // changed, so it counts as unsaved
     this.bus.load(doc); // clears undo history and counts as saved
     this.selection.clear();
     this.refresh();
     for (const l of this.loadedListeners) l(doc);
+    if (up.changed > 0)
+      this.say(
+        'info',
+        `Updated ${up.changed} piece${up.changed === 1 ? '' : 's'} of furniture and appliances to the new detailed models. Save to keep it.`,
+      );
   }
 
   private async adopt(ref: FileRef, bytes: Uint8Array): Promise<void> {

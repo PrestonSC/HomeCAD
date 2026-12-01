@@ -7,7 +7,7 @@ const doc = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
 
 describe('finishes', () => {
   it('offers what suits each kind of surface', () => {
-    expect(finishesFor({ kind: 'wall' })).toEqual(['paint', 'tile', 'trimRun']);
+    expect(finishesFor({ kind: 'wall' })).toEqual(['paint', 'tile', 'veneer', 'trimRun']);
     expect(finishesFor({ kind: 'floor' })).toEqual(['flooring', 'tile']);
     expect(finishesFor({ kind: 'ceiling' })).toEqual(['paint']);
     expect(finishesFor({ kind: 'other' })).toEqual([]);

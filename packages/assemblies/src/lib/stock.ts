@@ -28,6 +28,11 @@ export function profileSize(item: CatalogItem | undefined): [number, number] {
   const p = item?.profile;
   if (p?.type === 'rect') return [p.width, p.thickness];
   if (p?.type === 'round') return [p.diameter, p.diameter];
+  if (p?.type === 'polygon') {
+    const xs = p.points.map((q) => q.x);
+    const ys = p.points.map((q) => q.y);
+    return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+  }
   return [88.9, 38.1];
 }
 

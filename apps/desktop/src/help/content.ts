@@ -566,6 +566,12 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
+        p: 'Shape: in Properties, "Start from a shape" gives a rectangle, rounded rectangle, Roman, oval, kidney or L-shape at the length and width you have; a freeform pool lists every corner so you can move, add or remove them. Choose a vinyl liner and the liner is drawn lining the floor and walls (with the wall panels behind it), in the colour you pick; a gunite pool is drawn with its finish (white plaster, quartz or pebble in the colour you choose) over the shotcrete, whose own colour you can set too. Tile and coping have colours of their own.',
+      },
+      {
+        p: 'Steps (none, corner or the whole shallow end; how many, how deep, how far down) go down into the shallow end with a stainless handrail down each open side. The ladder stands at the deep end. Each light and skimmer can be left to be spaced for you or placed where you want it; every skimmer has a box and lid in the deck. The suction pipes (skimmers and drains to the pump) and return pipes (filter to the jets) are drawn and counted with their fittings and valves.',
+      },
+      {
         p: 'The water volume and the dig are reported in Problems. Most codes need a barrier fence at least 48 inches high; choose yours in the pool’s Properties to clear the warning.',
       },
     ],
@@ -782,7 +788,13 @@ export const TOPICS: readonly Topic[] = [
         p: 'Drains are ABS and sized from the fixture units they carry (a toilet needs 3 inch); vents are ABS, and hot and cold lines are PEX in red and blue with brass fittings and clamps. The Material List has the pipe by stock length, elbows and tees, hangers every 32 inches (PEX) or 4 feet (drain), clamps, solvent cement and pipe insulation on hot lines.',
       },
       {
-        p: 'Problems warns of a drain that falls less than a quarter inch a foot or runs uphill, a drain too small for its fixture units, a vent under 1-1/2 inch, and any fixture connection with nothing joined to it.',
+        p: 'Water comes in through a meter: place a Water meter where the service enters the house, then a Pressure reducing valve and a Whole-house filter (or the two-stage one), and run a Cold pipe from one to the next. Put a Cold manifold (6, 8 or 10 ports) after them and a Hot manifold after the water heater, then run one 1/2 inch pipe from each port to its fixture. Pipe that goes through the meter, filter or manifold carries the water units of everything it feeds, so the main is sized for the whole house. You choose what the filter feeds: run its outlet to the manifold, or run a separate cold line to the water heater from before the filter if the heater should not be filtered.',
+      },
+      {
+        p: 'Runs are drawn into the framing: where a pipe or cable passes through a joist or stud, the hole is cut and shown. Routes go straight first, turn only when they need to, and steer round joists and studs that would be cut badly.',
+      },
+      {
+        p: 'Where a run crosses floor joists or wall studs, Problems checks the hole against the residential code: a bored hole in a solid joist is at most a third of its depth and 2 inches from the edges, an I-joist takes holes in its web only (small ones past 6 inches from the support, bigger ones further out), an open-web floor truss lets pipes and ducts through its open panels with nothing cut, and a stud loses at most 60 percent of its depth (40 percent in a bearing wall), so a 3 inch drain needs a 2x6 wall. Runs that cross nothing are fine, and runs along the bay between joists are never an issue. Problems also warns of a drain that falls less than a quarter inch a foot or runs uphill, a drain too small for its fixture units, a vent under 1-1/2 inch, and any fixture connection with nothing joined to it.',
       },
     ],
     'bathroom-kitchen-plumbing',
@@ -875,6 +887,105 @@ export const TOPICS: readonly Topic[] = [
         p: 'Tile is a system: cement board with screws and mesh tape on a wood floor, an uncoupling membrane (or crack-isolation sheet) as the barrier between the tile and what moves under it, thinset by the bag (the trowel is chosen from the tile size, and large tile is back-buttered), spacers for the joint, leveling clips on big tile, grout (sanded for 1/8 inch joints and up, unsanded under that, with a warning if you choose wrong), a caulked movement joint round the edge, and optional sealer.',
       },
       { example: 'flooring-and-tile', label: 'See the four floors' },
+    ],
+  },
+  {
+    id: 'sketching',
+    group: 'Building a house',
+    title: 'Sketch a floor plan first',
+    summary: 'Lay out lines and rooms quickly, then build walls, block walls and slabs along them.',
+    blocks: [
+      {
+        steps: [
+          "Choose Sketch → Sketch a rectangle: click two corners, or click one and type @width,height (for example @30',20'). Or Sketch lines: click the corners one after another, type a length to go that far the way the cursor points, and press Enter to end (or click the first point to close the shape).",
+          'Select the sketch (click its name under Sketches in the Project tab). Properties show each piece with its length and the area.',
+          'Under "Build along it" choose Walls, Interior walls, a Block or brick wall (for a basement), Foundation, Floor, Slab or pad, Patio, Deck, Pool, Fence or Walkway. Walls and block walls follow the lines; the rest fill a closed shape. The sketch stays, so you can build the foundation from it and the walls from it.',
+        ],
+      },
+      {
+        p: 'Sketch corners and the middle of each side are snap points for everything you draw afterwards, so a wall, a slab and a patio all line up with the same layout. Turn on Grid, Endpoints and Ortho in the toolbar for exact, square rooms.',
+      },
+    ],
+  },
+  {
+    id: 'snapping',
+    group: 'Building a house',
+    title: 'Snapping and square corners',
+    summary: 'Grid, endpoints, midpoints and ortho: the tick boxes on the toolbar.',
+    blocks: [
+      {
+        p: 'Grid: points land exactly on the grid, at the size you pick (25 mm to 1 m). Endpoints and Midpoints: the ends and middles of walls (their centre lines), the corners of slabs, decks and boards, and the corners of sketches. Ortho: every line goes straight along x or y from the last point (holding Shift does this for one click). Together they make a perfectly square wall: grid on, ortho on, click the corners. "More snaps" has the rest (perpendicular, parallel, extension, face centres). Hold Ctrl to place a point without any snapping.',
+      },
+    ],
+  },
+  {
+    id: 'groups-tree',
+    group: 'Building a house',
+    title: 'Groups and the project tree',
+    summary:
+      'Group things, name the groups, put new work straight into one, and drag things between groups.',
+    blocks: [
+      {
+        p: 'In the Project tab: click a row to select it; Ctrl-click another row to select everything between them; Shift-click adds or removes one row from the selection.',
+      },
+      {
+        steps: [
+          'New group makes an empty group (the Group button groups what you have selected). Double-click a group to rename it.',
+          'Choose "Put new things in" a group (or click the circle beside it): everything you then draw or place goes into that group, so a "Front Deck" group fills itself as you build the deck.',
+          'Drag any assembly or part (or the whole selection) onto a group to move it there; drop it on the Groups heading to take it out of its group.',
+        ],
+      },
+      {
+        p: 'If you explode an assembly into parts, select one of the parts and use "Rebuild the assembly": it comes back with the settings it had and the parts made from it are replaced.',
+      },
+    ],
+  },
+  {
+    id: 'prices',
+    group: 'Looks and finishes',
+    title: 'Where the prices come from',
+    summary:
+      'The built-in prices are placeholders; use your own, or update them all from a spreadsheet.',
+    blocks: [
+      {
+        p: 'The built-in catalog prices are placeholder estimates (the month is shown beside each price), not live store prices, and they do not update by themselves. Check them before you buy. In the Catalog tab, "Where the prices come from" under "My items, library and prices" lets you export every price as a spreadsheet, change the ones that moved, and import it back as this project\'s own prices (one undo step). You can also type a price for one item in the "This project" column. The Material List says how many of its prices are yours.',
+      },
+    ],
+  },
+  {
+    id: 'walls-finishes',
+    group: 'Looks and finishes',
+    title: 'Drywall, paint, brick and stone',
+    summary:
+      'Screws in the code pattern, painted walls, painted block basements, brick and stone veneer.',
+    blocks: [
+      {
+        p: 'Drywall is screwed to the code pattern (GA-216, IRC R702.3.5): every 8 inches along the edges and every 16 inches across the field on walls, every 12 inches on ceilings. The screws are drawn that way and counted in the Material List (about 1.4 a square foot on a wall, 1.7 on a ceiling).',
+      },
+      {
+        p: "Every wall has its own layers: select a wall and look under Layers in Properties. Add, remove, reorder or change any of them (an interior wall has no sheathing; a garage wall may have drywall on one side), or start from a type: exterior, interior, insulated interior, drywall one side, bare framing. Building → Interior wall draws walls with drywall on both faces. A wall keeps its length when you change its studs from 2x4 to 2x6: where it meets another wall it stops at that wall's face.",
+      },
+      {
+        p: 'Select a wall face (or a block wall) and choose Paint in Properties: pick the colour and the number of coats, with or without primer. Block walls take block filler first, then masonry paint, elastomeric coating or basement waterproofing paint.',
+      },
+      {
+        p: 'Brick or stone: select a wall or block wall and choose Brick or stone veneer. Brick stands off the wall on a 1 inch air gap, held by ties (one for each 2.67 square feet) over flashing with weep holes no more than 33 inches apart. Thin and manufactured stone is stuck on over metal lath and a scratch coat. Pick the unit from the Masonry catalog.',
+      },
+    ],
+  },
+  {
+    id: 'house-details',
+    group: 'Looks and finishes',
+    title: 'Trim, hardware, fans and everything in the house',
+    summary:
+      'Moulded casing, base and crown; door hardware; blinds, curtains and shutters; ceiling fans; bath, closet, stair and smart-home parts.',
+    blocks: [
+      {
+        p: 'Trim is drawn with its real moulded profile, not a plain board: colonial, craftsman and fluted casing, ranch, colonial, craftsman and flat baseboard, three crowns, cove, bed mould, chair rail, picture rail, wainscot cap, window stool and apron, jamb, door stop, threshold, stair nosing, skirt board, handrail, corner guard, and exterior PVC trim, brick mould, drip cap, frieze and rake boards. Select a wall face, choose Baseboard in Properties, and pick the profile.',
+      },
+      {
+        p: 'Open the Catalog to place the rest: levers, knobs, deadbolts, handlesets and smart locks in five finishes; hinges, closers, kick plates and door stops; mini, wood, cellular, roman and roller blinds, curtains, and interior and exterior shutters; ceiling fans (hugger, three to six blades, with or without lights, outdoor); towel bars, rings, paper holders, hooks, grab bars, shelves and soap dishes; picture frames, mirrors, clocks and shelves; TV mounts; balusters and newel posts; closet rods and wire shelves; cameras, video doorbells, Wi-Fi access points, keypads and sensors; fire extinguishers; house numbers, hose bibs, dryer vent hoods and a garage door opener; faucets, waste bins, pot racks, drying racks, hampers and floor registers; window and cabinet hardware, bidets, tankless heaters, sprinklers, fire alarm panels, shop machines, houseplants, bedding, lamps, small kitchen appliances, EV chargers, generators, solar panels, mini-splits, sheds, pergolas, hot tubs and other garage and yard items; flooring transitions; rosettes, plinth blocks and ceiling medallions; beadboard, shiplap and wainscot panels. Each is built from many pieces and counted once in the Material List.',
+      },
     ],
   },
   {

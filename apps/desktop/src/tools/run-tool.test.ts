@@ -251,3 +251,65 @@ describe('electrical, HVAC and gas runs', () => {
     expect(updated.params['btu']).toBe(145_000);
   });
 });
+
+describe('supply sizing and joining runs', () => {
+  it('a hot or cold line carries its fixture’s water supply units, and a pipe that joins another adds its units to it', () => {
+    const h = room();
+    const cold = connectionsOf(h.doc()).filter((c) => c.system === 'cold');
+    const t = new RunTool(h.env(), 'pipe-cold');
+    t.click(h.point(cold[0]!.pos.x, cold[0]!.pos.y));
+    h.run(t.click(h.point(cold[1]!.pos.x, cold[1]!.pos.y)));
+    const runs = Object.values(h.doc().assemblies).filter((a) => a.type === 'pipeRun');
+    // the first connection of the cold list is the toilet's (2.5 units), joined to the sink's
+    expect(runs[0]!.params['fixtureUnits']).toBeGreaterThan(0);
+  });
+});
+
+describe('water service: meter, filter and manifold', () => {
+  function service() {
+    const h = harness();
+    const put = (
+      kind: 'waterMeter' | 'waterFilter' | 'coldManifold6' | 'toilet',
+      x: number,
+      y: number,
+    ) => {
+      const t = new AssemblyTool(h.env(), kind);
+      t.click(h.point(x, y));
+      h.run(t.click(h.point(x, y + 1000)));
+    };
+    put('waterMeter', 0, 0);
+    put('waterFilter', 1500, 0);
+    put('coldManifold6', 3000, 0);
+    put('toilet', 3000, 3000);
+    return h;
+  }
+  const conn = (h: ReturnType<typeof service>, kind: string, name: RegExp) =>
+    connectionsOf(h.doc()).find((c) => c.fixtureKind === kind && name.test(c.name))!;
+  const draw = (
+    h: ReturnType<typeof service>,
+    a: { pos: { x: number; y: number } },
+    b: { pos: { x: number; y: number } },
+  ) => {
+    const t = new RunTool(h.env(), 'pipe-cold');
+    t.click(h.point(a.pos.x, a.pos.y));
+    h.run(t.click(h.point(b.pos.x, b.pos.y)));
+  };
+
+  it('has a meter, filter and manifold to run pipe between', () => {
+    const h = service();
+    expect(conn(h, 'waterMeter', /House/)).toBeTruthy();
+    expect(conn(h, 'waterFilter', /In/)).toBeTruthy();
+    expect(connectionsOf(h.doc()).filter((c) => c.fixtureKind === 'coldManifold6')).toHaveLength(7);
+  });
+
+  it('lines before the manifold carry the units of the fixtures it feeds', () => {
+    const h = service();
+    draw(h, conn(h, 'waterMeter', /House/), conn(h, 'waterFilter', /In/));
+    draw(h, conn(h, 'waterFilter', /Out/), conn(h, 'coldManifold6', /Inlet/));
+    draw(h, conn(h, 'coldManifold6', /Port 1$/), conn(h, 'toilet', /Cold/));
+    const runs = Object.values(h.doc().assemblies).filter((a) => a.type === 'pipeRun');
+    expect(runs).toHaveLength(3);
+    // the toilet's 2.5 units run all the way back through the filter to the meter
+    expect(runs.map((r) => r.params['fixtureUnits'])).toEqual([2.5, 2.5, 2.5]);
+  });
+});

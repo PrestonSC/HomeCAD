@@ -220,7 +220,36 @@ export function generateFloor(p: FloorParams, ctx: GenContext): GenResult {
   const size = nominalOf(p.joistItem);
   const allowed = size ? maxSpan(DECK_JOIST_TABLE, group, size, p.spacing) : undefined;
   const longest = Math.max(...spanSupports.slice(1).map((s, i) => s - spanSupports[i]!));
-  if (allowed === undefined)
+  // engineered joists: a rule of thumb for a residential floor (40 psf live, L/480), 1.72 ft of span an inch of depth for an I-joist and 1.65 for a
+  // floor truss at 16 in, scaled for the spacing; the manufacturer's table governs
+  const engineered =
+    jItem?.tags?.includes('joist') &&
+    jItem.profile &&
+    (trussDepth > 0 || jItem.profile.type === 'polygon');
+  if (engineered && jItem?.profile) {
+    const prof = jItem.profile;
+    const depthIn =
+      (trussDepth > 0
+        ? trussDepth
+        : prof.type === 'polygon'
+          ? Math.max(...prof.points.map((q) => q.x)) * 2
+          : 0) / IN;
+    const scale = p.spacing <= 305 ? 1.1 : p.spacing <= 410 ? 1 : p.spacing <= 490 ? 0.93 : 0.85;
+    const max = depthIn * (trussDepth > 0 ? 1.65 : 1.72) * 304.8 * scale;
+    diagnostics.push(
+      longest > max * 1.05
+        ? {
+            severity: 'warning',
+            code: 'JOIST_SPAN_EXCEEDED',
+            message: `${Math.round(longest / 304.8)} ft is more than a ${depthIn.toFixed(depthIn % 1 ? 1 : 0)}" ${trussDepth > 0 ? 'floor truss' : 'I-joist'} usually spans at ${Math.round(p.spacing / IN)}" (about ${Math.round(max / 304.8)} ft): use a deeper joist, a closer spacing or a beam. The manufacturer's span table governs`,
+          }
+        : {
+            severity: 'info',
+            code: 'JOIST_SPAN_ENGINEERED',
+            message: `Engineered joists: check the ${Math.round(longest / 304.8)} ft span against the manufacturer's table (about ${Math.round(max / 304.8)} ft is usual at this depth and spacing)`,
+          },
+    );
+  } else if (allowed === undefined)
     diagnostics.push({
       severity: 'info',
       code: 'JOIST_SPAN_UNCHECKED',

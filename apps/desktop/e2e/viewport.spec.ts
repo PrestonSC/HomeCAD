@@ -34,13 +34,16 @@ test.describe('3D viewport', () => {
     }
   });
 
-  test('the View menu lists the views with their keys', async ({ page }) => {
+  test('the standard views are on the view cube and keys, not repeated in the View menu', async ({
+    page,
+  }) => {
     await open(page);
     await page.getByRole('menuitem', { name: 'View', exact: true }).click();
-    await page
-      .getByRole('menu', { name: 'View' })
-      .getByRole('menuitem', { name: /Front View/ })
-      .click();
+    await expect(
+      page.getByRole('menu', { name: 'View' }).getByRole('menuitem', { name: /Front View/ }),
+    ).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('2');
     await expect(vp(page)).toHaveAttribute('data-view', 'front');
   });
 

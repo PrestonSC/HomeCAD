@@ -77,7 +77,7 @@ export function generateCeiling(p: CeilingParams, ctx: GenContext): GenResult {
       dims,
       fastening: {
         rules: [
-          { catalogItemId: 'fastener.screw.drywall-1_625in', pattern: 'perSqFt', value: 1.1 },
+          { catalogItemId: 'fastener.screw.drywall-1_625in', pattern: 'perSqFt', value: 1.7 },
         ],
       } as never,
       layer: 'finish',

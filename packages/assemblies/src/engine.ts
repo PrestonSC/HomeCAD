@@ -237,7 +237,12 @@ export class AssemblyEngine {
     const lod = assembly.lod ?? opts.lod;
     const depIds = inCycle ? [] : this.depsOf(doc, assembly);
     const hosted = this.hostedOn(doc, assembly);
+    const peerIds = (def?.peers?.(assembly, doc) ?? []).filter(
+      (id) => id !== assembly.id && doc.assemblies[id],
+    );
     const depTokens =
+      peerIds.map((id) => `p${id}:${this.identity(doc.assemblies[id]!.params)}`).join(',') +
+      '|' +
       depIds.map((d) => `${d}:${this.cache.get(d)?.token ?? 0}`).join('|') +
       '|h:' +
       hosted
@@ -323,6 +328,12 @@ export class AssemblyEngine {
             catalog,
             deps,
             hosted: hosted.map(({ raw: _raw, ...h }) => h),
+            peers: Object.fromEntries(
+              peerIds.map((id) => [
+                id,
+                { type: doc.assemblies[id]!.type, params: doc.assemblies[id]!.params },
+              ]),
+            ),
             site: opts.site,
             settings: doc.settings,
             world,

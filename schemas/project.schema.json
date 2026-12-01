@@ -525,7 +525,7 @@
           "enum": [
             "wall", "opening", "floor", "slab", "roof", "stair", "deck", "railing", "patio", "masonryWall",
             "retainingWall", "fence", "foundation", "footing", "pool", "yardZone", "path", "tree", "plant", "gradingPad",
-            "edging", "ceiling", "trimRun", "flooring", "tile", "paint", "cabinetRun", "fixture", "pipeRun", "cableRun", "ductRun", "furnishing"
+            "edging", "ceiling", "trimRun", "flooring", "tile", "veneer", "paint", "cabinetRun", "fixture", "pipeRun", "cableRun", "ductRun", "furnishing"
           ]
         },
         "typeVersion": { "type": "integer", "minimum": 1 },
@@ -548,6 +548,7 @@
         "catalogItemId": { "type": "string" },
         "variantId": { "type": "string" },
         "ownerAssemblyId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "explodedFrom": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "groupId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "hostRef": { "$ref": "#/$defs/hostRef" },
         "transform": { "$ref": "#/$defs/transform" },
@@ -591,7 +592,7 @@
       "required": ["kind"],
       "unevaluatedProperties": false,
       "properties": {
-        "kind": { "enum": ["dimension", "text", "leader", "tag", "sectionMarker", "elevationMarker", "region"] },
+        "kind": { "enum": ["dimension", "text", "leader", "tag", "sectionMarker", "elevationMarker", "region", "sketch"] },
         "viewId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "levelId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "style": { "enum": ["linear", "aligned", "angular", "radial"] },
@@ -607,7 +608,8 @@
         "template": { "type": "string" },
         "polygon": { "$ref": "#/$defs/polygon2" },
         "label": { "type": "string" },
-        "hatch": { "type": "string" }
+        "hatch": { "type": "string" },
+        "closed": { "type": "boolean" }
       }
     },
     "phase": {

@@ -16,6 +16,13 @@ export interface RouteOptions {
   readonly floorDrop?: number;
   /** Fall per mm of run for a drain. */
   readonly slope?: number;
+  /** What a stretch of the route costs beyond its length (the holes it would bore through framing, say), in mm of pipe. */
+  readonly penalty?: (a: Vec3, b: Vec3) => number;
+  /** Walls in plan (their centre lines): a route may cross them (a hole through the studs) but each crossing costs, so the route prefers the way with the fewest. */
+  readonly walls?: ReadonlyArray<{
+    readonly a: { x: number; y: number };
+    readonly b: { x: number; y: number };
+  }>;
   /** The route carries on from a waypoint of an earlier stretch: no drop into the joist bay, no change of travelling height. */
   readonly continuing?: boolean;
   /** Clearance round the pipe, mm. */
@@ -26,6 +33,8 @@ export interface Route {
   readonly points: Vec3[];
   /** Whether the end could be reached without a drain running uphill. */
   readonly reachable: boolean;
+  /** How many walls the route goes through (each is a hole to bore). */
+  readonly crossings: number;
 }
 
 type P2 = { x: number; y: number };
@@ -95,6 +104,22 @@ export function tidy(points: readonly Vec3[]): Vec3[] {
  * of the obstacles, and the right fall for a drain (1/4 in a foot). Supplies and vents leave the connection straight up or down to
  * the height they travel at; a drain from the floor drops into the joist bay first and then falls all the way.
  */
+/** Whether two plan segments cross (strictly: touching ends does not count). */
+export function segmentsCross(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  c: { x: number; y: number },
+  d: { x: number; y: number },
+): boolean {
+  const o = (p: typeof a, q: typeof a, r: typeof a): number =>
+    (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = o(a, b, c);
+  const d2 = o(a, b, d);
+  const d3 = o(c, d, a);
+  const d4 = o(c, d, b);
+  return d1 * d2 < -1e-6 && d3 * d4 < -1e-6;
+}
+
 export function routePipe(from: Vec3, opts: RouteOptions): Route {
   const { system, to } = opts;
   const slope = opts.slope ?? DRAIN_SLOPE;
@@ -132,21 +157,28 @@ export function routePipe(from: Vec3, opts: RouteOptions): Route {
     return tidy(pts);
   };
 
-  let best: { pts: Vec3[]; score: number } | null = null;
+  let best: { pts: Vec3[]; score: number; cross: number } | null = null;
+  const walls = opts.walls ?? [];
   for (const plan of plans(a2, b2)) {
     const pts = build(plan);
+    let cross = 0;
+    for (let i = 0; i + 1 < plan.length; i++)
+      for (const w of walls) if (segmentsCross(plan[i]!, plan[i + 1]!, w.a, w.b)) cross++;
     let hits = 0;
     for (let i = 0; i + 1 < pts.length; i++)
       for (const box of obstacles) if (segmentHitsBox(pts[i]!, pts[i + 1]!, box, pad)) hits++;
     const bends = Math.max(0, plan.length - 2);
-    const score = hits * 1e7 + lengthOf(plan) + bends * 400;
-    if (!best || score < best.score) best = { pts, score };
+    let extra = 0;
+    if (opts.penalty)
+      for (let i = 0; i + 1 < pts.length; i++) extra += opts.penalty(pts[i]!, pts[i + 1]!);
+    const score = hits * 1e7 + cross * 3000 + extra + lengthOf(plan) + bends * 600;
+    if (!best || score < best.score) best = { pts, score, cross };
   }
   const pts = best?.pts ?? [from];
   // a drain whose end is above where its fall brings it cannot get there
   const end = pts.at(-1)!;
   const reachable = !(system === 'drain' && to.z !== undefined && to.z > end.z + 1);
-  return { points: pts, reachable };
+  return { points: pts, reachable, crossings: best?.cross ?? 0 };
 }
 
 /** Joins two routes end to end (the second starts where the first stopped). */

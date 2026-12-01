@@ -54,6 +54,7 @@ export class ViewportBridge {
     if (v.mode === 'plan') v.setCutPlane(this.cut);
     v.setParts(this.parts);
     v.setSite(this.site);
+    v.setSketch(this.sketch);
     v.setSun(this.sun);
     v.setRealistic(this.realistic);
     v.setPhaseCounts(this.counts);
@@ -73,6 +74,12 @@ export class ViewportBridge {
     this.current?.setRealistic(on);
   }
   private site: SiteDrawing = EMPTY_SITE;
+  private sketch: readonly number[] = [];
+  /** The sketches as line segments, remembered so a viewport mounted later shows them. */
+  setSketch(segments: readonly number[]): void {
+    this.sketch = segments;
+    this.current?.setSketch(segments);
+  }
   private sun: { x: number; y: number; z: number } | null = null;
   /** Remembered like the parts, so a viewport mounted later starts with the lot and the sun. */
   setSite(drawing: SiteDrawing): void {
@@ -118,6 +125,8 @@ export class ViewportBridge {
       plane: () => t.currentPlane,
       snaps: () => t.getState().snaps,
       gridSize: () => t.getState().gridSize,
+      ortho: () => t.getState().ortho,
+      snapPoints: () => t.snapPoints(),
       anchor: () => t.anchor,
       pointer: (i) => t.pointer(i),
       click: (i) => t.click(i),

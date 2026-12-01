@@ -243,3 +243,17 @@ describe('truss roofs', () => {
     );
   });
 });
+
+describe('gable ends', () => {
+  it('fills each gable end with studs at 16 in and sheathing over them, and can be turned off', () => {
+    const g = make();
+    // 24 ft across at 16 in: 19 studs, the short ones near the eaves dropped
+    expect(g.count('gableStuds/w/')).toBeGreaterThan(14);
+    expect(g.count('gableStuds/e/')).toBe(g.count('gableStuds/w/'));
+    // a triangle 24 ft wide and 6 ft high is 72 sq ft: three or four sheets each end
+    expect(g.count('gableSheathing/w/')).toBeGreaterThanOrEqual(3);
+    expect(g.count('gableSheathing/w/')).toBeLessThanOrEqual(6);
+    expect(make({ gableEnds: false }).count('gableStuds/')).toBe(0);
+    expect(make({ form: 'shed' }).count('gableStuds/')).toBe(0);
+  });
+});

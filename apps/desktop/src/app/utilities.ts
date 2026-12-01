@@ -86,6 +86,81 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
   return out;
 }
 
+const SQFT = 92_903.04;
+const GENERAL: ReadonlySet<FixtureKind> = new Set([
+  'receptacle',
+  'gfciReceptacle',
+  'outdoorReceptacle',
+  'switch',
+  'switch3way',
+  'dimmer',
+  'ceilingLight',
+  'vanityLight',
+  'ceilingFan',
+  'exteriorLight',
+  'smokeAlarm',
+  'recessedLight',
+  'pendantLight',
+  'chandelier',
+  'sconce',
+  'floodLight',
+  'trackLight',
+  'underCabinetLight',
+  'dataJack',
+  'coaxJack',
+  'thermostat',
+]);
+
+export interface ServiceLoad {
+  /** Floor area of the house, sq ft. */
+  readonly sqft: number;
+  readonly generalVA: number;
+  readonly applianceVA: number;
+  readonly hvacVA: number;
+  /** After the demand factors of the optional method (NEC 220.82). */
+  readonly totalVA: number;
+  readonly amps: number;
+}
+
+/**
+ * The calculated load of a dwelling by the optional method (NEC 220.82): 3 VA a square foot, two 1,500 VA small-appliance circuits and a
+ * 1,500 VA laundry circuit, plus the nameplate load of the fixed appliances; the first 10 kVA counts in full and the rest at 40 %; then the
+ * larger of the cooling load and 65 % of the electric heating, in full. Returns `null` for a project with no floors or no electrical.
+ */
+export function serviceLoad(doc: ProjectDocument): ServiceLoad | null {
+  let area = 0;
+  for (const a of Object.values(doc.assemblies)) {
+    if (a.type !== 'floor') continue;
+    const ring = (a.params['outline'] as { outer?: Array<{ x: number; y: number }> } | undefined)
+      ?.outer;
+    if (!ring || ring.length < 3) continue;
+    let sum = 0;
+    ring.forEach((p, i) => {
+      const n = ring[(i + 1) % ring.length]!;
+      sum += p.x * n.y - n.x * p.y;
+    });
+    area += Math.abs(sum) / 2;
+  }
+  const loads = Object.values(doc.assemblies).flatMap((a) => {
+    const k = kindOf(a);
+    return k && FIXTURES[k].load ? [{ k, va: FIXTURES[k].load!.va }] : [];
+  });
+  if (area <= 0 || loads.length === 0) return null;
+  const sqft = area / SQFT;
+  const generalVA = sqft * 3 + 3000 + 1500;
+  const applianceVA = loads
+    .filter((l) => !GENERAL.has(l.k) && !['furnace', 'airHandler', 'condenser'].includes(l.k))
+    .reduce((s, l) => s + l.va, 0);
+  const cooling = loads.filter((l) => l.k === 'condenser').reduce((s, l) => s + l.va, 0);
+  const heating =
+    loads.filter((l) => l.k === 'airHandler' || l.k === 'furnace').reduce((s, l) => s + l.va, 0) *
+    0.65;
+  const hvacVA = Math.max(cooling, heating);
+  const base = generalVA + applianceVA;
+  const totalVA = Math.min(base, 10_000) + Math.max(0, base - 10_000) * 0.4 + hvacVA;
+  return { sqft, generalVA, applianceVA, hvacVA, totalVA, amps: totalVA / 240 };
+}
+
 /**
  * Checks across the electrical, HVAC and gas systems that only the whole project can make: breakers against what is on them, ground-fault
  * protection in wet places, a smoke alarm, return air against supply air, and a thermostat.
@@ -122,6 +197,17 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
           entityId: id,
         });
     }
+  }
+  const load = serviceLoad(doc);
+  const mainPanel = fixtures.find((a) => kindOf(a) === 'panel');
+  if (load && mainPanel) {
+    const size = 200;
+    out.push({
+      severity: load.amps > size ? 'warning' : 'info',
+      code: load.amps > size ? 'SERVICE_OVERLOADED' : 'SERVICE_LOAD',
+      message: `Calculated load for ${Math.round(load.sqft)} sq ft: ${(load.totalVA / 1000).toFixed(1)} kVA, ${Math.round(load.amps)} A of a ${size} A service${load.amps > size ? ': add a larger service or take loads off it' : ''}`,
+      entityId: mainPanel.id,
+    });
   }
   // spaces in the panel: a breaker takes one slot, a 240 V one two
   const spaces = new Map<string, number>();

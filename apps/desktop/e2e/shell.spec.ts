@@ -147,6 +147,36 @@ test.describe('panels', () => {
     expect(await height(page, 'drawer')).toBeCloseTo(drawer + 50, -1);
   });
 
+  test('resizing the bottom drawer keeps the 3D picture in step with its frame, with no blank or stretched frames', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, '/');
+    await page.keyboard.press('Control+J');
+    const handle = page.getByTestId('splitter-bottom');
+    const box = (await handle.boundingBox())!;
+    const canvas = page.getByTestId('viewport-3d').locator('canvas').first();
+    // the canvas's buffer must match its on-screen size at every step of a drag (it did not while the redraw waited a frame)
+    const mismatch = async (): Promise<number> =>
+      canvas.evaluate((c: HTMLCanvasElement) => {
+        const r = c.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        return (
+          Math.abs(c.height - Math.round(r.height * dpr)) +
+          Math.abs(c.width - Math.round(r.width * dpr))
+        );
+      });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    for (const dy of [-20, -45, -80, -60, -30]) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + dy, { steps: 2 });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+      expect(await mismatch()).toBeLessThanOrEqual(2);
+    }
+    await page.mouse.up();
+    await expect(page.getByTestId('viewport-3d')).toBeVisible();
+  });
+
   test('keyboard: arrows resize, Home/End jump, Enter collapses, double-click resets', async ({
     page,
   }) => {

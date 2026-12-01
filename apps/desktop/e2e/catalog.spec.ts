@@ -112,7 +112,7 @@ test.describe('catalog browser', () => {
     await page.getByRole('tab', { name: 'Catalog' }).click();
     await page.getByTestId('catalog-search').fill('brick');
     await catalog(page).locator('.catalog-item').first().click();
-    await page.getByTestId('catalog-use').click();
+    // clicking an item chooses it for placing
     await expect(page.getByTestId('catalog-use')).toHaveText('✓ Will be placed');
     const active = await page.evaluate(
       () =>
@@ -125,6 +125,36 @@ test.describe('catalog browser', () => {
     expect(active).toContain('brick');
     await page.getByTestId('catalog-use').click();
     await expect(page.getByTestId('catalog-use')).toHaveText('Use for placing');
+  });
+});
+
+test.describe('seeing an item and where its price comes from', () => {
+  test('clicking an item shows a picture of it you can turn, and says its price is an estimate', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-search').fill('french door refrigerator');
+    await catalog(page).locator('.catalog-item').first().click();
+    const preview = page.getByTestId('item-preview');
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute('data-kind', 'solid');
+    expect(Number(await preview.getAttribute('data-triangles'))).toBeGreaterThan(50);
+    // turning it redraws the picture
+    const canvas = preview.locator('canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const before = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + 100, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 180, box.y + 110, { steps: 4 });
+    await page.mouse.up();
+    expect(await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before);
+    // where the price comes from
+    await expect(page.getByTestId('catalog-detail')).toContainText('Placeholder estimate');
+    await page.getByTestId('catalog-more').locator('summary').first().click();
+    await page.getByTestId('catalog-prices').locator('summary').click();
+    await expect(page.getByTestId('catalog-prices')).toContainText('not live store prices');
   });
 });
 
@@ -152,6 +182,7 @@ test.describe('furniture, appliances and items of your own', () => {
   }) => {
     await open(page);
     await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-more').locator('summary').first().click();
     await page.getByTestId('catalog-new-item').click();
     await page.getByTestId('custom-create').click();
     await expect(page.getByTestId('custom-error')).toContainText('name');
@@ -185,6 +216,7 @@ test.describe('my library', () => {
   }) => {
     await open(page);
     await page.getByRole('tab', { name: 'Catalog' }).click();
+    await page.getByTestId('catalog-more').locator('summary').first().click();
     await page.getByTestId('catalog-new-item').click();
     await page.getByTestId('custom-name').fill('Library bench');
     await page.getByTestId('custom-create').click();

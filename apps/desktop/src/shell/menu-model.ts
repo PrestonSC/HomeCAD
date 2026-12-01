@@ -32,7 +32,7 @@ export function buildMenuModel(
   actions: readonly ActionDef[] = ACTIONS,
 ): Menu[] {
   return MENU_ORDER.map((name) => {
-    const items = actions.filter((a) => a.menu === name);
+    const items = actions.filter((a) => a.menu === name && a.inMenu !== false);
     const groups = [...new Set(items.map((a) => a.group))].sort((a, b) => a - b);
     const entries: MenuEntry[] = [];
     for (const g of groups) {

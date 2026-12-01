@@ -63,6 +63,14 @@ export function MaterialListPanel() {
   return (
     <div className="panel-body bom" data-testid="panel-materials" data-status={state.status}>
       <ScopeBar />
+      <p className="muted bom-prices-note" data-testid="bom-prices-note">
+        Prices are{' '}
+        {(doc.catalog.priceOverrides?.length ?? 0) > 0
+          ? `${doc.catalog.priceOverrides!.length} of your own and the rest `
+          : ''}
+        placeholder estimates, not live store prices: check them before buying. Set your own in the
+        Catalog tab (“Where the prices come from”).
+      </p>
       <div className="bom-bar">
         <input
           type="search"

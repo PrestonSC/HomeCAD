@@ -1,3 +1,4 @@
+import { quatRotate } from '@homecad/core';
 import { resolverForProject } from '@homecad/catalog';
 import type { Command } from '@homecad/core';
 import {
@@ -23,6 +24,7 @@ import {
   type ToolEnv,
   type ToolStep,
 } from './tool';
+import { framingMembers, type Member } from '../app/penetrations';
 import { FIXTURE_KINDS, FIXTURES, type FixtureKind } from '@homecad/assemblies';
 import { RUN_NAMES, RunTool, isRunTool, type RunMode } from './run-tool';
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
@@ -30,6 +32,8 @@ import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
 import { CalibrateTool } from './calibrate-tool';
 import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
+import { sketchSnapPoints } from '../app/sketch';
+import { SKETCH_NAMES, SketchTool, type SketchMode } from './sketch-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
@@ -41,6 +45,7 @@ export type ToolId =
   | 'spot'
   | 'calibrate'
   | DraftMode
+  | SketchMode
   | RunMode
   | BuildToolId
   | TransformMode
@@ -65,6 +70,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-yardZone': 'Draw yard zone',
   'build-path': 'Draw walkway',
   'build-wall': 'Draw walls',
+  'build-interiorWall': 'Draw interior walls (drywall both sides, no sheathing)',
   'build-door': 'Put in a door',
   'build-window': 'Put in a window',
   'build-floor': 'Draw floor',
@@ -82,6 +88,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   ),
   ...RUN_NAMES,
   ...DRAFT_NAMES,
+  ...SKETCH_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
 };
@@ -98,9 +105,17 @@ export interface ToolState {
   readonly snaps: ReadonlySet<SnapKind>;
   /** Grid spacing in mm; `null` for none. */
   readonly gridSize: number | null;
+  /** Lock every drawn point to the x or y direction from the last one (as holding Shift does). */
+  readonly ortho: boolean;
 }
 
 export const DEFAULT_GRID_MM = 100;
+
+export interface SnapPoint {
+  readonly p: { x: number; y: number; z: number };
+  readonly kind: 'endpoint' | 'midpoint';
+  readonly name?: string;
+}
 
 /** A tool that only reads the click: it picks the plane tools draw on. */
 class PlaneTool implements Tool {
@@ -136,6 +151,7 @@ export class ToolManager {
   private message: string | null = null;
   private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
   private gridSize: number | null = DEFAULT_GRID_MM;
+  private ortho = false;
   private last: PointerInput | null = null;
   /** What a tool was started for: the component to insert. */
   private argument: string | null = null;
@@ -150,7 +166,18 @@ export class ToolManager {
     this.snapshot = this.compute();
     // the working plane follows the level being drawn on
     let level = app.getSnapshot().activeLevelId;
+    let item = app.getSnapshot().activeCatalogItemId;
     app.subscribe(() => {
+      // a tool that places the chosen catalog item takes the new choice at once, even if it was started first
+      const chosen = app.getSnapshot().activeCatalogItemId;
+      if (chosen !== item) {
+        item = chosen;
+        if (this.toolId === 'place') {
+          this.tool = this.make('place');
+          this.error = null;
+          this.publish();
+        }
+      }
       const next = app.getSnapshot().activeLevelId;
       if (next === level) return;
       level = next;
@@ -180,6 +207,7 @@ export class ToolManager {
       planeLabel: this.planeLabel,
       snaps: this.snaps,
       gridSize: this.gridSize,
+      ortho: this.ortho,
     };
   }
 
@@ -206,6 +234,17 @@ export class ToolManager {
 
   // ───────────────────────────── environment ─────────────────────────────
 
+  private framingMemo: { parts: unknown; members: readonly Member[] } | undefined;
+  /** The framing the document's floors and walls made, worked out once per edit. */
+  private framing(doc: ReturnType<AppController['store']['getDoc']>): readonly Member[] {
+    const result = this.app.parts();
+    if (this.framingMemo?.parts !== result) {
+      const r = resolverForProject(doc);
+      this.framingMemo = { parts: result, members: framingMembers(doc, result, (id) => r.get(id)) };
+    }
+    return this.framingMemo.members;
+  }
+
   private env(): ToolEnv {
     const doc = this.app.store.getDoc();
     return {
@@ -218,6 +257,7 @@ export class ToolManager {
       parts: this.partsById(),
       activeItemId: this.app.getSnapshot().activeCatalogItemId,
       activeLevelId: this.app.getSnapshot().activeLevelId,
+      framing: this.framing(doc),
     };
   }
 
@@ -252,6 +292,9 @@ export class ToolManager {
       case 'draft-region':
       case 'draft-text':
         return new DraftTool(env, id);
+      case 'sketch-line':
+      case 'sketch-rect':
+        return new SketchTool(env, id);
       case 'component':
         return new ComponentTool(env, this.argument ?? '');
       case 'miter':
@@ -282,6 +325,49 @@ export class ToolManager {
   setGrid(mm: number | null): void {
     this.gridSize = mm;
     this.publish();
+  }
+  setOrtho(on: boolean): void {
+    this.ortho = on;
+    this.publish();
+  }
+
+  private snapMemo: { parts: unknown; annotations: unknown; points: SnapPoint[] } | undefined;
+  /** The ends and corners a person wants to line things up with that are not parts: the ends of every wall's centre line, the corners of every slab, deck or foundation. */
+  snapPoints(): readonly SnapPoint[] {
+    const result = this.app.parts();
+    const doc = this.app.store.getDoc();
+    if (this.snapMemo?.parts === result && this.snapMemo.annotations === doc.annotations)
+      return this.snapMemo.points;
+    const points: SnapPoint[] = [...sketchSnapPoints(doc)];
+    for (const [id, out] of result.outputs) {
+      const a = doc.assemblies[id];
+      if (!a) continue;
+      const at = (x: number, y: number, z = 0): { x: number; y: number; z: number } => {
+        const v = quatRotate(out.world.rotation, { x, y, z });
+        return {
+          x: out.world.position.x + v.x,
+          y: out.world.position.y + v.y,
+          z: out.world.position.z + v.z,
+        };
+      };
+      const name = a.name || a.type;
+      if (a.type === 'wall') {
+        const length = Number((a.params as { length?: number }).length ?? 0);
+        points.push({ p: at(0, 0), kind: 'endpoint', name });
+        points.push({ p: at(length, 0), kind: 'endpoint', name });
+        points.push({ p: at(length / 2, 0), kind: 'midpoint', name });
+      } else if (out.footprint) {
+        const ring = out.footprint.outer;
+        const z = out.world.position.z;
+        ring.forEach((q, i) => {
+          points.push({ p: { x: q.x, y: q.y, z }, kind: 'endpoint', name });
+          const n = ring[(i + 1) % ring.length]!;
+          points.push({ p: { x: (q.x + n.x) / 2, y: (q.y + n.y) / 2, z }, kind: 'midpoint', name });
+        });
+      }
+    }
+    this.snapMemo = { parts: result, annotations: doc.annotations, points };
+    return points;
   }
 
   // ───────────────────────────── input ─────────────────────────────
@@ -337,8 +423,28 @@ export class ToolManager {
         step.commands as readonly Command[],
         this.app.getSnapshot().editOption?.optionId ?? null,
       );
+      // what is made while a group is the active one goes into it
+      const gid = this.app.getSnapshot().activeGroupId;
+      const made = gid
+        ? commands.flatMap((c) => {
+            const pl = c.payload as {
+              assembly?: { id: string; host?: { kind: string } };
+              part?: { id: string };
+            };
+            if (
+              c.type === 'assembly.create' &&
+              pl.assembly &&
+              pl.assembly.host?.kind !== 'assembly'
+            )
+              return [pl.assembly.id];
+            if (c.type === 'part.create' && pl.part) return [pl.part.id];
+            return [];
+          })
+        : [];
       const r = this.app.bus.transaction(step.label ?? this.tool?.name ?? 'Tool', (tx) => {
         for (const c of commands) tx.dispatch(c);
+        if (gid && made.length > 0)
+          tx.dispatch({ type: 'group.moveItems', payload: { ids: made, to: gid } } as Command);
       });
       if (!r.ok) this.error = r.error.message;
       else {

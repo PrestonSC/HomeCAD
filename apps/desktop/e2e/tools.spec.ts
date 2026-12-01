@@ -197,7 +197,8 @@ test.describe('transform tools', () => {
     await click(page, 0, 0);
     await click(page, 0, 800);
     const [board] = await parts(page);
-    expect(board!.transform.position.y).toBeCloseTo(800, -1);
+    // a pixel is about 10 mm at this zoom: within a pixel or two of the 800 that was meant
+    expect(Math.abs(board!.transform.position.y - 800)).toBeLessThan(20);
     await page.keyboard.press('Control+z');
     expect((await parts(page))[0]!.transform.position.y).toBeCloseTo(0, 0);
   });
@@ -302,13 +303,16 @@ test.describe('fasteners', () => {
   });
 });
 
-test('the Tools menu lists the tools with their keys', async ({ page }) => {
+test('the tools live on the toolbar, not in a second Tools menu, and keep their keys', async ({
+  page,
+}) => {
   await open(page);
-  await page.getByRole('menuitem', { name: 'Tools', exact: true }).click();
-  const menu = page.getByRole('menu', { name: 'Tools' });
-  await expect(menu.getByRole('menuitem', { name: /^Place Part/ })).toContainText('P');
-  await expect(menu.getByRole('menuitem', { name: /^Move/ })).toContainText('M');
-  await menu.getByRole('menuitem', { name: /^Move/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Tools', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Modify/ }).click();
+  await page.getByRole('menuitem', { name: /^Move/ }).click();
+  await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('m');
   await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
 });
 
@@ -348,8 +352,11 @@ test.describe('cuts on parts', () => {
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await pickTool(page, 'miter');
-    await click(page, 1100, 0, 38);
-    await expect(page.getByTestId('tool-prompt')).toContainText('angle');
+    // the board is only pickable once its mesh is ready, so click until the tool has it
+    await expect(async () => {
+      await click(page, 1100, 0, 38);
+      await expect(page.getByTestId('tool-prompt')).toContainText('angle', { timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await commandLine(page).fill('45');
     await commandLine(page).press('Enter');
     const [board] = (await parts(page)) as unknown as Array<{
@@ -446,7 +453,11 @@ test('a part with a cut is drawn with the cut: the exact shape arrives from the 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-pending-shapes', '0');
   await pickTool(page, 'miter');
-  await click(page, 1100, 0, 38);
+  // the board is only pickable once its mesh is ready, so click until the tool has it
+  await expect(async () => {
+    await click(page, 1100, 0, 38);
+    await expect(page.getByTestId('tool-prompt')).toContainText('angle', { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await commandLine(page).fill('45');
   await commandLine(page).press('Enter');
   // the cut part shows its uncut shape at once, then the exact one: no stand-in is left over

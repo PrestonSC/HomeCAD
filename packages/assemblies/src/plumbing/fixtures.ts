@@ -70,6 +70,16 @@ const UTILITY_KINDS = [
   'gasDryer',
   'fireplace',
   'gasMeter',
+  // water service
+  'waterMeter',
+  'pressureReducer',
+  'waterFilter',
+  'waterFilter2',
+  'coldManifold6',
+  'coldManifold8',
+  'coldManifold10',
+  'hotManifold8',
+  'hotManifold10',
   // low voltage
   'dataJack',
   'coaxJack',
@@ -116,6 +126,8 @@ export interface FixtureSpec {
   readonly load?: Load;
   /** The device itself gives ground-fault protection (a GFCI receptacle), to itself and to what is wired after it. */
   readonly gfci?: boolean;
+  /** Water supply fixture units (IPC table E103.3(2), private use), for sizing the supply pipes. */
+  readonly wsfu?: number;
   /** Heat output, BTU/h, for sizing the gas pipe that feeds it. */
   readonly btu?: number;
   readonly label: string;
@@ -148,6 +160,7 @@ const LINE = 'plumbing.supply.braided-3_8in';
 const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   toilet: {
     group: 'Plumbing',
+    wsfu: 2.5,
     label: 'Toilet',
     item: 'plumbing.fixture.toilet',
     dfu: 3,
@@ -165,6 +178,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   lavatory: {
     group: 'Plumbing',
+    wsfu: 1,
     label: 'Bathroom sink',
     item: 'plumbing.fixture.lavatory',
     dfu: 1,
@@ -182,6 +196,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   kitchenSink: {
     group: 'Plumbing',
+    wsfu: 1.4,
     label: 'Kitchen sink',
     item: 'plumbing.fixture.kitchen-sink',
     dfu: 2,
@@ -200,6 +215,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   tub: {
     group: 'Plumbing',
+    wsfu: 4,
     label: 'Bathtub',
     item: 'plumbing.fixture.tub',
     dfu: 2,
@@ -213,6 +229,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   shower: {
     group: 'Plumbing',
+    wsfu: 2,
     label: 'Shower',
     item: 'plumbing.fixture.shower',
     dfu: 2,
@@ -226,6 +243,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   washer: {
     group: 'Plumbing',
+    wsfu: 4,
     label: 'Washing machine box',
     item: 'plumbing.fixture.washer-box',
     dfu: 2,
@@ -239,6 +257,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   dishwasher: {
     group: 'Plumbing',
+    wsfu: 1.5,
     label: 'Dishwasher',
     item: 'plumbing.fixture.dishwasher',
     dfu: 2,
@@ -321,7 +340,81 @@ const wallDevice = (
   );
 const CEIL = 2368; // the top of an 8 ft wall, less the fixture
 
+/** A PEX manifold: one 3/4 in inlet at the left end and a 1/2 in outlet for each fixture, along the front. Matches the model in `furnishing/fixtures.ts`. */
+const manifold = (ports: number, hot: boolean, width: number, item: string): FixtureSpec => {
+  const system = hot ? 'hot' : 'cold';
+  const span = width - 160;
+  return {
+    group: 'Plumbing',
+    mount: 1100,
+    label: `${hot ? 'Hot' : 'Cold'} water manifold, ${ports} port`,
+    item,
+    dfu: 0,
+    connections: [
+      c('Inlet', system, ports > 8 ? '1' : '3/4', -width / 2, 52, 206),
+      ...Array.from({ length: ports }, (_, i) =>
+        c(`Port ${i + 1}`, system, '1/2', -span / 2 + (span * i) / Math.max(1, ports - 1), 48, 90, {
+          optional: true,
+        }),
+      ),
+    ],
+    hardware: [],
+  };
+};
+
 const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
+  waterMeter: {
+    group: 'Plumbing',
+    mount: 500,
+    label: 'Water meter (where the water comes in)',
+    item: 'plumbing.meter.water-3_4',
+    dfu: 0,
+    connections: [
+      c('Street side', 'cold', '3/4', -250, 100, 168, { optional: true }),
+      c('House side', 'cold', '3/4', 250, 100, 168),
+    ],
+    hardware: [],
+  },
+  pressureReducer: {
+    group: 'Plumbing',
+    mount: 500,
+    label: 'Pressure reducing valve',
+    item: 'plumbing.valve.prv-3_4',
+    dfu: 0,
+    connections: [c('In', 'cold', '3/4', -125, 75, 77), c('Out', 'cold', '3/4', 125, 75, 77)],
+    hardware: [],
+  },
+  waterFilter: {
+    group: 'Plumbing',
+    mount: 400,
+    label: 'Whole-house filter',
+    item: 'plumbing.filter.whole-house-20',
+    dfu: 0,
+    connections: [c('In', 'cold', '3/4', -170, 130, 546), c('Out', 'cold', '3/4', 170, 130, 546)],
+    hardware: [
+      { item: 'plumbing.filter.cartridge-sediment-20', count: 1 },
+      { item: 'plumbing.valve.bypass-3_4', count: 1 },
+    ],
+  },
+  waterFilter2: {
+    group: 'Plumbing',
+    mount: 400,
+    label: 'Two-stage whole-house filter',
+    item: 'plumbing.filter.two-stage-20',
+    dfu: 0,
+    connections: [c('In', 'cold', '3/4', -300, 130, 546), c('Out', 'cold', '3/4', 300, 130, 546)],
+    hardware: [
+      { item: 'plumbing.filter.cartridge-sediment-20', count: 1 },
+      { item: 'plumbing.filter.cartridge-carbon-20', count: 1 },
+      { item: 'plumbing.valve.bypass-3_4', count: 1 },
+    ],
+  },
+  coldManifold6: manifold(6, false, 600, 'plumbing.manifold.pex-6port-cold'),
+  coldManifold8: manifold(8, false, 760, 'plumbing.manifold.pex-8port-cold'),
+  coldManifold10: manifold(10, false, 920, 'plumbing.manifold.pex-10port-cold'),
+  hotManifold8: manifold(8, true, 760, 'plumbing.manifold.pex-8port-hot'),
+  hotManifold10: manifold(10, true, 920, 'plumbing.manifold.pex-10port-hot'),
+
   panel: device(
     'Main panel (200 A)',
     'electrical.panel.main-200a',
@@ -572,6 +665,7 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
   washerMachine: {
     group: 'Appliances',
     label: 'Washing machine',
+    wsfu: 4,
     item: 'appliance.washer-front',
     dfu: 2,
     load: L(500, 120, 20, NM12),
@@ -992,4 +1086,15 @@ export const WIRE: Readonly<Record<string, { amps: number; ohms: number }>> = {
   '10': { amps: 30, ohms: 1.21 },
   '8': { amps: 40, ohms: 0.764 },
   '6': { amps: 55, ohms: 0.491 },
+};
+
+/**
+ * The most water supply fixture units a supply pipe of each size serves (a run at 40 psi, 100 ft, IPC appendix E, rounded down): a 1/2 in branch
+ * feeds two or three fixtures, 3/4 in a bathroom group or two, and 1 in a small house.
+ */
+export const SUPPLY_CAPACITY: Readonly<Partial<Record<PipeSize, number>>> = {
+  '1/2': 4,
+  '3/4': 14,
+  '1': 30,
+  '1-1/4': 65,
 };

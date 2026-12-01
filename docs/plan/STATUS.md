@@ -6,6 +6,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 **Last updated:** 2026-11-30 (UI polish pass and search palette)
 
 ## Done before implementation (planning PR)
+
 - [x] Design docs, ADRs, implementation plan
 - [x] `schemas/project.schema.json`, `schemas/catalog.schema.json` (v1)
 - [x] `catalog/seed/us-core.json` (expanded to 412 items in P1-07)
@@ -13,8 +14,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] Supabase migration + scenario tests (verified on Postgres 16 with a stubbed `auth` schema)
 - [x] `render.yaml`, `.env.example`, `.gitignore`, `.editorconfig`, `.nvmrc`, PR template
 
-
 ## P0: Foundations
+
 - [x] P0-01 Monorepo scaffold: pnpm workspaces, Turborepo, root `package.json` scripts… — pnpm 10 + Turborepo; `pnpm install && pnpm build` verified from a clean clone
 - [x] P0-02 Shared configs: `packages/tsconfig` (base/lib/react), `packages/eslint-config` (flat… — `@homecad/tsconfig` (base/lib/react), `@homecad/eslint-config` (flat; bans default exports, DOM globals/react/three/tauri in domain pkgs, `Math.random`/`Date.now`), Prettier
 - [x] P0-03 Create empty packages listed in `architecture/overview.md` §3, each with `src/index.ts`… — 11 packages with placeholder src + test + README; internal deps mirror the layering graph
@@ -26,6 +27,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P0-09 Schema tooling: ajv validation of `examples/*.json` and `catalog/seed/*.json` against… — `tools/schema-tests` (ajv 2020): examples + seed validate, bad data rejected, example→catalog refs resolve
 
 ## P1: Domain core (pure TS)
+
 - [x] P1-01 `units`: parse lengths (ft-in-fractions, decimal in/ft, mm/cm/m, arithmetic `+ - * /`… — 259 tests incl. fast-check round trips; 98.6% line coverage; rules in `packages/units/README.md`
 - [x] P1-02 `units`: angle parse/format (deg, deg-min-sec, roof pitch `6/12`, percent slope)… — pitch accepts `6/12`, `6:12`, `50%`, angles; areas/volumes incl. US gallons and acres
 - [x] P1-03 `core`: primitives (Vec2/3, Quat, Transform, Matrix4 helpers with float64) and ULID ids — vec/quat/mat4/transform (column-major float64, right-handed Z-up) + monotonic ULIDs with injected clock/RNG; property-tested
@@ -38,6 +40,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P1-10 `core`: selection model (assembly / part role key / multi), visibility evaluation (phase… — phase×filter truth table from the design doc, options (primary fallback), layers, flags, host/owner inheritance, per-part phases for generated parts; `Selection` + `SelectionStore` (prunes after deletes; never an edit)
 
 ## P2: Desktop shell and viewport (→ M0)
+
 - [~] P2-01 Spike: render 50k instanced boxes (20 unique geometries) with orbit controls in Tauri on… — **tooling and Linux software-GL baseline done; real-hardware numbers needed** (`pnpm bench:tauri`, `pnpm bench:web -- --headed`; see `docs/plan/spikes/P2-01-webview-perf.md`). ADR-0001 stands until then
 - [x] P2-02 `PlatformAdapter` interface + Tauri impl (open/save dialogs, read/write bytes, app data… — `PlatformAdapter` with Tauri and browser implementations (all logic unit-tested with fakes), crash-safe Rust `save_atomic` (temp + fsync + `.bak` copy + rename, scope-checked), recents, app files; runtime self-test of the real plugins/scopes in CI (it caught a scope bug); temporary file panel proves one UI works on both. Details: `docs/design/platform.md`
 - [x] P2-03 App shell layout per `ui-ux.md` §1 (resizable panels, tabs, bottom drawer), menus (native… — resizable/foldable panels with tabs and a bottom drawer (mouse and keyboard, fits small windows, remembered in `layout.json`); File/Edit/View menus defined once and shown natively in Tauri or in-app in the browser; shortcut engine remappable via `keybindings.json`; app controller with unsaved-changes guard and window title. Dirty now means history position (undo back to saved = clean). Details: `docs/design/ui-ux.md` §8
@@ -51,6 +54,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P2-11 Undo/redo buttons in the title bar, History panel (every step, click to jump), Problems panel fed by `validateDocument` (unknown catalog items, dimension/kind mismatches, missing owners/hosts, hosting loops; click selects the entity; count on the tab). Phase 2 is complete. Details: `docs/design/ui-ux.md` §12
 
 ## P3: Geometry and manual parts
+
 - [x] P3-01 `buildPartMesh`: boards (profile × length, rips, round and pipe profiles), sheets (outline with holes), units (box, cylinder, fastener), cut pieces; feature edges (>20°), exact volume, bbox, face areas, geometry hash. A 2x4×92-5/8" is exact. Details: `docs/design/geometry-and-rendering.md` §5
 - [x] P3-02 `applyOps`: miter, bevel, compound, notch, dado, rabbet, birdsmouth, hole, taper, cutPlane through manifold-3d (injected module, so the package stays pure); every op checked against its analytic volume; about 0.2 ms per part; `meshPart` job in the geometry worker. `subtractSolid` is reported as skipped. Details: §5
 - [x] P3-03 2D geometry: booleans (Clipper2 port), offsets and bands (built from strokes + booleans because clipper2-js's offset routine is broken), earcut triangulation with holes, point-in-polygon, segment clipping, bulge arcs. Details: §5
@@ -64,6 +68,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P3-11 Place Fastener tool (drives the chosen screw into the clicked face, head flush, square to the face) and a Fasteners editor on parts for implicit rules (per inch, per joint, per sq ft, fixed). P4 will count both. Details: §13
 
 ## P4: Material lists and cut lists (→ M1) — done
+
 - [x] P4-01 `packages/bom`: scope selection (project, phase, option, assemblies, level, structure, selection; new work vs existing; demolition listed apart; component masters never bought) and takeoff per kind (cuts, sheet pieces, units, bulk, coverage) plus fasteners from fastening rules. Details: `docs/design/material-lists-and-cutlists.md` §10
 - [x] P4-02 `optimizeCuts`: first-fit decreasing, empty-the-emptiest and merge passes, per-piece downsizing, price or length objective, kerf, deterministic; property tests; 500 cuts in about 25 ms. Details: §10
 - [x] P4-03 `nestSheets`: guillotine best-short-side-fit nesting with kerf and grain, whole sheets set aside, property tests (no overlaps, inside the sheet, grain respected). Details: §10
@@ -75,6 +80,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P4-09 `examples/workbench.project.json` + `workbench.expected-bom.json`; the reference test asserts the hand takeoff ($78.55)
 
 ## P5: Assembly framework and outdoor builds (→ M2)
+
 - [x] P5-01 `assemblies` framework: registry, params migration, engine (dependency order, caching, overrides, orphans, owned add-ons, last good result kept on failure), `assembly.explode`, `assembly.retargetOverride`. Details: `docs/design/parametric-assemblies.md` §6
 - [~] P5-02 Partly: per-assembly caching, last-good result and `preview` mode are in the engine; the viewport and the Problems panel share one resolution per edit. Worker dispatch and edit handles wait for the creation tools (P5-10)
 - [x] P5-03 Helpers: `layoutOnCenter`, `placeLinear`, `boardRuns` (row fill for decking; paver patterns come with P5-09), `fillSheets`, `splitRun`/`splitAtSupports`, `stairCalc`, deck-joist span table (unverified, flagged in the JSON)
@@ -89,6 +95,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P5-12 `examples/simple-deck.project.json` rewritten to the generators' parameters, with `simple-deck.expected-bom.json`; reference test passes (cost within 2%, no warnings)
 
 ## P6: Site and landscape (→ M3)
+
 - [~] P6-01 `site`: bearing and call parsers and `traverse` with closure error and precision ratio (a clean lot closes under 0.01'); drawn and GeoJSON boundaries are not done
 - [x] P6-02 Site tab: survey calls table with live closure and precision ratio, Draw boundary, per-edge setbacks with buildable area, and `SETBACK_VIOLATION` warnings; e2e: four calls draw a closed lot. GeoJSON and drawn boundaries are not done
 - [x] P6-03 `site`: terrain from flat, plane or TIN with `elevationAt`, normals, slope, profiles, contours and mesh; breaklines are sampled, not truly constrained
@@ -102,6 +109,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P6-11 North arrow, location and true-north angle, and the sun (NOAA equations, checked against known noon heights) lighting the scene for a date and hour
 
 ## P7: Building structures (→ M4)
+
 - [x] P7-01 Levels: `level.update/delete`, `structure.update/delete`; Levels panel (add building and levels, edit elevations and heights, show/hide, delete); the active level moves the working plane, hosts new walls, floors and foundations, and sets the plan's level
 - [x] P7-02 `wall` generator: plates with splices, field studs on a grid, ends and corners, openings framed from the hosted openings' parameters, sheathing and drywall sheets cut round openings, insulation and siding as coverage; golden: a 12 ft wall is 3 plates and 10 studs
 - [x] P7-03 Corners (three-stud, california, ladder) and T intersections as parameters; `joinWalls` computes them and the `joins` relations; keys survive a change of length; golden: a four-wall room
@@ -114,7 +122,8 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P7-10 `examples/small-house.project.json` and expected BOM; reference tests pass. The 30 fps orbit on real hardware is not measured
 
 ## P8: Cloud sync and mobile (→ M5) — can start after P4
-- [x] P8-01 `supabase init`, commit `config.toml`; verify the migration applies with `supabase db… — `config.jsonc` (CLI 3.4 writes JSONC, not TOML); OTP email templates in `supabase/templates/`
+
+- [x] P8-01 `supabase init`, commit `config.toml`; verify the migration applies with `supabase db… — `config.jsonc`(CLI 3.4 writes JSONC, not TOML); OTP email templates in`supabase/templates/`
 - [x] P8-02 Convert `supabase/tests/material_lists_scenarios.sql` into pgTAP (`supabase test db`); CI… — `supabase/tests/database/rls.test.sql`; CI runs it on the real Supabase image
 - [x] P8-03 `packages/sync`: typed client (`database.types.ts` generated), auth helpers (OTP)… — `packages/sync`: client, OTP auth, publish, purchase status
 - [x] P8-04 `apps/mobile`: auth screens, lists screen, list detail (group/check/partial… — `apps/mobile` screens + Playwright against a local Supabase (sign-in by real emailed code)
@@ -124,6 +133,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P8-08 Deploy: `supabase-deploy.yml` applies migrations (ran green); Render static site from `render.yaml`
 
 ## P9: Drawings (→ M6)
+
 - [x] P9-01 `drawings`: Drawing2D model + SVG renderer + line weight/hatch tables — model.ts, styles.ts (line weights by scale, hatches), svg.ts; stable output, unit tests
 - [x] P9-02 Plan cut: manifold slice at the cut height → poché; below-cut projection; wall bands at… — plan cut from mesh slices with poché, below-cut outlines, door swings and window symbols; walls are one hatched band at 1/4" = 1' and smaller (studs at larger scales); golden plan SVGs. Parts with cuts (ops) show uncut
 - [x] P9-03 Elevation projection (painter's algorithm with filled silhouettes + feature edges)… — elevations by painter's algorithm, 4 goldens, well under 3 s; terrain profile with earth hatch when the caller passes `groundAt` (the app does); feature edges optional
@@ -135,12 +145,14 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P9-09 (C) BSP refinement for interpenetrating parts in elevations — NOT STARTED (C priority)
 
 ## P10: Masonry, retaining walls, pools (→ M7)
+
 - [x] P10-01 `masonryWall` generator: units by course with bonds (running, stack, flemish, english)… — `masonryWall`: running/stack/english/flemish, halves and cuts by clipping, interlock or butt corners, openings with lintels, mortar, rebar, grout, bond beams, cap; hand-checked CMU (87 + 6 halves) and brick (189 + 12) cases; the material list buys it. Corners assumed square
 - [x] P10-02 `retainingWall` generator: setback per course, buried course, drainage aggregate + pipe… — `retainingWall`: setback per course, buried courses, bottom steps with the terrain, base, drain rock, pipe, fabric, geogrid, engineer check at 4 ft. Straight walls only
 - [~] P10-03 `pool` generator (rectangle + freeform, depth profile, gunite/vinyl/fiberglass… — `pool`: rectangle and freeform, depth profile, gunite (shell, floor mat, plaster) and vinyl liner, tile, coping, fittings, equipment, barrier/diving checks; 16×32 ft volume within 1% of analytic. No fiberglass, steps or equipment pad; excavation is reported, not a part
 - [~] P10-04 Tools + panels for masonry/retaining/pool; pool water rendering — draw tools for masonry wall, retaining wall and pool; "Add a paver patio round it" on a pool; e2e covers both. No pool water rendering
 
 ## P11: Finishes and appearance (→ M8)
+
 - [~] P11-01 Surfaces API: generators emit `GeneratedSurface`s (wall faces per room side, floor tops… — walls (interior and exterior face, openings taken out), floors and ceilings offer surfaces; the engine returns them with world frames and areas; a selected assembly lists its surfaces with areas in Properties. Clicking a face in the 3D view to pick it is not built
 - [x] P11-02 Paint/stain: apply to surfaces/faces, coats, primer, color picker with brand color name… — `paint` assembly on surface references: area less openings × coats ÷ the product's default coats, primer, colour and brand colour name; golden 12×12 room, 8 ft walls, 2 coats: 1.8 gal of paint. A deleted wall flags the paint with a warning
 - [x] P11-03 Flooring + underlayment + transitions (`flooring` assembly) with boxes; tile (`tile`… — `flooring` (boxes by yield, underlayment, transitions) and `tile` (pattern layout from the corner, whole and cut tiles, thinset, grout, optional cement-board backer); goldens: 10×12 LVP is boxes, 5×8 bathroom is 40 whole + 14 cut tiles
@@ -150,6 +162,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [~] P11-07 Cabinets/fixtures: catalog GLB fixtures, `cabinetRun` assembly with countertop — `cabinetRun`: base cabinets filled from the run length (or listed), optional wall cabinets, laminate countertop cut from 8 ft blanks, a pull on each door; cabinets and countertop added to the seed catalog. No GLB fixture models (no model files yet)
 
 ## P12: Remodel phasing and options (→ M9)
+
 - [x] P12-01 Phase manager UI (add/reorder phases), phase selector, view phase filters, color-by-phase… — `phase.create/update/move/delete`; Project tab has a Phases panel (working-in selector, view filter, colours, reorder, add, delete); the viewport draws existing grey and demolished red by the filter; e2e checks the four filters against the doc's table
 - [x] P12-02 Demolish tool (entity + per-part override); edit-existing lock — `entity.demolish`/`entity.restore` (assemblies, parts, groups, structures, and single generated parts by override), "Demolish selection" button (select, then press), undoable; existing construction is locked while working in a new phase until "Edit existing" is ticked (a `guard` on the command bus); the material list excludes demolished work and lists it for removal
 - [x] P12-03 Generators phase-aware: the "new opening in an existing wall" behavior per… — wall generator is phase-aware: an opening made in a later phase than its wall demolishes the studs it replaces and adds new framing in its phase, keeps the old finish layers and adds a patch of sheets round the opening; golden: existing wall + new window
@@ -157,6 +170,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P12-05 Option compare: split view + material list diff + Δ cost — `diffMaterialLists` (added, removed, changed lines and Δ cost); Compare dialog shows both options from the south at one scale with the diff. Not a live split 3D view
 
 ## P13: Import/export, packaging, release (→ v1.0)
+
 - [x] P13-01 Export GLB (instanced) and STL (selection) — File → Export 3D model (GLB: shapes shared, metres, Y up, linear colours) and Export selection (STL: millimetres, Z up). Tests parse the GLB structure and check scale and orientation; not opened in Blender here, so try that. Cuts (notches, holes) are not applied
 - [~] P13-02 DXF import as an underlay/trace layer (lines, polylines, arcs) — `parseDxf` (LINE, LWPOLYLINE, POLYLINE with bulges, ARC, CIRCLE; units from the header) and Site tab → Underlay: the DXF is kept inside the .hcad and drawn grey under the model; sample plat in `examples/`. Image and PDF underlays and moving/scaling an underlay are not built; a recovery copy does not keep the DXF file
 - [x] P13-03 (C) IFC import of walls/slabs as massing assemblies (web-ifc) — Site tab → Import IFC: walls become straight `wall` assemblies (length = long side of the footprint, height from the model) and slabs become `slab` outlines (convex hull) with their thickness, all at the `massing` level of detail on the site. Tested on `examples/sample-house.ifc` in Node and in the browser. Not imported: doors, windows, roofs, columns, curved or L-shaped walls (they become their bounding rectangle), storeys
@@ -191,23 +205,42 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
 - [x] P16-01..04 Furniture, appliances and items of your own: new categories `furniture` and `appliance` with ~110 generic pieces at real sizes (beds, dressers, sofas, tables, TVs, refrigerators, washers, cabinets…); Place part takes a second click for the way a piece faces; `catalog.addItem` / `catalog.removeItem` with Catalog → New item and Make my own version (saved in the project); Help topic; "Furnished rooms" example; stress test updated
 - [x] P16-05 Furniture, appliances, cabinets and fixtures drawn in detail (`packages/assemblies/src/furnishing`): ~155 catalog items have a `unit.model`; Place part makes a `furnishing` assembly for them; cabinet runs and fixtures use the same models; New item has a Looks like choice. Earlier hand-placed parts of these items (in old project files) are now counted but not drawn: place them again
 - [x] P17-01..07 Catalog depth and detail: planks drawn in layouts with installation-specific layers; tile system (membrane, trowel, spacers, grout/caulk checks, backer fixings); ~35 window items in 8 styles and ~30 door items drawn in detail; opening tool uses the chosen catalog item; utility/service pole, meter, transformer, panel feed, counted breakers and panel spaces, more light kinds, wired appliances; I-joist sections, open-web floor trusses, seven roof truss kinds (`lib/truss.ts`); personal library (`app/user-library.ts`, saved on this computer, export/import as a file; account sync is not done); gutters, house wrap, vinyl siding, sump, mailbox items
-- [ ] Later: pipes avoiding framing, supply sizing, trap-arm and vent distance checks, wet venting
+- [x] Gap closing: whole-house electrical service load (NEC 220.82 optional method, `serviceLoad`); water supply sizing by fixture units (hot and cold lines add the units of the lines that join them); vent size against its drain; routes prefer the way through the fewest walls and count the holes (`crossings`); detailed models for the washer box, gas meter, bath fan, AC disconnect, gas fireplace and range hood; gable ends (studs and sheathing) on gable roofs; span rule of thumb for I-joists and floor trusses; old projects' hand-placed furniture is upgraded to the detailed models on open; pool ladders, lights with transformer, equipment pad and optional heater. Measured: the stress project (12,500 parts) resolves in about 0.4 s, so no performance work was needed
+- [x] Framing holes: runs are checked where they cross floor joists and wall studs against the residential code (solid joist bore ≤ 1/3 depth and 2 in from the edges; I-joist web holes by size and distance from the support; open-web floor trusses take pipes through their open panels; studs 60 % / 40 %): `lib/penetrations.ts`, `app/penetrations.ts`
+- [x] Holes drawn and routes steered: bores are cut into the joists and studs as `hole` ops (geometry hash changes, so the cut is drawn), and the run router adds a cost for each framing member it must bore (none for truss panels, small for allowed bores, large for disallowed), with a higher bend cost so it goes straight first and turns as needed
+- [x] Water service: meter, pressure reducing valve, whole-house sediment and two-stage filters, filter cartridges, 6/8/10-port cold and hot PEX manifolds and a bypass kit (catalog items with detailed models)
+- [x] Drywall screws to GA-216 / IRC R702.3.5: 8 in on the edges, 16 in in the field on walls (12 in on ceilings), drawn in that pattern (`drywallScrewSpots`) and counted at 1.4 (walls) and 1.7 (ceilings) a square foot
+- [x] Masonry walls (block basement walls) now offer both faces to finishes, so they can be painted (block filler, elastomeric and basement waterproofing paint items) or faced with the new `veneer` assembly: brick (ties 1 per 2.67 sq ft, 1 in air gap, through-wall flashing, weeps ≤ 33 in) or adhered stone (lath, scratch coat, mortar bed)
+- [x] Water service as fixtures with connections: meter, PRV, filters, cold/hot manifolds (6, 8, 10 port; one port per fixture); runs through them carry the fixture units back to the meter
+- [x] House details catalog: ~35 trim items with real moulded polygon profiles (casing, base, crown, rails, stool/apron, jamb, threshold, nosing, handrail, exterior trim), beadboard/shiplap sheets; ~160 items of door hardware (levers, knobs, deadbolts, handlesets, smart locks, hinges, closers, kick plates, stops), window treatments (blinds, curtains, shutters), bath accessories, wall decor, TV mounts, stair parts, closet systems, smart-home and safety items, house numbers, hose bib, dryer vent, garage opener, rosette/plinth blocks, hearth sets and seven ceiling fans (blades, light kit, hugger); 17 new detailed models (`furnishing/house.ts`)
+- [x] Laundry, utility and kitchen small goods (area picked after the house-details pass): faucets (kitchen pull-down, bath single and widespread, utility, wall pot filler) in four finishes, waste bins, pot racks, drying racks, ironing board, hampers, dish rack, floor registers, and flooring transitions with moulded profiles (reducer, T-molding, end cap, carpet strip, marble saddle, stair edge)
+- [x] Lamps (table, floor, desk), small kitchen appliances (toaster, kettle, coffee maker, stand mixer, blender, air fryer, slow cooker), energy and HVAC equipment (EV chargers, standby and portable generators, solar panels and arrays, battery, inverter, mini-split heads and outdoor units, ERV, humidifier), garage and workshop (rolling tool chests, step and extension ladders, bike racks), outdoor structures (sheds, pergolas, gazebo, swing set, trampoline, hot tubs): 14 new detailed models in `furnishing/equipment.ts` and `outdoor.ts`
+- [x] Window hardware (sash locks, casement cranks, tilt latches, screens), cabinet hardware (bar pulls, knobs, cup pulls, drawer slides, concealed hinges, soft-close dampers), bidets, tankless heaters, recirculation pump, sprinkler heads, fire alarm panel and pull station, shop machines (table saw, drill press, compressor, bandsaw, grinder), houseplants (fern, palm, tree, succulent, hanging) and bedding sets: 10 new models in `furnishing/more.ts`
+- [x] Feedback round (this session): Place part takes an item chosen after the tool was started, and a single click on a catalog item chooses it; walls keep their length when the studs change (an end meets the other wall's thickness, read through a new `peers` link that has no dependency loop); wall layers are editable per wall with presets, plus an Interior wall tool; Project tree: Ctrl-click selects a range, Shift-click adds one; exploded assemblies can be rebuilt (`assembly.restore`); snap toggles (Grid, Endpoints, Midpoints, Ortho) are visible on the toolbar, the grid lands exactly, and wall ends, slab corners and sketch corners snap; zoom reaches 10 mm; the 3D view redraws in the same turn as a resize and splitter drags are coalesced per frame; cut list shows identical boards and sheets once with a count; groups can be renamed, made empty, chosen as where new things go, and things dragged between them (`group.new`, `group.rename`, `group.moveItems`); the menu bar no longer repeats the toolbar's tools, standard views, 3D/Plan or Group items (keys and search still work)
+- [x] Pricing: where a price comes from is shown (source and month), the Material List says prices are estimates, and every price can be exported to a spreadsheet and imported back as project prices
+- [x] Catalog tab: a turnable picture of the clicked item (drawn from its model or solid), type and price on each row, the library and price tools folded away
+- [x] Sketching: Sketch lines and Sketch a rectangle (annotation kind `sketch`, saved in the project, drawn in blue, snap points); Properties lists the pieces and builds walls, interior walls, a block wall, foundation, floor, slab, patio, deck, pool, fence or walkway along it (`AssemblyTool.fromSketch`)
+- [x] Pool: the vinyl liner is drawn lining the floor and walls (it was one flat sheet) over wall panels; finish, liner, shotcrete, tile and coping colours; steps (corner or full width) with handrails; ladder at the deep end; light and skimmer positions; skimmer box and lid; suction and return plumbing with fittings and valves; shape presets (rectangle, rounded, Roman, oval, kidney, L) and an editable corner list; colour pickers for every colour setting
+- [ ] Catalog still to do: cabinet hardware as counted parts of cabinets (the items exist; cabinet assemblies do not yet use them), more furniture variety (sofa and bed styles, nursery, pet), car lifts, stair lifts and elevators, pool equipment detail, ponds and water features, mailbox variants and gate hardware, door screens and storm doors, and wiring or plumbing connections for the objects that need them (EV charger, generator, mini-split, hot tub, tankless heater, recirculation pump, sprinklers, fire alarm panel)
+- [ ] Still open: trap-arm length and wet venting, hip and gambrel trusses, valleys and dormers, a pool heater's gas pipe, email-link sign-in on the phone, syncing the personal library to an account
 
 - [x] REV-01 Review pass: opening a project or example frames it (the camera stayed at the empty home view, 67 m away); minimum zoom distance 300 mm (was 20 mm); decks are freestanding unless a wall is beside them (they were always ledger-attached); plant parts of trees are no longer drawn as 3 × 3 × 4 m boxes; example and sample houses were drawn at the wrong height (the harness ignored the level's working plane): upper floors are now upstairs; stairs reach the deck (foot/top mix-up); railing is open where the stairs arrive; flat ground is drawn faintly when parts go below it; the plan view no longer has a ground sheet over it; Parts counts include generated parts
 - Known and not done: the stair tool takes the foot as the first click (its run is set by the rise), a preview of where it ends would help; interior paint colours are not drawn on walls; the plan view draws only the parts the cut plane crosses
 
 ## UI polish
+
 - [x] UI-01 Polish pass 1: tools grouped into Parts / Modify / Outdoor / Building / Cut menus, consistent control height and spacing, collapsible Project-tab sections, wider left panel, Material/Cut List bars (PR #40)
 - [x] UI-02 Search palette (Ctrl+K, Edit → Search…): commands, tools (including "Draw deck" etc.), assemblies and named parts in the project, and catalog items (choosing one makes it the part to place). Ranking in `shell/search-model.ts`. Not yet: searching inside a panel's own lists beyond Catalog and Material List, recent searches, fuzzy matching
 - [x] UI-03 Polish pass 2: Cut List export button sits in the scope bar, New project dialog options are cards, panels and dialogs reviewed from screenshots (Position fields were already side by side). Still open: project-tree indent, colour swatch heights in Phases, labels on the Views selects
 
 ## Open questions (product owner)
+
 Record questions here with the default you chose, so work never blocks.
 
-| # | Question | Default chosen | Status |
-|---|---|---|---|
-| Q1 | Should retailer price/stock lookup (Home Depot/Lowe's) be pursued after v1? Their public APIs are limited | Manual prices + CSV import | open |
-| Q2 | Is metric catalog support needed for v1, or US-only? | US imperial seed only; metric display works | open |
-| Q3 | Optional cloud backup of `.hcad` files to Supabase Storage? | No (local files only, ADR-0002) | open |
-| Q4 | Mobile: also show a read-only GLB 3D preview of the scope? | Deferred (FR-MO7, C) | open |
-| Q5 | Which code edition and frost depth to default to (IRC 2021, local frost depth)? | IRC 2021, 36" frost depth, user-editable in project settings | open |
+| #   | Question                                                                                                  | Default chosen                                               | Status |
+| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
+| Q1  | Should retailer price/stock lookup (Home Depot/Lowe's) be pursued after v1? Their public APIs are limited | Manual prices + CSV import                                   | open   |
+| Q2  | Is metric catalog support needed for v1, or US-only?                                                      | US imperial seed only; metric display works                  | open   |
+| Q3  | Optional cloud backup of `.hcad` files to Supabase Storage?                                               | No (local files only, ADR-0002)                              | open   |
+| Q4  | Mobile: also show a read-only GLB 3D preview of the scope?                                                | Deferred (FR-MO7, C)                                         | open   |
+| Q5  | Which code edition and frost depth to default to (IRC 2021, local frost depth)?                           | IRC 2021, 36" frost depth, user-editable in project settings | open   |
