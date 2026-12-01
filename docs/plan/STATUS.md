@@ -246,7 +246,7 @@ Update this file in the same commit that completes a task. Format: `- [x] ID Tit
   - Enclosures, follow-ups: heat lamps, UVB tubes and background panels as parts in an enclosure; a fitted shelf and hide interior; sizes are typical, not a brand's
   - Closets, follow-ups: a closet's side and back walls and a door-less floor (it is only hardware and shelves); corner and L-shaped closets, drawers and shoe racks, closet systems with towers (the catalog has the items, no assembly), a closet that follows its opening's width, and the closet's own opening cut in the wall (draw a cased opening first)
   - **Move**: dragging by a handle or arrows in the view (a gizmo) and moving a wall end to stretch it
-  - **Ghost previews** for doors, windows and the other host tools
+  - **Ghost previews** for the closet tool and for the remaining host tools (doors, windows and open doorways have one now)
   - **Ceilings**: lights on sloped ceilings and ceilings under rafters (joists are read from floors and trusses only), a spacing and layout helper for recessed lights (a grid, 4 to 6 ft apart), insulation-contact (IC) rated housing checks, fan weight and brace rules, a light fixture catalog (more styles: track, semi-flush, vanity) placed on the ceiling tools, bathroom fan and smoke alarm on the same tools
   - **Switch wiring**: a switch box with several gangs controlling different lights, a switch loop (feed at the light), neutral at the switch box (NEC 404.2), 3-way and 4-way travellers shown as two wires on the cable
   - Boxes: the circuit's wire colour shown on the cable in the view, an arc-fault (AFCI) requirement check for bedroom receptacles, tamper-resistant and GFCI/AFCI breaker pairing checks, outdoor weatherproof box with in-use cover model

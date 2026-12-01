@@ -45,7 +45,8 @@ test('an open doorway and a closet fitted behind it', async ({ page }) => {
   await pickTool(page, 'build-cased');
   const o = await at(100, 20);
   await page.mouse.move(o.x, o.y);
-  await page.waitForTimeout(200);
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-ghosts', '1');
+  await expect(page.getByTestId('viewport-3d')).toHaveAttribute('data-ghost-label', /72 x 82 in/);
   await page.mouse.click(o.x, o.y);
   await expect.poll(async () => (await of('opening')).length).toBe(1);
   const opening: any = (await of('opening'))[0];

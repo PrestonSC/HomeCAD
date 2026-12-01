@@ -343,7 +343,8 @@ export class AssemblyTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
-    this.hoverInput = this.kind === 'wallBox' || this.isCeilingKind ? input : null;
+    this.hoverInput =
+      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind ? input : null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
@@ -411,6 +412,7 @@ export class AssemblyTool implements Tool {
 
   preview(): Preview {
     if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
+    if (this.isOpeningKind) return this.openingGhost() ?? NO_PREVIEW;
     if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (pts.length === 0) return NO_PREVIEW;
@@ -1032,7 +1034,11 @@ export class AssemblyTool implements Tool {
 
   /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
   wantsHit(): boolean {
-    return this.kind === 'wallBox' || this.isCeilingKind;
+    return this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind;
+  }
+
+  private get isOpeningKind(): boolean {
+    return this.kind === 'door' || this.kind === 'window' || this.kind === 'cased';
   }
 
   private get isCeilingKind(): boolean {
@@ -1232,13 +1238,22 @@ export class AssemblyTool implements Tool {
     };
   }
 
-  private openingAt(input: PointerInput): ToolStep {
-    const { env, def } = this;
-    if (!def) return err('There is no generator for openings');
+  /** Where a door, window or open doorway would go for this pointer position, or why not: the same answer for the ghost and the click. */
+  private planOpening(input: PointerInput):
+    | {
+        wall: Assembly;
+        offset: number;
+        width: number;
+        rough: number;
+        sill: number;
+        pick: NonNullable<ReturnType<ToolEnv['resolver']['get']>> | undefined;
+      }
+    | { error: string } {
+    const { env } = this;
     const hit = input.hit;
     const g = hit ? parseGeneratedPartId(hit.part.id) : null;
     const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
-    if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
+    if (!hit || !wall || wall.type !== 'wall') return { error: 'Click on a wall to put it there' };
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
     const door = this.kind === 'door' || this.kind === 'cased';
     const cased = this.kind === 'cased';
@@ -1264,7 +1279,46 @@ export class AssemblyTool implements Tool {
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const offset = Math.round(local.x);
     if (offset - width / 2 - 2 * 38.1 < 0 || offset + width / 2 + 2 * 38.1 > length)
-      return err('Too close to the end of the wall: click further along it');
+      return { error: 'Too close to the end of the wall: click further along it' };
+    return { wall, offset, width, rough, sill, pick };
+  }
+
+  /** A see-through box where the opening would be cut, across the wall's thickness. */
+  private openingGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planOpening(input);
+    if ('error' in plan) return null;
+    const { wall, offset, width, rough, sill } = plan;
+    const depth = profileSize(
+      this.env.resolver.get(
+        String((wall.params as { studItem?: string }).studItem ?? 'lumber.spf.2x4'),
+      ),
+    )[0];
+    const world = composeTransforms(worldTransformOf(this.env.doc, wall), {
+      position: { x: offset, y: 0, z: sill },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    });
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -width / 2, y: -depth / 2 - 20, z: 0 },
+          max: { x: width / 2, y: depth / 2 + 20, z: rough },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${labelOf(this.kind)}, ${Math.round(width / IN)} x ${Math.round(rough / IN)} in${sill > 1 ? `, sill ${Math.round(sill / IN)} in` : ''}`,
+    };
+  }
+
+  private openingAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for openings');
+    const plan = this.planOpening(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, offset, width, rough, sill, pick } = plan;
     const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
       string,
       unknown
