@@ -1416,7 +1416,10 @@ input[type='color'] {
   max-height: 14em;
   overflow: auto;
   padding: var(--s2);
-  background: var(--bg);
+  /* set both, so the notes read in any theme (the dialog's own colours are not inherited by a pre in every webview) */
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   white-space: pre-wrap;
   font: inherit;
