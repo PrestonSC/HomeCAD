@@ -186,3 +186,102 @@ describe('ladders, lights and the equipment pad', () => {
     expect(make({ fittings: { heater: true } }).roles).toContain('equipment/heater');
   });
 });
+
+describe('vinyl liner pool: the liner lines the pool', () => {
+  const m = make({ construction: 'vinylLiner' });
+  it('is drawn as a skin on the floor and walls, not as one flat sheet', () => {
+    const skin = m.mine.filter((x) => x.id.includes('#display/lining/'));
+    expect(skin.length).toBeGreaterThan(30);
+    // it reaches down to the deep end and up to the coping
+    expect(Math.min(...skin.map((x) => x.bbox.min.z))).toBeLessThanOrEqual(-8 * FT + 1);
+    expect(Math.max(...skin.map((x) => x.bbox.max.z))).toBeGreaterThan(-1 * IN);
+    // the floor follows the slope: the deep end's floor is lower than the shallow end's
+    const floors = skin
+      .filter((x) => /lining\/floor\//.test(x.id))
+      .sort((a, b) => a.bbox.min.x - b.bbox.min.x);
+    expect(floors.at(-1)!.bbox.min.z).toBeLessThan(floors[0]!.bbox.min.z - 3 * FT);
+  });
+  it('is still bought as one liner (counted, not drawn)', () => {
+    const liner = m.find('liner');
+    expect(liner.catalogItemId).toBe('pool.liner.vinyl-16x32');
+    expect(liner.drawn).toBe(false);
+  });
+  it('takes the colour it is given', () => {
+    const c = make({ construction: 'vinylLiner', liner: { color: '#2255aa' } });
+    const skin = c.mine.find((x) => x.id.includes('#display/lining/floor/0'))!;
+    expect(skin.color.toLowerCase()).toBe('#2255aa');
+  });
+});
+
+describe('pool details: steps, rails, ladder, lights, colours, plumbing', () => {
+  const m = make({});
+  it('has three steps down at the shallow end, each one lower, inside the pool', () => {
+    const steps = m.mine
+      .filter((x) => /#display\/steps\/\d$/.test(x.id))
+      .sort((a, b) => a.bbox.min.x - b.bbox.min.x);
+    expect(steps).toHaveLength(3);
+    expect(steps[0]!.bbox.max.z).toBeGreaterThan(steps[1]!.bbox.max.z);
+    expect(steps[1]!.bbox.max.z).toBeGreaterThan(steps[2]!.bbox.max.z);
+    expect(steps[0]!.bbox.min.x).toBeGreaterThanOrEqual(-1);
+  });
+  it('steps can be none, or the whole end, and too many for a shallow end are cut down with a warning', () => {
+    expect(make({ steps: { kind: 'none' } }).count(/^display\/steps\//)).toBe(0);
+    const full = make({ steps: { kind: 'full', treads: 3 } });
+    const s0 = full.find('display/steps/0');
+    expect(s0.bbox.max.y - s0.bbox.min.y).toBeCloseTo(16 * FT, 0);
+    const shallow = make({
+      depthProfile: { shallow: 2 * FT, deep: 6 * FT, breakAt: 0.4, transitionLength: 12 * FT },
+    });
+    expect(shallow.diag).toContain('POOL_STEPS_TOO_DEEP');
+  });
+  it('a stainless handrail with sockets goes down the open side of the steps', () => {
+    expect(m.count(/^rail\/0\/(post-top|run|post-foot)$/)).toBe(3);
+    expect(m.count(/^rail\/0\/anchor$/)).toBe(1);
+    expect(make({ steps: { kind: 'full' } }).count(/^rail\/1\/run$/)).toBe(1);
+    expect(make({ steps: { handrails: false } }).count(/^rail\//)).toBe(0);
+  });
+  it('the ladder stands at the deep end', () => {
+    const ladder = m.find('fittings/ladder/0');
+    expect(ladder.bbox.min.x).toBeGreaterThan(32 * FT - 3 * FT);
+    const shallow = make({ fittings: { ladderEnd: 'shallow' } }).find('fittings/ladder/0');
+    expect(shallow.bbox.max.x).toBeLessThan(10 * FT);
+  });
+  it('lights go where they are put, on the nearest wall', () => {
+    const c = make({
+      fittings: {
+        lights: 2,
+        lightPositions: [
+          { x: 5000, y: 100 },
+          { x: 8000, y: 4700 },
+        ],
+      },
+    });
+    const a = c.find('fittings/light/0');
+    const b = c.find('fittings/light/1');
+    expect((a.bbox.min.x + a.bbox.max.x) / 2).toBeCloseTo(5000, 0);
+    expect((a.bbox.min.y + a.bbox.max.y) / 2).toBeLessThan(500); // the south wall
+    expect((b.bbox.min.y + b.bbox.max.y) / 2).toBeGreaterThan(4000); // the north wall
+  });
+  it('has a skimmer box and lid at each skimmer', () => {
+    expect(m.count(/^display\/skimmerBox\//)).toBe(2);
+    expect(m.count(/^fittings\/skimmerlid\//)).toBe(2);
+  });
+  it('plumbs the skimmers and drains to the pump and the filter to the jets, with its fittings counted', () => {
+    expect(m.count(/^plumbing\/suction\//)).toBeGreaterThan(4);
+    expect(m.count(/^plumbing\/return\//)).toBeGreaterThan(4);
+    expect(m.diag).toContain('POOL_PLUMBING');
+    expect(make({ plumbing: { enabled: false } }).count(/^plumbing\//)).toBe(0);
+  });
+  it('colours: the finish, the tile, the coping and the bare shotcrete are each their own', () => {
+    const c = make({
+      interior: { item: 'pool.plaster.pebble-blue', thickness: 12, color: '#1f6aa5' },
+      tileLine: { item: 'pool.tile.waterline-6x6', color: '#aa3322' },
+      coping: { item: 'masonry.coping.bullnose-12', width: 305, color: '#d9c7a0' },
+      shell: { color: '#7a6a5a' },
+    });
+    expect(c.find('display/lining/floor/0').color.toLowerCase()).toBe('#1f6aa5');
+    expect(c.find('tile/0').color.toLowerCase()).toBe('#aa3322');
+    expect(c.find('coping/0').color.toLowerCase()).toBe('#d9c7a0');
+    expect(c.find('display/floor/0').color.toLowerCase()).toBe('#7a6a5a');
+  });
+});

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
-export type LeafKind = 'length' | 'angle' | 'number' | 'text' | 'item' | 'bool' | 'select';
+export type LeafKind =
+  'length' | 'angle' | 'number' | 'text' | 'item' | 'bool' | 'select' | 'color';
 
 export interface Leaf {
   /** Where it lives in the params: `['joists', 'spacing']`. */
@@ -100,7 +101,12 @@ function leaf(schema: Schema, value: unknown, path: string[], out: Leaf[]): void
   else if (type === 'enum')
     out.push({ path, label, kind: 'select', value, options: s.options as string[] });
   else if (type === 'string')
-    out.push({ path, label, kind: /(^item$|Item$)/.test(key) ? 'item' : 'text', value });
+    out.push({
+      path,
+      label,
+      kind: /(^item$|Item$)/.test(key) ? 'item' : /colou?r$/i.test(key) ? 'color' : 'text',
+      value,
+    });
   else if (type === 'union') {
     // `'auto' | number`: shown as text so either can be typed
     out.push({ path, label, kind: 'text', value });

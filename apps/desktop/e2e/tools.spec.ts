@@ -303,13 +303,16 @@ test.describe('fasteners', () => {
   });
 });
 
-test('the Tools menu lists the tools with their keys', async ({ page }) => {
+test('the tools live on the toolbar, not in a second Tools menu, and keep their keys', async ({
+  page,
+}) => {
   await open(page);
-  await page.getByRole('menuitem', { name: 'Tools', exact: true }).click();
-  const menu = page.getByRole('menu', { name: 'Tools' });
-  await expect(menu.getByRole('menuitem', { name: /^Place Part/ })).toContainText('P');
-  await expect(menu.getByRole('menuitem', { name: /^Move/ })).toContainText('M');
-  await menu.getByRole('menuitem', { name: /^Move/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Tools', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Modify/ }).click();
+  await page.getByRole('menuitem', { name: /^Move/ }).click();
+  await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('m');
   await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
 });
 

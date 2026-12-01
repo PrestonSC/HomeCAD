@@ -566,6 +566,12 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
+        p: 'Shape: in Properties, "Start from a shape" gives a rectangle, rounded rectangle, Roman, oval, kidney or L-shape at the length and width you have; a freeform pool lists every corner so you can move, add or remove them. Choose a vinyl liner and the liner is drawn lining the floor and walls (with the wall panels behind it), in the colour you pick; a gunite pool is drawn with its finish (white plaster, quartz or pebble in the colour you choose) over the shotcrete, whose own colour you can set too. Tile and coping have colours of their own.',
+      },
+      {
+        p: 'Steps (none, corner or the whole shallow end; how many, how deep, how far down) go down into the shallow end with a stainless handrail down each open side. The ladder stands at the deep end. Each light and skimmer can be left to be spaced for you or placed where you want it; every skimmer has a box and lid in the deck. The suction pipes (skimmers and drains to the pump) and return pipes (filter to the jets) are drawn and counted with their fittings and valves.',
+      },
+      {
         p: 'The water volume and the dig are reported in Problems. Most codes need a barrier fence at least 48 inches high; choose yours in the pool’s Properties to clear the warning.',
       },
     ],
@@ -884,6 +890,69 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'sketching',
+    group: 'Building a house',
+    title: 'Sketch a floor plan first',
+    summary: 'Lay out lines and rooms quickly, then build walls, block walls and slabs along them.',
+    blocks: [
+      {
+        steps: [
+          "Choose Sketch → Sketch a rectangle: click two corners, or click one and type @width,height (for example @30',20'). Or Sketch lines: click the corners one after another, type a length to go that far the way the cursor points, and press Enter to end (or click the first point to close the shape).",
+          'Select the sketch (click its name under Sketches in the Project tab). Properties show each piece with its length and the area.',
+          'Under "Build along it" choose Walls, Interior walls, a Block or brick wall (for a basement), Foundation, Floor, Slab or pad, Patio, Deck, Pool, Fence or Walkway. Walls and block walls follow the lines; the rest fill a closed shape. The sketch stays, so you can build the foundation from it and the walls from it.',
+        ],
+      },
+      {
+        p: 'Sketch corners and the middle of each side are snap points for everything you draw afterwards, so a wall, a slab and a patio all line up with the same layout. Turn on Grid, Endpoints and Ortho in the toolbar for exact, square rooms.',
+      },
+    ],
+  },
+  {
+    id: 'snapping',
+    group: 'Building a house',
+    title: 'Snapping and square corners',
+    summary: 'Grid, endpoints, midpoints and ortho: the tick boxes on the toolbar.',
+    blocks: [
+      {
+        p: 'Grid: points land exactly on the grid, at the size you pick (25 mm to 1 m). Endpoints and Midpoints: the ends and middles of walls (their centre lines), the corners of slabs, decks and boards, and the corners of sketches. Ortho: every line goes straight along x or y from the last point (holding Shift does this for one click). Together they make a perfectly square wall: grid on, ortho on, click the corners. "More snaps" has the rest (perpendicular, parallel, extension, face centres). Hold Ctrl to place a point without any snapping.',
+      },
+    ],
+  },
+  {
+    id: 'groups-tree',
+    group: 'Building a house',
+    title: 'Groups and the project tree',
+    summary:
+      'Group things, name the groups, put new work straight into one, and drag things between groups.',
+    blocks: [
+      {
+        p: 'In the Project tab: click a row to select it; Ctrl-click another row to select everything between them; Shift-click adds or removes one row from the selection.',
+      },
+      {
+        steps: [
+          'New group makes an empty group (the Group button groups what you have selected). Double-click a group to rename it.',
+          'Choose "Put new things in" a group (or click the circle beside it): everything you then draw or place goes into that group, so a "Front Deck" group fills itself as you build the deck.',
+          'Drag any assembly or part (or the whole selection) onto a group to move it there; drop it on the Groups heading to take it out of its group.',
+        ],
+      },
+      {
+        p: 'If you explode an assembly into parts, select one of the parts and use "Rebuild the assembly": it comes back with the settings it had and the parts made from it are replaced.',
+      },
+    ],
+  },
+  {
+    id: 'prices',
+    group: 'Looks and finishes',
+    title: 'Where the prices come from',
+    summary:
+      'The built-in prices are placeholders; use your own, or update them all from a spreadsheet.',
+    blocks: [
+      {
+        p: 'The built-in catalog prices are placeholder estimates (the month is shown beside each price), not live store prices, and they do not update by themselves. Check them before you buy. In the Catalog tab, "Where the prices come from" under "My items, library and prices" lets you export every price as a spreadsheet, change the ones that moved, and import it back as this project\'s own prices (one undo step). You can also type a price for one item in the "This project" column. The Material List says how many of its prices are yours.',
+      },
+    ],
+  },
+  {
     id: 'walls-finishes',
     group: 'Looks and finishes',
     title: 'Drywall, paint, brick and stone',
@@ -892,6 +961,9 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         p: 'Drywall is screwed to the code pattern (GA-216, IRC R702.3.5): every 8 inches along the edges and every 16 inches across the field on walls, every 12 inches on ceilings. The screws are drawn that way and counted in the Material List (about 1.4 a square foot on a wall, 1.7 on a ceiling).',
+      },
+      {
+        p: "Every wall has its own layers: select a wall and look under Layers in Properties. Add, remove, reorder or change any of them (an interior wall has no sheathing; a garage wall may have drywall on one side), or start from a type: exterior, interior, insulated interior, drywall one side, bare framing. Building → Interior wall draws walls with drywall on both faces. A wall keeps its length when you change its studs from 2x4 to 2x6: where it meets another wall it stops at that wall's face.",
       },
       {
         p: 'Select a wall face (or a block wall) and choose Paint in Properties: pick the colour and the number of coats, with or without primer. Block walls take block filler first, then masonry paint, elastomeric coating or basement waterproofing paint.',

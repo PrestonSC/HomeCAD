@@ -182,7 +182,8 @@ describe('menu model', () => {
   const keymap = buildKeymap(DEFAULT_SHORTCUTS);
   it('has File, Edit and View, with groups split by separators', () => {
     const m = buildMenuModel(ctx(), keymap, false);
-    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View', 'Tools', 'Help']);
+    // the tools are on the toolbar, so there is no Tools menu to repeat them
+    expect(m.map((x) => x.name)).toEqual(['File', 'Edit', 'View', 'Help']);
     const file = m[0]!.entries;
     expect(file.map((e) => (e.type === 'separator' ? '—' : e.label))).toEqual([
       'New Project…',
@@ -198,11 +199,21 @@ describe('menu model', () => {
       'Export selection (STL)…',
     ]);
   });
-  it('every action appears exactly once', () => {
+  it('every action that belongs in a menu appears exactly once; the rest (tools, views, grouping) have their key but not a menu entry', () => {
     const all = buildMenuModel(ctx(), keymap, false)
       .flatMap((m) => m.entries)
       .flatMap((e) => (e.type === 'action' ? [e.id] : []));
-    expect(all.sort()).toEqual(ACTIONS.map((a) => a.id).sort());
+    expect(all.sort()).toEqual(
+      ACTIONS.filter((a) => a.inMenu !== false)
+        .map((a) => a.id)
+        .sort(),
+    );
+    const left = ACTIONS.filter((a) => a.inMenu === false).map((a) => a.id);
+    expect(left).toEqual(
+      expect.arrayContaining(['tool.move', 'tool.place', 'view.show3d', 'edit.group']),
+    );
+    // they still work from the keyboard
+    expect(ACTIONS.find((a) => a.id === 'tool.move')!.shortcuts).toEqual(['M']);
   });
   it('never starts or ends a menu with a separator, and never doubles one', () => {
     for (const menu of buildMenuModel(ctx(), keymap, false)) {

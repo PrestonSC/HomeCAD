@@ -18,7 +18,8 @@ export const MAX_CHILDREN = 300;
 type Doc = Pick<
   ProjectDocument,
   'structures' | 'levels' | 'assemblies' | 'parts' | 'groups' | 'site'
->;
+> &
+  Partial<Pick<ProjectDocument, 'annotations'>>;
 
 const byLabel = (a: TreeNode, b: TreeNode): number =>
   a.label.localeCompare(b.label, undefined, { numeric: true }) || a.key.localeCompare(b.key);
@@ -168,6 +169,24 @@ export function buildTree(
     { key: 'site', label: 'Site', kind: 'site', item: null, children: under('site', 'site') },
     ...structures,
   ];
+  const sketches: TreeNode[] = Object.values(doc.annotations ?? {})
+    .filter((a) => a.kind === 'sketch')
+    .map((a) => ({
+      key: `sketch:${a.id}`,
+      label: a.label || 'Sketch',
+      kind: 'part' as const,
+      item: { kind: 'annotation' as const, id: a.id },
+      children: [],
+    }));
+  sketches.sort(byLabel);
+  if (sketches.length > 0)
+    out.push({
+      key: 'sketches',
+      label: 'Sketches',
+      kind: 'section',
+      item: null,
+      children: sketches,
+    });
   if (groups.length > 0)
     out.push({ key: 'groups', label: 'Groups', kind: 'section', item: null, children: groups });
   return out;

@@ -3,6 +3,7 @@ import { upgradeLegacyParts } from './legacy-upgrade';
 import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
+import { pricesCsv, pricesFromCsv } from './price-csv';
 import { utilityProblems } from './utilities';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
@@ -963,6 +964,47 @@ export class AppController {
       `Added ${r.items.length} item${r.items.length === 1 ? '' : 's'} to your library${r.skipped ? ` (${r.skipped} could not be read)` : ''}.`,
     );
   });
+
+  /** Every price in use as a spreadsheet: change the ones that moved and bring it back with Import prices. */
+  async exportPrices(): Promise<void> {
+    const csv = pricesCsv(resolverForProject(this.store.getDoc()));
+    await this.exportFile(
+      new TextEncoder().encode('\uFEFF' + csv),
+      'homecad-prices.csv',
+      'text/csv',
+    );
+  }
+
+  /** Takes the prices from an edited sheet as this project's own, in one undo step. */
+  importPrices(bytes: Uint8Array): void {
+    const r = pricesFromCsv(
+      new TextDecoder().decode(bytes),
+      resolverForProject(this.store.getDoc()),
+    );
+    if (r.changes.length === 0)
+      return this.say(
+        r.skipped > 0 ? 'error' : 'info',
+        r.skipped > 0
+          ? `No prices were read from that file (${r.skipped} rows could not be matched). Use a sheet saved with Export prices.`
+          : 'Every price in that file is the one already in use.',
+      );
+    const res = this.bus.transaction(`Update ${r.changes.length} prices`, (tx) => {
+      for (const c of r.changes)
+        tx.dispatch({
+          type: 'catalog.setPrice',
+          payload: {
+            catalogItemId: c.item,
+            variantId: c.variant,
+            price: { amount: c.amount, currency: c.currency },
+          },
+        });
+    });
+    if (!res.ok) return this.say('error', res.error.message);
+    this.say(
+      'info',
+      `Updated ${r.changes.length} price${r.changes.length === 1 ? '' : 's'} for this project${r.skipped ? ` (${r.skipped} rows skipped)` : ''}.`,
+    );
+  }
 
   setActiveCatalogItem(id: string | null): void {
     // an item from the library is copied into the project the first time it is used, so the project file carries it

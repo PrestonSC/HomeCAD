@@ -720,6 +720,50 @@ export class AssemblyTool implements Tool {
     return { ...step, commands: [...(step.commands ?? []), ...rails] };
   }
 
+  /**
+   * Builds this kind of thing along a sketch: walls along its lines (a closed shape is a closed room), a masonry wall along its path,
+   * or an outlined thing (slab, foundation, floor, patio, deck, pool…) over a closed shape. The sketch itself stays where it is.
+   */
+  fromSketch(points: readonly Vec3[], closed: boolean): ToolStep {
+    if (points.length < 2) return err('That sketch has no lines to build along');
+    this.points = points.map((p) => ({ ...p }));
+    const origin = this.points[0]!;
+    const rel = this.points.map((q) => ({ x: q.x - origin.x, y: q.y - origin.y }));
+    switch (this.mode) {
+      case 'walls':
+        return this.finishWalls(closed);
+      case 'rect': {
+        if (!closed || points.length < 3) {
+          this.points = [];
+          return err(
+            'This needs a closed shape: sketch a rectangle, or click the first point again to close it',
+          );
+        }
+        const minX = Math.min(...this.points.map((q) => q.x));
+        const minY = Math.min(...this.points.map((q) => q.y));
+        const at = { x: minX, y: minY, z: origin.z };
+        const outer = this.points.map((q) => ({ x: q.x - minX, y: q.y - minY }));
+        if (this.kind === 'pool')
+          return this.create(at, { shape: { kind: 'freeform', outline: outer } }, {});
+        return this.create(
+          at,
+          { outline: { outer } },
+          this.kind === 'groundPaint' ? { kind: 'groundPaint' } : {},
+        );
+      }
+      case 'path':
+        return this.finishPath();
+      case 'line':
+        if (this.kind === 'masonryWall' || this.kind === 'retainingWall')
+          return this.create(origin, { path: rel, ...(closed ? { closed: true } : {}) }, {});
+        this.points = [];
+        return err('This cannot be built from a sketch');
+      default:
+        this.points = [];
+        return err('This cannot be built from a sketch');
+    }
+  }
+
   /** Walls from the clicked points, one per stretch, joined to each other and to walls already there. */
   private finishWalls(closed: boolean): ToolStep {
     const { env, def } = this;

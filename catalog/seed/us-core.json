@@ -17401,7 +17401,8 @@
       "kind": "unit",
       "tags": [
         "pool",
-        "liner"
+        "liner",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -63362,6 +63363,571 @@
       },
       "store": {
         "department": "Bedding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.liner.vinyl-12x24",
+      "name": "Vinyl pool liner, rectangle 12x24 (20 mil), made to fit",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "liner",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3657.6000000000004,
+          "y": 7315.200000000001,
+          "z": 0.508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 820,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6cb7e0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.liner.vinyl-14x28",
+      "name": "Vinyl pool liner, rectangle 14x28 (20 mil), made to fit",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "liner",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 4267.2,
+          "y": 8534.4,
+          "z": 0.508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 980,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6cb7e0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.liner.vinyl-18x36",
+      "name": "Vinyl pool liner, rectangle 18x36 (20 mil), made to fit",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "liner",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 5486.400000000001,
+          "y": 10972.800000000001,
+          "z": 0.508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1350,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6cb7e0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.liner.vinyl-20x40",
+      "name": "Vinyl pool liner, rectangle 20x40 (20 mil), made to fit",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "liner",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 6096.0,
+          "y": 12192.0,
+          "z": 0.508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1650,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6cb7e0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plaster.grey",
+      "name": "Pool plaster, light grey quartz (80 lb)",
+      "category": "pool",
+      "kind": "bulk",
+      "tags": [
+        "pool",
+        "plaster"
+      ],
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.65 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18405950.2848
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plaster.blue-quartz",
+      "name": "Pool finish, blue quartz aggregate (80 lb)",
+      "category": "pool",
+      "kind": "bulk",
+      "tags": [
+        "pool",
+        "plaster"
+      ],
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.65 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18405950.2848
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3f86b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plaster.pebble-blue",
+      "name": "Pool finish, blue pebble (80 lb)",
+      "category": "pool",
+      "kind": "bulk",
+      "tags": [
+        "pool",
+        "plaster"
+      ],
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.65 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18405950.2848
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2d6a96",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plaster.pebble-tan",
+      "name": "Pool finish, tan pebble (80 lb)",
+      "category": "pool",
+      "kind": "bulk",
+      "tags": [
+        "pool",
+        "plaster"
+      ],
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.65 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18405950.2848
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9a27c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plaster.black",
+      "name": "Pool plaster, black onyx (80 lb)",
+      "category": "pool",
+      "kind": "bulk",
+      "tags": [
+        "pool",
+        "plaster"
+      ],
+      "bulk": {
+        "density": 2000
+      },
+      "variants": [
+        {
+          "id": "bag-80lb",
+          "label": "80 lb bag (~0.65 cu ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "volume": 18405950.2848
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26292d",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.safety.handrail-stainless",
+      "name": "Pool handrail tube, 316 stainless, 1-1/2\" x 6 ft (bends and anchors bought separately)",
+      "category": "pool",
+      "kind": "linear",
+      "tags": [
+        "pool",
+        "handrail"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 38.1,
+        "wall": 2.0
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.3,
+        "metalness": 0.4
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.safety.handrail-anchor",
+      "name": "Pool handrail deck anchor socket, stainless (each)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "handrail",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plumbing.valve-2in",
+      "name": "Pool ball valve 2\" PVC, slip (each)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "plumbing",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 120,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plumbing.three-way-valve-2in",
+      "name": "Pool three-way diverter valve 2\" (suction and return)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "plumbing",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 150,
+          "z": 180
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.plumbing.union-2in",
+      "name": "Pool union 2\" PVC (each)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "plumbing",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90,
+          "y": 90,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
       },
       "source": "seed"
     }

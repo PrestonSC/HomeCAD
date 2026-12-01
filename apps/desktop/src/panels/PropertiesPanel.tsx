@@ -14,6 +14,8 @@ import {
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
+import { PoolEditor } from './PoolEditor';
+import { SketchEditor } from './SketchEditor';
 import { WallLayers } from './WallLayers';
 import { TextField } from './TextField';
 import type { AppController } from '../app/app-controller';
@@ -425,6 +427,7 @@ function AssemblyEditor({
       <ParamsForm assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
+      {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />
     </div>
@@ -700,6 +703,8 @@ export function PropertiesPanel() {
     body = <PartEditor part={doc.parts[item.id]!} doc={doc} app={app} />;
   else if (item.kind === 'assembly' && doc.assemblies[item.id])
     body = <AssemblyEditor assembly={doc.assemblies[item.id]!} doc={doc} app={app} />;
+  else if (item.kind === 'annotation' && doc.annotations[item.id]?.kind === 'sketch')
+    body = <SketchEditor annotation={doc.annotations[item.id]!} doc={doc} app={app} />;
   else if (item.kind === 'generatedPart')
     body = (
       <GeneratedPartEditor

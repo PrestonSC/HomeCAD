@@ -2,8 +2,10 @@ import { resolverForProject } from '@homecad/catalog';
 import type { CatalogItem } from '@homecad/core';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp, useAppState } from '../app/app-context';
+import { priceSourceText } from '../app/price-csv';
 import { libraryCatalog } from '../app/user-library';
 import { CustomItemDialog } from '../dialogs/CustomItemDialog';
+import { ItemPreview } from './ItemPreview';
 import { usePlatform } from '../platform/context';
 import {
   browse,
@@ -95,40 +97,6 @@ export function CatalogPanel() {
           ★ only
         </label>
       </div>
-      <button
-        type="button"
-        className="catalog-new"
-        data-testid="catalog-new-item"
-        onClick={() => setCustom({})}
-        title="Make a piece of furniture or an appliance of your own size"
-      >
-        + New item…
-      </button>
-      <div className="catalog-library">
-        <button
-          type="button"
-          data-testid="library-export"
-          disabled={library.length === 0}
-          onClick={() => void app.exportLibrary()}
-          title="Save your library as a file you can keep or open on another computer"
-        >
-          Export library…
-        </button>
-        <label className="button-like">
-          Import library…
-          <input
-            type="file"
-            accept=".json,application/json"
-            data-testid="library-import"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) void f.arrayBuffer().then((b) => void app.importLibrary(new Uint8Array(b)));
-            }}
-          />
-        </label>
-      </div>
       <p className="muted" data-testid="catalog-count">
         {result.total === 0
           ? 'No items match.'
@@ -159,8 +127,13 @@ export function CatalogPanel() {
                 app.setActiveCatalogItem(item.id);
               }}
             >
-              <span>{item.name}</span>
-              <span className="muted">{item.kind}</span>
+              <span className="catalog-item-name">{item.name}</span>
+              <span className="catalog-item-meta">
+                <span className="chip">{item.category}</span>
+                <span className="muted">
+                  {formatPrice(resolver.price(item.id, item.variants[0]?.id ?? ''))}
+                </span>
+              </span>
             </button>
           </li>
         ))}
@@ -172,6 +145,79 @@ export function CatalogPanel() {
           onCopy={() => setCustom({ from: detail })}
         />
       ) : null}
+      <details className="catalog-more" data-testid="catalog-more">
+        <summary>My items, library and prices</summary>
+        <button
+          type="button"
+          className="catalog-new"
+          data-testid="catalog-new-item"
+          onClick={() => setCustom({})}
+          title="Make a piece of furniture or an appliance of your own size"
+        >
+          + New item…
+        </button>
+        <div className="catalog-library">
+          <button
+            type="button"
+            data-testid="library-export"
+            disabled={library.length === 0}
+            onClick={() => void app.exportLibrary()}
+            title="Save your library as a file you can keep or open on another computer"
+          >
+            Export library…
+          </button>
+          <label className="button-like">
+            Import library…
+            <input
+              type="file"
+              accept=".json,application/json"
+              data-testid="library-import"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void f.arrayBuffer().then((b) => void app.importLibrary(new Uint8Array(b)));
+              }}
+            />
+          </label>
+        </div>
+        <details className="catalog-prices" data-testid="catalog-prices">
+          <summary>Where the prices come from</summary>
+          <p>
+            The prices in the built-in catalog are <strong>placeholder estimates</strong> (the month
+            is shown beside each), not live store prices, and they do not update by themselves.
+            Prices change often, so check them before you buy.
+          </p>
+          <p>
+            To use your own: type a price in the <em>This project</em> column of an item, or export
+            every price as a spreadsheet, change what moved, and import it back. Your prices are
+            saved in the project and used in the Material List.
+          </p>
+          <div className="catalog-library">
+            <button
+              type="button"
+              data-testid="prices-export"
+              onClick={() => void app.exportPrices()}
+            >
+              Export prices…
+            </button>
+            <label className="button-like">
+              Import prices…
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                data-testid="prices-import"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void f.arrayBuffer().then((b) => app.importPrices(new Uint8Array(b)));
+                }}
+              />
+            </label>
+          </div>
+        </details>
+      </details>
       {custom ? <CustomItemDialog from={custom.from} onClose={() => setCustom(null)} /> : null}
     </div>
   );
@@ -196,6 +242,7 @@ function ItemDetail({
       data-testid="catalog-detail"
       aria-label={`${item.name} details`}
     >
+      <ItemPreview item={item} lookup={(id) => resolver.get(id)} />
       <h3>{item.name}</h3>
       <dl className="facts">
         <dt>Id</dt>
@@ -347,7 +394,15 @@ function VariantRow({
   return (
     <tr data-testid={`variant-${variantId}`}>
       <td>{label}</td>
-      <td>{formatPrice(catalogPrice)}</td>
+      <td>
+        {formatPrice(catalogPrice)}
+        <div className="muted price-source" data-testid={`price-source-${variantId}`}>
+          {priceSourceText(
+            overridden ? { ...catalogPrice, source: 'project' } : catalogPrice,
+            overridden,
+          )}
+        </div>
+      </td>
       <td>
         <input
           aria-label={`Project price for ${label}`}

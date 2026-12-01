@@ -32,6 +32,8 @@ import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
 import { CalibrateTool } from './calibrate-tool';
 import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
+import { sketchSnapPoints } from '../app/sketch';
+import { SKETCH_NAMES, SketchTool, type SketchMode } from './sketch-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
@@ -43,6 +45,7 @@ export type ToolId =
   | 'spot'
   | 'calibrate'
   | DraftMode
+  | SketchMode
   | RunMode
   | BuildToolId
   | TransformMode
@@ -85,6 +88,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   ),
   ...RUN_NAMES,
   ...DRAFT_NAMES,
+  ...SKETCH_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
 };
@@ -288,6 +292,9 @@ export class ToolManager {
       case 'draft-region':
       case 'draft-text':
         return new DraftTool(env, id);
+      case 'sketch-line':
+      case 'sketch-rect':
+        return new SketchTool(env, id);
       case 'component':
         return new ComponentTool(env, this.argument ?? '');
       case 'miter':
@@ -324,13 +331,14 @@ export class ToolManager {
     this.publish();
   }
 
-  private snapMemo: { parts: unknown; points: SnapPoint[] } | undefined;
+  private snapMemo: { parts: unknown; annotations: unknown; points: SnapPoint[] } | undefined;
   /** The ends and corners a person wants to line things up with that are not parts: the ends of every wall's centre line, the corners of every slab, deck or foundation. */
   snapPoints(): readonly SnapPoint[] {
     const result = this.app.parts();
-    if (this.snapMemo?.parts === result) return this.snapMemo.points;
     const doc = this.app.store.getDoc();
-    const points: SnapPoint[] = [];
+    if (this.snapMemo?.parts === result && this.snapMemo.annotations === doc.annotations)
+      return this.snapMemo.points;
+    const points: SnapPoint[] = [...sketchSnapPoints(doc)];
     for (const [id, out] of result.outputs) {
       const a = doc.assemblies[id];
       if (!a) continue;
@@ -358,7 +366,7 @@ export class ToolManager {
         });
       }
     }
-    this.snapMemo = { parts: result, points };
+    this.snapMemo = { parts: result, annotations: doc.annotations, points };
     return points;
   }
 

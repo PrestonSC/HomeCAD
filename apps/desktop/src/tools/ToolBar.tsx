@@ -69,6 +69,14 @@ const GROUPS: readonly ToolGroup[] = [
     ]),
   },
   {
+    id: 'sketch',
+    label: 'Sketch',
+    items: [
+      { id: 'sketch-line', label: 'Sketch lines' },
+      { id: 'sketch-rect', label: 'Sketch a rectangle' },
+    ],
+  },
+  {
     id: 'building',
     label: 'Building',
     items: build(['wall', 'interiorWall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),

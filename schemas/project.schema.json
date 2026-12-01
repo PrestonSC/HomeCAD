@@ -592,7 +592,7 @@
       "required": ["kind"],
       "unevaluatedProperties": false,
       "properties": {
-        "kind": { "enum": ["dimension", "text", "leader", "tag", "sectionMarker", "elevationMarker", "region"] },
+        "kind": { "enum": ["dimension", "text", "leader", "tag", "sectionMarker", "elevationMarker", "region", "sketch"] },
         "viewId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "levelId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "style": { "enum": ["linear", "aligned", "angular", "radial"] },
@@ -608,7 +608,8 @@
         "template": { "type": "string" },
         "polygon": { "$ref": "#/$defs/polygon2" },
         "label": { "type": "string" },
-        "hatch": { "type": "string" }
+        "hatch": { "type": "string" },
+        "closed": { "type": "boolean" }
       }
     },
     "phase": {

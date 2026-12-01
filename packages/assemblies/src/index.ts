@@ -33,6 +33,7 @@ export * from './masonry-wall/generate';
 export * from './lib/masonry';
 export * from './retaining-wall/generate';
 export * from './pool/generate';
+export * from './lib/pool-shapes';
 export * from './paint/generate';
 export * from './flooring/generate';
 export * from './tile/generate';

@@ -1,3 +1,4 @@
+import { sketchSegments } from '../app/sketch';
 import { excavationsOf } from './excavation';
 import type { ProjectDocument } from '@homecad/core';
 import { phasedParts } from '../app/phase-view';
@@ -77,6 +78,9 @@ function fastenersFor(
 /** Keeps the viewport showing the lot, the ground and the sun. */
 export function useSiteSync(doc: ProjectDocument, bridge: ViewportBridge): void {
   const app = useApp();
+  useEffect(() => {
+    bridge.setSketch(sketchSegments(doc));
+  }, [doc, bridge]);
   const { siteView } = useAppState();
   useEffect(() => {
     bridge.setSite(

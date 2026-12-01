@@ -7,7 +7,7 @@ import {
 } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
-import { displayLayer, rectOutline } from '../lib/display';
+import { displayLayer as baseDisplayLayer, rectOutline } from '../lib/display';
 import { bboxOf, depthAt, grow, rectangleRing, volumeBelow, wettedArea } from '../lib/pool';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -68,12 +68,15 @@ export const PoolParams = z.object({
         .number()
         .positive()
         .default(12 * IN),
+      /** What the bare shotcrete looks like (it is grey; coloured shotcrete is a tint added to the mix). */
+      color: z.string().default('#9b9b97'),
     })
     .default({
       thickness: 8 * IN,
       gunite: 'pool.gunite.shotcrete',
       rebarItem: 'concrete.rebar.4',
       rebarSpacing: 12 * IN,
+      color: '#9b9b97',
     }),
   /** A vinyl liner and the sand bottom under it. */
   liner: z
@@ -81,11 +84,14 @@ export const PoolParams = z.object({
       item: z.string().default('pool.liner.vinyl-16x32'),
       bottomItem: z.string().default('aggregate.fill-sand'),
       bottomThickness: z.number().default(2 * IN),
+      /** The liner's colour or print, as drawn. */
+      color: z.string().default('#5aa9d6'),
     })
     .default({
       item: 'pool.liner.vinyl-16x32',
       bottomItem: 'aggregate.fill-sand',
       bottomThickness: 2 * IN,
+      color: '#5aa9d6',
     }),
   interior: z
     .object({
@@ -94,11 +100,16 @@ export const PoolParams = z.object({
         .number()
         .positive()
         .default(0.5 * IN),
+      /** The colour of the finish as drawn (white plaster over grey shotcrete shows a pale blue under water; pebble and quartz finishes are coloured). */
+      color: z.string().default('#cfe3ea'),
     })
     .nullable()
-    .default({ item: 'pool.plaster.white', thickness: 0.5 * IN }),
+    .default({ item: 'pool.plaster.white', thickness: 0.5 * IN, color: '#cfe3ea' }),
   tileLine: z
-    .object({ item: z.string().default('pool.tile.waterline-6x6') })
+    .object({
+      item: z.string().default('pool.tile.waterline-6x6'),
+      color: z.string().optional(),
+    })
     .nullable()
     .default({ item: 'pool.tile.waterline-6x6' }),
   coping: z
@@ -109,9 +120,49 @@ export const PoolParams = z.object({
         .number()
         .positive()
         .default(12 * IN),
+      color: z.string().optional(),
     })
     .nullable()
     .default({ item: 'masonry.coping.bullnose-12', width: 12 * IN }),
+  /** Steps down into the shallow end: a corner set, or the whole width of the end. */
+  steps: z
+    .object({
+      kind: z.enum(['none', 'corner', 'full']).default('corner'),
+      treads: z.number().int().min(1).max(6).default(3),
+      treadDepth: z
+        .number()
+        .positive()
+        .default(12 * IN),
+      /** How far the top tread is below the coping. */
+      firstDrop: z
+        .number()
+        .positive()
+        .default(12 * IN),
+      riser: z
+        .number()
+        .positive()
+        .default(10 * IN),
+      /** Corner steps: how wide, and which side of the shallow end they are in. */
+      width: z
+        .number()
+        .positive()
+        .default(4 * FT),
+      side: z.enum(['south', 'north']).default('south'),
+      /** A stainless handrail down each open side of the steps. */
+      handrails: z.boolean().default(true),
+    })
+    .default({
+      kind: 'corner',
+      treads: 3,
+      treadDepth: 12 * IN,
+      firstDrop: 12 * IN,
+      riser: 10 * IN,
+      width: 4 * FT,
+      side: 'south',
+      handrails: true,
+    }),
+  /** The pipes from the skimmers and drains to the pump, and from the filter to the returns. */
+  plumbing: z.object({ enabled: z.boolean().default(true) }).default({ enabled: true }),
   /** Room left round the shell when it is dug, and under it. */
   overDig: z
     .object({
@@ -131,12 +182,28 @@ export const PoolParams = z.object({
       returns: z.number().int().min(0).default(4),
       mainDrains: z.number().int().min(0).default(2),
       ladders: z.number().int().min(0).default(1),
+      /** Which end the ladders stand at. */
+      ladderEnd: z.enum(['deep', 'shallow']).default('deep'),
       /** Underwater lights (about one for every 300 sq ft of water). */
       lights: z.number().int().min(0).default(2),
+      /** Where each light goes, in the pool's plan, when it is not left to be spaced along the wall (the first `lights` are used). */
+      lightPositions: z.array(Pt).default([]),
+      /** Where each skimmer goes along the north wall, when it is not left to be spaced. */
+      skimmerPositions: z.array(Pt).default([]),
       /** A gas heater on the equipment pad. */
       heater: z.boolean().default(false),
     })
-    .default({ skimmers: 2, returns: 4, mainDrains: 2, ladders: 1, lights: 2, heater: false }),
+    .default({
+      skimmers: 2,
+      returns: 4,
+      mainDrains: 2,
+      ladders: 1,
+      ladderEnd: 'deep',
+      lights: 2,
+      lightPositions: [],
+      skimmerPositions: [],
+      heater: false,
+    }),
   equipment: z.boolean().default(true),
   /** Whether a diving board is planned: it needs a deep end of 8 ft. */
   diving: z.boolean().default(false),
@@ -145,6 +212,11 @@ export const PoolParams = z.object({
 });
 export type PoolParams = z.infer<typeof PoolParams>;
 
+const tint = (
+  item: string,
+  color: string | undefined,
+): Pick<GeneratedPart, 'finish'> | Record<string, never> =>
+  color ? { finish: [{ catalogItemId: item, color }] } : {};
 const bulk = (mm3: number): PartDims => ({ kind: 'bulk', volume: { mode: 'explicit', mm3 } });
 const rotZ = (a: number) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
@@ -239,8 +311,17 @@ function poolShellDisplay(
   y0: number,
   x1: number,
   y1: number,
+  color?: string,
 ): GeneratedPart[] {
   const t = p.shell.thickness;
+  const displayLayer = (
+    role: string,
+    kind: Parameters<typeof baseDisplayLayer>[1],
+    outline: Parameters<typeof baseDisplayLayer>[2],
+    z: number,
+    th: number,
+    layer: string,
+  ): GeneratedPart => baseDisplayLayer(role, kind, outline, z, th, layer, color);
   const out: GeneratedPart[] = [];
   if (p.shape.kind !== 'rectangle') {
     const deep = p.depthProfile.deep;
@@ -281,9 +362,81 @@ function poolShellDisplay(
 }
 
 /**
+ * The surface the water touches, drawn as a thin skin laid on the inside of the shell: the floor following the depth profile and the
+ * four walls (or, for a freeform pool, a flat floor and a wall ring at the deep end's depth). A vinyl liner and a plaster or pebble
+ * finish are both drawn this way, in their own colour.
+ */
+function poolLiningDisplay(
+  p: PoolParams,
+  ring: ReadonlyArray<{ x: number; y: number }>,
+  depth: (x: number) => number,
+  box: { x0: number; y0: number; x1: number; y1: number },
+  role: string,
+  color: string,
+  t: number,
+): GeneratedPart[] {
+  const { x0, y0, x1, y1 } = box;
+  const out: GeneratedPart[] = [];
+  const skin = (
+    key: string,
+    outline: Parameters<typeof baseDisplayLayer>[2],
+    z: number,
+    th: number,
+  ): void => {
+    out.push(baseDisplayLayer(`${role}/${key}`, 'plaster', outline, z, th, 'finish', color));
+  };
+  if (p.shape.kind !== 'rectangle') {
+    const deep = p.depthProfile.deep;
+    const inner = grow(ring, -t);
+    skin('floor', { outer: [...ring] }, -deep, t);
+    skin('wall', { outer: [...ring], holes: [[...inner].reverse()] }, -deep, deep - 20);
+    return out;
+  }
+  const n = Math.max(6, Math.min(24, Math.ceil((x1 - x0) / 600)));
+  for (let i = 0; i < n; i++) {
+    const a = x0 + ((x1 - x0) * i) / n;
+    const b = x0 + ((x1 - x0) * (i + 1)) / n;
+    const d = depth((a + b) / 2);
+    skin(`floor/${i}`, rectOutline(a, y0, b, y1), -d, t);
+    skin(`wallS/${i}`, rectOutline(a, y0, b, y0 + t), -d, d - 20);
+    skin(`wallN/${i}`, rectOutline(a, y1 - t, b, y1), -d, d - 20);
+    if (i === 0) skin('wallW', rectOutline(x0, y0 + t, x0 + t, y1 - t), -d, d - 20);
+    if (i === n - 1) skin('wallE', rectOutline(x1 - t, y0 + t, x1, y1 - t), -d, d - 20);
+  }
+  return out;
+}
+
+/** Steps down into the shallow end, as blocks each tread high: the plan rectangle they fill and the height of each tread below the coping. */
+export function poolSteps(
+  p: PoolParams,
+  x0: number,
+  y0: number,
+  y1: number,
+): {
+  treads: Array<{ x0: number; x1: number; y0: number; y1: number; top: number }>;
+  fits: number;
+} {
+  const st = p.steps;
+  if (st.kind === 'none' || p.shape.kind !== 'rectangle') return { treads: [], fits: 0 };
+  const room = p.depthProfile.shallow - st.firstDrop - 250; // leave a hand's depth above the floor at the last tread
+  const fits = Math.max(0, Math.min(st.treads, Math.floor(room / st.riser) + 1));
+  const ya = st.kind === 'full' ? y0 : st.side === 'south' ? y0 : Math.max(y0, y1 - st.width);
+  const yb = st.kind === 'full' ? y1 : st.side === 'south' ? Math.min(y1, y0 + st.width) : y1;
+  const treads = Array.from({ length: fits }, (_, i) => ({
+    x0: x0 + i * st.treadDepth,
+    x1: x0 + (i + 1) * st.treadDepth,
+    y0: ya,
+    y1: yb,
+    top: -(st.firstDrop + i * st.riser),
+  }));
+  return { treads, fits };
+}
+
+/**
  * Role keys: `shell` (bulk gunite), `rebar/x/<seg>.<i>` and `rebar/y/<seg>.<i>` (the floor mat), `liner`, `bottom` (vinyl),
  * `interior` (bulk plaster), `tile/<i>`, `coping/<i>` (units, with cuts), `fittings/skimmer/<i>`, `fittings/return/<i>`,
- * `fittings/drain/<i>`, `equipment/pump`, `equipment/filter`. The excavation is not a part: it is reported in the diagnostics.
+ * `fittings/drain/<i>`, `fittings/ladder/<i>`, `fittings/light/<i>`, `fittings/skimmerlid/<i>`, `steps/<i>`, `rail/<side>/<k>`, `plumbing/<line>/<k>`,
+ * `equipment/pump`, `equipment/filter`; the lining is `display/lining/…` (the vinyl liner or the finish, drawn in its colour). The excavation is not a part: it is reported in the diagnostics.
  */
 export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
@@ -353,7 +506,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       dims: bulk(v.shell),
       layer: 'shell',
     });
-    parts.push(...poolShellDisplay(p, ring, depth, x0, y0, x1, y1));
+    parts.push(...poolShellDisplay(p, ring, depth, x0, y0, x1, y1, p.shell.color));
     // a floor mat of bars along and across, in straight pieces that follow the profile
     if (ctx.lod !== 'massing' && p.shape.kind === 'rectangle') {
       const bar = ctx.catalog.get(p.shell.rebarItem);
@@ -416,6 +569,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       });
     }
   } else {
+    // the liner is bought as one made-to-fit sheet (counted, not drawn) and drawn as what it is: a skin over the floor and walls
     parts.push({
       roleKey: 'liner',
       catalogItemId: p.liner.item,
@@ -426,6 +580,11 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       dims: { kind: 'unit' },
       layer: 'shell',
     });
+    // the wall panels the liner hangs on (steel or polymer) and the floor of sand and cement, drawn as the shell is
+    parts.push(...poolShellDisplay(p, ring, depth, x0, y0, x1, y1, '#6f757c'));
+    parts.push(
+      ...poolLiningDisplay(p, ring, depth, { x0, y0, x1, y1 }, 'lining', p.liner.color, 4),
+    );
     parts.push({
       roleKey: 'bottom',
       catalogItemId: p.liner.bottomItem,
@@ -439,6 +598,18 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       layer: 'shell',
     });
   }
+  if (p.interior && p.construction === 'gunite')
+    parts.push(
+      ...poolLiningDisplay(
+        p,
+        ring,
+        depth,
+        { x0, y0, x1, y1 },
+        'lining',
+        p.interior.color,
+        Math.max(3, p.interior.thickness / 2),
+      ),
+    );
   if (p.interior && p.construction === 'gunite')
     parts.push({
       roleKey: 'interior',
@@ -475,6 +646,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
             },
             dims: { kind: 'unit' },
             layer: 'finish',
+            ...tint(p.tileLine.item, p.tileLine.color),
           });
         }
       }
@@ -513,6 +685,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
               transform: { position: { x: c.x, y: c.y, z: -cop.z }, rotation: rotZ(ang) },
               dims: { kind: 'unit' },
               layer: 'coping',
+              ...tint(p.coping.item, p.coping.color),
             });
           } else {
             const w = cop.y;
@@ -531,6 +704,7 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
               },
               dims: { kind: 'cutUnit', outline: { outer: corners } },
               layer: 'coping',
+              ...tint(p.coping.item, p.coping.color),
             });
           }
         }
@@ -548,14 +722,28 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         layer: 'fittings',
       });
     };
-    for (let i = 0; i < f.skimmers; i++)
-      at(
-        `fittings/skimmer/${i}`,
-        'pool.fitting.skimmer',
-        x0 + ((i + 0.5) / f.skimmers) * L * 0.5,
-        y1 - 150,
-        -p.waterlineOffset - 150,
+    const skimmerAt = (i: number): { x: number; y: number } => {
+      const q = f.skimmerPositions[i];
+      return q
+        ? { x: Math.max(x0, Math.min(x1, q.x)), y: y1 - 150 }
+        : { x: x0 + ((i + 0.5) / f.skimmers) * L * 0.5, y: y1 - 150 };
+    };
+    for (let i = 0; i < f.skimmers; i++) {
+      const sk = skimmerAt(i);
+      at(`fittings/skimmer/${i}`, 'pool.fitting.skimmer', sk.x, sk.y, -p.waterlineOffset - 150);
+      // the skimmer box: the throat that carries it up through the coping to a lid in the deck
+      parts.push(
+        baseDisplayLayer(
+          `skimmerBox/${i}`,
+          'concrete',
+          rectOutline(sk.x - 190, y1, sk.x + 190, y1 + 380),
+          -p.waterlineOffset - 380,
+          p.waterlineOffset + 380,
+          'fittings',
+        ),
       );
+      at(`fittings/skimmerlid/${i}`, 'pool.skimmer.lid', sk.x, y1 + 190, -30);
+    }
     for (let i = 0; i < f.returns; i++)
       at(
         `fittings/return/${i}`,
@@ -576,18 +764,19 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
       at(
         `fittings/ladder/${i}`,
         'pool.ladder.stainless-3step',
-        x0 + L * (0.12 + 0.2 * i),
+        f.ladderEnd === 'deep' ? x1 - 450 - 700 * i : x0 + L * (0.12 + 0.2 * i),
         y1 + 250,
         0,
       );
-    for (let i = 0; i < f.lights; i++)
-      at(
-        `fittings/light/${i}`,
-        'pool.light.led-color-niche',
-        x0 + ((i + 0.5) / Math.max(1, f.lights)) * L,
-        y0 + 20,
-        -p.waterlineOffset - 600,
-      );
+    for (let i = 0; i < f.lights; i++) {
+      const q = f.lightPositions[i];
+      // a light sits in a niche in a wall: put it where it was asked for, on the nearest wall, or spaced along the south wall
+      const lx = q
+        ? Math.max(x0 + 100, Math.min(x1 - 100, q.x))
+        : x0 + ((i + 0.5) / Math.max(1, f.lights)) * L;
+      const ly = q ? (Math.abs(q.y - y0) <= Math.abs(q.y - y1) ? y0 + 20 : y1 - 20) : y0 + 20;
+      at(`fittings/light/${i}`, 'pool.light.led-color-niche', lx, ly, -p.waterlineOffset - 600);
+    }
     if (f.lights > 0)
       at(
         'equipment/transformer',
@@ -615,6 +804,213 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         -0,
       );
     }
+  }
+  // ── steps down into the shallow end, with a handrail down each open side
+  const { treads, fits } = poolSteps(p, x0, y0, y1);
+  if (p.steps.kind !== 'none' && p.shape.kind !== 'rectangle')
+    diagnostics.push({
+      severity: 'info',
+      code: 'POOL_STEPS_RECTANGLE_ONLY',
+      message: 'Steps are drawn in a rectangular pool; a freeform pool has none yet (use a ladder)',
+    });
+  else if (p.steps.kind !== 'none' && fits < p.steps.treads)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'POOL_STEPS_TOO_DEEP',
+      message: `The shallow end is ${(p.depthProfile.shallow / IN).toFixed(0)} in deep, so only ${fits} of the ${p.steps.treads} steps fit at ${(p.steps.riser / IN).toFixed(0)} in each; make the shallow end deeper or the risers shorter`,
+    });
+  if (p.steps.kind === 'none' && p.fittings.ladders === 0)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'POOL_NO_WAY_OUT',
+      message:
+        'There are no steps and no ladder: a pool needs at least one way out (two over 20 ft)',
+    });
+  const stepColor = p.construction === 'gunite' ? (p.interior?.color ?? '#cfe3ea') : p.liner.color;
+  treads.forEach((t, i) => {
+    const bottom = -depth((t.x0 + t.x1) / 2);
+    parts.push(
+      baseDisplayLayer(
+        `steps/${i}`,
+        'plaster',
+        rectOutline(t.x0, t.y0, t.x1, t.y1),
+        bottom,
+        Math.max(1, t.top - bottom),
+        'finish',
+        stepColor,
+      ),
+    );
+  });
+  if (treads.length > 0 && p.steps.handrails && ctx.lod !== 'massing') {
+    const first = treads[0]!;
+    const last = treads[treads.length - 1]!;
+    const sides =
+      p.steps.kind === 'full'
+        ? [first.y0 + 90, first.y1 - 90]
+        : [p.steps.side === 'south' ? first.y1 - 90 : first.y0 + 90];
+    const px = x0 - 120; // in the coping, beside the top of the steps
+    const ex = last.x1 - 120;
+    const rise = 900;
+    const rail = (key: string, a: Vec3, b: Vec3): void => {
+      const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+      if (len < 1) return;
+      parts.push({
+        roleKey: key,
+        catalogItemId: 'pool.safety.handrail-stainless',
+        transform: placeLinear(a, b).transform,
+        dims: { kind: 'linear', length: len },
+        layer: 'fittings',
+      });
+    };
+    sides.forEach((y, k) => {
+      rail(`rail/${k}/post-top`, { x: px, y, z: 0 }, { x: px, y, z: rise });
+      rail(`rail/${k}/run`, { x: px, y, z: rise }, { x: ex, y, z: last.top + rise });
+      rail(`rail/${k}/post-foot`, { x: ex, y, z: last.top + rise }, { x: ex, y, z: last.top });
+      // two sockets in the deck for each rail, counted
+      parts.push({
+        roleKey: `rail/${k}/anchor`,
+        catalogItemId: 'pool.safety.handrail-anchor',
+        transform: { position: { x: px, y, z: -150 }, rotation: TRANSFORM_IDENTITY.rotation },
+        dims: { kind: 'unit' },
+        layer: 'fittings',
+      });
+    });
+  }
+
+  // ── plumbing: suction from the skimmers and drains to the pump, return from the filter to the jets
+  if (p.plumbing.enabled && p.equipment && ctx.lod !== 'massing') {
+    const f = p.fittings;
+    const copW = p.coping?.width ?? 0;
+    const padX = x1 + copW + 600;
+    const suctionY = y1 + copW + 300;
+    const returnY = y0 - copW - 300;
+    const zLine = -p.waterlineOffset - 450;
+    const pipe = 'plumbing.pipe.pvc-2in';
+    const maxLen = longestStock(ctx.catalog.get(pipe), 3048);
+    const lines: Array<{ key: string; from: Vec3; to: Vec3 }> = [];
+    const skim = Array.from(
+      { length: f.skimmers },
+      (_, i) => f.skimmerPositions[i]?.x ?? x0 + ((i + 0.5) / f.skimmers) * L * 0.5,
+    );
+    // skimmer laterals out through the wall and down to the header, the header along the north side to the pump
+    skim.forEach((x, i) => {
+      lines.push({
+        key: `suction/lateral/${i}`,
+        from: { x, y: y1 + 190, z: -p.waterlineOffset - 380 },
+        to: { x, y: y1 + 190, z: zLine },
+      });
+      lines.push({
+        key: `suction/branch/${i}`,
+        from: { x, y: y1 + 190, z: zLine },
+        to: { x, y: suctionY, z: zLine },
+      });
+    });
+    const hx0 = Math.min(...skim, padX);
+    if (f.skimmers > 0)
+      lines.push({
+        key: 'suction/header',
+        from: { x: hx0, y: suctionY, z: zLine },
+        to: { x: padX, y: suctionY, z: zLine },
+      });
+    // main drains: a pipe under the floor of the deep end out through the wall
+    for (let i = 0; i < f.mainDrains; i++) {
+      const dy = y0 + W * ((i + 1) / (f.mainDrains + 1));
+      const dz = -p.depthProfile.deep - 150;
+      lines.push({
+        key: `suction/drain/${i}`,
+        from: { x: x1 - L * 0.15, y: dy, z: dz },
+        to: { x: x1 + copW + 300, y: dy, z: dz },
+      });
+    }
+    if (f.skimmers > 0 || f.mainDrains > 0)
+      lines.push({
+        key: 'suction/to-pump',
+        from: { x: padX, y: suctionY, z: zLine },
+        to: { x: padX, y: y0 + 400, z: zLine },
+      });
+    // returns: from the filter along the south side, a branch up to each jet
+    const jets = Array.from({ length: f.returns }, (_, i) => x0 + ((i + 0.5) / f.returns) * L);
+    if (f.returns > 0) {
+      lines.push({
+        key: 'return/header',
+        from: { x: padX, y: returnY, z: zLine },
+        to: { x: Math.min(...jets), y: returnY, z: zLine },
+      });
+      lines.push({
+        key: 'return/from-filter',
+        from: { x: padX, y: y0 + 1200, z: zLine },
+        to: { x: padX, y: returnY, z: zLine },
+      });
+      jets.forEach((x, i) =>
+        lines.push({
+          key: `return/branch/${i}`,
+          from: { x, y: returnY, z: zLine },
+          to: { x, y: y0 + 150, z: zLine },
+        }),
+      );
+    }
+    let first = true;
+    let total = 0;
+    for (const l of lines) {
+      const len = Math.hypot(l.to.x - l.from.x, l.to.y - l.from.y, l.to.z - l.from.z);
+      if (len < 25) continue;
+      total += len;
+      splitRun(len, maxLen, 25).forEach(([a, b], k) => {
+        const at = (d: number): Vec3 => ({
+          x: l.from.x + ((l.to.x - l.from.x) * d) / len,
+          y: l.from.y + ((l.to.y - l.from.y) * d) / len,
+          z: l.from.z + ((l.to.z - l.from.z) * d) / len,
+        });
+        parts.push({
+          roleKey: `plumbing/${l.key}${k > 0 ? `.${k}` : ''}`,
+          catalogItemId: pipe,
+          transform: placeLinear(at(a), at(b)).transform,
+          dims: { kind: 'linear', length: b - a },
+          layer: 'fittings',
+          // the fittings and valves of the whole system are counted once, on its first pipe
+          ...(first
+            ? {
+                fastening: {
+                  rules: [
+                    {
+                      catalogItemId: 'plumbing.fitting.pvc-elbow-2in',
+                      pattern: 'count',
+                      value: lines.length + 2,
+                    },
+                    {
+                      catalogItemId: 'plumbing.fitting.pvc-tee-2in',
+                      pattern: 'count',
+                      value: Math.max(0, f.skimmers + f.returns - 2) + f.mainDrains,
+                    },
+                    {
+                      catalogItemId: 'pool.plumbing.three-way-valve-2in',
+                      pattern: 'count',
+                      value: f.skimmers > 0 && f.mainDrains > 0 ? 1 : 0,
+                    },
+                    {
+                      catalogItemId: 'pool.plumbing.valve-2in',
+                      pattern: 'count',
+                      value: 2 + f.skimmers,
+                    },
+                    { catalogItemId: 'pool.plumbing.union-2in', pattern: 'count', value: 4 },
+                    {
+                      catalogItemId: 'plumbing.cement.pvc-primer',
+                      pattern: 'count',
+                      value: Math.max(1, Math.ceil(lines.length / 20)),
+                    },
+                  ],
+                } as never,
+              }
+            : {}),
+        });
+        first = false;
+      });
+    }
+    diagnostics.push({
+      severity: 'info',
+      code: 'POOL_PLUMBING',
+      message: `Pool plumbing: about ${(total / FT).toFixed(0)} ft of 2 in PVC from ${f.skimmers} skimmer${f.skimmers === 1 ? '' : 's'} and ${f.mainDrains} drain${f.mainDrains === 1 ? '' : 's'} to the pump and from the filter to ${f.returns} return${f.returns === 1 ? '' : 's'}`,
+    });
   }
   return { parts, diagnostics };
 }
