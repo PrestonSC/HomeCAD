@@ -1,5 +1,6 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
 import { upgradeLegacyParts } from './legacy-upgrade';
+import { penetrationProblems } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
 import { utilityProblems } from './utilities';
@@ -111,8 +112,17 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
 }
 
 /** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
-export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
-  const extra = [...plumbingProblems(doc), ...ventSizeProblems(doc), ...utilityProblems(doc)];
+export function withPlumbing(
+  doc: ProjectDocument,
+  result: EngineResult,
+  item: (id: string) => CatalogItem | undefined = () => undefined,
+): EngineResult {
+  const extra = [
+    ...plumbingProblems(doc),
+    ...ventSizeProblems(doc),
+    ...utilityProblems(doc),
+    ...penetrationProblems(doc, result, item),
+  ];
   return extra.length === 0
     ? result
     : { ...result, diagnostics: [...result.diagnostics, ...extra] };
@@ -212,6 +222,7 @@ export class AppController {
         result: withPlumbing(
           doc,
           withSetbacks(doc, this.engine.resolve(doc, this.catalog(), { site: this.terrain() })),
+          (id) => this.catalog().get(id),
         ),
       };
     return this.resolved.result;
