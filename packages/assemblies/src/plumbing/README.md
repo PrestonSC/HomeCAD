@@ -23,3 +23,18 @@ drain would have to rise. `continuing: true` carries on from a waypoint without 
 
 Not done: sizing supply lines from fixture units, trap-arm length against vent distance, wet venting, traps drawn as geometry, pipes through framing (holes and notches), and
 pipes that avoid walls and joists (only fixtures are obstacles).
+
+## Electrical, HVAC, gas and low voltage
+
+The same machinery covers every utility. `FIXTURES` also holds the electrical devices, panels, HVAC equipment, registers, gas appliances and low-voltage jacks, each with
+typed connections (`power`, `supply`, `return`, `exhaust`, `gas`, `low`), an electrical `load` (VA, volts, breaker, cable), `cfm` on air connections, `btu` on gas appliances,
+a mounting height (`mount`) and its hardware.
+
+- **`cableRun`**: NM-B power cable or Cat 6, coax or thermostat wire. Role keys `cable/<segment>/<i>`; staples (every 4-1/2 ft plus a few at the boxes) counted on the first piece. Checks:
+  `CABLE_UNDERSIZED` (breaker over the gauge's ampacity, NEC 334.80), `CABLE_VOLTAGE_DROP` (over 3 %).
+- **`ductRun`**: round flex or metal duct. Role keys `duct/<segment>/<i>`, `elbow/<vertex>`, `collar/<end>`, `tee`, `wrap`; hangers, foil tape, mastic, zip ties counted. Checks: `DUCT_TOO_SMALL`
+  (against `DUCT_CAPACITY` at 0.1 in w.c. per 100 ft; flex 85 %), `DUCT_FLEX_LONG` (over 15 ft), `DUCT_EXHAUST_FLEX`.
+- **Gas** is a `pipeRun` with system `gas` (black iron, thread sealant, straps every 6 or 8 ft) and a `btu` load: `PIPE_GAS_TOO_SMALL` uses IFGC table 402.4(2) (`gasCapacity`).
+- App-level checks (`apps/desktop/src/app/utilities.ts`): `CIRCUIT_OVERLOAD` (over 80 % of the breaker), `GFCI_REQUIRED` (a receptacle marked wet with no GFCI device at or before it on its circuit),
+  `ELECTRICAL_NO_SMOKE_ALARM`, `HVAC_NO_THERMOSTAT`, `HVAC_RETURN_LOW`, and the "nothing joined to this connection" check for every system.
+- Circuits: every power cable that leaves a panel starts one; cables that carry on from device to device without going back through a panel are on it (`circuitsOf`).

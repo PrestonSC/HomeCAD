@@ -1,11 +1,16 @@
 import {
+  ductCapacity,
+  DUCT_SIZES,
+  FIXTURES,
   PIPE_COLORS,
   routePipe,
   joinRoutes,
+  type DuctSize,
+  type FixtureKind,
   type PipeSize,
-  type PipeSystem,
+  type UtilitySystem,
 } from '@homecad/assemblies';
-import type { Assembly, Vec3 } from '@homecad/core';
+import type { Assembly, Command, Vec3 } from '@homecad/core';
 import {
   connectionsOf,
   drainSizeFor,
@@ -23,27 +28,66 @@ import {
   type ToolStep,
 } from './tool';
 
-export type PipeMode = 'pipe-cold' | 'pipe-hot' | 'pipe-drain' | 'pipe-vent';
-export const PIPE_NAMES: Readonly<Record<PipeMode, string>> = {
+export type RunMode =
+  | 'pipe-cold'
+  | 'pipe-hot'
+  | 'pipe-drain'
+  | 'pipe-vent'
+  | 'pipe-gas'
+  | 'cable-power'
+  | 'cable-low'
+  | 'duct-supply'
+  | 'duct-return'
+  | 'duct-exhaust';
+export const RUN_NAMES: Readonly<Record<RunMode, string>> = {
   'pipe-cold': 'Cold water pipe',
   'pipe-hot': 'Hot water pipe',
   'pipe-drain': 'Drain pipe',
   'pipe-vent': 'Vent pipe',
+  'pipe-gas': 'Gas pipe',
+  'cable-power': 'Electrical cable',
+  'cable-low': 'Low-voltage cable',
+  'duct-supply': 'Supply duct',
+  'duct-return': 'Return duct',
+  'duct-exhaust': 'Exhaust duct',
 };
-export const isPipeTool = (id: string): id is PipeMode => id in PIPE_NAMES;
-const systemOf = (id: PipeMode): PipeSystem => id.slice('pipe-'.length) as PipeSystem;
+export const isRunTool = (id: string): id is RunMode => id in RUN_NAMES;
+const systemOf = (id: RunMode): UtilitySystem => id.slice(id.indexOf('-') + 1) as UtilitySystem;
+const familyOf = (id: RunMode): 'pipe' | 'cable' | 'duct' =>
+  id.slice(0, id.indexOf('-')) as 'pipe' | 'cable' | 'duct';
 
 /** How close, in plan, a click must be to a connection or a pipe to join it. */
 const SNAP = 450;
-const OD: Readonly<Record<PipeSize, number>> = {
+/** Outside diameters, mm, for drawing the proposed route. */
+const OD: Readonly<Record<string, number>> = {
   '1/2': 16,
   '3/4': 22,
   '1': 28,
+  '1-1/4': 35,
   '1-1/2': 48,
   '2': 60,
   '3': 89,
   '4': 114,
+  '6': 152,
+  '8': 203,
+  '10': 254,
+  '12': 305,
 };
+/** The low-voltage cable a kind of device takes. */
+const LOW_CABLE: Partial<Record<FixtureKind, string>> = {
+  dataJack: 'electrical.wire.cat6',
+  coaxJack: 'electrical.wire.coax-rg6',
+  thermostat: 'electrical.wire.thermostat-18-5',
+  furnace: 'electrical.wire.thermostat-18-5',
+  airHandler: 'electrical.wire.thermostat-18-5',
+  condenser: 'electrical.wire.thermostat-18-5',
+};
+const NM_ORDER = [
+  'electrical.wire.nm-b-14-2',
+  'electrical.wire.nm-b-12-2',
+  'electrical.wire.nm-b-10-3',
+  'electrical.wire.nm-b-6-3',
+];
 
 interface Target {
   readonly pos: Vec3;
@@ -59,10 +103,11 @@ interface Target {
  * finishes it; clicking anywhere else fixes the route to that point and carries on from there. Enter finishes where the route has got to,
  * Escape steps back a point (or cancels). The whole run is one undo step.
  */
-export class PipeTool implements Tool {
-  readonly id: PipeMode;
+export class RunTool implements Tool {
+  readonly id: RunMode;
   readonly name: string;
-  private readonly system: PipeSystem;
+  private readonly system: UtilitySystem;
+  private readonly family: 'pipe' | 'cable' | 'duct';
   /** Points fixed so far (the first is the connection it started at). */
   private path: Vec3[] = [];
   /** How long the path was before each waypoint was added, for stepping back. */
@@ -72,17 +117,32 @@ export class PipeTool implements Tool {
 
   constructor(
     private readonly env: ToolEnv,
-    id: PipeMode,
+    id: RunMode,
   ) {
     this.id = id;
-    this.name = PIPE_NAMES[id];
+    this.name = RUN_NAMES[id];
     this.system = systemOf(id);
+    this.family = familyOf(id);
   }
 
+  private what(): string {
+    return {
+      cold: 'cold water',
+      hot: 'hot water',
+      drain: 'drain',
+      vent: 'vent',
+      gas: 'gas',
+      power: 'power',
+      low: 'low-voltage',
+      supply: 'supply air',
+      return: 'return air',
+      exhaust: 'exhaust',
+    }[this.system];
+  }
   prompt(): string {
     if (this.path.length === 0)
-      return `${this.name}: click a ${this.system === 'cold' ? 'cold water' : this.system === 'hot' ? 'hot water' : this.system} connection on a fixture`;
-    return `${this.name}: click a connection or pipe to finish, or click anywhere to turn there and carry on (Enter to stop here, Esc to step back)`;
+      return `${this.name}: click a ${this.what()} connection (they are marked; place a fixture or device first)`;
+    return `${this.name}: click a connection${this.family === 'cable' ? '' : ' or run'} to finish, or click anywhere to turn there and carry on (Enter to stop here, Esc to step back)`;
   }
   expects(): Expected | null {
     return null;
@@ -111,7 +171,11 @@ export class PipeTool implements Tool {
     if (best) return best.t;
     // the side of a pipe of the same kind, to branch from it
     for (const a of Object.values(this.env.doc.assemblies)) {
-      if (a.type !== 'pipeRun' || (a.params as { system?: string }).system !== this.system)
+      if (
+        a.type !==
+          (this.family === 'pipe' ? 'pipeRun' : this.family === 'duct' ? 'ductRun' : '-') ||
+        (a.params as { system?: string }).system !== this.system
+      )
         continue;
       const pts = worldPoints(this.env.doc, a);
       for (let i = 0; i + 1 < pts.length; i++) {
@@ -217,19 +281,26 @@ export class PipeTool implements Tool {
       label = `${(len / 304.8).toFixed(1)} ft${target ? ' · click to join' : ''}${r.reachable ? '' : ' · the drain cannot fall that far'}`;
     }
     const size = this.sizeNow();
+    const radius = this.family === 'cable' ? 8 : (OD[size] ?? 20) / 2 + 6;
     return {
       boxes: [],
       lines: [],
       markers: [...this.connections().map((c) => c.pos), ...this.path],
-      pipes: [{ points: pts, radius: OD[size] / 2 + 6, color: PIPE_COLORS[this.system] }],
+      pipes: [{ points: pts, radius, color: PIPE_COLORS[this.system] }],
       ...(label ? { label } : {}),
     };
   }
 
-  private sizeNow(): PipeSize {
+  private sizeNow(): string {
     const c = this.start?.conn;
     if (!c) return '1/2';
-    if (this.system === 'drain') return drainSizeFor(c.dfu, c.size);
+    if (this.family === 'cable') return '';
+    if (this.family === 'duct') {
+      if (this.system === 'exhaust') return c.size;
+      const need = DUCT_SIZES.find((d) => ductCapacity(d as DuctSize, 'flex') >= c.cfm) ?? '12';
+      return DUCT_SIZES.indexOf(need) > DUCT_SIZES.indexOf(c.size as DuctSize) ? need : c.size;
+    }
+    if (this.system === 'drain') return drainSizeFor(c.dfu, c.size as PipeSize);
     if (this.system === 'vent')
       return c.size === '2' || c.size === '3' || c.size === '4' ? c.size : '1-1/2';
     return c.size;
@@ -243,7 +314,7 @@ export class PipeTool implements Tool {
     this.path = [];
     this.marks = [];
     this.start = null;
-    if (!start || pts.length < 2) return err('That pipe has no length');
+    if (!start || pts.length < 2) return err('That run has no length');
     // the run belongs to the level the fixture is on, in that level's frame
     const owner = start.fixtureId ? env.doc.assemblies[start.fixtureId] : undefined;
     const host: Assembly['host'] = owner?.host ?? { kind: 'site' };
@@ -251,37 +322,122 @@ export class PipeTool implements Tool {
     const base = { x: 0, y: 0, z: level?.elevation ?? 0 };
     const local = pts.map((q) => ({ x: q.x - base.x, y: q.y - base.y, z: q.z - base.z }));
     const id = env.ids();
-    const n = Object.values(env.doc.assemblies).filter((a) => a.type === 'pipeRun').length;
-    const dfu = this.system === 'drain' ? (start.conn?.dfu ?? 1) : 0;
+    const type = `${this.family}Run`;
+    const n = Object.values(env.doc.assemblies).filter((a) => a.type === type).length;
+    const commands: Command[] = [];
+    const from = start.fixtureId;
+    const to = end?.fixtureId ?? end?.tee?.runId ?? null;
+    let params: Record<string, unknown>;
+    let message = `${RUN_NAMES[this.id]} added`;
+    if (this.family === 'pipe') {
+      params = {
+        system: this.system,
+        size,
+        points: local,
+        fixtureUnits: this.system === 'drain' ? (start.conn?.dfu ?? 1) : 0,
+        btu: this.system === 'gas' ? (start.conn?.btu ?? 0) : 0,
+        joinsPipe: Boolean(end?.tee),
+        insulate: this.system === 'hot',
+        from,
+        to,
+      };
+      // a gas pipe that joins another carries its load on: the one it joins has to take both
+      if (this.system === 'gas' && end?.tee && (start.conn?.btu ?? 0) > 0) {
+        const other = env.doc.assemblies[end.tee.runId];
+        const btu = Number((other?.params as { btu?: number } | undefined)?.btu ?? 0);
+        commands.push({
+          type: 'assembly.updateParams',
+          payload: { id: end.tee.runId, patch: { btu: btu + start.conn!.btu } },
+        } as Command);
+      }
+      message = reachable
+        ? `${RUN_NAMES[this.id]} added${size ? ` (${size}")` : ''}`
+        : 'The pipe was added, but the drain cannot fall far enough to reach that height: raise the start or lower the end';
+    } else if (this.family === 'duct') {
+      const cfm = start.conn?.cfm ?? 100;
+      params = {
+        system: this.system,
+        size,
+        style: this.system === 'exhaust' ? 'metal' : 'flex',
+        points: local,
+        cfm,
+        insulate: false,
+        joinsDuct: Boolean(end?.tee),
+        from,
+        to,
+      };
+      if (end?.tee) {
+        const other = env.doc.assemblies[end.tee.runId];
+        const prev = Number((other?.params as { cfm?: number } | undefined)?.cfm ?? 0);
+        commands.push({
+          type: 'assembly.updateParams',
+          payload: { id: end.tee.runId, patch: { cfm: prev + cfm } },
+        } as Command);
+      }
+      message = `${RUN_NAMES[this.id]} added (${size}" ${this.system === 'exhaust' ? 'metal' : 'flex'}, ${Math.round(cfm)} CFM)`;
+    } else {
+      const kindOf = (fid: string | null): FixtureKind | null => {
+        const a = fid ? env.doc.assemblies[fid] : undefined;
+        const k = (a?.params as { kind?: string } | undefined)?.kind;
+        return a?.type === 'fixture' && k && k in FIXTURES ? (k as FixtureKind) : null;
+      };
+      const kinds = [kindOf(from), kindOf(to)];
+      if (this.system === 'low') {
+        const cable =
+          (kinds[0] && LOW_CABLE[kinds[0]]) ||
+          (kinds[1] && LOW_CABLE[kinds[1]]) ||
+          'electrical.wire.cat6';
+        params = { system: 'low', cable, points: local, from, to };
+      } else {
+        const touchesPanel = Boolean(start.conn?.multi || end?.conn?.multi);
+        const loads = kinds.flatMap((k) => (k && FIXTURES[k].load ? [FIXTURES[k].load!] : []));
+        const amps = Math.max(0, ...loads.map((l) => l.amps));
+        const volts = loads.find((l) => l.volts === 240) ? 240 : 120;
+        const bySize = (a: number): string =>
+          a <= 15 ? NM_ORDER[0]! : a <= 20 ? NM_ORDER[1]! : a <= 30 ? NM_ORDER[2]! : NM_ORDER[3]!;
+        // a run that carries on from a device uses the cable that fed that device
+        const feeder = Object.values(env.doc.assemblies).find(
+          (a) => a.type === 'cableRun' && (a.params as { to?: string }).to === from,
+        );
+        // devices with no load of their own (a switch) take the lightest circuit
+        const need = kinds.every((k) => k && !FIXTURES[k].load) ? 15 : amps || 20;
+        const cable =
+          !touchesPanel && feeder
+            ? String((feeder.params as { cable?: string }).cable)
+            : bySize(need);
+        const va = loads.reduce((s, l) => s + l.va, 0);
+        params = {
+          system: 'power',
+          cable,
+          points: local,
+          breakerAmps: touchesPanel ? need : 0,
+          loadAmps: Math.round((va / volts) * 10) / 10,
+          volts,
+          from,
+          to,
+        };
+      }
+      message = `${RUN_NAMES[this.id]} added`;
+    }
     const assembly = {
       id,
-      type: 'pipeRun',
-      name: `${PIPE_NAMES[this.id]} ${n + 1}`,
+      type,
+      name: `${RUN_NAMES[this.id]} ${n + 1}`,
       typeVersion: 1,
       phaseCreatedId: env.doc.settings.currentPhaseId,
       host,
       placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
-      params: {
-        system: this.system,
-        size,
-        points: local,
-        fixtureUnits: dfu,
-        joinsPipe: Boolean(end?.tee),
-        insulate: this.system === 'hot',
-        from: start.fixtureId,
-        to: end?.fixtureId ?? end?.tee?.runId ?? null,
-      },
+      params,
       relations: [],
       overrides: {},
     } as unknown as Assembly;
+    commands.unshift({ type: 'assembly.create', payload: { assembly } });
     return {
-      commands: [{ type: 'assembly.create', payload: { assembly } }],
-      label: `Add ${this.system} pipe`,
+      commands,
+      label: `Add ${this.what()} ${this.family}`,
       done: false,
       select: [{ kind: 'assembly', id }],
-      message: reachable
-        ? `${PIPE_NAMES[this.id]} added (${size}")`
-        : 'The pipe was added, but the drain cannot fall far enough to reach that height: raise the start or lower the end',
+      message,
     };
   }
 }

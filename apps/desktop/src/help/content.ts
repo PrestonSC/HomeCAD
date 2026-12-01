@@ -47,6 +47,8 @@ export const GROUPS: readonly string[] = [
   'Outdoor builds',
   'Building a house',
   'Plumbing',
+  'Electrical',
+  'Heating, cooling and gas',
   'The site',
   'Looks and finishes',
   'Lists and prices',
@@ -751,6 +753,78 @@ export const TOPICS: readonly Topic[] = [
       },
     ],
     'bathroom-kitchen-plumbing',
+  ),
+  tool(
+    'build-electrical',
+    'Electrical',
+    'Panels, devices and cables',
+    'A panel, receptacles, switches, lights and alarms, joined by cables with the right size for the breaker.',
+    'build-panel',
+    [
+      {
+        steps: [
+          'Choose Electrical and a device (panel, receptacle, switch, light…). For one on a wall, click where its back goes, against the wall, then the way it faces. They go at the usual heights: receptacles 16 inches up, switches 48 inches.',
+          'Choose Electrical → Electrical cable. The power connections are marked: click the panel, then the device it feeds. The cable is routed for you and sized by the load: 14/2 on a 15 amp breaker for lights, 12/2 on 20 amps for receptacles, 10/3 on 30 amps for a dryer, 6/3 on 50 amps for a range.',
+          'To carry on to the next device, start the next cable at the device you have just wired: it is on the same circuit, with the same cable. Each cable that leaves the panel starts a new circuit.',
+        ],
+      },
+      {
+        p: 'The Material List has the panel, the cable by the roll, staples every 4-1/2 feet, boxes, cover plates, wire connectors and clamps. Problems warns when a breaker is bigger than its cable allows, when a circuit is loaded past 80 percent of its breaker, when the voltage drop is over 3 percent, when a receptacle you marked "Wet" has no ground-fault protection at or before it on its circuit, and when a device has no cable or there is no smoke alarm.',
+      },
+      {
+        tip: 'Select a receptacle and tick Wet for a bathroom, kitchen counter, garage, basement or outdoor receptacle. A GFCI receptacle protects itself and everything wired after it.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-duct',
+    'Heating, cooling and gas',
+    'Ducts, equipment and registers',
+    'A furnace or air handler with supply and return ducts sized for their airflow.',
+    'build-furnace',
+    [
+      {
+        steps: [
+          'Place the equipment (furnace, air handler, condenser) and the registers, grilles and fans, from HVAC and gas.',
+          'Choose Supply duct (or Return, or Exhaust). Click a register, then the furnace connection, or click an existing duct of the same kind to branch from it with a tee. The duct is sized from the airflow it carries: a 6 inch flex duct takes about 80 CFM, 8 inch about 170, 10 inch about 315.',
+          'Range hood and dryer exhaust are drawn as rigid metal duct, the code says no flex there. Click the fan, then anywhere outside the wall.',
+        ],
+      },
+      {
+        p: 'The Material List has the duct, elbows, collars, tees, hangers, foil tape, mastic, zip ties and duct wrap. Problems warns of a duct too small for its air, long flex runs, and a return that is under 80 percent of the supply.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-gas',
+    'Heating, cooling and gas',
+    'Gas pipe',
+    'Black iron pipe from the meter to each appliance, sized from the load.',
+    'pipe-gas',
+    [
+      {
+        p: 'Place a gas meter and the gas appliances (furnace, range, dryer, fireplace, water heater), then use Gas pipe: click an appliance connection, then the meter, or the side of a pipe already run. A pipe that joins another adds its appliance load to it, so the shared pipe is sized for both. Problems errors when a run is too small for its load (IFGC table 402.4: for example 1/2 inch carries 82 thousand BTU over 40 feet).',
+      },
+      {
+        p: 'Each appliance brings its shut-off valve, flexible connector and sediment trap, and the Material List counts straps, fittings and thread sealant rated for gas.',
+      },
+    ],
+    'electrical-hvac-gas',
+  ),
+  tool(
+    'build-lowvoltage',
+    'Electrical',
+    'Data, coax and thermostat wire',
+    'Cat 6, RG6 and thermostat cable between jacks, the media panel and equipment.',
+    'cable-low',
+    [
+      {
+        p: 'Place data and coax jacks, a media panel and a thermostat, then use Low-voltage cable: click a jack, then the media panel (or from the thermostat to the furnace). The cable type follows from the devices at its ends. Keep low-voltage cable at least 12 inches from power cable where it runs alongside.',
+      },
+    ],
+    'electrical-hvac-gas',
   ),
   {
     id: 'components-groups',

@@ -42,6 +42,12 @@
     "file": "bathroom-kitchen-plumbing.hcad"
   },
   {
+    "id": "electrical-hvac-gas",
+    "title": "Electrical, heating and cooling, gas and data",
+    "description": "A panel with circuits to receptacles, a switch, lights and a smoke alarm; a gas furnace with supply and return ducts, a thermostat, a condenser, and a gas range and hood with a gas meter; and a data jack. Everything was drawn with the Electrical, HVAC and gas and Low voltage tools: click a device connection, then where the cable, duct or pipe goes. Problems checks cable size against the breaker, circuit load, ground-fault protection in wet places, duct airflow, gas pipe capacity, and that every device is connected.",
+    "file": "electrical-hvac-gas.hcad"
+  },
+  {
     "id": "lot-and-trees",
     "title": "Sloping lot with setbacks, grading and trees",
     "description": "A surveyed lot with a hillside, setbacks, a level grading pad, and trees and shrubs standing on the ground at planted size; turn on \"Show mature\" in a tree’s Properties. Site tab → Terrain shows contours; Site → Sun shows shadows.",

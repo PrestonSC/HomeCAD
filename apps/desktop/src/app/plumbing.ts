@@ -5,8 +5,8 @@ import {
   worldTransformOf,
   type FixtureKind,
   type PipeSize,
-  type PipeSystem,
   type RouteBox,
+  type UtilitySystem,
 } from '@homecad/assemblies';
 import { transformPoint, type Assembly, type ProjectDocument, type Vec3 } from '@homecad/core';
 
@@ -15,10 +15,15 @@ export interface WorldConnection {
   readonly fixtureId: string;
   readonly fixtureKind: FixtureKind;
   readonly name: string;
-  readonly system: PipeSystem;
-  readonly size: PipeSize;
+  readonly system: UtilitySystem;
+  readonly size: string;
   readonly pos: Vec3;
   readonly dfu: number;
+  readonly multi: boolean;
+  readonly optional: boolean;
+  readonly cfm: number;
+  /** Heat the fixture burns, BTU/h (gas appliances). */
+  readonly btu: number;
 }
 
 const kindOf = (a: Assembly): FixtureKind | null => {
@@ -44,6 +49,10 @@ export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
         size: c.size,
         pos: transformPoint(world, { x: c.at.x, y: c.at.y, z: c.at.z + raise }),
         dfu: spec.dfu,
+        multi: c.multi ?? false,
+        optional: c.optional ?? false,
+        cfm: c.cfm ?? 0,
+        btu: spec.btu ?? 0,
       });
   }
   return out;
@@ -100,6 +109,19 @@ export function drainSizeFor(dfu: number, least: PipeSize): PipeSize {
   return '4';
 }
 
+const WORDS: Readonly<Record<UtilitySystem, string>> = {
+  drain: 'a drain',
+  vent: 'a vent',
+  hot: 'hot water',
+  cold: 'cold water',
+  gas: 'gas',
+  power: 'power (a cable)',
+  low: 'a low-voltage cable',
+  supply: 'supply air (a duct)',
+  return: 'return air (a duct)',
+  exhaust: 'an exhaust duct',
+};
+
 const NEAR = 200; // mm: a pipe end this close to a connection is joined to it
 
 /**
@@ -115,27 +137,21 @@ export function plumbingProblems(doc: ProjectDocument): Array<{
   const conns = connectionsOf(doc);
   if (conns.length === 0) return [];
   const runs = Object.values(doc.assemblies)
-    .filter((a) => a.type === 'pipeRun')
+    .filter((a) => a.type === 'pipeRun' || a.type === 'cableRun' || a.type === 'ductRun')
     .map((a) => ({
-      system: (a.params as { system?: PipeSystem }).system,
+      system: (a.params as { system?: UtilitySystem }).system,
       pts: worldPoints(doc, a),
     }));
   const out: ReturnType<typeof plumbingProblems> = [];
   for (const c of conns) {
+    if (c.multi || c.optional) continue;
     const joined = runs.some(
       (r) =>
         r.system === c.system &&
         r.pts.some((p) => Math.hypot(p.x - c.pos.x, p.y - c.pos.y, p.z - c.pos.z) < NEAR),
     );
     if (joined) continue;
-    const word =
-      c.system === 'drain'
-        ? 'a drain'
-        : c.system === 'vent'
-          ? 'a vent'
-          : c.system === 'hot'
-            ? 'hot water'
-            : 'cold water';
+    const word = WORDS[c.system];
     const fixture = doc.assemblies[c.fixtureId];
     out.push({
       severity: 'warning',

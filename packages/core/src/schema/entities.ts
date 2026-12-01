@@ -207,6 +207,8 @@ export const AssemblyType = z.enum([
   'cabinetRun',
   'fixture',
   'pipeRun',
+  'cableRun',
+  'ductRun',
 ]);
 
 export const Relation = z

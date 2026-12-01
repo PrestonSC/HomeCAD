@@ -7,7 +7,7 @@ import {
   type ProjectDocument,
 } from '@homecad/core';
 import { AssemblyTool, isFixtureKind, type AssemblyKind } from './assembly-tool';
-import { PipeTool, type PipeMode } from './pipe-tool';
+import { RunTool, type RunMode } from './run-tool';
 import { harness } from './test-env';
 
 export const FT = 304.8;
@@ -84,8 +84,8 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
    * Runs a pipe with the real tool: a click on the connection it starts at, then the clicks after it (a waypoint turns the route
    * there, a connection or pipe ends it), then Enter if it is still open.
    */
-  const pipe = (
-    system: 'cold' | 'hot' | 'drain' | 'vent',
+  const run_ = (
+    mode: RunMode,
     from: { x: number; y: number },
     clicks: ReadonlyArray<readonly [number, number]>,
     name?: string,
@@ -93,22 +93,29 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     const z = h.state.activeLevelId ? (doc().levels[h.state.activeLevelId]?.elevation ?? 0) : 0;
     h.state.plane = levelPlane(z);
     h.state.selection = [];
-    const tool = new PipeTool(h.env(), `pipe-${system}` as PipeMode);
+    const tool = new RunTool(h.env(), mode);
     const first = tool.click(h.point(from.x, from.y, z));
-    if (first?.error) throw new Error(`pipe-${system}: ${first.error}`);
+    if (first?.error) throw new Error(`${mode}: ${first.error}`);
     let step;
     for (const [x, y] of clicks) {
       tool.pointerMove(h.point(x, y, z));
       step = tool.click(h.point(x, y, z)) ?? step;
-      if (step?.error) throw new Error(`pipe-${system}: ${step.error}`);
+      if (step?.error) throw new Error(`${mode}: ${step.error}`);
       if (step?.commands?.length) break;
     }
     if (!step?.commands?.length) step = tool.confirm();
-    if (!step?.commands?.length) throw new Error(`pipe-${system}: nothing was drawn`);
+    if (!step?.commands?.length) throw new Error(`${mode}: nothing was drawn`);
     h.run(step);
-    const made = newest('pipeRun');
+    const made = newest(`${mode.slice(0, mode.indexOf('-'))}Run` as Assembly['type']);
     return name ? rename(made, name) : doc().assemblies[made.id]!;
   };
+  /** Runs a pipe with the real tool: a click on the connection it starts at, then the clicks after it (a waypoint turns the route there, a connection or run ends it), then Enter if it is still open. */
+  const pipe = (
+    system: 'cold' | 'hot' | 'drain' | 'vent' | 'gas',
+    from: { x: number; y: number },
+    clicks: ReadonlyArray<readonly [number, number]>,
+    name?: string,
+  ): Assembly => run_(`pipe-${system}`, from, clicks, name);
   const rect = (
     kind: AssemblyKind,
     x0: number,
@@ -218,6 +225,7 @@ export function createBuilder(units: 'imperial' | 'metric' = 'imperial') {
     draw,
     rect,
     pipe,
+    runTool: run_,
     opening,
     make,
     at,

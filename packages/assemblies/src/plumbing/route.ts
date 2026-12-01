@@ -1,5 +1,5 @@
 import type { Vec3 } from '@homecad/core';
-import { DRAIN_SLOPE, type PipeSystem } from './fixtures';
+import { DRAIN_SLOPE, type UtilitySystem } from './fixtures';
 
 export interface RouteBox {
   readonly min: Vec3;
@@ -7,7 +7,7 @@ export interface RouteBox {
 }
 
 export interface RouteOptions {
-  readonly system: PipeSystem;
+  readonly system: UtilitySystem;
   /** Where it ends in plan; `z` is optional: a drain ends wherever its fall brings it, a supply at the height it started. */
   readonly to: { readonly x: number; readonly y: number; readonly z?: number };
   /** Things the pipe must not pass through (fixtures, equipment). */

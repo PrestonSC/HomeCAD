@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { project } from '../test-fixtures';
 import { FIXTURES } from './fixtures';
-import { fixtureDefinition, pipeRunDefinition } from './generate';
+import {
+  cableRunDefinition,
+  ductRunDefinition,
+  fixtureDefinition,
+  pipeRunDefinition,
+} from './generate';
 
 const FT = 304.8;
 const run = (type: 'fixture' | 'pipeRun', params: Record<string, unknown>) => {
@@ -125,5 +130,110 @@ describe('pipe runs', () => {
       ],
     });
     expect(m.codes).toContain('PIPE_VENT_TOO_SMALL');
+  });
+});
+
+describe('every fixture kind (electrical, HVAC, gas, low voltage too)', () => {
+  it('has its item and all its hardware in the catalog, and at least one connection', () => {
+    const p = project([fixtureDefinition as never]);
+    for (const [kind, spec] of Object.entries(FIXTURES)) {
+      expect(spec.connections.length, kind).toBeGreaterThan(0);
+      const id = p.addAssembly('fixture', { kind });
+      void id;
+    }
+    const r = p.resolve();
+    expect(r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    for (const part of r.parts)
+      for (const rule of rules(part))
+        expect(p.catalog.get(rule.catalogItemId), rule.catalogItemId).toBeDefined();
+  });
+});
+
+describe('gas, cable and duct runs', () => {
+  const gen = (type: 'pipeRun' | 'cableRun' | 'ductRun', params: Record<string, unknown>) => {
+    const p = project([
+      pipeRunDefinition as never,
+      cableRunDefinition as never,
+      ductRunDefinition as never,
+    ]);
+    const id = p.addAssembly(type, params);
+    const r = p.resolve();
+    return {
+      r,
+      parts: r.parts.filter((x) => x.assemblyId === id),
+      codes: r.diagnostics.map((d) => d.code),
+    };
+  };
+  const line = (len: number, z = 0) => [
+    { x: 0, y: 0, z },
+    { x: len, y: 0, z },
+  ];
+  it('gas pipe: black iron by stock, sized from the load (IFGC table), with straps and thread sealant', () => {
+    const ok = gen('pipeRun', { system: 'gas', size: '3/4', points: line(30 * FT), btu: 150_000 });
+    expect(ok.codes).not.toContain('PIPE_GAS_TOO_SMALL');
+    expect(ok.parts[0]!.catalogItemId).toBe('plumbing.pipe.gas-black-3_4in');
+    const ids = rules(ok.parts[0]!).map((x) => x.catalogItemId);
+    expect(ids).toContain('plumbing.hanger.gas-strap');
+    expect(ids).toContain('plumbing.gas.thread-sealant');
+    // 1/2 in for 40 ft carries 82 MBH
+    expect(
+      gen('pipeRun', { system: 'gas', size: '1/2', points: line(40 * FT), btu: 100_000 }).codes,
+    ).toContain('PIPE_GAS_TOO_SMALL');
+    expect(
+      gen('pipeRun', { system: 'gas', size: '1/2', points: line(40 * FT), btu: 80_000 }).codes,
+    ).not.toContain('PIPE_GAS_TOO_SMALL');
+  });
+  it('cable: staples every 4.5 ft; a 20 A breaker on 14 AWG is an error; a long run drops voltage', () => {
+    const c = gen('cableRun', {
+      cable: 'electrical.wire.nm-b-12-2',
+      points: line(30 * FT),
+      breakerAmps: 20,
+    });
+    expect(c.codes).not.toContain('CABLE_UNDERSIZED');
+    expect(rules(c.parts[0]!)[0]!.value).toBeCloseTo((Math.ceil((30 * FT) / 1371.6) + 4) / 100, 5);
+    expect(
+      gen('cableRun', {
+        cable: 'electrical.wire.nm-b-14-2',
+        points: line(30 * FT),
+        breakerAmps: 20,
+      }).codes,
+    ).toContain('CABLE_UNDERSIZED');
+    expect(
+      gen('cableRun', {
+        cable: 'electrical.wire.nm-b-14-2',
+        points: line(150 * FT),
+        breakerAmps: 15,
+        loadAmps: 15,
+      }).codes,
+    ).toContain('CABLE_VOLTAGE_DROP');
+  });
+  it('duct: elbows and collars, tape and mastic, and a size check', () => {
+    const d = gen('ductRun', {
+      size: '6',
+      cfm: 80,
+      points: [
+        { x: 0, y: 0, z: 2400 },
+        { x: 3000, y: 0, z: 2400 },
+        { x: 3000, y: 2000, z: 2400 },
+      ],
+    });
+    expect(d.codes).not.toContain('DUCT_TOO_SMALL');
+    expect(d.parts.filter((x) => x.id.includes('#elbow/'))).toHaveLength(1);
+    expect(d.parts.filter((x) => x.id.includes('#collar/'))).toHaveLength(2);
+    expect(rules(d.parts[0]!).map((x) => x.catalogItemId)).toEqual(
+      expect.arrayContaining(['hvac.tape.foil', 'hvac.mastic', 'hvac.strap.hanger']),
+    );
+    expect(gen('ductRun', { size: '6', cfm: 200, points: line(3000, 2400) }).codes).toContain(
+      'DUCT_TOO_SMALL',
+    );
+    expect(
+      gen('ductRun', {
+        system: 'exhaust',
+        size: '4',
+        style: 'flex',
+        cfm: 80,
+        points: line(3000, 2400),
+      }).codes,
+    ).toContain('DUCT_EXHAUST_FLEX');
   });
 });

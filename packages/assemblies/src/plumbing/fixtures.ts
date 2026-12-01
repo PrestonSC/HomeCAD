@@ -1,11 +1,17 @@
-export const PIPE_SYSTEMS = ['cold', 'hot', 'drain', 'vent'] as const;
+export const PIPE_SYSTEMS = ['cold', 'hot', 'drain', 'vent', 'gas'] as const;
 export type PipeSystem = (typeof PIPE_SYSTEMS)[number];
+/** Cable (`power`: NM-B cable; `low`: data, coax, thermostat) and duct (`supply`, `return`, `exhaust`) systems. */
+export const CABLE_SYSTEMS = ['power', 'low'] as const;
+export const DUCT_SYSTEMS = ['supply', 'return', 'exhaust'] as const;
+export type CableSystem = (typeof CABLE_SYSTEMS)[number];
+export type DuctSystem = (typeof DUCT_SYSTEMS)[number];
+export type UtilitySystem = PipeSystem | CableSystem | DuctSystem;
 
 /** Nominal pipe sizes, as people say them. */
-export const PIPE_SIZES = ['1/2', '3/4', '1', '1-1/2', '2', '3', '4'] as const;
+export const PIPE_SIZES = ['1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '3', '4'] as const;
 export type PipeSize = (typeof PIPE_SIZES)[number];
 
-export const FIXTURE_KINDS = [
+const PLUMBING_KINDS = [
   'toilet',
   'lavatory',
   'kitchenSink',
@@ -15,17 +21,84 @@ export const FIXTURE_KINDS = [
   'dishwasher',
   'waterHeater',
 ] as const;
+const UTILITY_KINDS = [
+  // electrical
+  'panel',
+  'subpanel',
+  'receptacle',
+  'gfciReceptacle',
+  'outdoorReceptacle',
+  'switch',
+  'dimmer',
+  'ceilingLight',
+  'vanityLight',
+  'ceilingFan',
+  'exteriorLight',
+  'smokeAlarm',
+  'rangeOutlet',
+  'dryerOutlet',
+  'disconnect',
+  // HVAC and gas
+  'furnace',
+  'airHandler',
+  'condenser',
+  'supplyRegister',
+  'ceilingDiffuser',
+  'returnGrille',
+  'bathFan',
+  'rangeHood',
+  'thermostat',
+  'gasRange',
+  'gasDryer',
+  'fireplace',
+  'gasMeter',
+  // low voltage
+  'dataJack',
+  'coaxJack',
+  'mediaPanel',
+] as const;
+export const FIXTURE_KINDS = [...PLUMBING_KINDS, ...UTILITY_KINDS] as const;
 export type FixtureKind = (typeof FIXTURE_KINDS)[number];
+type PlumbingKind = (typeof PLUMBING_KINDS)[number];
+type UtilityKind = (typeof UTILITY_KINDS)[number];
 
 /** A place on a fixture where a pipe joins, in the fixture's frame (x across, y out from the wall, z up from the floor), mm. */
 export interface Connection {
   readonly name: string;
-  readonly system: PipeSystem;
-  readonly size: PipeSize;
+  readonly system: UtilitySystem;
+  /** A pipe size ("1/2"), a duct size in inches ("6"), or "" for a cable. */
+  readonly size: string;
+  /** Many runs may start here (a panel's circuits): it is never "unconnected". */
+  readonly multi?: boolean;
+  /** The fixture works without it (a condensate drain), so nothing is said when it is left. */
+  readonly optional?: boolean;
+  /** Airflow through this connection, CFM (registers, equipment). */
+  readonly cfm?: number;
   readonly at: { readonly x: number; readonly y: number; readonly z: number };
 }
 
+/** An electrical load: what it draws and what circuit it needs. */
+export interface Load {
+  readonly va: number;
+  readonly volts: 120 | 240;
+  /** The breaker it needs (a lamp on 15, a kitchen receptacle on 20, a range on 50). */
+  readonly amps: 15 | 20 | 30 | 40 | 50;
+  /** The cable for that breaker. */
+  readonly cable: string;
+}
+
+/** Where a kind is found in the toolbar. */
+export type FixtureGroup = 'Plumbing' | 'Electrical' | 'HVAC and gas' | 'Low voltage';
+
 export interface FixtureSpec {
+  readonly group: FixtureGroup;
+  /** Mounting height of the origin above the floor (switches and receptacles are on a wall; lights are on the ceiling), mm. */
+  readonly mount?: number;
+  readonly load?: Load;
+  /** The device itself gives ground-fault protection (a GFCI receptacle), to itself and to what is wired after it. */
+  readonly gfci?: boolean;
+  /** Heat output, BTU/h, for sizing the gas pipe that feeds it. */
+  readonly btu?: number;
   readonly label: string;
   readonly item: string;
   /** Drainage fixture units (IPC table 709.1, private use). */
@@ -37,12 +110,13 @@ export interface FixtureSpec {
 
 const c = (
   name: string,
-  system: PipeSystem,
-  size: PipeSize,
+  system: UtilitySystem,
+  size: string,
   x: number,
   y: number,
   z: number,
-): Connection => ({ name, system, size, at: { x, y, z } });
+  more: Partial<Pick<Connection, 'multi' | 'optional' | 'cfm'>> = {},
+): Connection => ({ name, system, size, at: { x, y, z }, ...more });
 
 const STOP = 'plumbing.valve.stop-quarter-turn';
 const LINE = 'plumbing.supply.braided-3_8in';
@@ -52,8 +126,9 @@ const LINE = 'plumbing.supply.braided-3_8in';
  * rotation turns it to face. Drains through the floor are at z = 0 (the pipe goes down from there); drains through the wall are
  * at their rough-in height.
  */
-export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
+const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   toilet: {
+    group: 'Plumbing',
     label: 'Toilet',
     item: 'plumbing.fixture.toilet',
     dfu: 3,
@@ -70,6 +145,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     ],
   },
   lavatory: {
+    group: 'Plumbing',
     label: 'Bathroom sink',
     item: 'plumbing.fixture.lavatory',
     dfu: 1,
@@ -86,6 +162,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     ],
   },
   kitchenSink: {
+    group: 'Plumbing',
     label: 'Kitchen sink',
     item: 'plumbing.fixture.kitchen-sink',
     dfu: 2,
@@ -102,6 +179,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     ],
   },
   tub: {
+    group: 'Plumbing',
     label: 'Bathtub',
     item: 'plumbing.fixture.tub',
     dfu: 2,
@@ -114,6 +192,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     hardware: [{ item: 'plumbing.trap.p-trap-1_5in', count: 1 }],
   },
   shower: {
+    group: 'Plumbing',
     label: 'Shower',
     item: 'plumbing.fixture.shower',
     dfu: 2,
@@ -126,6 +205,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     hardware: [{ item: 'plumbing.trap.p-trap-2in', count: 1 }],
   },
   washer: {
+    group: 'Plumbing',
     label: 'Washing machine box',
     item: 'plumbing.fixture.washer-box',
     dfu: 2,
@@ -138,6 +218,7 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     hardware: [{ item: 'plumbing.trap.p-trap-2in', count: 1 }],
   },
   dishwasher: {
+    group: 'Plumbing',
     label: 'Dishwasher',
     item: 'plumbing.fixture.dishwasher',
     dfu: 2,
@@ -148,14 +229,19 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
     ],
   },
   waterHeater: {
+    group: 'Plumbing',
     label: 'Water heater',
     item: 'plumbing.fixture.water-heater',
     dfu: 0,
     connections: [
       c('Cold in', 'cold', '3/4', -100, 280, 1520),
       c('Hot out', 'hot', '3/4', 100, 280, 1520),
+      c('Gas', 'gas', '1/2', 0, 100, 300, { optional: true }),
     ],
     hardware: [
+      { item: 'plumbing.gas.flex-connector-1_2in', count: 1 },
+      { item: 'plumbing.valve.gas-ball-1_2in', count: 1 },
+      { item: 'plumbing.gas.sediment-trap-1_2in', count: 1 },
       { item: 'plumbing.expansion-tank', count: 1 },
       { item: 'plumbing.valve.ball-3_4in', count: 2 },
       { item: LINE, count: 2 },
@@ -163,17 +249,419 @@ export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
   },
 };
 
-export const PIPE_COLORS: Readonly<Record<PipeSystem, number>> = {
+const L = (va: number, volts: 120 | 240, amps: Load['amps'], cable: string): Load => ({
+  va,
+  volts,
+  amps,
+  cable,
+});
+const NM12 = 'electrical.wire.nm-b-12-2';
+const NM14 = 'electrical.wire.nm-b-14-2';
+const BOX1 = 'electrical.box.new-work-1gang';
+const NUTS = 'electrical.connector.wire-nut-pack';
+const CLAMP = 'electrical.connector.nm-clamp';
+const PLATE = 'electrical.cover-plate';
+const device = (
+  label: string,
+  item: string,
+  mount: number,
+  load: Load | undefined,
+  hardware: ReadonlyArray<{ item: string; count: number }>,
+  more: Partial<FixtureSpec> = {},
+): FixtureSpec => ({
+  group: 'Electrical',
+  label,
+  item,
+  dfu: 0,
+  mount,
+  ...(load ? { load } : {}),
+  connections: [c('Power', 'power', '', 0, 0, 0)],
+  hardware,
+  ...more,
+});
+const wallDevice = (
+  label: string,
+  item: string,
+  mount: number,
+  load: Load | undefined,
+  more: Partial<FixtureSpec> = {},
+): FixtureSpec =>
+  device(
+    label,
+    item,
+    mount,
+    load,
+    [
+      { item: BOX1, count: 1 },
+      { item: PLATE, count: 1 },
+      { item: NUTS, count: 0.03 },
+      { item: CLAMP, count: 1 },
+    ],
+    more,
+  );
+const CEIL = 2368; // the top of an 8 ft wall, less the fixture
+
+const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
+  panel: device(
+    'Main panel (200 A)',
+    'electrical.panel.main-200a',
+    1500,
+    undefined,
+    [
+      { item: 'electrical.ground-rod-5_8', count: 2 },
+      { item: 'electrical.wire.ground-6-bare', count: 25 },
+      { item: 'electrical.arc-fault-label', count: 1 },
+    ],
+    { connections: [c('Circuits', 'power', '', 0, 0, 0, { multi: true })] },
+  ),
+  subpanel: device(
+    'Sub panel (100 A)',
+    'electrical.panel.sub-100a',
+    1500,
+    undefined,
+    [{ item: 'electrical.arc-fault-label', count: 1 }],
+    {
+      connections: [
+        c('Feed', 'power', '', 0, 0, 100),
+        c('Circuits', 'power', '', 0, 0, 0, { multi: true }),
+      ],
+    },
+  ),
+  receptacle: wallDevice('Receptacle', 'electrical.outlet.duplex-20a', 406, L(180, 120, 20, NM12)),
+  gfciReceptacle: wallDevice(
+    'GFCI receptacle',
+    'electrical.outlet.gfci-15a',
+    1066,
+    L(180, 120, 20, NM12),
+    {
+      gfci: true,
+    },
+  ),
+  outdoorReceptacle: wallDevice(
+    'Outdoor receptacle (GFCI)',
+    'electrical.outlet.weatherproof-gfci',
+    500,
+    L(180, 120, 20, NM12),
+    { gfci: true },
+  ),
+  switch: wallDevice('Switch', 'electrical.switch.single-pole', 1220, undefined),
+  dimmer: wallDevice('Dimmer', 'electrical.switch.dimmer', 1220, undefined),
+  ceilingLight: device(
+    'Ceiling light',
+    'electrical.light.ceiling-flush',
+    CEIL,
+    L(60, 120, 15, NM14),
+    [
+      { item: 'electrical.box.ceiling-4in', count: 1 },
+      { item: NUTS, count: 0.03 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  vanityLight: device('Vanity light', 'electrical.light.vanity-bar', 1830, L(60, 120, 15, NM14), [
+    { item: 'electrical.box.ceiling-4in', count: 1 },
+    { item: NUTS, count: 0.03 },
+    { item: CLAMP, count: 1 },
+  ]),
+  ceilingFan: device('Ceiling fan', 'electrical.light.fan-ceiling', 2050, L(135, 120, 15, NM14), [
+    { item: 'electrical.box.fan-rated', count: 1 },
+    { item: NUTS, count: 0.04 },
+    { item: CLAMP, count: 1 },
+  ]),
+  exteriorLight: device(
+    'Exterior light',
+    'electrical.light.exterior-wall',
+    2100,
+    L(40, 120, 15, NM14),
+    [
+      { item: BOX1, count: 1 },
+      { item: NUTS, count: 0.03 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  smokeAlarm: device(
+    'Smoke and CO alarm',
+    'electrical.detector.smoke-co',
+    CEIL,
+    L(5, 120, 15, NM14),
+    [
+      { item: 'electrical.box.ceiling-4in', count: 1 },
+      { item: NUTS, count: 0.03 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  rangeOutlet: device(
+    'Range receptacle (50 A)',
+    'electrical.outlet.range-50a',
+    300,
+    L(12000, 240, 50, 'electrical.wire.nm-b-6-3'),
+    [
+      { item: 'electrical.box.junction-4sq', count: 1 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  dryerOutlet: device(
+    'Dryer receptacle (30 A)',
+    'electrical.outlet.dryer-30a',
+    1000,
+    L(5000, 240, 30, 'electrical.wire.nm-b-10-3'),
+    [
+      { item: 'electrical.box.junction-4sq', count: 1 },
+      { item: CLAMP, count: 1 },
+    ],
+  ),
+  disconnect: device(
+    'AC disconnect (60 A)',
+    'hvac.disconnect-60a',
+    1220,
+    undefined,
+    [{ item: CLAMP, count: 2 }],
+    {
+      connections: [c('Line', 'power', '', 0, 0, 0), c('Load', 'power', '', 0, 0, 150)],
+    },
+  ),
+
+  furnace: {
+    group: 'HVAC and gas',
+    label: 'Gas furnace',
+    item: 'hvac.furnace.gas-80k',
+    dfu: 0,
+    btu: 80_000,
+    load: L(600, 120, 15, NM14),
+    connections: [
+      c('Supply', 'supply', '10', 0, 350, 1000, { cfm: 1200 }),
+      c('Return', 'return', '12', 0, 350, 100, { cfm: 1200 }),
+      c('Gas', 'gas', '1/2', 265, 350, 700),
+      c('Power', 'power', '', -265, 100, 800),
+      c('Thermostat', 'low', '', -265, 100, 600),
+    ],
+    hardware: [
+      { item: 'plumbing.gas.flex-connector-1_2in', count: 1 },
+      { item: 'plumbing.valve.gas-ball-1_2in', count: 1 },
+      { item: 'plumbing.gas.sediment-trap-1_2in', count: 1 },
+      { item: 'hvac.flue.b-vent-4in', count: 2 },
+      { item: 'hvac.filter.20x20', count: 2 },
+      { item: 'hvac.plenum.supply', count: 1 },
+      { item: 'hvac.plenum.return', count: 1 },
+      { item: 'hvac.condensate-pump', count: 1 },
+    ],
+  },
+  airHandler: {
+    group: 'HVAC and gas',
+    label: 'Air handler (heat pump)',
+    item: 'hvac.air-handler.3ton',
+    dfu: 0,
+    load: L(5000, 240, 40, 'electrical.wire.nm-b-6-3'),
+    connections: [
+      c('Supply', 'supply', '10', 0, 300, 1300, { cfm: 1200 }),
+      c('Return', 'return', '12', 0, 300, 100, { cfm: 1200 }),
+      c('Power', 'power', '', -265, 100, 800),
+      c('Thermostat', 'low', '', -265, 100, 600),
+    ],
+    hardware: [
+      { item: 'hvac.plenum.supply', count: 1 },
+      { item: 'hvac.plenum.return', count: 1 },
+      { item: 'hvac.filter.20x20', count: 2 },
+      { item: 'hvac.condensate-pump', count: 1 },
+    ],
+  },
+  condenser: {
+    group: 'HVAC and gas',
+    label: 'Condenser (air conditioner)',
+    item: 'hvac.ac.condenser-3ton',
+    dfu: 0,
+    mount: 0,
+    load: L(4000, 240, 40, 'electrical.wire.nm-b-6-3'),
+    connections: [
+      c('Power', 'power', '', 0, 0, 300),
+      c('Thermostat', 'low', '', 100, 0, 300, { optional: true }),
+    ],
+    hardware: [
+      { item: 'hvac.pad.condenser', count: 1 },
+      { item: 'hvac.coil.evaporator-3ton', count: 1 },
+      { item: 'hvac.lineset-3_4-3_8', count: 1 },
+      { item: 'hvac.disconnect-60a', count: 1 },
+    ],
+  },
+  supplyRegister: {
+    group: 'HVAC and gas',
+    label: 'Floor supply register',
+    item: 'hvac.register.supply-4x10',
+    dfu: 0,
+    mount: 0,
+    connections: [c('Supply', 'supply', '6', 0, 0, -150, { cfm: 80 })],
+    hardware: [{ item: 'hvac.boot.floor-4x10-6', count: 1 }],
+  },
+  ceilingDiffuser: {
+    group: 'HVAC and gas',
+    label: 'Ceiling supply diffuser',
+    item: 'hvac.register.supply-ceiling-6',
+    dfu: 0,
+    mount: CEIL,
+    connections: [c('Supply', 'supply', '6', 0, 0, 150, { cfm: 80 })],
+    hardware: [{ item: 'hvac.boot.ceiling-6', count: 1 }],
+  },
+  returnGrille: {
+    group: 'HVAC and gas',
+    label: 'Return air grille',
+    item: 'hvac.grille.return-20x20',
+    dfu: 0,
+    mount: 300,
+    connections: [c('Return', 'return', '12', 0, 0, 0, { cfm: 400 })],
+    hardware: [{ item: 'hvac.filter.20x20', count: 1 }],
+  },
+  bathFan: {
+    group: 'HVAC and gas',
+    label: 'Bath exhaust fan',
+    item: 'hvac.fan.bath-80cfm',
+    dfu: 0,
+    mount: CEIL,
+    load: L(60, 120, 15, NM14),
+    connections: [
+      c('Exhaust', 'exhaust', '4', 0, 0, 150, { cfm: 80 }),
+      c('Power', 'power', '', 100, 0, 0),
+    ],
+    hardware: [{ item: 'hvac.vent.wall-cap-4in', count: 1 }],
+  },
+  rangeHood: {
+    group: 'HVAC and gas',
+    label: 'Range hood',
+    item: 'hvac.fan.range-hood',
+    dfu: 0,
+    mount: 1830,
+    load: L(200, 120, 15, NM14),
+    connections: [
+      c('Exhaust', 'exhaust', '6', 0, 250, 300, { cfm: 300 }),
+      c('Power', 'power', '', 200, 0, 0),
+    ],
+    hardware: [{ item: 'hvac.vent.wall-cap-4in', count: 1 }],
+  },
+  thermostat: {
+    group: 'HVAC and gas',
+    label: 'Thermostat',
+    item: 'electrical.thermostat',
+    dfu: 0,
+    mount: 1450,
+    connections: [c('Wire', 'low', '', 0, 0, 0)],
+    hardware: [{ item: 'electrical.low-voltage.box-ring', count: 1 }],
+  },
+  gasRange: {
+    group: 'HVAC and gas',
+    label: 'Gas range',
+    item: 'appliance.range-gas',
+    dfu: 0,
+    btu: 65_000,
+    load: L(360, 120, 20, NM12),
+    connections: [c('Gas', 'gas', '1/2', 300, 0, 100), c('Power', 'power', '', -300, 0, 100)],
+    hardware: [
+      { item: 'plumbing.gas.flex-connector-1_2in', count: 1 },
+      { item: 'plumbing.valve.gas-ball-1_2in', count: 1 },
+      { item: 'plumbing.gas.sediment-trap-1_2in', count: 1 },
+    ],
+  },
+  gasDryer: {
+    group: 'HVAC and gas',
+    label: 'Gas dryer',
+    item: 'appliance.dryer-gas',
+    dfu: 0,
+    btu: 22_000,
+    load: L(400, 120, 20, NM12),
+    connections: [
+      c('Gas', 'gas', '1/2', 300, 0, 100),
+      c('Power', 'power', '', -300, 0, 100),
+      c('Exhaust', 'exhaust', '4', 0, 0, 450, { cfm: 150 }),
+    ],
+    hardware: [
+      { item: 'plumbing.gas.flex-connector-1_2in', count: 1 },
+      { item: 'plumbing.valve.gas-ball-1_2in', count: 1 },
+      { item: 'plumbing.gas.sediment-trap-1_2in', count: 1 },
+      { item: 'hvac.vent.wall-cap-4in', count: 1 },
+    ],
+  },
+  fireplace: {
+    group: 'HVAC and gas',
+    label: 'Gas fireplace',
+    item: 'appliance.fireplace-gas',
+    dfu: 0,
+    btu: 30_000,
+    load: L(100, 120, 15, NM14),
+    connections: [c('Gas', 'gas', '1/2', 200, 0, 100), c('Power', 'power', '', -200, 0, 100)],
+    hardware: [
+      { item: 'plumbing.gas.flex-connector-1_2in', count: 1 },
+      { item: 'plumbing.valve.gas-ball-1_2in', count: 1 },
+      { item: 'plumbing.gas.sediment-trap-1_2in', count: 1 },
+      { item: 'hvac.flue.b-vent-4in', count: 3 },
+    ],
+  },
+
+  gasMeter: {
+    group: 'HVAC and gas',
+    label: 'Gas meter set',
+    item: 'plumbing.gas.regulator-meter-set',
+    dfu: 0,
+    mount: 600,
+    connections: [c('Gas out', 'gas', '1', 0, 0, 300, { multi: true })],
+    hardware: [{ item: 'plumbing.valve.gas-ball-3_4in', count: 1 }],
+  },
+
+  dataJack: {
+    group: 'Low voltage',
+    label: 'Data jack (Cat 6)',
+    item: 'electrical.low-voltage.jack-cat6',
+    dfu: 0,
+    mount: 406,
+    connections: [c('Data', 'low', '', 0, 0, 0)],
+    hardware: [
+      { item: 'electrical.low-voltage.box-ring', count: 1 },
+      { item: PLATE, count: 1 },
+    ],
+  },
+  coaxJack: {
+    group: 'Low voltage',
+    label: 'Coax jack (RG6)',
+    item: 'electrical.low-voltage.coax-plate',
+    dfu: 0,
+    mount: 406,
+    connections: [c('Coax', 'low', '', 0, 0, 0)],
+    hardware: [{ item: 'electrical.low-voltage.box-ring', count: 1 }],
+  },
+  mediaPanel: {
+    group: 'Low voltage',
+    label: 'Structured media panel',
+    item: 'electrical.low-voltage.panel',
+    dfu: 0,
+    mount: 1500,
+    load: L(30, 120, 15, NM14),
+    connections: [
+      c('Runs', 'low', '', 0, 0, 0, { multi: true }),
+      c('Power', 'power', '', 150, 0, 0),
+    ],
+    hardware: [],
+  },
+};
+
+export const FIXTURES: Readonly<Record<FixtureKind, FixtureSpec>> = {
+  ...PLUMBING_FIXTURES,
+  ...UTILITY_FIXTURES,
+};
+
+export const PIPE_COLORS: Readonly<Record<UtilitySystem, number>> = {
   cold: 0x2f6fd6,
   hot: 0xcc3333,
   drain: 0x555555,
   vent: 0x9a9a9a,
+  gas: 0xe0b020,
+  power: 0xe07a30,
+  low: 0x3aa860,
+  supply: 0x4aa3d8,
+  return: 0xa0522d,
+  exhaust: 0x8a8a8a,
 };
 
 const SUFFIX: Readonly<Record<PipeSize, string>> = {
   '1/2': '1_2in',
   '3/4': '3_4in',
   '1': '1in',
+  '1-1/4': '1_25in',
   '1-1/2': '1_5in',
   '2': '2in',
   '3': '3in',
@@ -186,6 +674,14 @@ export function pipeItems(
   size: PipeSize,
 ): { pipe: string; elbow: string; elbow45: string; tee: string; clamp: string | null } {
   const s = SUFFIX[size];
+  if (system === 'gas')
+    return {
+      pipe: `plumbing.pipe.gas-black-${s}`,
+      elbow: `plumbing.fitting.gas-elbow-${s}`,
+      elbow45: `plumbing.fitting.gas-elbow-${s}`,
+      tee: `plumbing.fitting.gas-tee-${s}`,
+      clamp: null,
+    };
   if (system === 'drain' || system === 'vent')
     return {
       pipe: `plumbing.pipe.abs-${s}`,
@@ -216,3 +712,85 @@ export const DRAIN_CAPACITY: Readonly<Partial<Record<PipeSize, number>>> = {
 export const MIN_TOILET_DRAIN: PipeSize = '3';
 /** The steepest-needed fall: a quarter inch a foot. */
 export const DRAIN_SLOPE = 1 / 48;
+
+/**
+ * The most a gas pipe of each size carries, MBH (1,000 BTU/h), for natural gas at half a PSI and 0.5 in w.c. drop (IFGC table 402.4(2),
+ * schedule 40 black iron), by length in feet.
+ */
+export const GAS_CAPACITY: Readonly<
+  Partial<Record<PipeSize, ReadonlyArray<readonly [number, number]>>>
+> = {
+  '1/2': [
+    [10, 175],
+    [20, 120],
+    [30, 97],
+    [40, 82],
+    [50, 73],
+    [60, 66],
+    [80, 57],
+    [100, 50],
+  ],
+  '3/4': [
+    [10, 360],
+    [20, 250],
+    [30, 200],
+    [40, 170],
+    [50, 151],
+    [60, 138],
+    [80, 118],
+    [100, 103],
+  ],
+  '1': [
+    [10, 680],
+    [20, 465],
+    [30, 375],
+    [40, 320],
+    [50, 285],
+    [60, 260],
+    [80, 220],
+    [100, 195],
+  ],
+  '1-1/4': [
+    [10, 1400],
+    [20, 950],
+    [30, 770],
+    [40, 660],
+    [50, 580],
+    [60, 530],
+    [80, 460],
+    [100, 400],
+  ],
+};
+
+/** MBH a gas pipe of this size and length (mm) can carry, or `null` for a size that is not a gas size. */
+export function gasCapacity(size: PipeSize, lengthMm: number): number | null {
+  const table = GAS_CAPACITY[size];
+  if (!table) return null;
+  const ft = lengthMm / 304.8;
+  const row = table.find(([l]) => ft <= l) ?? table[table.length - 1]!;
+  return row[1];
+}
+
+/** Round duct sizes in inches, and the airflow each carries at 0.1 in w.c. per 100 ft (metal; flex is derated). */
+export const DUCT_SIZES = ['4', '6', '8', '10', '12'] as const;
+export type DuctSize = (typeof DUCT_SIZES)[number];
+export const DUCT_CAPACITY: Readonly<Record<DuctSize, number>> = {
+  '4': 40,
+  '6': 100,
+  '8': 200,
+  '10': 370,
+  '12': 600,
+};
+
+/** Airflow a duct carries at 0.1 in w.c. per 100 ft: flex is derated for its ribs and sag. */
+export const ductCapacity = (size: DuctSize, style: 'flex' | 'metal'): number =>
+  DUCT_CAPACITY[size] * (style === 'flex' ? 0.85 : 1);
+
+/** NM-B ampacity by gauge (NEC 334.80, 60 °C column), and resistance in ohms per 1,000 ft of copper. */
+export const WIRE: Readonly<Record<string, { amps: number; ohms: number }>> = {
+  '14': { amps: 15, ohms: 3.07 },
+  '12': { amps: 20, ohms: 1.93 },
+  '10': { amps: 30, ohms: 1.21 },
+  '8': { amps: 40, ohms: 0.764 },
+  '6': { amps: 55, ohms: 0.491 },
+};

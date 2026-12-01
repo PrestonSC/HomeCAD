@@ -29,8 +29,22 @@ export function buildStressProject(assets: StressAssets): {
   doc: ProjectDocument;
   assets: Record<string, Uint8Array>;
 } {
-  const { h, registry, run, doc, phases, inPhase, newest, draw, rect, pipe, opening, make, at } =
-    createBuilder();
+  const {
+    h,
+    registry,
+    run,
+    doc,
+    phases,
+    inPhase,
+    newest,
+    draw,
+    rect,
+    pipe,
+    runTool,
+    opening,
+    make,
+    at,
+  } = createBuilder();
 
   // ─────────────────────────────── the project ───────────────────────────────
   run({ type: 'project.rename', payload: { name: 'Hillside lot: stress test' } } as Command);
@@ -404,6 +418,78 @@ export function buildStressProject(assets: StressAssets): {
       ],
       'Kitchen drain',
     );
+  }
+
+  // electrical, heating and gas: a panel with a receptacle circuit and a light circuit, a furnace with ducts, a thermostat and gas
+  {
+    const face = 70;
+    const put = (kind: string, x: number, y: number, dx: number, dy: number, name: string) =>
+      draw(
+        kind as never,
+        [
+          [x, y],
+          [x + dx, y + dy],
+        ],
+        { name },
+      );
+    put('panel', hx0 + face, hy0 + ft(14), ft(1), 0, 'Main panel');
+    put('receptacle', hx0 + face, hy0 + ft(16), ft(1), 0, 'Receptacle 1');
+    put('receptacle', hx0 + face, hy0 + ft(18), ft(1), 0, 'Receptacle 2');
+    put('switch', hx0 + face, hy0 + ft(20), ft(1), 0, 'Switch');
+    put('ceilingLight', hx0 + ft(8), hy0 + ft(18), 0, ft(1), 'Ceiling light');
+    put('smokeAlarm', hx0 + ft(8), hy0 + ft(14), 0, ft(1), 'Smoke alarm');
+    put('thermostat', hx0 + face, hy0 + ft(22), ft(1), 0, 'Thermostat');
+    put('furnace', hx0 + ft(20), hy0 + face, 0, ft(1.5), 'Furnace');
+    put('gasMeter', hx0 + ft(24), hy0 + face, 0, ft(1), 'Gas meter');
+    put('supplyRegister', hx0 + ft(16), hy0 + ft(6), 0, ft(1), 'Supply register');
+    put('returnGrille', hx0 + ft(12), hy0 + face, 0, ft(1), 'Return grille');
+    const at = (name: string, system: string, cname?: string) =>
+      connectionsOf(doc()).find(
+        (c) =>
+          doc().assemblies[c.fixtureId]!.name === name &&
+          c.system === system &&
+          (!cname || c.name === cname),
+      )!.pos;
+    const to = (name: string, system: string, cname?: string): [number, number] => {
+      const q = at(name, system, cname);
+      return [q.x, q.y];
+    };
+    const panel = at('Main panel', 'power');
+    runTool('cable-power', panel, [to('Receptacle 1', 'power')], 'Receptacle circuit');
+    runTool(
+      'cable-power',
+      at('Receptacle 1', 'power'),
+      [to('Receptacle 2', 'power')],
+      'Receptacle circuit 2',
+    );
+    runTool('cable-power', panel, [to('Switch', 'power')], 'Light circuit');
+    runTool(
+      'cable-power',
+      at('Switch', 'power'),
+      [to('Ceiling light', 'power')],
+      'Switch to light',
+    );
+    runTool(
+      'cable-power',
+      at('Ceiling light', 'power'),
+      [to('Smoke alarm', 'power')],
+      'Light to alarm',
+    );
+    runTool('cable-power', panel, [to('Furnace', 'power')], 'Furnace circuit');
+    runTool(
+      'cable-low',
+      at('Thermostat', 'low'),
+      [to('Furnace', 'low', 'Thermostat')],
+      'Thermostat wire',
+    );
+    runTool(
+      'duct-supply',
+      at('Supply register', 'supply'),
+      [to('Furnace', 'supply')],
+      'Supply duct',
+    );
+    runTool('duct-return', at('Return grille', 'return'), [to('Furnace', 'return')], 'Return duct');
+    pipe('gas', at('Furnace', 'gas'), [to('Gas meter', 'gas')], 'Gas to the furnace');
   }
 
   // the stair to the upper floor

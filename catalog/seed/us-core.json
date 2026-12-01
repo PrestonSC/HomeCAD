@@ -26235,6 +26235,5472 @@
         "department": "Plumbing"
       },
       "source": "seed"
+    },
+    {
+      "id": "electrical.panel.main-200a",
+      "name": "Main breaker load center 200 A, 40 space",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "panel"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355,
+          "y": 100,
+          "z": 760
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 289,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa3ab",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.panel.sub-100a",
+      "name": "Sub panel 100 A, 24 space",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "panel"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 355,
+          "y": 100,
+          "z": 510
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa3ab",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.meter-base-200a",
+      "name": "Meter socket 200 A, ring type",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 280,
+          "y": 130,
+          "z": 420
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.service-mast-2in",
+      "name": "Service entrance mast kit 2\" with weatherhead",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 2400
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 165,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.ground-rod-5_8",
+      "name": "Ground rod 5/8\" x 8 ft with clamp (2 needed)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "service"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 16,
+          "y": 16,
+          "z": 2438
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b87333",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.15a",
+      "name": "Single-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.20a",
+      "name": "Single-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.30a",
+      "name": "Double-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.40a",
+      "name": "Double-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.50a",
+      "name": "Double-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 21,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.afci-15a",
+      "name": "AFCI single-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker",
+        "afci"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.afci-20a",
+      "name": "AFCI single-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker",
+        "afci"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.gfci-20a",
+      "name": "GFCI single-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "breaker",
+        "gfci"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.outlet.duplex-20a",
+      "name": "Duplex receptacle 20 A, tamper-resistant",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 38
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.outlet.gfci-15a",
+      "name": "GFCI receptacle 15 A, tamper-resistant",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "gfci"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 45
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.outlet.range-50a",
+      "name": "Range receptacle 50 A (NEMA 14-50)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 45
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.outlet.dryer-30a",
+      "name": "Dryer receptacle 30 A (NEMA 14-30)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 45
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.outlet.weatherproof-gfci",
+      "name": "Outdoor GFCI receptacle 20 A with in-use cover",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "gfci"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 100,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a4a4a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.switch.three-way",
+      "name": "3-way switch 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 38
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.switch.dimmer",
+      "name": "Dimmer switch, LED-rated, single pole/3-way",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 38
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.cover-plate",
+      "name": "Wall plate, 1-gang",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 115,
+          "z": 6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.ceiling-flush",
+      "name": "Flush ceiling light, LED, 14\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 355,
+          "y": 355,
+          "z": 70
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.vanity-bar",
+      "name": "Bath vanity light bar, 3 bulb",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 560,
+          "y": 120,
+          "z": 110
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.fan-ceiling",
+      "name": "Ceiling fan with light, 52\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "fan"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1320,
+          "y": 1320,
+          "z": 380
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 149,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4cc",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.exterior-wall",
+      "name": "Exterior wall lantern, LED",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 150,
+          "z": 250
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.under-cabinet",
+      "name": "Under-cabinet LED light bar 24\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 40,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.detector.smoke-co",
+      "name": "Smoke and CO alarm, hardwired with battery backup",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "detector"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 130,
+          "y": 130,
+          "z": 45
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.new-work-1gang",
+      "name": "Device box 1-gang, new work, 20 cu in, nail-on",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 53,
+          "y": 70,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.new-work-2gang",
+      "name": "Device box 2-gang, new work, 32 cu in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 70,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.ceiling-4in",
+      "name": "Ceiling box 4\" octagon, 15 cu in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.fan-rated",
+      "name": "Fan-rated ceiling box with brace",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box",
+        "fan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 110,
+          "y": 110,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.box.junction-4sq",
+      "name": "Junction box 4\" square with cover",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "box"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 55
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.connector.wire-nut-pack",
+      "name": "Wire connectors, assorted (pack of 100)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "pack of 100",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2c200",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.staple.nm-pack",
+      "name": "Cable staples 1/2\" insulated (pack of 100)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 14,
+          "y": 10,
+          "z": 8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "pack of 100",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 4.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.connector.nm-clamp",
+      "name": "NM cable clamp connector 1/2\" (each)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 20,
+          "y": 20,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.tape-pvc",
+      "name": "Electrical tape 3/4\" x 60 ft",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 75,
+          "y": 75,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#111111",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.arc-fault-label",
+      "name": "Circuit directory labels",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 50,
+          "z": 2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.nm-b-14-3",
+      "name": "NM-B cable 14/3 with ground (3-way switch legs)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 9.9
+      },
+      "variants": [
+        {
+          "id": "50ft",
+          "label": "50 ft",
+          "length": 15240.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "250ft",
+          "label": "250 ft",
+          "length": 76200.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.nm-b-12-3",
+      "name": "NM-B cable 12/3 with ground",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 11.2
+      },
+      "variants": [
+        {
+          "id": "50ft",
+          "label": "50 ft",
+          "length": 15240.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "250ft",
+          "label": "250 ft",
+          "length": 76200.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 355,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#e8c547",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.nm-b-10-2",
+      "name": "NM-B cable 10/2 with ground (dryer, water heater)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 10.6
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "125ft",
+          "label": "125 ft",
+          "length": 38100.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 255,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#e07a30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.nm-b-10-3",
+      "name": "NM-B cable 10/3 with ground",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 12.4
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 92,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "125ft",
+          "label": "125 ft",
+          "length": 38100.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 355,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#e07a30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.nm-b-6-3",
+      "name": "NM-B cable 6/3 with ground (range, subpanel)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 16.5
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "125ft",
+          "label": "125 ft",
+          "length": 38100.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 760,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.se-4-0",
+      "name": "Service entrance cable 4/0 aluminum (per ft)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 25.4
+      },
+      "variants": [
+        {
+          "id": "100ft",
+          "label": "100 ft",
+          "length": 30480.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a4a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.ground-6-bare",
+      "name": "Bare copper ground wire 6 AWG (per ft)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 4.1
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b87333",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.cat6",
+      "name": "Cat 6 data cable (per ft)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire",
+        "low-voltage"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 6.0
+      },
+      "variants": [
+        {
+          "id": "500ft",
+          "label": "500 ft",
+          "length": 152400.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 92,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "1000ft",
+          "label": "1000 ft",
+          "length": 304800.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 160,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.coax-rg6",
+      "name": "RG6 coaxial cable (per ft)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire",
+        "low-voltage"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 6.9
+      },
+      "variants": [
+        {
+          "id": "500ft",
+          "label": "500 ft",
+          "length": 152400.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.wire.thermostat-18-5",
+      "name": "Thermostat wire 18/5 (per ft)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire",
+        "low-voltage"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 5.6
+      },
+      "variants": [
+        {
+          "id": "250ft",
+          "label": "250 ft",
+          "length": 76200.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d4cc",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.jack-cat6",
+      "name": "Cat 6 keystone jack with plate",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.coax-plate",
+      "name": "Coax wall plate (F-connector)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 33,
+          "y": 66,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.box-ring",
+      "name": "Low-voltage mounting bracket, new work",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "box"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 53,
+          "y": 70,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.low-voltage.panel",
+      "name": "Structured media enclosure 14\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "panel"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 360,
+          "y": 100,
+          "z": 360
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa3ab",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.thermostat",
+      "name": "Smart thermostat (needs C wire)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "low-voltage",
+        "hvac"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 90,
+          "y": 90,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.furnace.gas-80k",
+      "name": "Gas furnace 80,000 BTU, 80% AFUE, 3-ton blower",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "equipment"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 530,
+          "y": 700,
+          "z": 1000
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1480,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.ac.condenser-3ton",
+      "name": "Air conditioner condenser 3 ton, 14 SEER2",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "equipment"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 760,
+          "z": 760
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1820,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.coil.evaporator-3ton",
+      "name": "Evaporator coil 3 ton, with drain pan",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "equipment"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 530,
+          "y": 500,
+          "z": 500
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 620,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.heatpump.3ton",
+      "name": "Heat pump condenser 3 ton, 15 SEER2",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "equipment"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 760,
+          "z": 760
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2480,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.air-handler.3ton",
+      "name": "Air handler 3 ton with 10 kW strip heat",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "equipment"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 530,
+          "y": 600,
+          "z": 1300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1250,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.pad.condenser",
+      "name": "Equipment pad for a condenser 30\" x 30\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 760,
+          "z": 76
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9b9b9b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.disconnect-60a",
+      "name": "AC disconnect, non-fused 60 A, outdoor",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "device"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 230
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.register.supply-4x10",
+      "name": "Supply register 4\" x 10\", floor",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "register"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 100,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.register.supply-ceiling-6",
+      "name": "Ceiling supply diffuser 6\" round",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "register"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 200,
+          "y": 200,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.grille.return-20x20",
+      "name": "Return air grille 20\" x 20\" with filter",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "register"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 510,
+          "y": 510,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.boot.floor-4x10-6",
+      "name": "Register boot 4\" x 10\" to 6\" round",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 100,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a9a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.boot.ceiling-6",
+      "name": "Ceiling boot 6\" round",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 200,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a9a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.plenum.supply",
+      "name": "Supply plenum 20\" x 20\" with takeoff collars",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 510,
+          "y": 510,
+          "z": 450
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a9a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.plenum.return",
+      "name": "Return plenum box 20\" x 20\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 510,
+          "y": 510,
+          "z": 450
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a9a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.flex-6in",
+      "name": "Insulated flex duct 6\" R-6, 25 ft",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 152
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.metal-6in",
+      "name": "Round metal duct 6\" x 5 ft, galvanized",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 152
+      },
+      "variants": [
+        {
+          "id": "5ft",
+          "label": "5 ft",
+          "length": 1524,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.elbow-6in",
+      "name": "Duct elbow 6\" 90°, adjustable",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 182.4,
+          "y": 182.4,
+          "z": 182.4
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.tee-6in",
+      "name": "Duct tee / takeoff 6\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 197.6,
+          "y": 197.6,
+          "z": 197.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.collar-6in",
+      "name": "Duct collar / starter 6\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 167.20000000000002,
+          "y": 167.20000000000002,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.flex-8in",
+      "name": "Insulated flex duct 8\" R-6, 25 ft",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 203
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.metal-8in",
+      "name": "Round metal duct 8\" x 5 ft, galvanized",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 203
+      },
+      "variants": [
+        {
+          "id": "5ft",
+          "label": "5 ft",
+          "length": 1524,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.elbow-8in",
+      "name": "Duct elbow 8\" 90°, adjustable",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 243.6,
+          "y": 243.6,
+          "z": 243.6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.tee-8in",
+      "name": "Duct tee / takeoff 8\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 263.90000000000003,
+          "y": 263.90000000000003,
+          "z": 263.90000000000003
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.collar-8in",
+      "name": "Duct collar / starter 8\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 223.3,
+          "y": 223.3,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.flex-10in",
+      "name": "Insulated flex duct 10\" R-6, 25 ft",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 254
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.metal-10in",
+      "name": "Round metal duct 10\" x 5 ft, galvanized",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 254
+      },
+      "variants": [
+        {
+          "id": "5ft",
+          "label": "5 ft",
+          "length": 1524,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.elbow-10in",
+      "name": "Duct elbow 10\" 90°, adjustable",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 304.8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.tee-10in",
+      "name": "Duct tee / takeoff 10\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 330.2,
+          "y": 330.2,
+          "z": 330.2
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.collar-10in",
+      "name": "Duct collar / starter 10\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 279.40000000000003,
+          "y": 279.40000000000003,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.flex-12in",
+      "name": "Insulated flex duct 12\" R-6, 25 ft",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 305
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 86,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.metal-12in",
+      "name": "Round metal duct 12\" x 5 ft, galvanized",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 305
+      },
+      "variants": [
+        {
+          "id": "5ft",
+          "label": "5 ft",
+          "length": 1524,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.elbow-12in",
+      "name": "Duct elbow 12\" 90°, adjustable",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 366.0,
+          "y": 366.0,
+          "z": 366.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.tee-12in",
+      "name": "Duct tee / takeoff 12\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 396.5,
+          "y": 396.5,
+          "z": 396.5
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 20,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.collar-12in",
+      "name": "Duct collar / starter 12\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 335.5,
+          "y": 335.5,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.tape.foil",
+      "name": "Foil duct tape 2.5\" x 60 yd (UL 181)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 65
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.mastic",
+      "name": "Duct mastic sealant 1 gal",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 170,
+          "y": 170,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.strap.hanger",
+      "name": "Duct hanger strap 1\" x 10 ft roll",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "hanger"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 30,
+          "y": 30,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.strap.zip-tie",
+      "name": "Duct zip ties 14\" (pack of 100)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 14,
+          "y": 10,
+          "z": 8
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "pack",
+          "label": "pack of 100",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.lineset-3_4-3_8",
+      "name": "Refrigerant line set 3/4\" x 3/8\" insulated, 25 ft",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "refrigerant"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 90,
+          "y": 90,
+          "z": 7620
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b87333",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.condensate-pump",
+      "name": "Condensate pump with float switch",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 100,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.flue.b-vent-4in",
+      "name": "B-vent flue pipe 4\" x 5 ft (gas furnace/water heater)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "flue"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 1524
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.flue.pvc-2in-kit",
+      "name": "PVC combustion air and vent kit 2\" (90%+ furnace)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "flue"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 3048
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.filter.20x20",
+      "name": "Furnace filter MERV 11, 20\" x 20\" x 1\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "filter"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 508,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f2",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fan.bath-80cfm",
+      "name": "Bath exhaust fan 80 CFM with light",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 330,
+          "y": 330,
+          "z": 220
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fan.range-hood",
+      "name": "Range hood 300 CFM, ducted",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 500,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.vent.wall-cap-4in",
+      "name": "Exterior wall vent cap 4\" with damper",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "vent"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 130,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.gas-black-1_2in",
+      "name": "Black iron gas pipe 1/2\" x 10 ft (threaded)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "gas"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 21.3
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.gas-black-3_4in",
+      "name": "Black iron gas pipe 3/4\" x 10 ft (threaded)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "gas"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 26.7
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 34,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.gas-black-1in",
+      "name": "Black iron gas pipe 1\" x 10 ft (threaded)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "gas"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 33.4
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.pipe.gas-black-1_25in",
+      "name": "Black iron gas pipe 1-1/4\" x 10 ft (threaded)",
+      "category": "plumbing",
+      "kind": "linear",
+      "tags": [
+        "pipe",
+        "gas"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 42.2
+      },
+      "variants": [
+        {
+          "id": "v",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 74,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.4,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-elbow-1_2in",
+      "name": "Black iron 1/2\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-tee-1_2in",
+      "name": "Black iron 1/2\" tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-coupling-1_2in",
+      "name": "Black iron 1/2\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-elbow-3_4in",
+      "name": "Black iron 3/4\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-tee-3_4in",
+      "name": "Black iron 3/4\" tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-coupling-3_4in",
+      "name": "Black iron 3/4\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-elbow-1in",
+      "name": "Black iron 1\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-tee-1in",
+      "name": "Black iron 1\" tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-coupling-1in",
+      "name": "Black iron 1\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-elbow-1_25in",
+      "name": "Black iron 1-1/4\" 90° elbow",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-tee-1_25in",
+      "name": "Black iron 1-1/4\" tee",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fitting.gas-coupling-1_25in",
+      "name": "Black iron 1-1/4\" coupling",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "fitting",
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.gas-ball-1_2in",
+      "name": "Gas shut-off valve 1/2\" (appliance)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 30,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.gas-ball-3_4in",
+      "name": "Gas shut-off valve 3/4\"",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 35,
+          "z": 35
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.gas.flex-connector-1_2in",
+      "name": "Appliance gas connector 1/2\" x 36\", stainless",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "gas"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 20,
+          "y": 20,
+          "z": 914
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 21,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.gas.sediment-trap-1_2in",
+      "name": "Sediment trap (drip leg): 3\" nipple and cap, 1/2\"",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "gas",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 30,
+          "y": 30,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.gas.regulator-meter-set",
+      "name": "Gas meter set: regulator, shut-off and union (utility supplies the meter)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "gas",
+        "service"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 200,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.gas.thread-sealant",
+      "name": "Gas-rated pipe thread sealant, yellow tape or dope",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "gas",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2c200",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.hanger.gas-strap",
+      "name": "Pipe strap, 1/2\" to 1\", with screws (each)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "hanger",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 15,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.gas.leak-detector",
+      "name": "Combustible gas detector, plug-in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "detector",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80,
+          "y": 50,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 39,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f5f5f0",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.range-gas",
+      "name": "Gas range 30\" (needs gas, 120 V and a vent hood)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 680,
+          "z": 920
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 749,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.dryer-gas",
+      "name": "Gas clothes dryer (needs gas, 120 V and a 4\" vent)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 690,
+          "y": 760,
+          "z": 990
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.range-electric",
+      "name": "Electric range 30\" (needs 50 A)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "appliance"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 680,
+          "z": 920
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 699,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9ccd0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.dryer-electric",
+      "name": "Electric clothes dryer (needs 30 A and a 4\" vent)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "appliance"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 690,
+          "y": 760,
+          "z": 990
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 649,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.fireplace-gas",
+      "name": "Direct-vent gas fireplace 36\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "appliance",
+        "gas"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1000,
+          "y": 550,
+          "z": 900
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1890,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Appliances"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.metal-4in",
+      "name": "Round metal duct 4\" x 5 ft, galvanized (exhaust)",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 102
+      },
+      "variants": [
+        {
+          "id": "5ft",
+          "label": "5 ft",
+          "length": 1524,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.duct.flex-4in",
+      "name": "Flex duct 4\" x 25 ft, uninsulated",
+      "category": "hardware",
+      "kind": "linear",
+      "tags": [
+        "hvac",
+        "duct"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 102
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.elbow-4in",
+      "name": "Duct elbow 4\" 90°",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 122,
+          "y": 122,
+          "z": 122
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.tee-4in",
+      "name": "Duct tee / takeoff 4\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 132,
+          "y": 132,
+          "z": 132
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.fitting.collar-4in",
+      "name": "Duct collar / starter 4\"",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "hvac",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 112,
+          "y": 112,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0c0c0",
+        "roughness": 0.5,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.insulation.duct-wrap",
+      "name": "Duct wrap insulation R-6, 4 ft x 25 ft roll (100 sq ft)",
+      "category": "hardware",
+      "kind": "coverage",
+      "tags": [
+        "hvac",
+        "insulation"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (100 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9290304.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8c547",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
     }
   ]
 }

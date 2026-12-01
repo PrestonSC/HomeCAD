@@ -143,3 +143,57 @@ describe('the plumbing example is complete and sound', () => {
       expect(have.has(id), id).toBe(true);
   });
 });
+
+describe('the electrical, HVAC and gas example is complete and sound', () => {
+  it('has every device connected, no errors, and the hardware on its material list', async () => {
+    const { buildMaterialList, ALL_NEW_WORK } = await import('@homecad/bom');
+    const { plumbingProblems } = await import('../app/plumbing');
+    const { utilityProblems } = await import('../app/utilities');
+    const doc = buildExample('electrical-hvac-gas');
+    expect(plumbingProblems(doc).map((p) => p.message)).toEqual([]);
+    expect(
+      utilityProblems(doc)
+        .filter((p) => p.severity === 'warning')
+        .map((p) => p.message),
+    ).toEqual([]);
+    const r = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolver);
+    expect(
+      r.diagnostics
+        .filter((d) => d.severity === 'error' || d.severity === 'warning')
+        .map((d) => `${d.code}: ${d.message}`),
+    ).toEqual([]);
+    const list = buildMaterialList(doc, r.parts, resolver, ALL_NEW_WORK, {
+      now: '2026-11-30T00:00:00Z',
+    }).list;
+    const have = new Set(list.lines.map((l) => l.catalogItemId));
+    for (const id of [
+      'electrical.panel.main-200a',
+      'electrical.outlet.duplex-20a',
+      'electrical.outlet.gfci-15a',
+      'electrical.switch.single-pole',
+      'electrical.detector.smoke-co',
+      'electrical.wire.nm-b-12-2',
+      'electrical.wire.nm-b-14-2',
+      'electrical.wire.nm-b-6-3',
+      'electrical.staple.nm-pack',
+      'electrical.box.new-work-1gang',
+      'electrical.connector.wire-nut-pack',
+      'electrical.wire.thermostat-18-5',
+      'electrical.low-voltage.jack-cat6',
+      'hvac.furnace.gas-80k',
+      'hvac.duct.flex-6in',
+      'hvac.duct.metal-6in',
+      'hvac.fitting.collar-6in',
+      'hvac.tape.foil',
+      'hvac.mastic',
+      'hvac.strap.hanger',
+      'hvac.flue.b-vent-4in',
+      'plumbing.pipe.gas-black-1_2in',
+      'plumbing.valve.gas-ball-1_2in',
+      'plumbing.gas.flex-connector-1_2in',
+      'plumbing.gas.thread-sealant',
+      'appliance.range-gas',
+    ])
+      expect(have.has(id), id).toBe(true);
+  });
+});

@@ -562,6 +562,149 @@ export const EXAMPLES: ReadonlyArray<ExampleInfo & { build: Build }> = [
     },
   },
   {
+    id: 'electrical-hvac-gas',
+    title: 'Electrical, heating and cooling, gas and data',
+    description:
+      'A panel with circuits to receptacles, a switch, lights and a smoke alarm; a gas furnace with supply and return ducts, a thermostat, a condenser, and a gas range and hood with a gas meter; and a data jack. Everything was drawn with the Electrical, HVAC and gas and Low voltage tools: click a device connection, then where the cable, duct or pipe goes. Problems checks cable size against the breaker, circuit load, ground-fault protection in wet places, duct airflow, gas pipe capacity, and that every device is connected.',
+    build: (b) => {
+      const { draw, runTool: run, pipe, doc, h } = b;
+      const { level } = room(b, 0, 0, ft(16), ft(12));
+      h.state.activeLevelId = level;
+      const wall = 70;
+      const face = (kind: string, x: number, y: number, dx: number, dy: number, name: string) =>
+        draw(
+          kind as never,
+          [
+            [x, y],
+            [x + dx, y + dy],
+          ],
+          { name },
+        );
+      // west wall: panel, thermostat, data jack and receptacles, facing east
+      face('panel', wall, ft(2), ft(1), 0, 'Main panel');
+      face('thermostat', wall, ft(4), ft(1), 0, 'Thermostat');
+      face('receptacle', wall, ft(6), ft(1), 0, 'Receptacle W1');
+      face('dataJack', wall, ft(8), ft(1), 0, 'Data jack');
+      face('receptacle', wall, ft(10), ft(1), 0, 'Receptacle W2');
+      face('mediaPanel', wall, ft(11.4), ft(1), 0, 'Media panel');
+      // north wall: kitchen: GFCI receptacle, gas range and hood, facing south
+      face('gfciReceptacle', ft(4), ft(12) - wall, 0, -ft(1), 'Counter receptacle (GFCI)');
+      face('receptacle', ft(6), ft(12) - wall, 0, -ft(1), 'Counter receptacle 2');
+      face('gasRange', ft(12), ft(12) - wall, 0, -ft(1), 'Gas range');
+      face('rangeHood', ft(12), ft(12) - wall, 0, -ft(1), 'Range hood');
+      // south wall: switch, return grille and furnace, facing north
+      face('switch', ft(4), wall, 0, ft(1), 'Light switch');
+      face('returnGrille', ft(10), wall, 0, ft(1), 'Return grille');
+      face('furnace', ft(13), wall, 0, ft(1.5), 'Furnace');
+      // east wall: gas meter, smoke alarm on the ceiling, a light, and floor registers
+      face('gasMeter', ft(16) - wall, ft(9), -ft(1), 0, 'Gas meter');
+      face('smokeAlarm', ft(11), ft(7), 0, ft(1), 'Smoke and CO alarm');
+      face('ceilingLight', ft(8), ft(6), 0, ft(1), 'Ceiling light');
+      face('supplyRegister', ft(2), ft(11), ft(1), 0, 'Supply register 1');
+      face('supplyRegister', ft(6), ft(2), 0, ft(1), 'Supply register 2');
+      face('ceilingDiffuser', ft(14), ft(8), 0, ft(1), 'Ceiling diffuser');
+      // outside: the condenser, on its pad
+      h.state.activeLevelId = null;
+      face('condenser', ft(18), ft(3), ft(1), 0, 'Condenser');
+      h.state.activeLevelId = level;
+      const fx = (name: string) =>
+        Object.values(doc().assemblies).find((a) => a.type === 'fixture' && a.name === name)!;
+      const at = (name: string, system: string, cname?: string) => {
+        const c = connectionsOf(doc()).find(
+          (x) => x.fixtureId === fx(name).id && x.system === system && (!cname || x.name === cname),
+        );
+        if (!c) throw new Error(`no ${system} connection on ${name}`);
+        return c.pos;
+      };
+      const to = (name: string, system: string, cname?: string): [number, number] => {
+        const p = at(name, system, cname);
+        return [p.x, p.y];
+      };
+      // circuits from the panel, device to device along each
+      const panel = at('Main panel', 'power');
+      run('cable-power', panel, [to('Receptacle W1', 'power')], 'Circuit 1: west receptacles');
+      run(
+        'cable-power',
+        at('Receptacle W1', 'power'),
+        [to('Receptacle W2', 'power')],
+        'Circuit 1 to W2',
+      );
+      run(
+        'cable-power',
+        panel,
+        [to('Counter receptacle (GFCI)', 'power')],
+        'Circuit 2: kitchen counter',
+      );
+      run(
+        'cable-power',
+        at('Counter receptacle (GFCI)', 'power'),
+        [to('Counter receptacle 2', 'power')],
+        'Circuit 2 to the second',
+      );
+      run('cable-power', panel, [to('Light switch', 'power')], 'Circuit 3: lights');
+      run(
+        'cable-power',
+        at('Light switch', 'power'),
+        [to('Ceiling light', 'power')],
+        'Switch to the light',
+      );
+      run(
+        'cable-power',
+        at('Ceiling light', 'power'),
+        [to('Smoke and CO alarm', 'power')],
+        'Light to the alarm',
+      );
+      run('cable-power', panel, [to('Furnace', 'power')], 'Circuit 4: furnace');
+      run('cable-power', panel, [to('Gas range', 'power')], 'Circuit 5: range (gas, 120 V)');
+      run(
+        'cable-power',
+        at('Gas range', 'power'),
+        [to('Range hood', 'power')],
+        'Range to the hood',
+      );
+      run('cable-power', panel, [to('Condenser', 'power')], 'Circuit 6: condenser');
+      run('cable-power', panel, [to('Media panel', 'power')], 'Circuit 7: media panel');
+      run('cable-low', at('Data jack', 'low'), [to('Media panel', 'low')], 'Data cable');
+      // low voltage: the thermostat to the furnace
+      run(
+        'cable-low',
+        at('Thermostat', 'low'),
+        [to('Furnace', 'low', 'Thermostat')],
+        'Thermostat wire',
+      );
+      // air: each register to the furnace's supply, the return grille to its return, the hood out through the wall
+      run(
+        'duct-supply',
+        at('Supply register 1', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 1',
+      );
+      run(
+        'duct-supply',
+        at('Supply register 2', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 2',
+      );
+      run(
+        'duct-supply',
+        at('Ceiling diffuser', 'supply'),
+        [to('Furnace', 'supply')],
+        'Supply duct 3',
+      );
+      run('duct-return', at('Return grille', 'return'), [to('Furnace', 'return')], 'Return duct');
+      run('duct-exhaust', at('Range hood', 'exhaust'), [[ft(12), ft(14)]], 'Range hood exhaust');
+      // gas: the furnace and the range both to the meter
+      pipe('gas', at('Furnace', 'gas'), [to('Gas meter', 'gas')], 'Gas to the furnace');
+      pipe(
+        'gas',
+        at('Gas range', 'gas'),
+        [[ft(14), ft(10)], to('Gas meter', 'gas')],
+        'Gas to the range',
+      );
+      h.state.activeLevelId = null;
+    },
+  },
+  {
     id: 'lot-and-trees',
     title: 'Sloping lot with setbacks, grading and trees',
     description:

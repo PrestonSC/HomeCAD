@@ -245,6 +245,16 @@ The level of detail asked for: real construction logic, not shapes. Done in this
 | P14-09 | Plumbing checks in Problems: drain slope, trap arm length, fixture unit load vs pipe size, missing vents, a fixture with no supply or drain | warnings with the fixture selected on click |
 | P14-10 | Help topics, an example project (a bathroom and kitchen with routed lines), and the stress test updated | |
 
+**P15: Electrical, HVAC, gas and low voltage**
+| ID | Task | Acceptance |
+|---|---|---|
+| P15-01 | Catalog: panels, breakers (plain, AFCI, GFCI), receptacles, switches, lights, fans, detectors, boxes, NM-B cable by gauge, SE cable, Cat 6, coax, thermostat wire; furnace, air handler, condenser, registers, grilles, round duct (flex and metal) and fittings, tape, mastic, hangers, flues, filters, fans; black iron gas pipe and fittings, valves, connectors, sediment traps, meter set | seed items with real sizes and placeholder prices |
+| P15-02 | `fixture` generalised to every device and piece of equipment: power, supply, return, exhaust, gas and low-voltage connection points with heights, loads (VA, volts, breaker, cable), airflow and BTU; its own hardware counted | place each kind; connections are marked; Material List has its hardware |
+| P15-03 | `cableRun` and `ductRun` assemblies, and gas on `pipeRun`: stock lengths, bends, staples/hangers, tape, mastic, clamps; checks for cable against breaker, voltage drop, duct size against airflow, flex length, rigid exhaust, gas pipe against appliance load | table-driven tests |
+| P15-04 | One run tool for every medium, with auto-route: cable (circuit sized from the loads), duct (sized from the airflow, tees add to the branch they join), gas (a joining pipe adds its load) | draw a circuit panel → receptacle → receptacle; duct register → furnace; gas furnace → meter |
+| P15-05 | Project checks in Problems: circuit load over 80 % of its breaker, wet receptacles without ground-fault protection, no smoke alarm, return air under 80 % of supply, no thermostat, any device connection with nothing joined | example project has none |
+| P15-06 | Help topics, an example project and the stress test updated | |
+
 ## Definition of Done (every task)
 1. The acceptance criteria are met, with tests committed (unit/golden/e2e as applicable).
 2. `pnpm lint && pnpm typecheck && pnpm test` pass. CI is green.

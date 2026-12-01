@@ -1,5 +1,6 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
 import { plumbingProblems } from './plumbing';
+import { utilityProblems } from './utilities';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
@@ -106,7 +107,7 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
 
 /** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
 export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
-  const extra = plumbingProblems(doc);
+  const extra = [...plumbingProblems(doc), ...utilityProblems(doc)];
   return extra.length === 0
     ? result
     : { ...result, diagnostics: [...result.diagnostics, ...extra] };

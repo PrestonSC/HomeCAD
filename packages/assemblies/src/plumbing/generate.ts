@@ -4,13 +4,20 @@ import { placeLinear } from '../lib/layout';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 import {
+  CABLE_SYSTEMS,
   DRAIN_CAPACITY,
+  ductCapacity,
+  DUCT_SIZES,
+  DUCT_SYSTEMS,
+  WIRE,
+  gasCapacity,
   DRAIN_SLOPE,
   FIXTURE_KINDS,
   FIXTURES,
   PIPE_SIZES,
   PIPE_SYSTEMS,
   pipeItems,
+  type DuctSize,
 } from './fixtures';
 
 const IN = 25.4;
@@ -22,6 +29,8 @@ export const FixtureParams = z.object({
   kind: z.enum(FIXTURE_KINDS).default('lavatory'),
   /** Lifts the fixture off the floor (a wall-hung sink, a water heater on a stand), mm. */
   raise: z.number().min(0).default(0),
+  /** In a wet place (bathroom, kitchen counter, garage, basement, outdoors): receptacles there need ground-fault protection. */
+  wet: z.boolean().default(false),
 });
 export type FixtureParams = z.infer<typeof FixtureParams>;
 
@@ -97,6 +106,8 @@ export const PipeRunParams = z.object({
       { x: 0, y: 0, z: 0 },
       { x: 1000, y: 0, z: -21 },
     ]),
+  /** Heat the appliances on a gas run draw, BTU/h, for the size check. */
+  btu: z.number().min(0).default(0),
   /** Drainage fixture units this run carries, for the size check. */
   fixtureUnits: z.number().min(0).default(1),
   /** The run ends by joining another pipe (a tee is counted there). */
@@ -243,10 +254,25 @@ export function generatePipeRun(p: PipeRunParams, ctx: GenContext): GenResult {
   const add = (id: string, n: number): void => {
     if (n > 0) rules.push({ catalogItemId: id, pattern: 'count', value: n });
   };
-  const hanger = supply ? 'plumbing.hanger.pex-clip-1_2in' : 'plumbing.hanger.strap-2in';
-  const spacing = supply ? HANGER_SPACING.supply : HANGER_SPACING.drain;
+  const gas = p.system === 'gas';
+  const hanger = gas
+    ? 'plumbing.hanger.gas-strap'
+    : supply
+      ? 'plumbing.hanger.pex-clip-1_2in'
+      : 'plumbing.hanger.strap-2in';
+  // gas pipe is strapped every 6 ft (1/2 in) or 8 ft (3/4 in and larger)
+  const spacing = gas
+    ? p.size === '1/2'
+      ? 1828.8
+      : 2438.4
+    : supply
+      ? HANGER_SPACING.supply
+      : HANGER_SPACING.drain;
   add(hanger, Math.ceil(horizontal / spacing - 1e-6) + Math.ceil(vertical / 1219.2 - 1e-6));
   if (items.clamp) add(items.clamp, 2 * fittings + 2);
+  else if (gas)
+    // yellow thread sealant: a roll does about 30 threaded joints
+    add('plumbing.gas.thread-sealant', (2 * fittings + 2 + Math.ceil(total / stock)) / 30);
   else
     add(
       p.system === 'vent' || p.system === 'drain' ? 'plumbing.cement.abs' : '',
@@ -261,6 +287,15 @@ export function generatePipeRun(p: PipeRunParams, ctx: GenContext): GenResult {
   };
 
   // checks
+  if (gas && p.btu > 0) {
+    const cap = gasCapacity(p.size, total);
+    if (cap !== null && p.btu / 1000 > cap)
+      diagnostics.push({
+        severity: 'error',
+        code: 'PIPE_GAS_TOO_SMALL',
+        message: `${(total / FT).toFixed(0)} ft of ${p.size}" gas pipe carries ${cap} MBH and the appliances on it draw ${Math.round(p.btu / 1000)} MBH: use a larger pipe`,
+      });
+  }
   if (p.system === 'drain') {
     const cap = DRAIN_CAPACITY[p.size];
     if (cap !== undefined && p.fixtureUnits > cap)
@@ -294,3 +329,286 @@ export const pipeRunDefinition: AssemblyDefinition<PipeRunParams> = {
     };
   },
 };
+
+// ── cable run (electrical and low voltage) ──
+
+export const CableRunParams = z.object({
+  system: z.enum(CABLE_SYSTEMS).default('power'),
+  /** The cable: NM-B for power, Cat 6, coax or thermostat wire for low voltage. */
+  cable: z.string().default('electrical.wire.nm-b-12-2'),
+  points: z
+    .array(Pt3)
+    .min(2)
+    .default([
+      { x: 0, y: 0, z: 0 },
+      { x: 1000, y: 0, z: 0 },
+    ]),
+  /** The breaker the circuit is on, A (set on the run that leaves the panel). */
+  breakerAmps: z.number().min(0).default(0),
+  /** What the circuit is expected to draw, A, for the voltage-drop check. */
+  loadAmps: z.number().min(0).default(0),
+  volts: z.union([z.literal(120), z.literal(240)]).default(120),
+  from: z.string().nullable().default(null),
+  to: z.string().nullable().default(null),
+});
+export type CableRunParams = z.infer<typeof CableRunParams>;
+
+/** The gauge in an NM-B item id (`electrical.wire.nm-b-12-2` → `'12'`), or null. */
+export const gaugeOf = (cableId: string): string | null => /nm-b-(\d+)-/.exec(cableId)?.[1] ?? null;
+
+/**
+ * A run of cable through 3-D points. Role keys `cable/<segment>/<i>`. Staples (every 4.5 ft and within 12 in of each box), cable clamps, wire
+ * connectors and tape are counted on the first piece. Checks: `CABLE_UNDERSIZED` (breaker bigger than the cable allows), `CABLE_VOLTAGE_DROP` (over 3 %).
+ */
+export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult {
+  const parts: GeneratedPart[] = [];
+  const diagnostics: Diagnostic[] = [];
+  const item = ctx.catalog.get(p.cable);
+  if (!item) {
+    diagnostics.push({
+      severity: 'error',
+      code: 'CABLE_NO_ITEM',
+      message: `“${p.cable}” is not in the catalog`,
+    });
+    return { parts, diagnostics };
+  }
+  const max = longestStock(item, 15240);
+  let total = 0;
+  for (let i = 0; i + 1 < p.points.length; i++) {
+    const a = p.points[i]!;
+    const b = p.points[i + 1]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (len < 1) continue;
+    total += len;
+    splitRun(len, max, 0).forEach(([s, e], k) => {
+      const f = (t: number): Vec3 => ({
+        x: a.x + ((b.x - a.x) * t) / len,
+        y: a.y + ((b.y - a.y) * t) / len,
+        z: a.z + ((b.z - a.z) * t) / len,
+      });
+      parts.push({
+        roleKey: `cable/${i}/${k}`,
+        catalogItemId: p.cable,
+        transform: placeLinear(f(s), f(e)).transform,
+        dims: { kind: 'linear', length: e - s },
+        layer: 'electrical',
+      });
+    });
+  }
+  if (parts.length === 0) return { parts, diagnostics };
+  if (p.system === 'power') {
+    const staples = Math.ceil(total / 1371.6 - 1e-6) + 4;
+    parts[0] = {
+      ...parts[0]!,
+      fastening: {
+        rules: [
+          { catalogItemId: 'electrical.staple.nm-pack', pattern: 'count', value: staples / 100 },
+        ],
+      } as never,
+    };
+    const gauge = gaugeOf(p.cable);
+    const w = gauge ? WIRE[gauge] : undefined;
+    if (w && p.breakerAmps > w.amps)
+      diagnostics.push({
+        severity: 'error',
+        code: 'CABLE_UNDERSIZED',
+        message: `${gauge} AWG cable is good for ${w.amps} A and this circuit is on a ${p.breakerAmps} A breaker: use heavier cable or a smaller breaker`,
+      });
+    if (w && p.loadAmps > 0) {
+      const drop = (2 * (total / FT) * (w.ohms / 1000) * p.loadAmps) / p.volts;
+      if (drop > 0.03)
+        diagnostics.push({
+          severity: 'warning',
+          code: 'CABLE_VOLTAGE_DROP',
+          message: `About ${(drop * 100).toFixed(1)}% voltage drop over ${(total / FT).toFixed(0)} ft at ${p.loadAmps} A: use heavier cable (the limit is 3%)`,
+        });
+    }
+  }
+  return { parts, diagnostics };
+}
+
+export const cableRunDefinition: AssemblyDefinition<CableRunParams> = {
+  type: 'cableRun',
+  version: 1,
+  paramsSchema: CableRunParams as z.ZodType<CableRunParams, unknown>,
+  migrations: [],
+  defaults: () => CableRunParams.parse({}),
+  generate: generateCableRun,
+  footprint: (p) => boundsOf(p.points),
+};
+
+// ── duct run ──
+
+export const DuctRunParams = z.object({
+  system: z.enum(DUCT_SYSTEMS).default('supply'),
+  /** Round duct diameter, inches. */
+  size: z.enum(DUCT_SIZES).default('6'),
+  style: z.enum(['flex', 'metal']).default('flex'),
+  points: z
+    .array(Pt3)
+    .min(2)
+    .default([
+      { x: 0, y: 0, z: 2400 },
+      { x: 1000, y: 0, z: 2400 },
+    ]),
+  /** Airflow it carries, CFM. */
+  cfm: z.number().min(0).default(100),
+  /** Wrap metal duct in insulation (supply and return in an unconditioned attic or crawl space). */
+  insulate: z.boolean().default(false),
+  /** The run ends by joining another duct (a tee or takeoff is counted). */
+  joinsDuct: z.boolean().default(false),
+  from: z.string().nullable().default(null),
+  to: z.string().nullable().default(null),
+});
+export type DuctRunParams = z.infer<typeof DuctRunParams>;
+
+/**
+ * A round duct through 3-D points. Role keys `duct/<segment>/<i>`, `elbow/<vertex>`, `tee`, `collar/<end>`. Hangers (every 4 ft), foil tape and
+ * mastic at each joint, zip ties on flex, and duct wrap are counted on the first piece. Checks: `DUCT_TOO_SMALL` (airflow over what the size carries),
+ * `DUCT_FLEX_LONG` (flex over 15 ft), `DUCT_EXHAUST_FLEX` (a hood or dryer exhaust must be rigid metal).
+ */
+export function generateDuctRun(p: DuctRunParams, ctx: GenContext): GenResult {
+  const parts: GeneratedPart[] = [];
+  const diagnostics: Diagnostic[] = [];
+  const pipeId = p.style === 'metal' ? `hvac.duct.metal-${p.size}in` : `hvac.duct.flex-${p.size}in`;
+  const item = ctx.catalog.get(pipeId);
+  if (!item) {
+    diagnostics.push({
+      severity: 'error',
+      code: 'DUCT_NO_ITEM',
+      message: `There is no ${p.size}" ${p.style} duct in the catalog`,
+    });
+    return { parts, diagnostics };
+  }
+  const max = longestStock(item, 1524);
+  let total = 0;
+  for (let i = 0; i + 1 < p.points.length; i++) {
+    const a = p.points[i]!;
+    const b = p.points[i + 1]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (len < 1) continue;
+    total += len;
+    splitRun(len, max, 0).forEach(([s, e], k) => {
+      const f = (t: number): Vec3 => ({
+        x: a.x + ((b.x - a.x) * t) / len,
+        y: a.y + ((b.y - a.y) * t) / len,
+        z: a.z + ((b.z - a.z) * t) / len,
+      });
+      parts.push({
+        roleKey: `duct/${i}/${k}`,
+        catalogItemId: pipeId,
+        transform: placeLinear(f(s), f(e)).transform,
+        dims: { kind: 'linear', length: e - s },
+        layer: 'hvac',
+      });
+    });
+  }
+  if (parts.length === 0) return { parts, diagnostics };
+  const pieces = parts.length;
+  let elbows = 0;
+  for (let i = 1; i + 1 < p.points.length; i++) {
+    const a = p.points[i - 1]!;
+    const b = p.points[i]!;
+    const c = p.points[i + 1]!;
+    const u = [b.x - a.x, b.y - a.y, b.z - a.z] as const;
+    const v = [c.x - b.x, c.y - b.y, c.z - b.z] as const;
+    const lu = Math.hypot(...u);
+    const lv = Math.hypot(...v);
+    if (lu < 1 || lv < 1) continue;
+    if ((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (lu * lv) > 0.985) continue;
+    elbows++;
+    parts.push({
+      roleKey: `elbow/${i}`,
+      catalogItemId: `hvac.fitting.elbow-${p.size}in`,
+      transform: { position: b, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      dims: { kind: 'unit' },
+      layer: 'hvac',
+    });
+  }
+  const ends = [p.points[0]!, p.points[p.points.length - 1]!];
+  ends.forEach((pt, k) =>
+    parts.push({
+      roleKey: `collar/${k}`,
+      catalogItemId: `hvac.fitting.collar-${p.size}in`,
+      transform: { position: pt, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      dims: { kind: 'unit' },
+      layer: 'hvac',
+    }),
+  );
+  if (p.joinsDuct)
+    parts.push({
+      roleKey: 'tee',
+      catalogItemId: `hvac.fitting.tee-${p.size}in`,
+      transform: { position: ends[1]!, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      dims: { kind: 'unit' },
+      layer: 'hvac',
+    });
+  const joints = pieces - 1 + elbows + 2 + (p.joinsDuct ? 1 : 0);
+  const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [];
+  const add = (id: string, n: number): void => {
+    if (n > 0) rules.push({ catalogItemId: id, pattern: 'count', value: n });
+  };
+  // strap every 4 ft, from a 10 ft roll (about two hangers a foot)
+  add('hvac.strap.hanger', Math.ceil(total / 1219.2 / 10));
+  add('hvac.tape.foil', (joints * 2 * 0.3048) / (60 * 0.9144)); // two feet of tape a joint, from a 60 yd roll
+  add('hvac.mastic', joints / 40);
+  if (p.style === 'flex') add('hvac.strap.zip-tie', (joints * 2) / 100);
+  if (p.insulate && p.style === 'metal') {
+    const dia = Number(p.size) * IN;
+    parts.push({
+      roleKey: 'wrap',
+      catalogItemId: 'hvac.insulation.duct-wrap',
+      transform: { position: ends[0]!, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      dims: { kind: 'coverage', area: Math.PI * dia * total * 1.1 },
+      layer: 'hvac',
+    });
+  }
+  parts[0] = { ...parts[0]!, fastening: { rules } as never };
+
+  const size = p.size as DuctSize;
+  const cap = ductCapacity(size, p.style);
+  // an exhaust duct is limited by its fan, not by friction
+  if (p.system !== 'exhaust' && p.cfm > cap)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'DUCT_TOO_SMALL',
+      message: `A ${p.size}" ${p.style} duct carries about ${Math.round(cap)} CFM and this one has ${Math.round(p.cfm)}: use a larger duct (it will be noisy and starve the room)`,
+    });
+  if (p.style === 'flex' && total > 15 * FT)
+    diagnostics.push({
+      severity: 'info',
+      code: 'DUCT_FLEX_LONG',
+      message: `${(total / FT).toFixed(0)} ft of flex duct: keep it under 15 ft and pulled straight, or use metal`,
+    });
+  if (p.system === 'exhaust' && p.style === 'flex')
+    diagnostics.push({
+      severity: 'warning',
+      code: 'DUCT_EXHAUST_FLEX',
+      message: 'A range hood or dryer exhaust must be smooth rigid metal duct, not flex',
+    });
+  return { parts, diagnostics };
+}
+
+export const ductRunDefinition: AssemblyDefinition<DuctRunParams> = {
+  type: 'ductRun',
+  version: 1,
+  paramsSchema: DuctRunParams as z.ZodType<DuctRunParams, unknown>,
+  migrations: [],
+  defaults: () => DuctRunParams.parse({}),
+  generate: generateDuctRun,
+  footprint: (p) => boundsOf(p.points),
+};
+
+function boundsOf(points: ReadonlyArray<{ x: number; y: number }>) {
+  const xs = points.map((q) => q.x);
+  const ys = points.map((q) => q.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return {
+    outer: [
+      { x: x0, y: y0 },
+      { x: x1 + 1, y: y0 },
+      { x: x1 + 1, y: y1 + 1 },
+      { x: x0, y: y1 + 1 },
+    ],
+  };
+}

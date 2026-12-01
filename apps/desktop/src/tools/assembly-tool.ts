@@ -515,7 +515,7 @@ export class AssemblyTool implements Tool {
       // the fixture reaches along its +y, so turn it a quarter back from the way it faces
       return this.create(
         a,
-        { kind: this.kind },
+        { kind: this.kind, raise: FIXTURES[this.kind].mount ?? 0 },
         {},
         { rotation: quatRotationZ(Math.atan2(dy, dx) - Math.PI / 2) },
       );
