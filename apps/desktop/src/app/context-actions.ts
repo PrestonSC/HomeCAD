@@ -86,6 +86,13 @@ export function contextRows(
     rows.push({ id: 'zoom', label: 'Zoom to', run: () => hooks.zoomTo(items) });
     sep();
     rows.push({ id: 'ungroup', label: 'Ungroup', run: () => app.ungroupSelection() });
+    rows.push({
+      id: 'delete',
+      label: 'Delete group',
+      hint: 'Del',
+      danger: true,
+      run: () => app.deleteItems(groups),
+    });
     return rows;
   }
 

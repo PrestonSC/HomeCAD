@@ -31,7 +31,7 @@
   },
   {
     "id": "house-with-roof",
-    "title": "Two-storey house with roof and stairs",
+    "title": "Two-story house with roof and stairs",
     "description": "A foundation, two floors of walls with doors and windows, floors and ceilings, a gable roof and a stair. Use the Plan tab to move between levels; Views → Elevation makes a drawing.",
     "file": "house-with-roof.hcad"
   },

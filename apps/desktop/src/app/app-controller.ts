@@ -736,7 +736,10 @@ export class AppController {
     return this.freeSelected().filter((id) => doc.parts[id]);
   }
 
-  /** Deletes the selected parts and assemblies (an assembly takes what is hosted on it, and its own parts, with it): one undo step. Groups are not deleted: ungroup them. */
+  /**
+   * Deletes the selected parts and assemblies (an assembly takes what is hosted on it, and its own parts, with it): one undo step.
+   * Deleting a group removes only the group: what was in it is left where it was, no longer in a group.
+   */
   deleteItems(items: readonly SelectionItem[]): void {
     const doc = this.store.getDoc();
     const asm = items.flatMap((i) => (i.kind === 'assembly' && doc.assemblies[i.id] ? [i.id] : []));
@@ -747,17 +750,38 @@ export class AppController {
       // a part an assembly owns goes with the assembly
       return p && !(p.ownerAssemblyId && gone.has(p.ownerAssemblyId)) ? [i.id] : [];
     });
-    if (asm.length + parts.length === 0)
-      return this.say('error', 'Select parts or assemblies to delete');
+    const groups = items.flatMap((i) =>
+      i.kind === 'group' && doc.groups[i.id] && !doc.groups[i.id]!.meta?.['component']
+        ? [i.id]
+        : [],
+    );
+    if (asm.length + parts.length + groups.length === 0)
+      return this.say('error', 'Select parts, assemblies or groups to delete');
+    const freed = groups.flatMap((g) => doc.groups[g]!.memberIds).filter((m) => !gone.has(m));
+    const n = asm.length + parts.length;
     const r = this.bus.transaction(
-      asm.length + parts.length === 1 ? 'Delete' : `Delete ${asm.length + parts.length} things`,
+      n === 0
+        ? groups.length === 1
+          ? 'Delete group'
+          : `Delete ${groups.length} groups`
+        : n === 1 && groups.length === 0
+          ? 'Delete'
+          : `Delete ${n + groups.length} things`,
       (tx) => {
+        for (const id of groups) tx.dispatch({ type: 'group.ungroup', payload: { id } });
         if (parts.length > 0) tx.dispatch({ type: 'part.delete', payload: { ids: parts } });
         for (const id of asm) tx.dispatch({ type: 'assembly.delete', payload: { id } });
       },
     );
     if (!r.ok) return this.say('error', r.error.message);
-    this.selection.clear();
+    if (n === 0 && freed.length > 0)
+      this.selection.select(
+        freed.map((id) =>
+          doc.assemblies[id] ? { kind: 'assembly' as const, id } : { kind: 'part' as const, id },
+        ),
+        'replace',
+      );
+    else this.selection.clear();
   }
 
   /** Deletes what is selected (the Delete key). */

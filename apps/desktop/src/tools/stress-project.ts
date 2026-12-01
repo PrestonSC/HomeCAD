@@ -20,7 +20,7 @@ export interface StressAssets {
 
 /**
  * A big, busy project that uses most of what HomeCAD can do, built by driving the same tools the app has (so every document
- * in it is one the app could have made): a lot with a surveyed hillside and setbacks, a two-storey house with a roof,
+ * in it is one the app could have made): a lot with a surveyed hillside and setbacks, a two-story house with a roof,
  * stairs, kitchen, finishes and drawing sheets, a deck with stairs and railings, a patio, a pool, masonry and retaining
  * walls, a fence with a gate, paths, a grading pad, 140+ trees and shrubs, existing buildings that are partly demolished,
  * design options, a component, groups, layers, price overrides, a saved material list, and two underlays.
@@ -192,7 +192,7 @@ export function buildStressProject(assets: StressAssets): {
   // ── NEW CONSTRUCTION ──
   inPhase(fresh);
 
-  // the house: a foundation, two storeys, a roof, a stair
+  // the house: a foundation, two stories, a roof, a stair
   const house = h.env().ids();
   run({
     type: 'structure.create',
