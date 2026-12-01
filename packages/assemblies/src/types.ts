@@ -68,6 +68,10 @@ export interface GenContext {
   readonly deps: Readonly<Record<string, DependencyInfo>>;
   /** Assemblies hosted on this one, by id. Their output is not read (no dependency loop), only their parameters. */
   readonly hosted: readonly HostedInfo[];
+  /** The parameters (never the output) of the assemblies named by the definition's `peers`: a corner's two walls read each other this way without a dependency loop. */
+  readonly peers?: Readonly<
+    Record<string, { readonly type: Assembly['type']; readonly params: unknown }>
+  >;
   readonly site: SiteQuery;
   readonly settings: ProjectSettings;
   /** The assembly's frame in the world (host, level elevation and placement), so a generator can ask the site about its own points. */
@@ -147,6 +151,8 @@ export interface AssemblyDefinition<P = unknown> {
   defaults(ctx: DefaultsContext): P;
   /** Other assemblies whose output this one reads (besides its host and relations). */
   dependencies?(assembly: Assembly, doc: ProjectDocument): readonly string[];
+  /** Assemblies whose *parameters* this one reads (so it is rebuilt when they change) but not their output: no loop is possible. */
+  peers?(assembly: Assembly, doc: ProjectDocument): readonly string[];
   /** Pure and deterministic: no clock, no randomness. */
   generate(params: P, ctx: GenContext): GenResult;
   handles?(params: P): readonly EditHandle[];

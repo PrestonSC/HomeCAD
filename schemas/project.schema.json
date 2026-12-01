@@ -548,6 +548,7 @@
         "catalogItemId": { "type": "string" },
         "variantId": { "type": "string" },
         "ownerAssemblyId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "explodedFrom": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "groupId": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
         "hostRef": { "$ref": "#/$defs/hostRef" },
         "transform": { "$ref": "#/$defs/transform" },

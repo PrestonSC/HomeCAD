@@ -254,6 +254,8 @@ export const Part = z.strictObject({
   catalogItemId: z.string(),
   variantId: z.string().optional(),
   ownerAssemblyId: IdSchema.nullable().optional(),
+  /** The assembly this part was made from by exploding it: the assembly can be rebuilt from its saved settings, replacing these parts. */
+  explodedFrom: IdSchema.nullable().optional(),
   groupId: IdSchema.nullable().optional(),
   hostRef: HostRef.optional(),
   transform: TransformSchema,

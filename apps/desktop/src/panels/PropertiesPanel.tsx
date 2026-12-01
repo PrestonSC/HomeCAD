@@ -14,6 +14,7 @@ import {
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
 import { ParamsForm } from './ParamsForm';
+import { WallLayers } from './WallLayers';
 import { TextField } from './TextField';
 import type { AppController } from '../app/app-controller';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
@@ -325,6 +326,30 @@ function PartEditor({
           />
         ) : null}
       </dl>
+      {!readOnly &&
+      part.explodedFrom &&
+      (doc.meta?.['exploded'] as Record<string, unknown> | undefined)?.[part.explodedFrom] ? (
+        <div className="rebuild" data-testid="rebuild-assembly">
+          <p className="muted">
+            This came from an assembly that was exploded into parts. Rebuilding brings the assembly
+            back with the settings it had; the{' '}
+            {Object.values(doc.parts).filter((q) => q.explodedFrom === part.explodedFrom).length}{' '}
+            parts made from it are replaced (any edits made to them by hand are lost).
+          </p>
+          <button
+            type="button"
+            data-testid="rebuild-assembly-button"
+            onClick={() => {
+              const id = part.explodedFrom!;
+              const r = app.bus.dispatch({ type: 'assembly.restore', payload: { id } });
+              if (r.ok) app.selection.select([{ kind: 'assembly', id }], 'replace');
+              else app.notify('error', r.error.message);
+            }}
+          >
+            Rebuild the assembly
+          </button>
+        </div>
+      ) : null}
       {readOnly ? null : (
         <>
           <CommonFields kind="part" entity={part} app={app} />
@@ -398,6 +423,7 @@ function AssemblyEditor({
         }
       />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
+      {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />

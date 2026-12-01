@@ -21,6 +21,8 @@ const STAND_UP = { x: RX, y: 0, z: 0, w: RX };
 const End = z.object({
   kind: z.enum(['free', 'through', 'butt']).default('free'),
   style: z.enum(['three-stud', 'california', 'ladder']).default('three-stud'),
+  /** The wall this end meets: how far this wall runs past, or stops short of, its end point depends on that wall's thickness, not its own. */
+  meets: z.string().optional(),
 });
 
 const Layer = z.object({
@@ -102,10 +104,18 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   const full = ctx.mode === 'full' && !massing;
 
   // plate extent: a through wall covers the corner, a butt wall stops at the face of the one it meets
+  // (the other wall's thickness: a wall does not get shorter when its own studs get deeper)
+  const meetDepth = (e: z.infer<typeof End>): number => {
+    const other = e.meets ? ctx.peers?.[e.meets] : undefined;
+    const stud = (other?.params as { studItem?: string } | undefined)?.studItem;
+    return stud ? profileSize(item(stud))[0] : depth;
+  };
+  const dStart = meetDepth(p.ends.start);
+  const dEnd = meetDepth(p.ends.end);
   const startX =
-    p.ends.start.kind === 'through' ? -depth / 2 : p.ends.start.kind === 'butt' ? depth / 2 : 0;
+    p.ends.start.kind === 'through' ? -dStart / 2 : p.ends.start.kind === 'butt' ? dStart / 2 : 0;
   const endX =
-    p.ends.end.kind === 'through' ? L + depth / 2 : p.ends.end.kind === 'butt' ? L - depth / 2 : L;
+    p.ends.end.kind === 'through' ? L + dEnd / 2 : p.ends.end.kind === 'butt' ? L - dEnd / 2 : L;
   if (endX - startX < depth * 2)
     diagnostics.push({
       severity: 'error',
@@ -500,6 +510,11 @@ export const wallDefinition: AssemblyDefinition<WallParams> = {
         { kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' },
       ],
     }),
+  peers: (a) => {
+    const ends = (a.params as { ends?: { start?: { meets?: string }; end?: { meets?: string } } })
+      .ends;
+    return [ends?.start?.meets, ends?.end?.meets].filter((x): x is string => Boolean(x));
+  },
   generate: generateWall,
   footprint: (p) => ({
     outer: [

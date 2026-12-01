@@ -211,3 +211,39 @@ export function ancestorsOf(
   };
   return walk(nodes) ? [...path] : [];
 }
+
+export interface TreeClick {
+  readonly items: readonly SelectionItem[];
+  readonly mode: 'replace' | 'add' | 'toggle';
+  /** The row later range clicks start from. */
+  readonly anchor: string;
+}
+
+/**
+ * What a click on a row of the tree selects: a plain click selects just that item; Ctrl-click selects everything from the last
+ * plainly clicked row down (or up) to this one; Shift-click (or Cmd-click) adds this one to what is already selected, or takes it
+ * out again if it was.
+ */
+export function clickSelection(
+  rows: readonly Row[],
+  anchor: string | null,
+  row: Row,
+  mods: { ctrl: boolean; shift: boolean; meta: boolean },
+): TreeClick | null {
+  const item = row.node.item;
+  if (!item) return null;
+  if (mods.ctrl && anchor) {
+    const a = rows.findIndex((r) => r.node.key === anchor);
+    const b = rows.findIndex((r) => r.node.key === row.node.key);
+    if (a >= 0 && b >= 0) {
+      const [lo, hi] = a < b ? [a, b] : [b, a];
+      const items = rows
+        .slice(lo, hi + 1)
+        .map((r) => r.node.item)
+        .filter((i): i is SelectionItem => i !== null);
+      return { items, mode: 'replace', anchor };
+    }
+  }
+  if (mods.shift || mods.meta) return { items: [item], mode: 'toggle', anchor: row.node.key };
+  return { items: [item], mode: 'replace', anchor: row.node.key };
+}

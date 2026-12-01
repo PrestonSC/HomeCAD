@@ -2,7 +2,14 @@ import { selectionKey, type SelectionItem } from '@homecad/core';
 import { resolverForProject } from '@homecad/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
-import { ancestorsOf, buildTree, flatten, type Row, type TreeNode } from './tree-model';
+import {
+  ancestorsOf,
+  buildTree,
+  clickSelection,
+  flatten,
+  type Row,
+  type TreeNode,
+} from './tree-model';
 
 const itemKeyOf = (n: TreeNode): string | null => (n.item ? selectionKey(n.item) : null);
 
@@ -41,9 +48,16 @@ export function ProjectTree() {
     });
   }, []);
 
-  const choose = (item: SelectionItem | null, additive: boolean): void => {
-    if (!item) return;
-    app.selection.select([item], additive ? 'toggle' : 'replace');
+  const anchor = useRef<string | null>(null);
+  const choose = (row: Row, e: { ctrlKey: boolean; shiftKey: boolean; metaKey: boolean }): void => {
+    const c = clickSelection(rows, anchor.current, row, {
+      ctrl: e.ctrlKey,
+      shift: e.shiftKey,
+      meta: e.metaKey,
+    });
+    if (!c) return;
+    anchor.current = c.anchor;
+    app.selection.select(c.items, c.mode);
   };
 
   const focusRow = (key: string): void => {
@@ -92,7 +106,7 @@ export function ProjectTree() {
         break;
       case 'Enter':
       case ' ':
-        choose(row.node.item, e.shiftKey || e.ctrlKey || e.metaKey);
+        choose(row, e);
         if (!row.node.item) toggle(row.node.key);
         break;
       default:
@@ -157,7 +171,7 @@ export function ProjectTree() {
               onFocus={() => setFocusKey(node.key)}
               onClick={(e) => {
                 setFocusKey(node.key);
-                if (node.item) choose(node.item, e.shiftKey || e.ctrlKey || e.metaKey);
+                if (node.item) choose({ node, depth, expanded: open }, e);
                 else if (node.kind !== 'more') toggle(node.key);
               }}
             >

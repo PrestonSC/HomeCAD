@@ -112,7 +112,7 @@ test.describe('catalog browser', () => {
     await page.getByRole('tab', { name: 'Catalog' }).click();
     await page.getByTestId('catalog-search').fill('brick');
     await catalog(page).locator('.catalog-item').first().click();
-    await page.getByTestId('catalog-use').click();
+    // clicking an item chooses it for placing
     await expect(page.getByTestId('catalog-use')).toHaveText('✓ Will be placed');
     const active = await page.evaluate(
       () =>

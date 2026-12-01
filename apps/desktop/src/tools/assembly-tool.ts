@@ -4,6 +4,7 @@ import {
   FIXTURES,
   stairCalc,
   joinWalls,
+  wallPreset,
   worldTransformOf,
   type AssemblyDefinition,
   type FixtureKind,
@@ -46,6 +47,7 @@ export type AssemblyKind =
   | 'groundPaint'
   | 'path'
   | 'wall'
+  | 'interiorWall'
   | 'floor'
   | 'foundation'
   | 'masonryWall'
@@ -69,6 +71,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'groundPaint', label: 'Ground paint' },
   { kind: 'path', label: 'Walkway' },
   { kind: 'wall', label: 'Wall' },
+  { kind: 'interiorWall', label: 'Interior wall' },
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
   { kind: 'floor', label: 'Floor' },
@@ -128,6 +131,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   groundPaint: 'rect',
   path: 'path',
   wall: 'walls',
+  interiorWall: 'walls',
   floor: 'rect',
   foundation: 'rect',
   masonryWall: 'line',
@@ -147,7 +151,9 @@ const typeOf = (k: AssemblyKind): Assembly['type'] =>
       ? 'yardZone'
       : isFixtureKind(k)
         ? 'fixture'
-        : k;
+        : k === 'interiorWall'
+          ? 'wall'
+          : k;
 
 /** A wall as a line on the ground: where it starts, and where its centre line ends. */
 function wallLine(a: Assembly): WallLine {
@@ -164,6 +170,7 @@ function wallLine(a: Assembly): WallLine {
 /** What belongs to a floor of a building rather than to the site. */
 const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set([
   'wall',
+  'interiorWall',
   'floor',
   'foundation',
   ...FIXTURE_KINDS,
@@ -722,6 +729,8 @@ export class AssemblyTool implements Tool {
       string,
       unknown
     >;
+    // an interior wall is clad with drywall on both faces and has no sheathing
+    if (this.kind === 'interiorWall') base['layers'] = wallPreset('interior');
     const stretches = pts.slice(0, -1).map((a, i) => [a, pts[i + 1]!] as const);
     if (closed) stretches.push([pts[pts.length - 1]!, pts[0]!]);
     const lines: WallLine[] = [];
@@ -868,7 +877,7 @@ export class AssemblyTool implements Tool {
       ...a.placement,
       position: { ...a.placement.position, z: a.placement.position.z - level.elevation },
     };
-    if (level.defaultWallHeight && this.kind === 'wall')
+    if (level.defaultWallHeight && (this.kind === 'wall' || this.kind === 'interiorWall'))
       (a.params as Record<string, unknown>)['height'] = level.defaultWallHeight;
   }
 

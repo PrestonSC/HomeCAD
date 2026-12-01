@@ -1,6 +1,14 @@
 import type { ProjectDocument } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { ancestorsOf, buildTree, flatten, MAX_CHILDREN, type TreeNode } from './tree-model';
+import {
+  ancestorsOf,
+  buildTree,
+  flatten,
+  MAX_CHILDREN,
+  type TreeNode,
+  clickSelection,
+  type Row,
+} from './tree-model';
 
 const T = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
 const base = { phaseCreatedId: 'ph' };
@@ -125,5 +133,34 @@ describe('flatten and ancestorsOf', () => {
       n.item && n.item.kind !== 'generatedPart' ? `${n.item.kind}:${n.item.id}` : null;
     expect(ancestorsOf(tree, key, 'part:P1')).toEqual(['structure:S1', 'level:L1', 'assembly:A1']);
     expect(ancestorsOf(tree, key, 'part:NOPE')).toEqual([]);
+  });
+});
+
+describe('clicking rows of the tree', () => {
+  const row = (k: string): Row => ({
+    node: { key: k, label: k, kind: 'part', item: { kind: 'part', id: k }, children: [] } as never,
+    depth: 0,
+    expanded: false,
+  });
+  const rows = ['a', 'b', 'c', 'd', 'e'].map(row);
+  const none = { ctrl: false, shift: false, meta: false };
+
+  it('a plain click selects that item alone and sets where ranges start', () => {
+    expect(clickSelection(rows, null, rows[1]!, none)).toMatchObject({
+      mode: 'replace',
+      anchor: 'b',
+    });
+  });
+  it('Ctrl-click selects everything from the last plain click to this row, in either direction', () => {
+    const down = clickSelection(rows, 'b', rows[3]!, { ...none, ctrl: true })!;
+    expect(down.items.map((i) => (i as { id: string }).id)).toEqual(['b', 'c', 'd']);
+    expect(down.anchor).toBe('b');
+    const up = clickSelection(rows, 'd', rows[1]!, { ...none, ctrl: true })!;
+    expect(up.items.map((i) => (i as { id: string }).id)).toEqual(['b', 'c', 'd']);
+  });
+  it('Shift-click only adds that one item', () => {
+    const c = clickSelection(rows, 'b', rows[4]!, { ...none, shift: true })!;
+    expect(c.items).toHaveLength(1);
+    expect(c.mode).toBe('toggle');
   });
 });

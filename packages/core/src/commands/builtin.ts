@@ -417,7 +417,43 @@ export const assemblyExplode = defineCommand({
     }
     for (const other of Object.values(d.assemblies))
       other.relations = other.relations.filter((r) => r.otherId !== p.id && r.childId !== p.id);
+    // keep what it was, so it can be rebuilt (assembly.restore)
+    const meta = (d.meta ??= {}) as Record<string, unknown>;
+    meta['exploded'] = {
+      ...((meta['exploded'] as object | undefined) ?? {}),
+      [a.id]: JSON.parse(JSON.stringify(a)),
+    };
+    for (const part of p.parts) d.parts[part.id]!.explodedFrom = a.id;
     delete d.assemblies[a.id];
+  },
+});
+
+/**
+ * Rebuilds an assembly that was exploded: it comes back with the settings it had, and the parts that were made from it are removed
+ * (including any that were edited since: they were its generated parts).
+ */
+export const assemblyRestore = defineCommand({
+  type: 'assembly.restore',
+  payload: z.strictObject({ id: IdSchema }),
+  label: () => 'Rebuild assembly',
+  apply(d, p) {
+    const saved = ((d.meta?.['exploded'] ?? {}) as Record<string, unknown>)[p.id];
+    if (!saved)
+      throw new CommandError(
+        'NOT_FOUND',
+        'That assembly was not exploded here, so there is nothing to rebuild',
+      );
+    if (d.assemblies[p.id])
+      throw new CommandError('ALREADY_EXISTS', 'That assembly is already there');
+    const a = Assembly.parse(saved);
+    checkBase(d, a);
+    checkHost(d, a.host);
+    for (const part of Object.values(d.parts))
+      if (part.explodedFrom === p.id) delete d.parts[part.id];
+    d.assemblies[a.id] = a;
+    const rest = { ...(d.meta!['exploded'] as Record<string, unknown>) };
+    delete rest[p.id];
+    d.meta!['exploded'] = rest;
   },
 });
 
@@ -1482,6 +1518,7 @@ export const builtinCommands = [
   assemblySetRelations,
   assemblyRetargetOverride,
   assemblyExplode,
+  assemblyRestore,
   assemblyDelete,
   partCreate,
   partPlace,

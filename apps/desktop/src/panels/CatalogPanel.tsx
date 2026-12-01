@@ -153,8 +153,11 @@ export function CatalogPanel() {
               className="catalog-item"
               data-testid={`catalog-item-${item.id}`}
               aria-current={item.id === detailId ? 'true' : undefined}
-              onClick={() => setDetailId(item.id)}
-              onDoubleClick={() => app.setActiveCatalogItem(item.id)}
+              onClick={() => {
+                // choosing an item shows it and makes it the one the Place tool puts down
+                setDetailId(item.id);
+                app.setActiveCatalogItem(item.id);
+              }}
             >
               <span>{item.name}</span>
               <span className="muted">{item.kind}</span>

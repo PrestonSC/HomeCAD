@@ -68,6 +68,14 @@ export interface ToolHooks {
   plane(): WorkingPlane;
   snaps(): ReadonlySet<SnapKind>;
   gridSize(): number | null;
+  /** Lock to the x or y direction from the last point. */
+  ortho(): boolean;
+  /** Ends and corners that are not parts (a wall's centre line, a slab's corners). */
+  snapPoints(): ReadonlyArray<{
+    p: { x: number; y: number; z: number };
+    kind: 'endpoint' | 'midpoint';
+    name?: string;
+  }>;
   anchor(): { x: number; y: number; z: number } | null;
   pointer(input: PointerInput): void;
   click(input: PointerInput): void;
@@ -373,8 +381,10 @@ export class Viewport3D {
           worldRadius: Math.max(this.view.distance * 0.05, 200),
           enabled: t.snaps(),
           gridSize: t.gridSize(),
+          gridForce: true,
+          points: t.snapPoints(),
           anchor: t.anchor() ?? undefined,
-          axisLock: e.shiftKey,
+          axisLock: e.shiftKey || t.ortho(),
           nameOf: (p) => t.nameOf(p),
         })
       : null;

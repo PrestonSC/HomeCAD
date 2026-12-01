@@ -179,6 +179,14 @@ export interface SnapQuery {
   readonly enabled?: ReadonlySet<SnapKind>;
   /** Grid spacing in mm on the plane, or `null` for none. */
   readonly gridSize?: number | null;
+  /** With a grid, always land on the nearest grid point when nothing else is near (not only when the cursor is close to one). */
+  readonly gridForce?: boolean;
+  /** Corners and ends that are not parts: the ends of a wall's centre line, the corners of a slab or a sketch. */
+  readonly points?: ReadonlyArray<{
+    readonly p: Vec3;
+    readonly kind: 'endpoint' | 'midpoint';
+    readonly name?: string;
+  }>;
   /** The previous point of what is being drawn: needed for perpendicular, parallel, extension and axis snaps. */
   readonly anchor?: Vec3 | undefined;
   /** Lock to the plane's x or y axis from the anchor (hold Shift). */
@@ -229,6 +237,13 @@ export function findSnap(q: SnapQuery): SnapResult | null {
       };
   };
 
+  for (const x of q.points ?? []) {
+    if (Math.abs(x.p.x - q.world.x) > q.worldRadius || Math.abs(x.p.y - q.world.y) > q.worldRadius)
+      continue;
+    const s = q.project(x.p);
+    if (s) consider(x.kind, x.p, dist2(s, q.cursor), {}, x.name);
+  }
+
   const parts = q.index.near(q.world, q.worldRadius);
   for (const part of parts) {
     const name = q.nameOf?.(part);
@@ -275,7 +290,11 @@ export function findSnap(q: SnapQuery): SnapResult | null {
       0,
     );
     const s = q.project(g);
-    if (s) consider('grid', g, dist2(s, q.cursor));
+    if (s) {
+      if (q.gridForce && on.has('grid') && !best)
+        best = { score: Infinity, result: { point: g, kind: 'grid', label: NAMES.grid } };
+      else consider('grid', g, dist2(s, q.cursor));
+    }
   }
 
   return best ? (best as { result: SnapResult }).result : null;

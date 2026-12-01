@@ -1,3 +1,4 @@
+import { quatRotate } from '@homecad/core';
 import { resolverForProject } from '@homecad/catalog';
 import type { Command } from '@homecad/core';
 import {
@@ -66,6 +67,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-yardZone': 'Draw yard zone',
   'build-path': 'Draw walkway',
   'build-wall': 'Draw walls',
+  'build-interiorWall': 'Draw interior walls (drywall both sides, no sheathing)',
   'build-door': 'Put in a door',
   'build-window': 'Put in a window',
   'build-floor': 'Draw floor',
@@ -99,9 +101,17 @@ export interface ToolState {
   readonly snaps: ReadonlySet<SnapKind>;
   /** Grid spacing in mm; `null` for none. */
   readonly gridSize: number | null;
+  /** Lock every drawn point to the x or y direction from the last one (as holding Shift does). */
+  readonly ortho: boolean;
 }
 
 export const DEFAULT_GRID_MM = 100;
+
+export interface SnapPoint {
+  readonly p: { x: number; y: number; z: number };
+  readonly kind: 'endpoint' | 'midpoint';
+  readonly name?: string;
+}
 
 /** A tool that only reads the click: it picks the plane tools draw on. */
 class PlaneTool implements Tool {
@@ -137,6 +147,7 @@ export class ToolManager {
   private message: string | null = null;
   private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
   private gridSize: number | null = DEFAULT_GRID_MM;
+  private ortho = false;
   private last: PointerInput | null = null;
   /** What a tool was started for: the component to insert. */
   private argument: string | null = null;
@@ -151,7 +162,18 @@ export class ToolManager {
     this.snapshot = this.compute();
     // the working plane follows the level being drawn on
     let level = app.getSnapshot().activeLevelId;
+    let item = app.getSnapshot().activeCatalogItemId;
     app.subscribe(() => {
+      // a tool that places the chosen catalog item takes the new choice at once, even if it was started first
+      const chosen = app.getSnapshot().activeCatalogItemId;
+      if (chosen !== item) {
+        item = chosen;
+        if (this.toolId === 'place') {
+          this.tool = this.make('place');
+          this.error = null;
+          this.publish();
+        }
+      }
       const next = app.getSnapshot().activeLevelId;
       if (next === level) return;
       level = next;
@@ -181,6 +203,7 @@ export class ToolManager {
       planeLabel: this.planeLabel,
       snaps: this.snaps,
       gridSize: this.gridSize,
+      ortho: this.ortho,
     };
   }
 
@@ -295,6 +318,48 @@ export class ToolManager {
   setGrid(mm: number | null): void {
     this.gridSize = mm;
     this.publish();
+  }
+  setOrtho(on: boolean): void {
+    this.ortho = on;
+    this.publish();
+  }
+
+  private snapMemo: { parts: unknown; points: SnapPoint[] } | undefined;
+  /** The ends and corners a person wants to line things up with that are not parts: the ends of every wall's centre line, the corners of every slab, deck or foundation. */
+  snapPoints(): readonly SnapPoint[] {
+    const result = this.app.parts();
+    if (this.snapMemo?.parts === result) return this.snapMemo.points;
+    const doc = this.app.store.getDoc();
+    const points: SnapPoint[] = [];
+    for (const [id, out] of result.outputs) {
+      const a = doc.assemblies[id];
+      if (!a) continue;
+      const at = (x: number, y: number, z = 0): { x: number; y: number; z: number } => {
+        const v = quatRotate(out.world.rotation, { x, y, z });
+        return {
+          x: out.world.position.x + v.x,
+          y: out.world.position.y + v.y,
+          z: out.world.position.z + v.z,
+        };
+      };
+      const name = a.name || a.type;
+      if (a.type === 'wall') {
+        const length = Number((a.params as { length?: number }).length ?? 0);
+        points.push({ p: at(0, 0), kind: 'endpoint', name });
+        points.push({ p: at(length, 0), kind: 'endpoint', name });
+        points.push({ p: at(length / 2, 0), kind: 'midpoint', name });
+      } else if (out.footprint) {
+        const ring = out.footprint.outer;
+        const z = out.world.position.z;
+        ring.forEach((q, i) => {
+          points.push({ p: { x: q.x, y: q.y, z }, kind: 'endpoint', name });
+          const n = ring[(i + 1) % ring.length]!;
+          points.push({ p: { x: (q.x + n.x) / 2, y: (q.y + n.y) / 2, z }, kind: 'midpoint', name });
+        });
+      }
+    }
+    this.snapMemo = { parts: result, points };
+    return points;
   }
 
   // ───────────────────────────── input ─────────────────────────────

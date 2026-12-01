@@ -9,6 +9,8 @@ export interface WallLine {
 export interface WallEnd {
   readonly kind: 'free' | 'through' | 'butt';
   readonly style: 'three-stud' | 'california' | 'ladder';
+  /** The wall this end meets (its thickness decides how far this one runs past or stops short). */
+  readonly meets?: string;
 }
 
 export interface WallJoin {
@@ -69,8 +71,8 @@ export function joinWalls(
         if (otherEnd) {
           // a corner: the lower id runs through (decided once, from the lower id's side)
           if (w.id < o.id) {
-            mine[which] = { kind: 'through', style };
-            theirs[otherEnd] = { kind: 'butt', style };
+            mine[which] = { kind: 'through', style, meets: o.id };
+            theirs[otherEnd] = { kind: 'butt', style, meets: w.id };
             mine.relations.push({
               kind: 'joins',
               otherId: o.id,
@@ -90,7 +92,7 @@ export function joinWalls(
         }
         const t = along(o, p, tol);
         if (t !== null) {
-          mine[which] = { kind: 'butt', style };
+          mine[which] = { kind: 'butt', style, meets: o.id };
           theirs.tees.push({ at: t });
           mine.relations.push({
             kind: 'joins',

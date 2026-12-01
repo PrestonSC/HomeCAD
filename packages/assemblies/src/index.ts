@@ -28,6 +28,7 @@ export * from './yard-zone/generate';
 export * from './path/generate';
 export * from './grading-pad/generate';
 export * from './wall/generate';
+export * from './wall/presets';
 export * from './masonry-wall/generate';
 export * from './lib/masonry';
 export * from './retaining-wall/generate';

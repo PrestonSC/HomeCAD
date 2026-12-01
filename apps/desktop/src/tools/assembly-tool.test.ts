@@ -155,6 +155,32 @@ describe('walls, openings, floors and foundations', () => {
     expect(Object.keys(h.doc().assemblies)).toHaveLength(0);
   });
 
+  it('an exterior wall has sheathing outside and drywall inside; an interior wall has drywall on both faces and no sheathing', () => {
+    const kinds = (kind: 'wall' | 'interiorWall') => {
+      const h = harness();
+      const t = new AssemblyTool(h.env(), kind);
+      t.click(h.point(0, 0));
+      h.run(t.click(h.point(5000, 0)) ?? t.confirm());
+      const w = Object.values(h.doc().assemblies).find((a) => a.type === 'wall')!;
+      return (w.params as { layers: Array<{ kind: string; side: string }> }).layers.map(
+        (l) => `${l.kind}:${l.side}`,
+      );
+    };
+    expect(kinds('wall')).toContain('sheathing:exterior');
+    const interior = kinds('interiorWall');
+    expect(interior).toEqual(['drywall:exterior', 'drywall:interior']);
+  });
+
+  it('the ends of a corner name the wall they meet, so a wall keeps its length when its studs change', () => {
+    const h = harness();
+    h.run(room(h)!);
+    const walls = Object.values(h.doc().assemblies).filter((a) => a.type === 'wall');
+    for (const w of walls) {
+      const e = (w.params as { ends: Record<'start' | 'end', { meets?: string }> }).ends;
+      for (const end of [e.start, e.end]) expect(walls.some((o) => o.id === end.meets)).toBe(true);
+    }
+  });
+
   it('Enter finishes an open run, and a new wall joins one already there', () => {
     const h = harness();
     const a = new AssemblyTool(h.env(), 'wall');
