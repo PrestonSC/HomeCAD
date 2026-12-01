@@ -42,6 +42,16 @@ import {
   worldBox,
 } from './transform-ops';
 
+const IDENTITY_T: Transform = {
+  position: { x: 0, y: 0, z: 0 },
+  rotation: { x: 0, y: 0, z: 0, w: 1 },
+};
+/** Moving or turning an assembly never looks at its bounds (only mirroring does, and assemblies are not mirrored). */
+const ASSEMBLY_BOUNDS = {
+  min: { x: 0, y: 0, z: 0 },
+  max: { x: 0, y: 0, z: 0 },
+} as unknown as ResolvedPart['localBounds'] as never;
+
 export type TransformMode = 'move' | 'copy' | 'rotate' | 'mirror' | 'array' | 'layout' | 'polar';
 
 export const TRANSFORM_NAMES: Readonly<Record<TransformMode, string>> = {
@@ -99,13 +109,15 @@ export class TransformTool implements Tool {
       const resolved = env.parts.get(id);
       if (part && resolved) this.targets.push({ part, resolved });
     }
-    if (mode === 'move' || mode === 'copy') {
+    if (mode !== 'mirror') {
       const chosen = new Set(env.selection.flatMap((i) => (i.kind === 'assembly' ? [i.id] : [])));
       for (const id of chosen) {
         const a = env.doc.assemblies[id];
         // what is built on a thing that is moved goes with it: do not move it twice
         const hostChosen = a?.host.kind === 'assembly' && chosen.has(a.host.assemblyId);
-        if (a && !hostChosen) this.assemblies.push(a);
+        // an opening or box on a wall only slides along it: it cannot be turned or repeated on its own
+        const hosted = a?.host.kind === 'assembly' && mode !== 'move' && mode !== 'copy';
+        if (a && !hostChosen && !hosted) this.assemblies.push(a);
       }
     }
   }
@@ -144,7 +156,7 @@ export class TransformTool implements Tool {
 
   prompt(): string {
     if (this.count === 0)
-      return `${this.name}: select what to ${this.mode} first${this.moving ? '' : ' (parts only: walls and other assemblies can be moved or copied)'}`;
+      return `${this.name}: select what to ${this.mode} first${this.mode === 'mirror' ? ' (parts only: walls and other assemblies cannot be mirrored)' : ''}`;
     const n = this.count;
     const what =
       this.assemblies.length > 0 && this.targets.length === 0
@@ -349,8 +361,8 @@ export class TransformTool implements Tool {
     if (length3(delta) < 1e-6) return err('That is where it already is');
     const moving = this.mode === 'move';
     const parts = moving
-      ? this.placeAll((t) => translate(t, delta), 'Move')
-      : this.copies([(t) => translate(t, delta)], 'Copy');
+      ? this.placeAll((t) => translate(t, delta), 'Move', false)
+      : this.copies([(t) => translate(t, delta)], 'Copy', false);
     const commands: Command[] = [...(parts.commands ?? [])];
     for (const a of this.assemblies) {
       const c = moving
@@ -433,6 +445,10 @@ export class TransformTool implements Tool {
   /** The middle of everything selected, projected onto the working plane: what "layout on centre" spaces. */
   private centre(): Vec3 {
     const boxes = this.targets.map((t) => worldBox(t.resolved.localBounds, t.part.transform));
+    for (const a of this.assemblies) {
+      const b = assemblyBounds(this.env.parts, a.id);
+      if (b) boxes.push(b);
+    }
     const lo = {
       x: Math.min(...boxes.map((b) => b.min.x)),
       y: Math.min(...boxes.map((b) => b.min.y)),
@@ -446,23 +462,46 @@ export class TransformTool implements Tool {
     return onPlane(this.env, { x: (lo.x + hi.x) / 2, y: (lo.y + hi.y) / 2, z: (lo.z + hi.z) / 2 });
   }
 
-  private placeAll(next: (t: Transform, r: ResolvedPart) => Transform, label: string): ToolStep {
+  private placeAll(
+    next: (t: Transform, r: ResolvedPart) => Transform,
+    label: string,
+    withAssemblies = true,
+  ): ToolStep {
     const commands: Command[] = this.targets.map(({ part, resolved }) => ({
       type: 'part.place',
       payload: { id: part.id, transform: next(part.transform, resolved) },
     }));
-    return {
-      commands,
-      label: `${label} ${this.targets.length === 1 ? 'part' : `${this.targets.length} parts`}`,
-    };
+    if (withAssemblies)
+      for (const a of this.assemblies)
+        commands.push({
+          type: 'assembly.place',
+          payload: { id: a.id, placement: next(a.placement, ASSEMBLY_BOUNDS) },
+        });
+    const n = commands.length;
+    return { commands, label: `${label} ${n === 1 ? 'one' : n} ${n === 1 ? 'thing' : 'things'}` };
   }
 
   private copies(
     makers: ReadonlyArray<(t: Transform, r: ResolvedPart) => Transform>,
     label: string,
+    withAssemblies = true,
   ): ToolStep {
     const commands: Command[] = [];
-    for (const make of makers)
+    for (const make of makers) {
+      if (withAssemblies)
+        for (const a of this.assemblies)
+          commands.push({
+            type: 'assembly.create',
+            payload: {
+              assembly: {
+                ...a,
+                id: this.env.ids(),
+                name: `${a.name} copy`,
+                phaseCreatedId: this.env.doc.settings.currentPhaseId,
+                placement: make(a.placement, ASSEMBLY_BOUNDS),
+              },
+            },
+          });
       for (const { part, resolved } of this.targets) {
         const { ownerAssemblyId: _o, groupId: _g, ...rest } = part;
         commands.push({
@@ -477,9 +516,10 @@ export class TransformTool implements Tool {
           },
         });
       }
+    }
     return {
       commands,
-      label: `${label}: ${commands.length} ${commands.length === 1 ? 'part' : 'parts'}`,
+      label: `${label}: ${commands.length} ${commands.length === 1 ? 'thing' : 'things'}`,
     };
   }
 
@@ -492,13 +532,26 @@ export class TransformTool implements Tool {
     const ghosts = (
       makers: ReadonlyArray<(t: Transform, r: ResolvedPart) => Transform>,
     ): PreviewBox[] =>
-      makers.flatMap((make) =>
-        this.targets.map(({ part, resolved }) => ({
+      makers.flatMap((make) => [
+        ...this.targets.map(({ part, resolved }) => ({
           matrix: [...transformToMat4(make(part.transform, resolved))],
           min: resolved.localBounds.min,
           max: resolved.localBounds.max,
         })),
-      );
+        // an assembly is the box round what it makes (in the world), carried by the same turn or step
+        ...this.assemblies.flatMap((a) => {
+          const b = assemblyBounds(this.env.parts, a.id);
+          return b
+            ? [
+                {
+                  matrix: [...transformToMat4(make(IDENTITY_T, ASSEMBLY_BOUNDS))],
+                  min: b.min,
+                  max: b.max,
+                },
+              ]
+            : [];
+        }),
+      ]);
     const base: Preview = { boxes: [], lines: [], markers: [this.first] };
     if (!cur) return base;
     switch (this.mode) {

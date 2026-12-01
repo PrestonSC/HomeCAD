@@ -441,10 +441,45 @@ describe('moving assemblies', () => {
     expect(slabs.map((a) => a.placement.position.x).sort((a, b) => a - b)).toEqual([0, 2000]);
     expect(slabs.some((a) => a.name === 'Slab copy')).toBe(true);
   });
-  it('only parts are rotated, mirrored or arrayed: an assembly alone says so', () => {
+  it('mirroring says assemblies cannot be mirrored', () => {
     const h = harness();
     const id = addWall(h, 0);
     h.state.selection = [{ kind: 'assembly', id }];
-    expect(tool(h, 'rotate').prompt()).toMatch(/parts only/);
+    expect(tool(h, 'mirror').prompt()).toMatch(/cannot be mirrored/);
+  });
+  it('rotates an assembly about a point, turning it and carrying it round', () => {
+    const h = harness();
+    const id = addWall(h, 1000);
+    h.state.selection = [{ kind: 'assembly', id }];
+    const t = tool(h, 'rotate');
+    expect(t.prompt()).toContain('Rotate the');
+    t.click(h.point(0, 0));
+    h.run(t.numeric({ kind: 'angle', degrees: 90 }, null));
+    const a = h.doc().assemblies[id]!;
+    expect(a.placement.position.x).toBeCloseTo(0, 3);
+    expect(a.placement.position.y).toBeCloseTo(1000, 3);
+    expect(a.placement.rotation.z).toBeCloseTo(Math.SQRT1_2, 3);
+  });
+  it('arrays an assembly: copies at each step', () => {
+    const h = harness();
+    const id = addWall(h, 0);
+    h.state.selection = [{ kind: 'assembly', id }];
+    const t = tool(h, 'array');
+    t.click(h.point(0, 0));
+    t.numeric({ kind: 'point', relative: true, values: [3000, 0, 0] }, null);
+    h.run(t.numeric({ kind: 'count', n: 3 }, null));
+    const xs = Object.values(h.doc().assemblies)
+      .map((a) => a.placement.position.x)
+      .sort((a, b) => a - b);
+    expect(xs).toEqual([0, 3000, 6000]);
+  });
+  it('a polar array copies an assembly round a centre', () => {
+    const h = harness();
+    const id = addWall(h, 1000);
+    h.state.selection = [{ kind: 'assembly', id }];
+    const t = tool(h, 'polar');
+    t.click(h.point(0, 0));
+    h.run(t.numeric({ kind: 'count', n: 4 }, null));
+    expect(Object.values(h.doc().assemblies)).toHaveLength(4);
   });
 });

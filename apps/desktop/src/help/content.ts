@@ -1308,7 +1308,10 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
-        p: 'An opening or a box on a wall slides along the wall and up or down it; how far it stands out of the wall is the wall’s own business. Move a wall and what is built on it goes with it. After you move a wall, check where it meets its neighbours.',
+        p: 'An opening or a box on a wall slides along the wall and up or down it; how far it stands out of the wall is the wall’s own business. Move a wall and what is built on it goes with it. Walls you move are joined to their neighbours again (corners and tees follow).',
+      },
+      {
+        p: 'Rotate, Array, Polar array and Layout also take walls, slabs and other assemblies: they turn or repeat about the same point. Mirror is for parts only. An opening or box on a wall slides along it and is not turned on its own.',
       },
     ],
   },
