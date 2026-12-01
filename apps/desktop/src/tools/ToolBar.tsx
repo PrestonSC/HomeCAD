@@ -96,7 +96,11 @@ const GROUPS: readonly ToolGroup[] = [
   {
     id: 'electrical',
     label: 'Electrical',
-    items: [...build(fixturesIn('Electrical')), { id: 'cable-power', label: 'Electrical cable' }],
+    items: [
+      ...build(['wallBox']),
+      ...build(fixturesIn('Electrical')),
+      { id: 'cable-power', label: 'Electrical cable' },
+    ],
   },
   {
     id: 'hvac',

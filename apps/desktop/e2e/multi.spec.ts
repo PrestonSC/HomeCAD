@@ -184,6 +184,98 @@ test.describe('selecting and acting on several things', () => {
     await expect.poll(drawn).toBeGreaterThan(all);
   });
 
+  test('an outlet box clicked onto a wall lands beside a stud, and the drywall is cut for it', async ({
+    page,
+  }) => {
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await open(page, '/?testhooks');
+    await page.evaluate(() => {
+      const t = (window as any).__homecadTools;
+      t.setSnaps(new Set());
+      t.setGrid(null);
+    });
+    await pickTool(page, 'build-wall');
+    for (const pt of ['0,0', "12',0"]) await type(pt);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__homecad.parts().parts.length), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(40);
+    await page.evaluate(() => {
+      const v = (window as any).__homecadView.viewport;
+      v.goTo('back', false);
+      v.fit(undefined, false);
+    });
+    await page.waitForTimeout(600);
+    await pickTool(page, 'build-wallBox');
+    // a point on the room-side face of the wall, 100 in along and 20 in up (not on a stud)
+    const at = await page.evaluate((p) => (window as any).__homecadView.viewport.screenPointOf(p), {
+      x: 100 * 25.4,
+      y: 57.2,
+      z: 20 * 25.4,
+    });
+    await page.mouse.click(at.x, at.y);
+    const boxes = () =>
+      page.evaluate(() =>
+        Object.values((window as any).__homecad.store.getDoc().assemblies).filter(
+          (a: any) => a.type === 'wallBox',
+        ),
+      );
+    await expect.poll(async () => (await boxes()).length).toBe(1);
+    const b: any = (await boxes())[0];
+    expect(b.params.side).toBe('interior');
+    expect(b.params.height).toBeCloseTo(18 * 25.4, 0); // 20 in is within 3 in of the standard 18 in
+    // the box edge is against a stud edge: studs are 1.5 in thick at 16 in centres
+    const half = 53 / 2;
+    const edges = [b.params.offset - half, b.params.offset + half];
+    const stud = (e: number) => {
+      const k = Math.round(e / (16 * 25.4));
+      return (
+        Math.abs(e - (k * 16 * 25.4 + 19.05)) < 0.6 || Math.abs(e - (k * 16 * 25.4 - 19.05)) < 0.6
+      );
+    };
+    expect(edges.some(stud)).toBe(true);
+    // the drywall (layer 2) has a hole for it
+    const holes = await page.evaluate(
+      () =>
+        (window as any).__homecad
+          .parts()
+          .parts.filter(
+            (p: any) => /#layer:2\/sheet\//.test(p.id) && p.dims.outline?.holes?.length > 0,
+          ).length,
+    );
+    expect(holes).toBe(1);
+    // a 2-gang box is wider: it moves to stay beside the stud
+    await page.getByTestId('wallbox-item').selectOption('electrical.box.new-work-2gang');
+    await expect
+      .poll(async () => ((await boxes())[0] as any).params.item)
+      .toBe('electrical.box.new-work-2gang');
+    const two: any = (await boxes())[0];
+    const e2 = [two.params.offset - 50, two.params.offset + 50];
+    expect(e2.some(stud)).toBe(true);
+    // none of the wall's studs is inside it
+    for (let k = 0; k < 10; k++) {
+      const x0 = k * 16 * 25.4 - 19.05;
+      const x1 = k * 16 * 25.4 + 19.05;
+      expect(e2[0]! >= x1 - 0.6 || e2[1]! <= x0 + 0.6).toBe(true);
+    }
+  });
+
+  test('shift-clicking rows in the Project tab selects the rows, not their text', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await loadGrid(page, 6, 3);
+    await page.getByTestId(`tree-part:${ULID(1)}`).click();
+    await page.getByTestId(`tree-part:${ULID(4)}`).click({ modifiers: ['Shift'] });
+    expect(await selected(page)).toBeGreaterThan(1);
+    expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+  });
+
   test('the Render tab stays inside its area when the bottom drawer is dragged up', async ({
     page,
   }) => {

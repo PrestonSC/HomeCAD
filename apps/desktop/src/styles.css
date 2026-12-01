@@ -2235,3 +2235,14 @@ body:has(.drag-ghost) {
   align-items: center;
   gap: 10px;
 }
+
+/* Shift-click and Ctrl-click select rows; they should not also select the text of the rows between */
+.tree-row,
+.tree-section-title {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tree-row input {
+  -webkit-user-select: text;
+  user-select: text;
+}

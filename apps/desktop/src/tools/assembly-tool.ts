@@ -11,6 +11,7 @@ import {
   type WallLine,
 } from '@homecad/assemblies';
 import {
+  add3,
   invertTransform,
   parseGeneratedPartId,
   quatRotationZ,
@@ -21,6 +22,7 @@ import {
   type Transform,
   type Vec3,
 } from '@homecad/core';
+import { snapBoxToStud, snapHeight, studExtentsOf } from './stud-snap';
 import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { onPlane } from './place-tool';
@@ -56,7 +58,8 @@ export type AssemblyKind =
   | 'cabinetRun'
   | FixtureKind
   | 'door'
-  | 'window';
+  | 'window'
+  | 'wallBox';
 
 export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }> = [
   { kind: 'deck', label: 'Deck' },
@@ -74,6 +77,7 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'interiorWall', label: 'Interior wall' },
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
+  { kind: 'wallBox', label: 'Outlet or switch box' },
   { kind: 'floor', label: 'Floor' },
   { kind: 'foundation', label: 'Foundation' },
   { kind: 'masonryWall', label: 'Masonry wall' },
@@ -141,6 +145,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   ...(Object.fromEntries(FIXTURE_KINDS.map((k) => [k, 'line'])) as Record<FixtureKind, Mode>),
   door: 'host',
   window: 'host',
+  wallBox: 'host',
 };
 
 /** Doors and windows are both `opening` assemblies. */
@@ -249,7 +254,9 @@ export class AssemblyTool implements Tool {
           ? `${labelOf(this.kind)}: click a corner`
           : `${labelOf(this.kind)}: click the opposite corner, or type width,depth`;
       case 'host':
-        return `${labelOf(this.kind)}: click on a wall where it goes`;
+        return this.kind === 'wallBox'
+          ? 'Box: click the face of a wall where it goes. It lands beside the nearest stud; Alt keeps it where you click'
+          : `${labelOf(this.kind)}: click on a wall where it goes`;
       case 'walls':
         return n === 0
           ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
@@ -297,7 +304,8 @@ export class AssemblyTool implements Tool {
   }
 
   click(input: PointerInput): ToolStep | undefined {
-    if (this.mode === 'host') return this.openingAt(input);
+    if (this.mode === 'host')
+      return this.kind === 'wallBox' ? this.boxAt(input) : this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -881,6 +889,69 @@ export class AssemblyTool implements Tool {
   }
 
   /** A door or window where the cursor is on a wall. */
+  /** An electrical box on the face of a wall, beside the nearest stud at a standard height (Alt: exactly where clicked). */
+  private boxAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for boxes');
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall')
+      return err('Click on the face of a wall to put it there');
+    const inv = invertTransform(worldTransformOf(env.doc, wall));
+    const local = transformPoint(inv, hit.point);
+    const n = transformPoint(inv, add3(hit.point, hit.normal));
+    const ny = n.y - local.y;
+    if (Math.abs(ny) < 0.5) return err('Click on the flat face of the wall, not its edge');
+    const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+    const item =
+      chosen && chosen.tags?.includes('box') && chosen.unit && chosen.category === 'electrical'
+        ? chosen
+        : env.resolver.get('electrical.box.new-work-1gang');
+    const size = item?.unit?.size;
+    if (!item || !size) return err('There is no box in the catalog');
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const spot = input.alt
+      ? { offset: Math.round(local.x), height: snapHeight(local.z), stud: null }
+      : snapBoxToStud(
+          studExtentsOf(env.parts.values(), wall.id, inv),
+          { x: local.x, z: local.z },
+          size.x,
+          length,
+        );
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const count = Object.values(env.doc.assemblies).filter((a) => a.type === 'wallBox').length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'wallBox',
+      name: `Box ${count + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: wall.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: {
+        ...base,
+        item: item.id,
+        offset: spot.offset,
+        height: spot.height,
+        side: ny > 0 ? 'interior' : 'exterior',
+      },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: 'Add box',
+      message: spot.stud ? 'Box beside the stud' : 'No stud near: the box is where you clicked',
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
   private openingAt(input: PointerInput): ToolStep {
     const { env, def } = this;
     if (!def) return err('There is no generator for openings');

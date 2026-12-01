@@ -72,6 +72,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-wall': 'Draw walls',
   'build-interiorWall': 'Draw interior walls (drywall both sides, no sheathing)',
   'build-door': 'Put in a door',
+  'build-wallBox': 'Place an outlet or switch box',
   'build-window': 'Put in a window',
   'build-floor': 'Draw floor',
   'build-foundation': 'Draw foundation',

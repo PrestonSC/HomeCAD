@@ -1195,6 +1195,31 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'wall-detail',
+    group: 'Building a house',
+    title: 'Digging into a wall: layers, boxes, tape and screws',
+    summary:
+      'Strip a wall back layer by layer, see every sheet and screw, and put boxes beside studs.',
+    blocks: [
+      {
+        steps: [
+          'Select a wall. In Properties, "Inside this object" lists its layers: framing, openings, the sheathing, insulation, drywall, tape and joint compound. Untick a layer to hide it, press "only" to see just that layer, "Show all layers" to bring them back. This changes only what you see, not the project.',
+          'Every sheet of OSB and drywall is drawn on its own, with a seam where two meet. "Draw screws and nails" shows the fasteners for this wall.',
+          '"Tape and joint compound" draws paper tape over each seam, compound over the tape (hide the compound layer to see the tape under it) and a spot of compound over every screw head. They are also counted on the material list.',
+        ],
+      },
+      {
+        steps: [
+          'Electrical > "Outlet or switch box", then click the face of a wall. The box goes beside the nearest stud, against its side, with its front flush with the drywall, and the drywall is cut for it. Hold Alt to put it exactly where you click.',
+          'The height lands on a standard one when you are near it: 16 or 18 inches for a receptacle, 44 for a counter, 48 for a switch. Change the box (1-gang, 2-gang, old-work, low-voltage bracket, weatherproof), the height or the side in Properties; "Move beside the nearest stud" puts it back after you slide it.',
+        ],
+      },
+      {
+        tip: 'Ceiling boxes and recessed lights that snap to the ceiling drywall and joists are next; for now a ceiling light is placed as a part.',
+      },
+    ],
+  },
+  {
     id: 'render-view',
     group: 'Looks and finishes',
     title: 'The Render tab',

@@ -17,6 +17,7 @@ import { ParamsForm } from './ParamsForm';
 import { InsideObject } from './InsideObject';
 import { MasonryEditor } from './MasonryEditor';
 import { PoolEditor } from './PoolEditor';
+import { WallBoxEditor } from './WallBoxEditor';
 import { SketchEditor } from './SketchEditor';
 import { WallLayers } from './WallLayers';
 import { TextField } from './TextField';
@@ -445,6 +446,7 @@ function AssemblyEditor({
       {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'masonryWall' && <MasonryEditor assembly={assembly} doc={doc} app={app} />}
+      {assembly.type === 'wallBox' && <WallBoxEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
       <AssemblyEdits assembly={assembly} app={app} />

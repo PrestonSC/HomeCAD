@@ -180,6 +180,7 @@ export const PartOverride = z.strictObject({
 export const AssemblyType = z.enum([
   'wall',
   'opening',
+  'wallBox',
   'floor',
   'slab',
   'roof',

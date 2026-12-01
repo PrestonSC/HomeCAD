@@ -5,6 +5,7 @@ import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitAtSupports } from '../lib/stock';
 import { OpeningParams } from '../opening/generate';
+import { WallBoxParams } from '../wall-box/generate';
 import { sheetDetailParts, type Rect } from './sheet-details';
 import type {
   AssemblyDefinition,
@@ -374,6 +375,32 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     ],
   }));
   const cut = rects.length ? difference([face], rects) : [face];
+  // electrical boxes hosted on this wall: the sheets on their side are cut for them (a little clear all round)
+  const boxCuts = ctx.hosted.flatMap((h) => {
+    if (h.type !== 'wallBox') return [];
+    const r = WallBoxParams.safeParse(h.params);
+    const size = r.success ? item(r.data.item)?.unit?.size : undefined;
+    if (!r.success || !size) return [];
+    const b = r.data;
+    const pad = 1.5;
+    return [
+      {
+        side: b.side,
+        poly: {
+          outer: [
+            { x: b.offset - size.x / 2 - pad, y: base + b.height - size.y / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height - size.y / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height + size.y / 2 + pad },
+            { x: b.offset - size.x / 2 - pad, y: base + b.height + size.y / 2 + pad },
+          ],
+        },
+      },
+    ];
+  });
+  const cutFor = (side: string): Polygon[] => {
+    const holes = boxCuts.filter((c) => c.side === side).map((c) => c.poly);
+    return holes.length > 0 ? difference(cut, holes) : cut;
+  };
   const netArea = cut.reduce((s, q) => s + polygonArea(q), 0);
   /** How far a layer stands off the framing: sheets by their thickness, house wrap and siding by what they are; batts sit between the studs and add nothing. */
   const thicknessOf = (l: z.infer<typeof Layer>): number => {
@@ -499,7 +526,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       // a sheet that an opening cuts into pieces gives several pieces for one grid cell: the first keeps the plain key
       const seen = new Map<string, number>();
       const layerCells: Array<{ rect: Rect; outline: Polygon }> = [];
-      for (const region of cut)
+      for (const region of cutFor(l.side))
         for (const c of fillSheets(
           region,
           { width: w, length: h },
