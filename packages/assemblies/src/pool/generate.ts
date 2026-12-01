@@ -130,8 +130,13 @@ export const PoolParams = z.object({
       skimmers: z.number().int().min(0).default(2),
       returns: z.number().int().min(0).default(4),
       mainDrains: z.number().int().min(0).default(2),
+      ladders: z.number().int().min(0).default(1),
+      /** Underwater lights (about one for every 300 sq ft of water). */
+      lights: z.number().int().min(0).default(2),
+      /** A gas heater on the equipment pad. */
+      heater: z.boolean().default(false),
     })
-    .default({ skimmers: 2, returns: 4, mainDrains: 2 }),
+    .default({ skimmers: 2, returns: 4, mainDrains: 2, ladders: 1, lights: 2, heater: false }),
   equipment: z.boolean().default(true),
   /** Whether a diving board is planned: it needs a deep end of 8 ft. */
   diving: z.boolean().default(false),
@@ -567,7 +572,40 @@ export function generatePool(p: PoolParams, ctx: GenContext): GenResult {
         y0 + W * ((i + 1) / (f.mainDrains + 1)),
         -p.depthProfile.deep,
       );
+    for (let i = 0; i < f.ladders; i++)
+      at(
+        `fittings/ladder/${i}`,
+        'pool.ladder.stainless-3step',
+        x0 + L * (0.12 + 0.2 * i),
+        y1 + 250,
+        0,
+      );
+    for (let i = 0; i < f.lights; i++)
+      at(
+        `fittings/light/${i}`,
+        'pool.light.led-color-niche',
+        x0 + ((i + 0.5) / Math.max(1, f.lights)) * L,
+        y0 + 20,
+        -p.waterlineOffset - 600,
+      );
+    if (f.lights > 0)
+      at(
+        'equipment/transformer',
+        'pool.light.transformer-300w',
+        x1 + p.coping!.width + 600,
+        y0 + 2000,
+        0,
+      );
     if (p.equipment) {
+      at('equipment/pad', 'pool.equipment.pad-4x6', x1 + p.coping!.width + 900, y0 + 1000, -0);
+      if (f.heater)
+        at(
+          'equipment/heater',
+          'pool.equipment.heater-gas-250k',
+          x1 + p.coping!.width + 900,
+          y0 + 2300,
+          0,
+        );
       at('equipment/pump', 'pool.equipment.pump-1_5hp', x1 + p.coping!.width + 600, y0 + 400, -0);
       at(
         'equipment/filter',

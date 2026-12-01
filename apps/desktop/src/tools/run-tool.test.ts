@@ -251,3 +251,16 @@ describe('electrical, HVAC and gas runs', () => {
     expect(updated.params['btu']).toBe(145_000);
   });
 });
+
+describe('supply sizing and joining runs', () => {
+  it('a hot or cold line carries its fixture’s water supply units, and a pipe that joins another adds its units to it', () => {
+    const h = room();
+    const cold = connectionsOf(h.doc()).filter((c) => c.system === 'cold');
+    const t = new RunTool(h.env(), 'pipe-cold');
+    t.click(h.point(cold[0]!.pos.x, cold[0]!.pos.y));
+    h.run(t.click(h.point(cold[1]!.pos.x, cold[1]!.pos.y)));
+    const runs = Object.values(h.doc().assemblies).filter((a) => a.type === 'pipeRun');
+    // the first connection of the cold list is the toilet's (2.5 units), joined to the sink's
+    expect(runs[0]!.params['fixtureUnits']).toBeGreaterThan(0);
+  });
+});

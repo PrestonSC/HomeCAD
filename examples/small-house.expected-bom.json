@@ -175,10 +175,10 @@
       "lineKey": "fastener.nail.common-8d|box-5lb",
       "name": "8d common nail 2.5\" (bright)",
       "variant": "5 lb box",
-      "quantity": 13,
-      "net": 11.342857142857143,
+      "quantity": 15,
+      "net": 12.874285714285714,
       "unit": "box",
-      "extPrice": 286
+      "extPrice": 330
     },
     {
       "lineKey": "fastener.anchor.foundation-bolt-1_2x10|each",
@@ -445,10 +445,10 @@
       "lineKey": "lumber.spf.2x4|stud-92_625in",
       "name": "2x4 SPF #2 & Btr",
       "variant": "92-5/8\" stud",
-      "quantity": 103,
-      "net": 99,
+      "quantity": 118,
+      "net": 113,
       "unit": "piece",
-      "extPrice": 406.85
+      "extPrice": 466.1
     },
     {
       "lineKey": "lumber.spf.2x6|10ft",
@@ -652,10 +652,10 @@
       "lineKey": "sheet.osb.7_16|4x8",
       "name": "7/16\" OSB sheathing",
       "variant": "4'x8'",
-      "quantity": 64,
-      "net": 64,
+      "quantity": 74,
+      "net": 74,
       "unit": "sheet",
-      "extPrice": 1011.2
+      "extPrice": 1169.2
     },
     {
       "lineKey": "siding.housewrap|roll-9x100",
@@ -712,7 +712,7 @@
       "extPrice": 390
     }
   ],
-  "total": 18641.96,
+  "total": 18903.21,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
@@ -728,7 +728,7 @@
     "Back window": 26,
     "West window": 26,
     "Ceiling": 26,
-    "Roof": 167,
+    "Roof": 211,
     "Back deck": 109,
     "Deck railing": 111
   }

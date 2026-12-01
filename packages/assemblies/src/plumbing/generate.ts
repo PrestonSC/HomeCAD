@@ -8,6 +8,7 @@ import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '.
 import {
   CABLE_SYSTEMS,
   DRAIN_CAPACITY,
+  SUPPLY_CAPACITY,
   ductCapacity,
   DUCT_SIZES,
   DUCT_SYSTEMS,
@@ -126,7 +127,7 @@ export const PipeRunParams = z.object({
     ]),
   /** Heat the appliances on a gas run draw, BTU/h, for the size check. */
   btu: z.number().min(0).default(0),
-  /** Drainage fixture units this run carries, for the size check. */
+  /** Fixture units this run carries, for the size check: drainage units on a drain, water supply units on a hot or cold line. */
   fixtureUnits: z.number().min(0).default(1),
   /** The run ends by joining another pipe (a tee is counted there). */
   joinsPipe: z.boolean().default(false),
@@ -305,6 +306,15 @@ export function generatePipeRun(p: PipeRunParams, ctx: GenContext): GenResult {
   };
 
   // checks
+  if (supply && p.fixtureUnits > 0) {
+    const cap = SUPPLY_CAPACITY[p.size];
+    if (cap !== undefined && p.fixtureUnits > cap)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'PIPE_SUPPLY_TOO_SMALL',
+        message: `A ${p.size}" ${p.system} water line serves at most ${cap} fixture units and this one has ${p.fixtureUnits}: use a larger pipe`,
+      });
+  }
   if (gas && p.btu > 0) {
     const cap = gasCapacity(p.size, total);
     if (cap !== null && p.btu / 1000 > cap)

@@ -4,13 +4,20 @@ import {
   FIXTURES,
   PIPE_COLORS,
   routePipe,
+  worldTransformOf,
   joinRoutes,
   type DuctSize,
   type FixtureKind,
   type PipeSize,
   type UtilitySystem,
 } from '@homecad/assemblies';
-import type { Assembly, Command, Vec3 } from '@homecad/core';
+import {
+  transformPoint,
+  type Assembly,
+  type Command,
+  type ProjectDocument,
+  type Vec3,
+} from '@homecad/core';
 import {
   connectionsOf,
   drainSizeFor,
@@ -195,13 +202,17 @@ export class RunTool implements Tool {
   }
 
   /** The route from the last fixed point to where the cursor (or a target) is. */
-  private routeTo(target: Target | null, p: Vec3): { points: Vec3[]; reachable: boolean } {
+  private routeTo(
+    target: Target | null,
+    p: Vec3,
+  ): { points: Vec3[]; reachable: boolean; crossings: number } {
     const from = this.path.at(-1)!;
     const dest = target ? target.pos : { x: p.x, y: p.y };
     const r = routePipe(from, {
       system: this.system,
       to: target ? { x: dest.x, y: dest.y, z: target.pos.z } : { x: dest.x, y: dest.y },
       obstacles: this.obstacles(),
+      walls: wallsIn(this.env.doc),
       continuing: this.path.length > 1,
     });
     return r;
@@ -278,7 +289,7 @@ export class RunTool implements Tool {
       const len = pts
         .slice(1)
         .reduce((s, q, i) => s + Math.hypot(q.x - pts[i]!.x, q.y - pts[i]!.y, q.z - pts[i]!.z), 0);
-      label = `${(len / 304.8).toFixed(1)} ft${target ? ' · click to join' : ''}${r.reachable ? '' : ' · the drain cannot fall that far'}`;
+      label = `${(len / 304.8).toFixed(1)} ft${target ? ' · click to join' : ''}${r.crossings ? ` · through ${r.crossings} wall${r.crossings === 1 ? '' : 's'}` : ''}${r.reachable ? '' : ' · the drain cannot fall that far'}`;
     }
     const size = this.sizeNow();
     const radius = this.family === 'cable' ? 8 : (OD[size] ?? 20) / 2 + 6;
@@ -330,17 +341,35 @@ export class RunTool implements Tool {
     let params: Record<string, unknown>;
     let message = `${RUN_NAMES[this.id]} added`;
     if (this.family === 'pipe') {
+      // fixture units carried: drainage units on a drain, water supply units on a hot or cold line
+      const units =
+        this.system === 'drain'
+          ? (start.conn?.dfu ?? 1)
+          : this.system === 'hot' || this.system === 'cold'
+            ? (start.conn?.wsfu ?? 0)
+            : 0;
       params = {
         system: this.system,
         size,
         points: local,
-        fixtureUnits: this.system === 'drain' ? (start.conn?.dfu ?? 1) : 0,
+        fixtureUnits: units,
         btu: this.system === 'gas' ? (start.conn?.btu ?? 0) : 0,
         joinsPipe: Boolean(end?.tee),
         insulate: this.system === 'hot',
         from,
         to,
       };
+      // a pipe that joins another adds its fixture units to it: the one it joins has to take both
+      if (end?.tee && units > 0 && this.system !== 'gas') {
+        const other = env.doc.assemblies[end.tee.runId];
+        const prev = Number(
+          (other?.params as { fixtureUnits?: number } | undefined)?.fixtureUnits ?? 0,
+        );
+        commands.push({
+          type: 'assembly.updateParams',
+          payload: { id: end.tee.runId, patch: { fixtureUnits: prev + units } },
+        } as Command);
+      }
       // a gas pipe that joins another carries its load on: the one it joins has to take both
       if (this.system === 'gas' && end?.tee && (start.conn?.btu ?? 0) > 0) {
         const other = env.doc.assemblies[end.tee.runId];
@@ -466,6 +495,23 @@ export class RunTool implements Tool {
       message,
     };
   }
+}
+
+/** Every wall as a line in the plan (world coordinates), for a route to count what it goes through. */
+function wallsIn(
+  doc: ProjectDocument,
+): Array<{ a: { x: number; y: number }; b: { x: number; y: number } }> {
+  const out: Array<{ a: { x: number; y: number }; b: { x: number; y: number } }> = [];
+  for (const w of Object.values(doc.assemblies)) {
+    if (w.type !== 'wall') continue;
+    const len = Number((w.params as { length?: number }).length ?? 0);
+    if (len <= 0) continue;
+    const t = worldTransformOf(doc, w);
+    const a = transformPoint(t, { x: 0, y: 0, z: 0 });
+    const b = transformPoint(t, { x: len, y: 0, z: 0 });
+    out.push({ a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y } });
+  }
+  return out;
 }
 
 /** The point of the segment a–b nearest to p (in plan, with its height). */

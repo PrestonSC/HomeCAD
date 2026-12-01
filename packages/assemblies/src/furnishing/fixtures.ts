@@ -478,3 +478,121 @@ export const strip: Model = (k, { w, d, h }) => {
   k.box('bar', 'satin', '#e8e8e8', -w / 2, -d / 2, 0, w / 2, d / 2, h);
   k.box('diffuser', 'gloss', '#fff9e0', -w / 2 + 12, -d / 2 + 6, -1, w / 2 - 12, d / 2 - 6, 1);
 };
+
+export const washerBox: Model = (k, { w, d, h }) => {
+  k.box('box', 'satin', '#e8e8e4', -w / 2, -d / 2, 0, w / 2, d / 2, h);
+  k.box('recess', 'matte', '#c8c8c4', -w / 2 + 20, d / 2, 20, w / 2 - 20, d / 2 + 2, h - 20);
+  k.box('standpipe', 'matte', '#e8e4da', w * 0.1, d / 2, 40, w * 0.1 + 60, d / 2 + 60, h * 0.6);
+  for (const [x, c] of [
+    [-w * 0.3, '#3a6ea8'],
+    [-w * 0.05, '#b84a3a'],
+  ] as const) {
+    k.box(
+      'valve-body',
+      'chrome',
+      '#c8a951',
+      x - 18,
+      d / 2,
+      h * 0.55,
+      x + 18,
+      d / 2 + 50,
+      h * 0.55 + 36,
+    );
+    k.box(
+      'valve-handle',
+      'rubber',
+      c,
+      x - 10,
+      d / 2 + 50,
+      h * 0.55 + 6,
+      x + 10,
+      d / 2 + 70,
+      h * 0.55 + 30,
+    );
+  }
+};
+
+export const gasMeter: Model = (k, { w, d, h }) => {
+  k.box('regulator', 'metal', '#c8a951', -w * 0.3, -d * 0.3, h * 0.25, w * 0.05, d * 0.3, h * 0.75);
+  k.disc(
+    'diaphragm',
+    'metal',
+    '#8a8a88',
+    -w * 0.12,
+    0,
+    Math.min(w, d) * 0.3,
+    h * 0.75,
+    h * 0.9,
+    16,
+  );
+  k.disc('pipe-in', 'metal', '#2a2a2a', w * 0.25, 0, 18, 0, h * 0.55, 10);
+  k.disc('pipe-out', 'metal', '#2a2a2a', -w * 0.3, 0, 18, h * 0.75, h, 10);
+  k.box('shutoff', 'metal', '#c8a951', w * 0.2, -25, h * 0.5, w * 0.45, 25, h * 0.58);
+  k.box(
+    'shutoff-handle',
+    'rubber',
+    '#d4af37',
+    w * 0.2,
+    -60,
+    h * 0.5 + 10,
+    w * 0.5,
+    60,
+    h * 0.5 + 24,
+  );
+};
+
+export const bathFan: Model = (k, { w, d, h }) => {
+  k.box(
+    'housing',
+    'metal',
+    '#c8c8c4',
+    -w / 2 + 15,
+    -d / 2 + 15,
+    h * 0.2,
+    w / 2 - 15,
+    d / 2 - 15,
+    h,
+  );
+  k.box('grille', 'gloss', '#f2f2ee', -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.2);
+  for (let i = 0; i < 6; i++)
+    k.box(
+      'slot',
+      'rubber',
+      '#cfcfca',
+      -w / 2 + 40,
+      -d / 2 + 40 + i * ((d - 80) / 6),
+      -1,
+      w / 2 - 40,
+      -d / 2 + 40 + i * ((d - 80) / 6) + 10,
+      2,
+    );
+  k.disc('duct', 'metal', '#9a9a98', w * 0.3, 0, 50, h, h + 60, 12);
+};
+
+export const disconnect: Model = (k, { w, d, h }) => {
+  k.box('box', 'metal', '#9aa0a6', -w / 2, -d / 2, 0, w / 2, d / 2, h);
+  k.box('lid', 'metal', '#b0b6bc', -w / 2 + 6, d / 2, 6, w / 2 - 6, d / 2 + 6, h - 6);
+  k.box(
+    'handle',
+    'rubber',
+    '#222222',
+    -w * 0.15,
+    d / 2 + 6,
+    h * 0.4,
+    w * 0.15,
+    d / 2 + 40,
+    h * 0.7,
+  );
+  k.box('conduit', 'metal', '#7a7f85', -14, -14, h, 14, 14, h + 120);
+};
+
+export const fireplace: Model = (k, { w, d, h }) => {
+  k.box('surround', 'matte', '#3a3a3a', -w / 2, -d / 2, 0, w / 2, d / 2, h);
+  k.box('face', 'metal', '#222222', -w / 2 + 40, d / 2, 40, w / 2 - 40, d / 2 + 8, h - 40);
+  k.box('glass', 'glass', '#1a1410', -w / 2 + 110, d / 2 + 8, 90, w / 2 - 110, d / 2 + 12, h - 110);
+  for (const x of [-w * 0.2, 0, w * 0.2])
+    k.box('log', 'wood', '#4a3626', x - 120, -d * 0.15, 120, x + 120, d * 0.1, 200);
+  for (const x of [-w * 0.18, 0.02 * w, w * 0.2])
+    k.disc('flame', 'matte', '#f08a2a', x, 0, 38, 200, 330, 8);
+  k.box('controls', 'rubber', '#161616', w * 0.3, d / 2 + 8, 10, w * 0.45, d / 2 + 14, 38);
+};

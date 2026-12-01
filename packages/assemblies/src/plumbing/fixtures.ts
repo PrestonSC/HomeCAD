@@ -116,6 +116,8 @@ export interface FixtureSpec {
   readonly load?: Load;
   /** The device itself gives ground-fault protection (a GFCI receptacle), to itself and to what is wired after it. */
   readonly gfci?: boolean;
+  /** Water supply fixture units (IPC table E103.3(2), private use), for sizing the supply pipes. */
+  readonly wsfu?: number;
   /** Heat output, BTU/h, for sizing the gas pipe that feeds it. */
   readonly btu?: number;
   readonly label: string;
@@ -148,6 +150,7 @@ const LINE = 'plumbing.supply.braided-3_8in';
 const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   toilet: {
     group: 'Plumbing',
+    wsfu: 2.5,
     label: 'Toilet',
     item: 'plumbing.fixture.toilet',
     dfu: 3,
@@ -165,6 +168,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   lavatory: {
     group: 'Plumbing',
+    wsfu: 1,
     label: 'Bathroom sink',
     item: 'plumbing.fixture.lavatory',
     dfu: 1,
@@ -182,6 +186,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   kitchenSink: {
     group: 'Plumbing',
+    wsfu: 1.4,
     label: 'Kitchen sink',
     item: 'plumbing.fixture.kitchen-sink',
     dfu: 2,
@@ -200,6 +205,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   tub: {
     group: 'Plumbing',
+    wsfu: 4,
     label: 'Bathtub',
     item: 'plumbing.fixture.tub',
     dfu: 2,
@@ -213,6 +219,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   shower: {
     group: 'Plumbing',
+    wsfu: 2,
     label: 'Shower',
     item: 'plumbing.fixture.shower',
     dfu: 2,
@@ -226,6 +233,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   washer: {
     group: 'Plumbing',
+    wsfu: 4,
     label: 'Washing machine box',
     item: 'plumbing.fixture.washer-box',
     dfu: 2,
@@ -239,6 +247,7 @@ const PLUMBING_FIXTURES: Readonly<Record<PlumbingKind, FixtureSpec>> = {
   },
   dishwasher: {
     group: 'Plumbing',
+    wsfu: 1.5,
     label: 'Dishwasher',
     item: 'plumbing.fixture.dishwasher',
     dfu: 2,
@@ -572,6 +581,7 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
   washerMachine: {
     group: 'Appliances',
     label: 'Washing machine',
+    wsfu: 4,
     item: 'appliance.washer-front',
     dfu: 2,
     load: L(500, 120, 20, NM12),
@@ -992,4 +1002,15 @@ export const WIRE: Readonly<Record<string, { amps: number; ohms: number }>> = {
   '10': { amps: 30, ohms: 1.21 },
   '8': { amps: 40, ohms: 0.764 },
   '6': { amps: 55, ohms: 0.491 },
+};
+
+/**
+ * The most water supply fixture units a supply pipe of each size serves (a run at 40 psi, 100 ft, IPC appendix E, rounded down): a 1/2 in branch
+ * feeds two or three fixtures, 3/4 in a bathroom group or two, and 1 in a small house.
+ */
+export const SUPPLY_CAPACITY: Readonly<Partial<Record<PipeSize, number>>> = {
+  '1/2': 4,
+  '3/4': 14,
+  '1': 30,
+  '1-1/4': 65,
 };

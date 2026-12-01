@@ -175,3 +175,14 @@ describe('a pool cut into a bank', () => {
     );
   });
 });
+
+describe('ladders, lights and the equipment pad', () => {
+  it('a pool has a ladder, two lights with their transformer, and a pad; a heater is optional', () => {
+    const m = make();
+    expect(m.count(/^fittings\/ladder\//)).toBe(1);
+    expect(m.count(/^fittings\/light\//)).toBe(2);
+    expect(m.roles).toEqual(expect.arrayContaining(['equipment/transformer', 'equipment/pad']));
+    expect(m.roles).not.toContain('equipment/heater');
+    expect(make({ fittings: { heater: true } }).roles).toContain('equipment/heater');
+  });
+});

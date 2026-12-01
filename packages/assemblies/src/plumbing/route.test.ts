@@ -64,3 +64,21 @@ describe('routePipe', () => {
     expect(j).toHaveLength(2);
   });
 });
+
+describe('walls', () => {
+  it('prefers the way through fewer walls, and says how many it goes through', () => {
+    // a wall across the x-first way (at x = 3000, from y = −500 to 500) but not across the y-first way
+    const walls = [{ a: { x: 3000, y: -500 }, b: { x: 3000, y: 500 } }];
+    const r = routePipe(
+      { x: 0, y: 0, z: 1000 },
+      { system: 'cold', to: { x: 6000, y: 3000 }, walls },
+    );
+    expect(r.crossings).toBe(0);
+    // with a wall that cannot be avoided, it is counted
+    const long = [{ a: { x: -100, y: 1400 }, b: { x: 7000, y: 1400 } }];
+    expect(
+      routePipe({ x: 0, y: 0, z: 1000 }, { system: 'cold', to: { x: 6000, y: 3000 }, walls: long })
+        .crossings,
+    ).toBe(1);
+  });
+});

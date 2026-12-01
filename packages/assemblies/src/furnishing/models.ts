@@ -23,8 +23,13 @@ import {
 } from './appliances';
 import { cabinet, countertop } from './cabinets';
 import {
+  bathFan,
   ceilingFan,
   ceilingLight,
+  disconnect,
+  fireplace,
+  gasMeter,
+  washerBox,
   chandelier,
   flood,
   meter,
@@ -144,6 +149,11 @@ export const MODELS: Readonly<Record<string, Model>> = {
   flood,
   track,
   strip,
+  washerbox: washerBox,
+  gasmeter: gasMeter,
+  bathfan: bathFan,
+  disconnect,
+  fireplace,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

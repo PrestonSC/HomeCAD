@@ -1,5 +1,6 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
-import { plumbingProblems } from './plumbing';
+import { upgradeLegacyParts } from './legacy-upgrade';
+import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
 import { utilityProblems } from './utilities';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
@@ -111,7 +112,7 @@ export function withSetbacks(doc: ProjectDocument, result: EngineResult): Engine
 
 /** Adds what only the whole project can know about its plumbing: a fixture with nothing joined to it. */
 export function withPlumbing(doc: ProjectDocument, result: EngineResult): EngineResult {
-  const extra = [...plumbingProblems(doc), ...utilityProblems(doc)];
+  const extra = [...plumbingProblems(doc), ...ventSizeProblems(doc), ...utilityProblems(doc)];
   return extra.length === 0
     ? result
     : { ...result, diagnostics: [...result.diagnostics, ...extra] };
@@ -1000,10 +1001,19 @@ export class AppController {
     void this.forgetRecovery(this.store.getDoc().id);
     this.recovered = false;
     this.file = file;
+    // furniture placed before it was drawn from models would be counted but invisible: bring it up to date
+    const up = upgradeLegacyParts(doc, resolverForProject(doc), appIds);
+    doc = up.doc;
+    if (up.changed > 0) this.recovered = true; // changed, so it counts as unsaved
     this.bus.load(doc); // clears undo history and counts as saved
     this.selection.clear();
     this.refresh();
     for (const l of this.loadedListeners) l(doc);
+    if (up.changed > 0)
+      this.say(
+        'info',
+        `Updated ${up.changed} piece${up.changed === 1 ? '' : 's'} of furniture and appliances to the new detailed models. Save to keep it.`,
+      );
   }
 
   private async adopt(ref: FileRef, bytes: Uint8Array): Promise<void> {

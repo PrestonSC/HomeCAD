@@ -23813,7 +23813,8 @@
       "kind": "unit",
       "tags": [
         "fixture",
-        "laundry"
+        "laundry",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -23822,7 +23823,8 @@
           "y": 100,
           "z": 300
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "washerbox"
       },
       "variants": [
         {
@@ -28958,7 +28960,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -28967,7 +28970,8 @@
           "y": 190,
           "z": 230
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "disconnect"
       },
       "variants": [
         {
@@ -30475,7 +30479,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "fan"
+        "fan",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -30484,7 +30489,8 @@
           "y": 330,
           "z": 220
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "bathfan"
       },
       "variants": [
         {
@@ -30516,7 +30522,8 @@
       "kind": "unit",
       "tags": [
         "hvac",
-        "fan"
+        "fan",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -30525,7 +30532,8 @@
           "y": 500,
           "z": 150
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "hood"
       },
       "variants": [
         {
@@ -31422,7 +31430,8 @@
       "kind": "unit",
       "tags": [
         "gas",
-        "service"
+        "service",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31431,7 +31440,8 @@
           "y": 200,
           "z": 300
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "gasmeter"
       },
       "variants": [
         {
@@ -31762,7 +31772,8 @@
       "kind": "unit",
       "tags": [
         "appliance",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -31771,7 +31782,8 @@
           "y": 550,
           "z": 900
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fireplace"
       },
       "variants": [
         {
@@ -46090,6 +46102,296 @@
       },
       "store": {
         "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.ladder.stainless-3step",
+      "name": "Pool ladder, stainless steel, 3 step (anchors into the deck)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "ladder"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 560,
+          "y": 760,
+          "z": 1300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 340,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.light.led-color-niche",
+      "name": "Pool light, LED color, 12 V, with niche and 50 ft cord",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "light"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 250,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.light.transformer-300w",
+      "name": "Pool light transformer 300 W, 12 V (GFCI protected)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "light",
+        "electrical"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 160,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.equipment.pad-4x6",
+      "name": "Equipment pad, concrete 4 ft x 6 ft x 4 in",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "pad"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1829,
+          "y": 1219,
+          "z": 102
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 120,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9b9b9b",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.equipment.heater-gas-250k",
+      "name": "Pool heater, natural gas, 250,000 BTU",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "heater"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 560,
+          "y": 560,
+          "z": 760
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2150,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.safety.cover-rail",
+      "name": "Safety pool cover anchors and springs (kit for a 16 x 32 ft pool)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool",
+        "safety"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 300,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 980,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3a3a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "pool.skimmer.lid",
+      "name": "Skimmer lid, ABS (replacement)",
+      "category": "pool",
+      "kind": "unit",
+      "tags": [
+        "pool"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 300,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e4da",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Pool"
       },
       "source": "seed"
     }
