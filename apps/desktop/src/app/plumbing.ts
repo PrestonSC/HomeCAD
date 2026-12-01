@@ -9,6 +9,7 @@ import {
   type UtilitySystem,
 } from '@homecad/assemblies';
 import { transformPoint, type Assembly, type ProjectDocument, type Vec3 } from '@homecad/core';
+import { WallBoxParams } from '@homecad/assemblies';
 
 /** A place on a fixture in the world where a pipe joins. */
 export interface WorldConnection {
@@ -37,6 +38,38 @@ const kindOf = (a: Assembly): FixtureKind | null => {
 export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
   const out: WorldConnection[] = [];
   for (const a of Object.values(doc.assemblies)) {
+    // a box with devices in it is a place a power cable ends: it behaves as the device in it (a receptacle, a GFCI, a switch)
+    if (a.type === 'wallBox') {
+      const r = WallBoxParams.safeParse(a.params);
+      const devs = r.success ? r.data.devices.filter((d) => d.kind !== 'blank') : [];
+      if (!r.success || devs.length === 0) continue;
+      const as: FixtureKind = devs.some((d) => d.kind === 'gfci')
+        ? 'gfciReceptacle'
+        : devs.some((d) => d.kind === 'duplex')
+          ? 'receptacle'
+          : devs.some((d) => d.kind === 'dimmer')
+            ? 'dimmer'
+            : devs.some((d) => d.kind === 'switch3way')
+              ? 'switch3way'
+              : 'switch';
+      const world = worldTransformOf(doc, a);
+      out.push({
+        fixtureId: a.id,
+        fixtureKind: as,
+        name: 'Power',
+        system: 'power',
+        size: '',
+        // behind the box, on the wall's centre line, where the cable comes in
+        pos: transformPoint(world, { x: r.data.offset, y: 0, z: r.data.height }),
+        dfu: 0,
+        wsfu: 0,
+        multi: false,
+        optional: false,
+        cfm: 0,
+        btu: 0,
+      });
+      continue;
+    }
     const kind = kindOf(a);
     if (!kind) continue;
     const world = worldTransformOf(doc, a);

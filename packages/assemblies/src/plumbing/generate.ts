@@ -13,6 +13,8 @@ import {
   DUCT_SIZES,
   DUCT_SYSTEMS,
   WIRE,
+  NM_JACKET,
+  gaugeFor,
   gasCapacity,
   DRAIN_SLOPE,
   FIXTURE_KINDS,
@@ -450,7 +452,7 @@ export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult 
       diagnostics.push({
         severity: 'error',
         code: 'CABLE_UNDERSIZED',
-        message: `${gauge} AWG cable is good for ${w.amps} A and this circuit is on a ${p.breakerAmps} A breaker: use heavier cable or a smaller breaker`,
+        message: `${gauge} AWG cable (${NM_JACKET[gauge ?? ''] ?? ''} jacket) is good for ${w.amps} A and this circuit is on a ${p.breakerAmps} A breaker: use ${gaugeFor(p.breakerAmps) ?? 'heavier'} AWG (${NM_JACKET[gaugeFor(p.breakerAmps) ?? ''] ?? ''} jacket) or a smaller breaker`,
       });
     if (w && p.loadAmps > 0) {
       const drop = (2 * (total / FT) * (w.ohms / 1000) * p.loadAmps) / p.volts;

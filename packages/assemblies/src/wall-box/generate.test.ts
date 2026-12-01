@@ -169,3 +169,83 @@ describe('the box is drawn in detail', () => {
     expect(nail.bbox.max.x).toBeGreaterThan(box.max.x + 20);
   });
 });
+
+describe('devices in the box', () => {
+  const build = (
+    item: string,
+    devices: Array<{ kind: string; amps?: number }>,
+    extra: Record<string, unknown> = {},
+  ) => {
+    const m = make({ item, offset: 800, height: 16 * IN, devices, ...extra });
+    const mine = m.r.parts.filter((x) => x.id.startsWith(`${m.id}#`));
+    const roles = mine.map((x) => x.id.slice(m.id!.length + 1));
+    return { m, mine, roles, count: (re: RegExp) => roles.filter((r) => re.test(r)).length };
+  };
+  it('counts each device and the plate once, with the right catalog items', () => {
+    const b = build('electrical.box.new-work-2gang', [
+      { kind: 'duplex', amps: 15 },
+      { kind: 'switch', amps: 15 },
+    ]);
+    const item = (role: string) => b.mine.find((x) => x.id.endsWith(`#${role}`))?.catalogItemId;
+    expect(item('device/0')).toBe('electrical.outlet.duplex-15a');
+    expect(item('device/1')).toBe('electrical.switch.single-pole');
+    expect(item('plate')).toBe('electrical.cover-plate-2gang');
+    const b20 = build('electrical.box.new-work-1gang', [{ kind: 'duplex', amps: 20 }]);
+    expect(b20.mine.find((x) => x.id.endsWith('#device/0'))?.catalogItemId).toBe(
+      'electrical.outlet.duplex-20a',
+    );
+    expect(b20.mine.find((x) => x.id.endsWith('#plate'))?.catalogItemId).toBe(
+      'electrical.cover-plate',
+    );
+    // a blank takes no device
+    const blank = build('electrical.box.new-work-2gang', [{ kind: 'duplex' }, { kind: 'blank' }]);
+    expect(blank.count(/^device\//)).toBe(1);
+  });
+  it('an empty box has no devices and no plate', () => {
+    const e = build('electrical.box.new-work-1gang', []);
+    expect(e.count(/^(device|plate)/)).toBe(0);
+    expect(e.roles.some((r) => r.startsWith('display/plate'))).toBe(false);
+  });
+  it('a duplex has two outlets with their slots and ground holes; a 20 A one has the T slot', () => {
+    const d15 = build('electrical.box.new-work-1gang', [{ kind: 'duplex', amps: 15 }]);
+    expect(d15.count(/^display\/slot-\d/)).toBe(4); // a hot and a neutral slot, two outlets
+    expect(d15.count(/^display\/ground-\d/)).toBe(2);
+    expect(d15.count(/^display\/slot-t-/)).toBe(0);
+    const d20 = build('electrical.box.new-work-1gang', [{ kind: 'duplex', amps: 20 }]);
+    expect(d20.count(/^display\/slot-t-/)).toBe(2);
+  });
+  it('a GFCI has TEST and RESET; a switch has a rocker or a toggle; a dimmer has its slide', () => {
+    const g = build('electrical.box.new-work-1gang', [{ kind: 'gfci', amps: 20 }]);
+    expect(g.count(/^display\/test-/)).toBe(1);
+    expect(g.count(/^display\/reset-/)).toBe(1);
+    const s = build('electrical.box.new-work-1gang', [{ kind: 'switch' }]);
+    expect(s.count(/^display\/paddle-top-/)).toBe(1);
+    const t = build('electrical.box.new-work-1gang', [{ kind: 'switch' }], {
+      deviceStyle: 'standard',
+    });
+    expect(t.count(/^display\/lever-/)).toBe(1);
+    expect(t.count(/^display\/paddle/)).toBe(0);
+    const dm = build('electrical.box.new-work-1gang', [{ kind: 'dimmer' }]);
+    expect(dm.count(/^display\/slide-\d/)).toBe(1);
+  });
+  it('the plate has an opening for each device and is the box colour', () => {
+    const b = build(
+      'electrical.box.new-work-3gang',
+      [{ kind: 'duplex' }, { kind: 'blank' }, { kind: 'switch' }],
+      { deviceColor: '#e8dcc0' },
+    );
+    const plate = b.mine.find((x) => x.id.includes('#display/plate'))!;
+    expect((plate.dims as { outline: { holes?: unknown[] } }).outline.holes).toHaveLength(2);
+    expect(plate.color.toLowerCase()).toBe('#e8dcc0');
+    // 3-gang plate is wider than a 1-gang one
+    const wide = plate.bbox.max.x - plate.bbox.min.x;
+    const one = build('electrical.box.new-work-1gang', [{ kind: 'duplex' }]).mine.find((x) =>
+      x.id.includes('#display/plate'),
+    )!;
+    expect(wide).toBeGreaterThan(one.bbox.max.x - one.bbox.min.x + 80);
+  });
+  it('warns when more devices are set than the box has gangs', () => {
+    const b = build('electrical.box.new-work-1gang', [{ kind: 'duplex' }, { kind: 'duplex' }]);
+    expect(b.m.r.diagnostics.map((d) => d.code)).toContain('BOX_TOO_MANY_DEVICES');
+  });
+});

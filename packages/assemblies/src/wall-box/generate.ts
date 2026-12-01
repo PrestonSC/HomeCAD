@@ -1,6 +1,13 @@
 import type { Diagnostic } from '@homecad/core';
 import { paletteFrom } from '../furnishing/kit';
-import { buildModel, hasModel } from '../furnishing/models';
+import { buildModel, hasModel, parseModel } from '../furnishing/models';
+import {
+  DEVICE_KINDS,
+  deviceItem,
+  encodeDevice,
+  plateItem,
+  type DeviceSpec,
+} from '../furnishing/devices';
 import { z } from 'zod';
 import { profileSize } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -23,6 +30,24 @@ export const WallBoxParams = z.object({
   side: z.enum(['interior', 'exterior']).default('interior'),
   /** Which side of the box the stud is on, along the wall (the nail goes in that side). `none` for a box not against a stud. */
   studSide: z.enum(['left', 'right', 'none']).default('none'),
+  /** What is in each gang, left to right as seen from the front: receptacles, GFCIs, switches, a dimmer, or a blank. Empty: an empty box. */
+  devices: z
+    .array(
+      z.object({
+        kind: z.enum(DEVICE_KINDS),
+        amps: z.union([z.literal(15), z.literal(20)]).default(15),
+      }),
+    )
+    .default([]),
+  /** The devices' and plate's colour (white, ivory, light almond, black, gray…). */
+  deviceColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#f2f2ee'),
+  /** Flat rocker devices and a smooth plate (`decora`), or toggles and a standard plate. */
+  deviceStyle: z.enum(['decora', 'standard']).default('decora'),
+  /** The cover plate over the devices. */
+  plate: z.boolean().default(true),
 });
 export type WallBoxParams = z.infer<typeof WallBoxParams>;
 
@@ -109,6 +134,54 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
         { w: size.x, d: size.y, h: size.z },
         paletteFrom(item?.appearance?.color ?? '#9a9ea3', false),
         studSide ? { stud: studSide } : {},
+        { ...at, yaw },
+      ),
+    );
+  }
+  // the devices in the gangs and the plate over them
+  const gangs = Math.max(1, Math.min(4, Number(parseModel(model ?? '').args['gangs'] ?? 1)));
+  const devices: DeviceSpec[] = p.devices
+    .slice(0, gangs)
+    .map((d) => ({ kind: d.kind, amps: d.amps }));
+  if (p.devices.length > gangs)
+    diagnostics.push({
+      severity: 'warning',
+      code: 'BOX_TOO_MANY_DEVICES',
+      message: `This box has ${gangs} gang${gangs > 1 ? 's' : ''} and ${p.devices.length} devices are set: the extra ones are not drawn`,
+    });
+  if (devices.some((d) => d.kind !== 'blank') && ctx.lod !== 'massing') {
+    // each device and the plate are counted once, at the box (they are not drawn as blocks: the model below draws them)
+    devices.forEach((d, g) => {
+      const id = deviceItem(d);
+      if (id)
+        parts.push({
+          roleKey: `device/${g}`,
+          catalogItemId: id,
+          transform: {
+            position: at,
+            rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+          },
+          dims: { kind: 'unit' },
+          layer: 'electrical',
+        });
+    });
+    if (p.plate)
+      parts.push({
+        roleKey: 'plate',
+        catalogItemId: plateItem(gangs),
+        transform: {
+          position: at,
+          rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+        },
+        dims: { kind: 'unit' },
+        layer: 'electrical',
+      });
+    parts.push(
+      ...buildModel(
+        `devicegroup:gangs=${gangs},devs=${devices.map(encodeDevice).join('|')},style=${p.deviceStyle},plate=${p.plate ? 1 : 0}`,
+        { w: size.x, d: size.y, h: size.z },
+        paletteFrom(p.deviceColor, false),
+        {},
         { ...at, yaw },
       ),
     );

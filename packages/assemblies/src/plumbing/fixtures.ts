@@ -448,7 +448,7 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
   receptacle: wallDevice('Receptacle', 'electrical.outlet.duplex-20a', 406, L(180, 120, 20, NM12)),
   gfciReceptacle: wallDevice(
     'GFCI receptacle',
-    'electrical.outlet.gfci-15a',
+    'electrical.outlet.gfci-20a',
     1066,
     L(180, 120, 20, NM12),
     {
@@ -1080,6 +1080,44 @@ export const ductCapacity = (size: DuctSize, style: 'flex' | 'metal'): number =>
   DUCT_CAPACITY[size] * (style === 'flex' ? 0.85 : 1);
 
 /** NM-B ampacity by gauge (NEC 334.80, 60 °C column), and resistance in ohms per 1,000 ft of copper. */
+/** The jacket colour of NM-B cable by gauge (NEC 334.116 and the colour code makers use): 14 AWG white, 12 yellow, 10 orange, 8 and 6 black. */
+export const NM_JACKET: Readonly<Record<string, string>> = {
+  '14': 'white',
+  '12': 'yellow',
+  '10': 'orange',
+  '8': 'black',
+  '6': 'black',
+};
+/** Gauges from the lightest to the heaviest. */
+export const GAUGE_ORDER: readonly string[] = ['14', '12', '10', '8', '6'];
+
+/** What a cable item is: its gauge, the most amps it may carry (NEC 334.80, the 60 degree column) and the colour of its jacket; `null` for anything that is not NM-B. */
+export function cableFacts(
+  cableId: string,
+): { gauge: string; amps: number; jacket: string; label: string } | null {
+  const m = /nm-b-(\d+)-(\d)/.exec(cableId);
+  const g = m?.[1];
+  const w = g ? WIRE[g] : undefined;
+  if (!m || !g || !w) return null;
+  return {
+    gauge: g,
+    amps: w.amps,
+    jacket: NM_JACKET[g] ?? 'black',
+    label: `${g}/${m[2]} (${NM_JACKET[g] ?? 'black'} jacket)`,
+  };
+}
+
+/** The lightest gauge that may carry a breaker of this size. */
+export const gaugeFor = (breakerAmps: number): string | null =>
+  GAUGE_ORDER.find((g) => (WIRE[g]?.amps ?? 0) >= breakerAmps) ?? null;
+
+/** The rating of the receptacle each receptacle kind is: the breaker it may be on. */
+export const RECEPTACLE_RATING: Readonly<Partial<Record<string, 15 | 20>>> = {
+  receptacle: 20,
+  gfciReceptacle: 20,
+  outdoorReceptacle: 20,
+};
+
 export const WIRE: Readonly<Record<string, { amps: number; ohms: number }>> = {
   '14': { amps: 15, ohms: 3.07 },
   '12': { amps: 20, ohms: 1.93 },

@@ -1215,6 +1215,13 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
+        steps: [
+          'In Properties choose what goes in each gang of a box: a receptacle (15 or 20 A), a GFCI, a switch, a 3-way, a dimmer or nothing; the colour and style (flat rocker or toggle), and the cover plate. A 20 A receptacle has the T-shaped slot.',
+          'Wire a panel to a box with the Electrical cable tool, and set the cable and the breaker on the cable that leaves the panel. Cables are shown in the jacket colour that goes with the size: 14 AWG white (15 A), 12 yellow (20 A), 10 orange (30 A), 8 and 6 black.',
+          'Problems tells you when it is wrong. A 15 A receptacle on a 20 A breaker, or cable that cannot carry the breaker (14 AWG on 20 A), is an error. A 20 A receptacle on a 15 A circuit, or heavier cable than needed, is only information: it is safe.',
+        ],
+      },
+      {
         tip: 'Ceiling boxes and recessed lights that snap to the ceiling drywall and joists are next; for now a ceiling light is placed as a part.',
       },
     ],

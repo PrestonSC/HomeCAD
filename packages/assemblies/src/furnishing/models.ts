@@ -22,6 +22,7 @@ import {
   type Size,
 } from './appliances';
 import { cabinet, countertop } from './cabinets';
+import { deviceGroup } from './devices';
 import { outletBox } from './electrical';
 import {
   bathFan,
@@ -295,6 +296,7 @@ export const MODELS: Readonly<Record<string, Model>> = {
   poolskimmer: poolSkimmer,
   poolreturn: poolReturn,
   outletbox: outletBox,
+  devicegroup: deviceGroup,
   pooldrain: poolDrain,
   poolladder: poolLadder,
   pooltransformer: poolTransformer,

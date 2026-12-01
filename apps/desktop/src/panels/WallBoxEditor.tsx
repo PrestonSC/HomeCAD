@@ -1,4 +1,4 @@
-import { BOX_HEIGHTS } from '@homecad/assemblies';
+import { BOX_HEIGHTS, decodeDevice, encodeDevice, parseModel } from '@homecad/assemblies';
 import type { Assembly, ProjectDocument } from '@homecad/core';
 import { invertTransform } from '@homecad/core';
 import { worldTransformOf } from '@homecad/assemblies';
@@ -6,6 +6,26 @@ import type { AppController } from '../app/app-controller';
 import { snapBoxToStud, studExtentsOf } from '../tools/stud-snap';
 import { readLength, showLength } from './fields';
 import { TextField } from './TextField';
+
+const DEVICE_CHOICES = [
+  { id: 'blank', label: 'Empty (blank plate)' },
+  { id: 'duplex15', label: 'Receptacle, 15 A' },
+  { id: 'duplex20', label: 'Receptacle, 20 A (T-slot)' },
+  { id: 'gfci15', label: 'GFCI receptacle, 15 A' },
+  { id: 'gfci20', label: 'GFCI receptacle, 20 A (T-slot)' },
+  { id: 'switch15', label: 'Switch, 15 A' },
+  { id: 'switch20', label: 'Switch, 20 A' },
+  { id: 'switch3way', label: '3-way switch' },
+  { id: 'dimmer', label: 'Dimmer' },
+];
+const COLORS = [
+  { id: '#f2f2ee', label: 'White' },
+  { id: '#efe6cf', label: 'Ivory' },
+  { id: '#e8dcc0', label: 'Light almond' },
+  { id: '#a5a9ad', label: 'Gray' },
+  { id: '#5b4636', label: 'Brown' },
+  { id: '#232427', label: 'Black' },
+];
 
 const BOXES = [
   { id: 'electrical.box.new-work-1gang', label: '1-gang box (new work)' },
@@ -28,7 +48,33 @@ export function WallBoxEditor({
   readonly doc: ProjectDocument;
   readonly app: AppController;
 }) {
-  const p = assembly.params as { item?: string; offset?: number; height?: number; side?: string };
+  const p = assembly.params as {
+    item?: string;
+    offset?: number;
+    height?: number;
+    side?: string;
+    devices?: Array<{ kind: string; amps?: number }>;
+    deviceColor?: string;
+    deviceStyle?: string;
+    plate?: boolean;
+  };
+  const gangs = Math.max(
+    1,
+    Math.min(
+      4,
+      Number(
+        parseModel(app.catalog().get(p.item ?? BOXES[0]!.id)?.unit?.model ?? '').args['gangs'] ?? 1,
+      ),
+    ),
+  );
+  const devices = Array.from({ length: gangs }, (_, g) =>
+    encodeDevice(decodeDevice(`${p.devices?.[g]?.kind ?? 'blank'}${p.devices?.[g]?.amps ?? ''}`)),
+  );
+  const setDevice = (g: number, id: string): void => {
+    const next = devices.map((d) => decodeDevice(d));
+    next[g] = decodeDevice(id);
+    patch({ devices: next.map((d) => ({ kind: d.kind, amps: d.amps })) });
+  };
   const units = doc.settings;
   const patch = (more: Record<string, unknown>): void => {
     const r = app.bus.dispatch({
@@ -114,6 +160,58 @@ export function WallBoxEditor({
           <option value="interior">The room side</option>
           <option value="exterior">The outside</option>
         </select>
+      </label>
+      <h4>Devices</h4>
+      <p className="muted">From the left, as you face the wall.</p>
+      {devices.map((d, g) => (
+        <label className="field" key={g}>
+          <span>{gangs > 1 ? `Gang ${g + 1}` : 'Device'}</span>
+          <select
+            value={d}
+            data-testid={`wallbox-device-${g}`}
+            onChange={(e) => setDevice(g, e.target.value)}
+          >
+            {DEVICE_CHOICES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <label className="field">
+        <span>Colour</span>
+        <select
+          value={p.deviceColor ?? '#f2f2ee'}
+          data-testid="wallbox-color"
+          onChange={(e) => patch({ deviceColor: e.target.value })}
+        >
+          {COLORS.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>Style</span>
+        <select
+          value={p.deviceStyle ?? 'decora'}
+          data-testid="wallbox-style"
+          onChange={(e) => patch({ deviceStyle: e.target.value })}
+        >
+          <option value="decora">Decora (flat rocker)</option>
+          <option value="standard">Standard (toggle)</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>Cover plate</span>
+        <input
+          type="checkbox"
+          checked={p.plate !== false}
+          data-testid="wallbox-plate"
+          onChange={(e) => patch({ plate: e.target.checked })}
+        />
       </label>
       <button
         type="button"

@@ -276,6 +276,116 @@ test.describe('selecting and acting on several things', () => {
     expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
   });
 
+  test('a 15 A outlet on a 20 A breaker is an error, a 20 A outlet on a 15 A breaker only information', async ({
+    page,
+  }) => {
+    await open(page, '/?testhooks');
+    await page.evaluate(() => {
+      const t = (window as any).__homecadTools;
+      t.setSnaps(new Set());
+      t.setGrid(null);
+    });
+    const type = async (text: string) => {
+      await page.getByTestId('command-line').fill(text);
+      await page.keyboard.press('Enter');
+    };
+    await pickTool(page, 'build-wall');
+    for (const pt of ['0,0', "12',0"]) await type(pt);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__homecad.parts().parts.length), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(40);
+    const ids = await page.evaluate(() => {
+      const app = (window as any).__homecad;
+      const doc = app.store.getDoc();
+      const wall = (Object.values(doc.assemblies)[0] as any).id;
+      const id = (n: number) => String(700 + n).padStart(26, '0');
+      const base = {
+        typeVersion: 1,
+        phaseCreatedId: doc.settings.currentPhaseId,
+        relations: [],
+        overrides: {},
+      };
+      const id0 = { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } };
+      const make = (a: any) => {
+        const r = app.bus.dispatch({
+          type: 'assembly.create',
+          payload: { assembly: { ...base, ...a } },
+        });
+        if (!r.ok) throw new Error(r.error.message);
+      };
+      make({
+        id: id(1),
+        type: 'fixture',
+        name: 'Panel',
+        host: { kind: 'site' },
+        placement: id0,
+        params: { kind: 'panel' },
+      });
+      make({
+        id: id(2),
+        type: 'wallBox',
+        name: 'Kitchen outlet',
+        host: { kind: 'assembly', assemblyId: wall },
+        placement: id0,
+        params: {
+          item: 'electrical.box.new-work-1gang',
+          offset: 800,
+          height: 457.2,
+          devices: [{ kind: 'duplex', amps: 15 }],
+        },
+      });
+      make({
+        id: id(3),
+        type: 'cableRun',
+        name: 'Cable',
+        host: { kind: 'site' },
+        placement: id0,
+        params: {
+          system: 'power',
+          cable: 'electrical.wire.nm-b-12-2',
+          from: id(1),
+          to: id(2),
+          breakerAmps: 20,
+          points: [],
+        },
+      });
+      return { box: id(2), run: id(3) };
+    });
+    const codes = () =>
+      page.evaluate(() =>
+        (window as any).__homecad
+          .parts()
+          .diagnostics.filter((d: any) => /^CIRCUIT_/.test(d.code))
+          .map((d: any) => `${d.severity}:${d.code}`),
+      );
+    await expect.poll(codes).toEqual(['error:CIRCUIT_RECEPTACLE_UNDERRATED']);
+    // choosing a 20 A receptacle in the box's editor clears it
+    await page.evaluate(
+      (id) => (window as any).__homecad.selection.select([{ kind: 'assembly', id }], 'replace'),
+      ids.box,
+    );
+    await page.getByTestId('wallbox-device-0').selectOption('duplex20');
+    await expect.poll(codes).toEqual([]);
+    // the breaker comes down to 15 A: the 20 A receptacle is now only information, and the 12/2 cable is more than needed
+    await page.evaluate(
+      (id) => (window as any).__homecad.selection.select([{ kind: 'assembly', id }], 'replace'),
+      ids.run,
+    );
+    await expect(page.getByTestId('cable-editor')).toBeVisible();
+    await expect(page.getByTestId('cable-chip')).toContainText('yellow jacket');
+    await page.getByTestId('cable-breaker').selectOption('15');
+    await expect
+      .poll(codes)
+      .toEqual(['info:CIRCUIT_RECEPTACLE_OVERRATED', 'info:CIRCUIT_CABLE_OVERSIZED']);
+    // a 14/2 (white) cable on a 20 A breaker shows its own error right in the editor
+    await page.getByTestId('cable-item').selectOption('electrical.wire.nm-b-14-2');
+    await page.getByTestId('cable-breaker').selectOption('20');
+    await expect(page.getByTestId('cable-error')).toContainText('14/2 (white jacket)');
+  });
+
   test('the Render tab stays inside its area when the bottom drawer is dragged up', async ({
     page,
   }) => {

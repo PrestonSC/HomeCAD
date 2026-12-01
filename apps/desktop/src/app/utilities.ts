@@ -1,8 +1,16 @@
-import { FIXTURES, type FixtureKind } from '@homecad/assemblies';
+import {
+  FIXTURES,
+  GAUGE_ORDER,
+  RECEPTACLE_RATING,
+  WallBoxParams,
+  cableFacts,
+  gaugeFor,
+  type FixtureKind,
+} from '@homecad/assemblies';
 import type { Assembly, ProjectDocument } from '@homecad/core';
 
 export interface UtilityProblem {
-  readonly severity: 'warning' | 'info';
+  readonly severity: 'error' | 'warning' | 'info';
   readonly code: string;
   readonly message: string;
   readonly entityId: string;
@@ -18,9 +26,47 @@ const RECEPTACLES: ReadonlySet<FixtureKind> = new Set([
   'outdoorReceptacle',
 ]);
 
+/** What a circuit sees of a thing wired into it: the receptacles on it (with their ratings), whether it protects what follows (GFCI), the load. */
+interface Node {
+  readonly receptacles: ReadonlyArray<{ readonly amps: 15 | 20 }>;
+  readonly gfci: boolean;
+  readonly va: number;
+}
+const NOTHING: Node = { receptacles: [], gfci: false, va: 0 };
+
+/** A fixture (a receptacle or light placed as one) or a box with devices in it. */
+function nodeOf(a: Assembly | undefined): Node {
+  if (!a) return NOTHING;
+  const k = kindOf(a);
+  if (k) {
+    const amps = RECEPTACLE_RATING[k];
+    return {
+      receptacles: amps ? [{ amps }] : [],
+      gfci: Boolean(FIXTURES[k].gfci),
+      va: FIXTURES[k].load?.va ?? 0,
+    };
+  }
+  if (a.type === 'wallBox') {
+    const r = WallBoxParams.safeParse(a.params);
+    if (!r.success) return NOTHING;
+    const receptacles = r.data.devices
+      .filter((d) => d.kind === 'duplex' || d.kind === 'gfci')
+      .map((d) => ({ amps: d.amps }));
+    return {
+      receptacles,
+      gfci: r.data.devices.some((d) => d.kind === 'gfci'),
+      // a receptacle counts 180 VA (NEC 220.14(I)); switches carry only what they switch
+      va: receptacles.length * 180,
+    };
+  }
+  return NOTHING;
+}
+
 export interface Circuit {
   readonly panelId: string;
   readonly runId: string;
+  /** Every power cable on the circuit, the one that left the panel first. */
+  readonly runs: readonly string[];
   readonly breaker: number;
   readonly volts: number;
   /** Devices on it, nearest the panel first. */
@@ -70,13 +116,23 @@ export function circuitsOf(doc: ProjectDocument): Circuit[] {
           seen.add(n);
           order.push(n);
         }
-    const va = order.reduce((s, id) => {
-      const k = kindOf(doc.assemblies[id]);
-      return s + (k ? (FIXTURES[k].load?.va ?? 0) : 0);
-    }, 0);
+    const va = order.reduce((s, id) => s + nodeOf(doc.assemblies[id]).va, 0);
+    // the cables of the circuit: the one from the panel, and each that joins two things on it
+    const on = new Set(order);
+    const runIds = [
+      r.id,
+      ...runs
+        .filter((q) => {
+          if (q.id === r.id) return false;
+          const e = q.params as { from?: string | null; to?: string | null };
+          return Boolean(e.from && e.to && on.has(e.from) && on.has(e.to));
+        })
+        .map((q) => q.id),
+    ];
     out.push({
       panelId: panel,
       runId: r.id,
+      runs: runIds,
       breaker: p.breakerAmps ?? 0,
       volts: p.volts ?? 120,
       devices: order,
@@ -186,9 +242,9 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
     let protectedFrom = false;
     for (const id of c.devices) {
       const a = doc.assemblies[id];
+      if (nodeOf(a).gfci) protectedFrom = true;
       const k = kindOf(a);
       if (!k) continue;
-      if (FIXTURES[k].gfci) protectedFrom = true;
       if (RECEPTACLES.has(k) && (a!.params as { wet?: boolean }).wet && !protectedFrom)
         out.push({
           severity: 'warning',
@@ -198,6 +254,7 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
         });
     }
   }
+  out.push(...ratingProblems(doc));
   const load = serviceLoad(doc);
   const mainPanel = fixtures.find((a) => kindOf(a) === 'panel');
   if (load && mainPanel) {
@@ -275,6 +332,62 @@ export function utilityProblems(doc: ProjectDocument): UtilityProblem[] {
       message: `The registers supply about ${supply} CFM and the return grilles take ${ret}: add return air (at least 80% of the supply)`,
       entityId: g.id,
     });
+  }
+  return out;
+}
+
+/**
+ * What the wire and the devices on a circuit must be: a receptacle rated below the breaker is an error (the breaker would let more through
+ * than the receptacle may carry), a heavier one is only information (safe; the breaker protects the wire); cable that cannot carry the breaker
+ * is an error on any run of the circuit, a heavier cable than needed is information. The first run is checked where it is drawn.
+ */
+export function ratingProblems(doc: ProjectDocument): UtilityProblem[] {
+  const out: UtilityProblem[] = [];
+  const name = (id: string): string => doc.assemblies[id]?.name ?? 'A device';
+  for (const c of circuitsOf(doc)) {
+    const b = c.breaker;
+    if (b <= 0) continue;
+    for (const id of c.devices)
+      for (const r of nodeOf(doc.assemblies[id]).receptacles) {
+        if (r.amps < b)
+          out.push({
+            severity: 'error',
+            code: 'CIRCUIT_RECEPTACLE_UNDERRATED',
+            message: `${name(id)} is a ${r.amps} A receptacle on a ${b} A circuit: the breaker allows more than the receptacle is rated for. Use a ${b} A receptacle, or put it on a ${r.amps} A circuit`,
+            entityId: id,
+          });
+        else if (r.amps > b)
+          out.push({
+            severity: 'info',
+            code: 'CIRCUIT_RECEPTACLE_OVERRATED',
+            message: `${name(id)} is a ${r.amps} A receptacle on a ${b} A circuit. That is safe (the breaker protects the wire); a ${b} A receptacle would do`,
+            entityId: id,
+          });
+      }
+    for (const runId of c.runs) {
+      // the cable from the panel is checked where it is drawn (CABLE_UNDERSIZED); here only its being heavier than needed
+      const first = runId === c.runId;
+      const cable = String(
+        (doc.assemblies[runId]?.params as { cable?: string } | undefined)?.cable ?? '',
+      );
+      const f = cableFacts(cable);
+      if (!f) continue;
+      const need = gaugeFor(b);
+      if (!first && f.amps < b)
+        out.push({
+          severity: 'error',
+          code: 'CIRCUIT_CABLE_UNDERSIZED',
+          message: `${name(runId)} is ${f.label}, good for ${f.amps} A, on a ${b} A circuit: use ${need ?? 'heavier'} AWG cable`,
+          entityId: runId,
+        });
+      else if (f.amps >= b && need && GAUGE_ORDER.indexOf(f.gauge) > GAUGE_ORDER.indexOf(need))
+        out.push({
+          severity: 'info',
+          code: 'CIRCUIT_CABLE_OVERSIZED',
+          message: `${name(runId)} is ${f.label} on a ${b} A circuit: safe, but ${need} AWG is enough`,
+          entityId: runId,
+        });
+    }
   }
   return out;
 }

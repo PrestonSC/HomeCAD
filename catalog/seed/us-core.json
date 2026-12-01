@@ -3116,18 +3116,20 @@
     },
     {
       "id": "electrical.outlet.duplex-15a",
-      "name": "Duplex receptacle 15 A",
+      "name": "Duplex receptacle 15 A (NEMA 5-15)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw",
+        "amp15"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33.02,
-          "y": 66.04,
-          "z": 38.1
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter"
       },
@@ -3156,19 +3158,21 @@
     },
     {
       "id": "electrical.outlet.gfci-20a",
-      "name": "GFCI receptacle 20 A",
+      "name": "GFCI receptacle 20 A (T-slot)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
         "device",
-        "gfci"
+        "gfci",
+        "nodraw",
+        "amp20"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33.02,
-          "y": 66.04,
-          "z": 48.26
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter"
       },
@@ -3202,14 +3206,15 @@
       "kind": "unit",
       "tags": [
         "device",
-        "nodraw"
+        "nodraw",
+        "amp15"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33.02,
-          "y": 66.04,
-          "z": 38.1
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter",
         "model": "plate:kind=switch"
@@ -3238,8 +3243,51 @@
       "source": "seed"
     },
     {
+      "id": "electrical.switch.single-pole-20a",
+      "name": "Single-pole switch 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw",
+        "amp20"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
+        },
+        "insertion": "bottomCenter",
+        "model": "plate:kind=switch"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
       "id": "electrical.wire.nm-b-12-2",
-      "name": "NM-B cable 12/2 with ground",
+      "name": "NM-B cable 12/2 with ground (yellow jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -3287,7 +3335,7 @@
     },
     {
       "id": "electrical.wire.nm-b-14-2",
-      "name": "NM-B cable 14/2 with ground",
+      "name": "NM-B cable 14/2 with ground (white jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -27666,19 +27714,20 @@
     },
     {
       "id": "electrical.outlet.duplex-20a",
-      "name": "Duplex receptacle 20 A, tamper-resistant",
+      "name": "Duplex receptacle 20 A, tamper-resistant (NEMA 5-20, T-slot)",
       "category": "electrical",
       "kind": "unit",
       "tags": [
         "device",
-        "nodraw"
+        "nodraw",
+        "amp20"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33,
-          "y": 66,
-          "z": 38
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter",
         "model": "plate"
@@ -27714,14 +27763,15 @@
       "tags": [
         "device",
         "gfci",
-        "nodraw"
+        "nodraw",
+        "amp15"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33,
-          "y": 66,
-          "z": 45
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter",
         "model": "plate"
@@ -27879,14 +27929,15 @@
       "kind": "unit",
       "tags": [
         "device",
-        "nodraw"
+        "nodraw",
+        "amp15"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33,
-          "y": 66,
-          "z": 38
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter",
         "model": "plate:kind=switch"
@@ -27921,14 +27972,15 @@
       "kind": "unit",
       "tags": [
         "device",
-        "nodraw"
+        "nodraw",
+        "amp15"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 33,
-          "y": 66,
-          "z": 38
+          "x": 43.18,
+          "y": 39.0,
+          "z": 106.68
         },
         "insertion": "bottomCenter",
         "model": "plate:kind=switch"
@@ -27962,14 +28014,15 @@
       "category": "electrical",
       "kind": "unit",
       "tags": [
-        "device"
+        "device",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
         "size": {
-          "x": 70,
-          "y": 115,
-          "z": 6
+          "x": 70.0,
+          "y": 3.2,
+          "z": 114.3
         },
         "insertion": "bottomCenter"
       },
@@ -27980,6 +28033,129 @@
           "purchaseUnit": "each",
           "price": {
             "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.cover-plate-2gang",
+      "name": "Wall plate, 2-gang",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 116.5,
+          "y": 3.2,
+          "z": 114.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.cover-plate-3gang",
+      "name": "Wall plate, 3-gang",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 163.0,
+          "y": 3.2,
+          "z": 114.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.cover-plate-4gang",
+      "name": "Wall plate, 4-gang",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "device",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 209.5,
+          "y": 3.2,
+          "z": 114.3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.52,
             "currency": "USD",
             "asOf": "2026-11",
             "source": "placeholder"
@@ -28750,7 +28926,7 @@
     },
     {
       "id": "electrical.wire.nm-b-14-3",
-      "name": "NM-B cable 14/3 with ground (3-way switch legs)",
+      "name": "NM-B cable 14/3 with ground (white jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -28799,7 +28975,7 @@
     },
     {
       "id": "electrical.wire.nm-b-12-3",
-      "name": "NM-B cable 12/3 with ground",
+      "name": "NM-B cable 12/3 with ground (yellow jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -28848,7 +29024,7 @@
     },
     {
       "id": "electrical.wire.nm-b-10-2",
-      "name": "NM-B cable 10/2 with ground (dryer, water heater)",
+      "name": "NM-B cable 10/2 with ground (orange jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -28897,7 +29073,7 @@
     },
     {
       "id": "electrical.wire.nm-b-10-3",
-      "name": "NM-B cable 10/3 with ground",
+      "name": "NM-B cable 10/3 with ground (orange jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
@@ -28945,8 +29121,57 @@
       "source": "seed"
     },
     {
+      "id": "electrical.wire.nm-b-8-3",
+      "name": "NM-B cable 8/3 with ground (black jacket; 40 A)",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "wire"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 15.0
+      },
+      "variants": [
+        {
+          "id": "25ft",
+          "label": "25 ft",
+          "length": 7620.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 156.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "125ft",
+          "label": "125 ft",
+          "length": 38100.0,
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 603.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": false
+        }
+      ],
+      "appearance": {
+        "color": "#222222",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
       "id": "electrical.wire.nm-b-6-3",
-      "name": "NM-B cable 6/3 with ground (range, subpanel)",
+      "name": "NM-B cable 6/3 with ground (black jacket)",
       "category": "electrical",
       "kind": "linear",
       "tags": [
