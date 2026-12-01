@@ -46394,6 +46394,528 @@
         "department": "Pool"
       },
       "source": "seed"
+    },
+    {
+      "id": "plumbing.meter.water-3_4",
+      "name": "Water meter 3/4\" with shut-off valves and unions (the utility supplies the meter; this is the setting)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "meter",
+        "service",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 500,
+          "y": 200,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "watermeter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.prv-3_4",
+      "name": "Pressure reducing valve 3/4\" (set to 50-60 psi) with gauge",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "valve",
+        "service",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 150,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "prv"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.filter.whole-house-20",
+      "name": "Whole-house sediment filter 20\" (big blue housing, 3/4\" ports) with bracket and wrench",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "filter",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 260,
+          "y": 260,
+          "z": 620
+        },
+        "insertion": "bottomCenter",
+        "model": "filter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a78c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.filter.two-stage-20",
+      "name": "Two-stage whole-house filter 20\": sediment, then carbon (housings on one bracket)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "filter",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 520,
+          "y": 260,
+          "z": 620
+        },
+        "insertion": "bottomCenter",
+        "model": "filter:stages=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a78c8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.filter.cartridge-sediment-20",
+      "name": "Sediment filter cartridge 20\" x 4.5\" (5 micron), replace every 3 months",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "filter",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 115,
+          "y": 115,
+          "z": 508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f0efe8",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.filter.cartridge-carbon-20",
+      "name": "Carbon block filter cartridge 20\" x 4.5\" (chlorine and taste)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "filter",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 115,
+          "y": 115,
+          "z": 508
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.manifold.pex-6port-cold",
+      "name": "PEX manifold, 6 port, 3/4\" in, 1/2\" outlets, with valves (cold)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "manifold",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 80,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "manifold:ports=6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 118,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.manifold.pex-8port-cold",
+      "name": "PEX manifold, 8 port, 3/4\" in, 1/2\" outlets, with valves (cold)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "manifold",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 80,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "manifold:ports=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.manifold.pex-8port-hot",
+      "name": "PEX manifold, 8 port, 3/4\" in, 1/2\" outlets, with valves (hot)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "manifold",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 760,
+          "y": 80,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "manifold:ports=8,hot=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.manifold.pex-10port-cold",
+      "name": "PEX manifold, 10 port, 1\" in, 1/2\" outlets, with valves (cold)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "manifold",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 920,
+          "y": 80,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "manifold:ports=10"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 188,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.manifold.pex-10port-hot",
+      "name": "PEX manifold, 10 port, 1\" in, 1/2\" outlets, with valves (hot)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "manifold",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 920,
+          "y": 80,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "manifold:ports=10,hot=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 188,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.bypass-3_4",
+      "name": "Three-valve bypass kit 3/4\" (so a filter or softener can be isolated and the house kept running)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "water",
+        "valve"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 60,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 64,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.5,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
     }
   ]
 }

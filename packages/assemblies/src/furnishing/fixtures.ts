@@ -596,3 +596,183 @@ export const fireplace: Model = (k, { w, d, h }) => {
     k.disc('flame', 'matte', '#f08a2a', x, 0, 38, 200, 330, 8);
   k.box('controls', 'rubber', '#161616', w * 0.3, d / 2 + 8, 10, w * 0.45, d / 2 + 14, 38);
 };
+
+// ── water service ──
+
+export const waterMeter: Model = (k, { w, d, h }) => {
+  const brass = '#c8a951';
+  k.box('body', 'chrome', brass, -w * 0.3, -d * 0.3, h * 0.25, w * 0.3, d * 0.3, h * 0.55);
+  k.discY('register', 'metal', '#9a9a98', 0, h * 0.62, Math.min(w, h) * 0.3, -d * 0.1, d * 0.4, 20);
+  k.discY(
+    'glass',
+    'glass',
+    '#c8d4dc',
+    0,
+    h * 0.62,
+    Math.min(w, h) * 0.24,
+    d * 0.4,
+    d * 0.4 + 12,
+    20,
+  );
+  k.discY(
+    'dial',
+    'matte',
+    '#f0f0ec',
+    0,
+    h * 0.62,
+    Math.min(w, h) * 0.18,
+    d * 0.4 + 6,
+    d * 0.4 + 8,
+    16,
+  );
+  for (const sx of [-1, 1]) {
+    k.box(
+      'union',
+      'chrome',
+      brass,
+      sx * w * 0.3 - (sx > 0 ? 0 : 60),
+      -d * 0.2,
+      h * 0.3,
+      sx * w * 0.3 + (sx > 0 ? 60 : 0),
+      d * 0.2,
+      h * 0.5,
+    );
+    k.box(
+      'pipe',
+      'chrome',
+      '#b87333',
+      sx * w * 0.5 - 20,
+      -20,
+      h * 0.35,
+      sx * w * 0.5 + 20,
+      20,
+      h * 0.45,
+    );
+    k.box(
+      'shutoff',
+      'chrome',
+      brass,
+      sx * w * 0.42 - 25,
+      -25,
+      h * 0.35,
+      sx * w * 0.42 + 25,
+      25,
+      h * 0.5,
+    );
+    k.box(
+      'handle',
+      'rubber',
+      '#2f6fd6',
+      sx * w * 0.42 - 45,
+      -8,
+      h * 0.5,
+      sx * w * 0.42 + 45,
+      8,
+      h * 0.54,
+    );
+  }
+};
+
+export const pressureReducer: Model = (k, { w, d, h }) => {
+  const brass = '#c8a951';
+  k.box('body', 'chrome', brass, -w * 0.5, -d * 0.2, h * 0.15, w * 0.5, d * 0.2, h * 0.4);
+  k.disc('bell', 'chrome', brass, 0, 0, Math.min(w, d) * 0.4, h * 0.4, h * 0.85, 16);
+  k.disc('cap', 'metal', '#8a8a88', 0, 0, Math.min(w, d) * 0.18, h * 0.85, h, 10);
+  k.disc('gauge', 'matte', '#f0f0ec', w * 0.35, 0, 22, h * 0.4, h * 0.55, 10);
+};
+
+/** A whole-house filter: a housing with a clear or blue sump, a cap with a pressure-relief button, and the wrench. `stages=2` for sediment and carbon. */
+export const waterFilter: Model = (k, { w, d, h }, c, a) => {
+  const n = Number(a['stages'] ?? 1);
+  const cw = w / n;
+  for (let i = 0; i < n; i++) {
+    const cx = -w / 2 + cw * (i + 0.5);
+    const r = Math.min(cw, d) * 0.42;
+    k.disc('sump', 'gloss', i === 0 ? '#3a78c8' : '#2a2a2e', cx, 0, r, 0, h * 0.68, 18);
+    k.disc('cap', 'gloss', '#e8e8e8', cx, 0, r * 1.05, h * 0.68, h * 0.8, 18);
+    k.disc('head', 'chrome', '#c8a951', cx, 0, r * 0.7, h * 0.8, h * 0.92, 12);
+    k.disc('relief', 'matte', '#c23a2a', cx, 0, 14, h * 0.92, h, 8);
+    k.box('bracket', 'metal', '#8a8a88', cx - r * 0.3, -d / 2, h * 0.5, cx + r * 0.3, -r, h * 0.56);
+  }
+  k.box('pipes', 'chrome', '#b87333', -w / 2 - 40, -20, h * 0.86, w / 2 + 40, 20, h * 0.9);
+  void c;
+};
+
+/** A PEX manifold: a header with a port and a shut-off valve for each fixture, blue for cold and red for hot, on a board. */
+export const manifold: Model = (k, { w, d, h }, c, a) => {
+  const ports = Number(a['ports'] ?? 8);
+  const hot = a['hot'] === '1';
+  const col = hot ? '#c23a2a' : '#2f6fd6';
+  k.box('board', 'wood', '#a9835a', -w / 2, -d / 2, 0, w / 2, -d / 2 + 18, h);
+  k.box(
+    'header',
+    'chrome',
+    '#c8a951',
+    -w / 2 + 40,
+    -d / 2 + 18,
+    h * 0.62,
+    w / 2 - 40,
+    -d / 2 + 18 + 40,
+    h * 0.62 + 40,
+  );
+  k.box(
+    'in',
+    'chrome',
+    '#b87333',
+    -w / 2,
+    -d / 2 + 18,
+    h * 0.62 + 6,
+    -w / 2 + 40,
+    -d / 2 + 18 + 34,
+    h * 0.62 + 34,
+  );
+  const span = w - 160;
+  for (let i = 0; i < ports; i++) {
+    const x = -span / 2 + (span * i) / Math.max(1, ports - 1);
+    k.box(
+      'stub',
+      'chrome',
+      '#c8a951',
+      x - 14,
+      -d / 2 + 18,
+      h * 0.3,
+      x + 14,
+      -d / 2 + 18 + 30,
+      h * 0.62,
+    );
+    k.box(
+      'valve',
+      'chrome',
+      '#c8a951',
+      x - 20,
+      -d / 2 + 18,
+      h * 0.3,
+      x + 20,
+      -d / 2 + 18 + 40,
+      h * 0.42,
+    );
+    k.box(
+      'handle',
+      'rubber',
+      col,
+      x - 12,
+      -d / 2 + 18 + 40,
+      h * 0.34,
+      x + 12,
+      -d / 2 + 18 + 58,
+      h * 0.4,
+    );
+  }
+  k.box(
+    'label',
+    'matte',
+    col,
+    w / 2 - 100,
+    -d / 2 + 18,
+    h * 0.82,
+    w / 2 - 10,
+    -d / 2 + 22,
+    h * 0.92,
+  );
+  void c;
+};

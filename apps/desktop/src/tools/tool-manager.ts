@@ -23,6 +23,7 @@ import {
   type ToolEnv,
   type ToolStep,
 } from './tool';
+import { framingMembers, type Member } from '../app/penetrations';
 import { FIXTURE_KINDS, FIXTURES, type FixtureKind } from '@homecad/assemblies';
 import { RUN_NAMES, RunTool, isRunTool, type RunMode } from './run-tool';
 import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './assembly-tool';
@@ -206,6 +207,17 @@ export class ToolManager {
 
   // ───────────────────────────── environment ─────────────────────────────
 
+  private framingMemo: { parts: unknown; members: readonly Member[] } | undefined;
+  /** The framing the document's floors and walls made, worked out once per edit. */
+  private framing(doc: ReturnType<AppController['store']['getDoc']>): readonly Member[] {
+    const result = this.app.parts();
+    if (this.framingMemo?.parts !== result) {
+      const r = resolverForProject(doc);
+      this.framingMemo = { parts: result, members: framingMembers(doc, result, (id) => r.get(id)) };
+    }
+    return this.framingMemo.members;
+  }
+
   private env(): ToolEnv {
     const doc = this.app.store.getDoc();
     return {
@@ -218,6 +230,7 @@ export class ToolManager {
       parts: this.partsById(),
       activeItemId: this.app.getSnapshot().activeCatalogItemId,
       activeLevelId: this.app.getSnapshot().activeLevelId,
+      framing: this.framing(doc),
     };
   }
 

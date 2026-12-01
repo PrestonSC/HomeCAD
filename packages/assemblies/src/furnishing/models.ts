@@ -29,7 +29,11 @@ import {
   disconnect,
   fireplace,
   gasMeter,
+  manifold,
+  pressureReducer,
   washerBox,
+  waterFilter,
+  waterMeter,
   chandelier,
   flood,
   meter,
@@ -154,6 +158,10 @@ export const MODELS: Readonly<Record<string, Model>> = {
   bathfan: bathFan,
   disconnect,
   fireplace,
+  watermeter: waterMeter,
+  prv: pressureReducer,
+  filter: waterFilter,
+  manifold,
 };
 
 /** `fridge:style=french` → the model's name and its options. */

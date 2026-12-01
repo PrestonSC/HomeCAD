@@ -1,6 +1,6 @@
 import { AssemblyEngine, createDefaultRegistry, type EngineResult } from '@homecad/assemblies';
 import { upgradeLegacyParts } from './legacy-upgrade';
-import { penetrationProblems } from './penetrations';
+import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
 import { utilityProblems } from './utilities';
@@ -117,15 +117,16 @@ export function withPlumbing(
   result: EngineResult,
   item: (id: string) => CatalogItem | undefined = () => undefined,
 ): EngineResult {
+  const framing = analyseFraming(doc, result, item);
   const extra = [
     ...plumbingProblems(doc),
     ...ventSizeProblems(doc),
     ...utilityProblems(doc),
-    ...penetrationProblems(doc, result, item),
+    ...framing.problems,
   ];
-  return extra.length === 0
-    ? result
-    : { ...result, diagnostics: [...result.diagnostics, ...extra] };
+  // the holes the runs make are cut in the joists and studs they pass through
+  const cut = withHoles(result, framing.holes);
+  return extra.length === 0 ? cut : { ...cut, diagnostics: [...cut.diagnostics, ...extra] };
 }
 
 export const windowTitle = (name: string, dirty: boolean): string =>

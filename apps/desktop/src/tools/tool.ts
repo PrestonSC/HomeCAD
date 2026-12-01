@@ -1,3 +1,4 @@
+import type { Member } from '../app/penetrations';
 import type { CatalogResolver } from '@homecad/catalog';
 import type { Command, ProjectDocument, SelectionItem, Vec3 } from '@homecad/core';
 import type { BoxFace, ResolvedPart, SnapResult, WorkingPlane } from '@homecad/geometry';
@@ -17,6 +18,8 @@ export interface ToolEnv {
   readonly activeItemId: string | null;
   /** The level being drawn on: new walls, floors and the like are built on it. */
   readonly activeLevelId: string | null;
+  /** The joists and studs a pipe, cable or duct would pass through, for a route to count the holes it would bore. */
+  readonly framing?: readonly Member[];
 }
 
 export interface PointerInput {

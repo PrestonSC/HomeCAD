@@ -16,6 +16,8 @@ export interface RouteOptions {
   readonly floorDrop?: number;
   /** Fall per mm of run for a drain. */
   readonly slope?: number;
+  /** What a stretch of the route costs beyond its length (the holes it would bore through framing, say), in mm of pipe. */
+  readonly penalty?: (a: Vec3, b: Vec3) => number;
   /** Walls in plan (their centre lines): a route may cross them (a hole through the studs) but each crossing costs, so the route prefers the way with the fewest. */
   readonly walls?: ReadonlyArray<{
     readonly a: { x: number; y: number };
@@ -166,7 +168,10 @@ export function routePipe(from: Vec3, opts: RouteOptions): Route {
     for (let i = 0; i + 1 < pts.length; i++)
       for (const box of obstacles) if (segmentHitsBox(pts[i]!, pts[i + 1]!, box, pad)) hits++;
     const bends = Math.max(0, plan.length - 2);
-    const score = hits * 1e7 + cross * 3000 + lengthOf(plan) + bends * 400;
+    let extra = 0;
+    if (opts.penalty)
+      for (let i = 0; i + 1 < pts.length; i++) extra += opts.penalty(pts[i]!, pts[i + 1]!);
+    const score = hits * 1e7 + cross * 3000 + extra + lengthOf(plan) + bends * 600;
     if (!best || score < best.score) best = { pts, score, cross };
   }
   const pts = best?.pts ?? [from];

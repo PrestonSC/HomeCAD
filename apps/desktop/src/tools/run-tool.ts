@@ -25,6 +25,7 @@ import {
   worldPoints,
   type WorldConnection,
 } from '../app/plumbing';
+import { crossingsOf, RUN_OD } from '../app/penetrations';
 import type { Entry, Expected } from './numeric-entry';
 import {
   err,
@@ -213,9 +214,26 @@ export class RunTool implements Tool {
       to: target ? { x: dest.x, y: dest.y, z: target.pos.z } : { x: dest.x, y: dest.y },
       obstacles: this.obstacles(),
       walls: wallsIn(this.env.doc),
+      penalty: (a, b) => this.framingCost(a, b),
       continuing: this.path.length > 1,
     });
     return r;
+  }
+
+  /**
+   * What a stretch of the route costs in framing: nothing along a bay or through the open web of a floor truss, a little for a hole the code
+   * allows (a joist or stud bored), and a lot for one it does not, so the route goes round, runs along the joists, or crosses where the hole fits.
+   */
+  private framingCost(a: Vec3, b: Vec3): number {
+    const members = this.env.framing;
+    if (!members || members.length === 0) return 0;
+    const size = this.sizeNow();
+    const hole =
+      this.family === 'cable' ? 20 : (RUN_OD[size] ?? 20) + (this.family === 'duct' ? 0 : 8);
+    let cost = 0;
+    for (const c of crossingsOf(members, a, b, hole))
+      cost += c.member.kind === 'truss' ? 0 : c.check.ok ? 700 : 60_000;
+    return cost;
   }
 
   pointerMove(input: PointerInput): void {

@@ -78,33 +78,83 @@ describe('holes through floor framing', () => {
 });
 
 describe('holes through wall studs', () => {
-  it('a 3 in drain does not go through a 2x4 wall (R602.6), but a cable and a 1/2 in pipe do', () => {
-    const run = (params: Record<string, unknown>, type: 'pipeRun' | 'cableRun') => {
-      const b = createBuilder();
-      b.draw(
-        'wall',
-        [
-          [0, 0],
-          [ft(10), 0],
-        ],
-        { name: 'Wall', finish: true },
-      );
-      b.make(type, 'Run', {
-        ...params,
-        points: [
-          { x: 3000, y: -1000, z: 1200 },
-          { x: 3000, y: 1000, z: 1200 },
-        ],
-      });
-      const doc = b.doc();
-      const res = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolverForProject(doc));
-      const r = resolverForProject(doc);
-      return penetrationProblems(doc, res, (id) => r.get(id)).map((p) => p.code);
-    };
-    expect(run({ system: 'drain', size: '3' }, 'pipeRun')).toContain('FRAMING_STUD_BORE');
-    expect(run({ system: 'cold', size: '1/2' }, 'pipeRun')).not.toContain('FRAMING_STUD_BORE');
-    expect(run({ system: 'power', cable: 'electrical.wire.nm-b-12-2' }, 'cableRun')).not.toContain(
-      'FRAMING_STUD_BORE',
+  const along = (
+    params: Record<string, unknown>,
+    type: 'pipeRun' | 'cableRun',
+    crossing = false,
+  ) => {
+    const b = createBuilder();
+    b.draw(
+      'wall',
+      [
+        [0, 0],
+        [ft(10), 0],
+      ],
+      { name: 'Wall', finish: true },
     );
+    // along the wall, in the studs; or across it, in a bay between two studs
+    const points = crossing
+      ? [
+          { x: 2640, y: -1000, z: 1200 },
+          { x: 2640, y: 1000, z: 1200 },
+        ]
+      : [
+          { x: 300, y: 0, z: 1200 },
+          { x: 2200, y: 0, z: 1200 },
+        ];
+    b.make(type, 'Run', { ...params, points });
+    const doc = b.doc();
+    const res = new AssemblyEngine(createDefaultRegistry()).resolve(doc, resolverForProject(doc));
+    const r = resolverForProject(doc);
+    return penetrationProblems(doc, res, (id) => r.get(id)).map((p) => p.code);
+  };
+  it('a 3 in drain run along a 2x4 wall would bore every stud and does not fit (R602.6); a cable or a 1/2 in pipe does', () => {
+    expect(along({ system: 'drain', size: '3' }, 'pipeRun')).toContain('FRAMING_STUD_BORE');
+    expect(along({ system: 'cold', size: '1/2' }, 'pipeRun')).not.toContain('FRAMING_STUD_BORE');
+    expect(
+      along({ system: 'power', cable: 'electrical.wire.nm-b-12-2' }, 'cableRun'),
+    ).not.toContain('FRAMING_STUD_BORE');
+  });
+  it('a pipe that goes through the wall in a bay between studs bores nothing', () => {
+    expect(along({ system: 'drain', size: '3' }, 'pipeRun', true)).toEqual([]);
+  });
+});
+
+describe('runs along a wall are bored through the studs, and the holes are drawn', () => {
+  it('a cable along the wall bores every stud it passes; the holes become part ops and change the part’s shape hash', async () => {
+    const { analyseFraming, withHoles } = await import('./penetrations');
+    const b = createBuilder();
+    b.draw(
+      'wall',
+      [
+        [0, 0],
+        [ft(10), 0],
+      ],
+      { name: 'Wall', finish: true },
+    );
+    b.make('cableRun', 'Along', {
+      system: 'power',
+      cable: 'electrical.wire.nm-b-12-2',
+      points: [
+        { x: 300, y: 0, z: 1200 },
+        { x: 2000, y: 0, z: 1200 },
+      ],
+    });
+    const doc = b.doc();
+    const r = resolverForProject(doc);
+    const res = new AssemblyEngine(createDefaultRegistry()).resolve(doc, r);
+    const { holes } = analyseFraming(doc, res, (id) => r.get(id));
+    // studs at 406, 813, 1219, 1626 and 2032 (the cable ends right at it): five holes
+    expect(holes.size).toBe(5);
+    const [id] = [...holes.keys()];
+    const op = holes.get(id!)![0]!;
+    expect(op).toMatchObject({ op: 'hole', diameter: 20 });
+    const cut = withHoles(res, holes);
+    const before = res.parts.find((p) => p.id === id)!;
+    const after = cut.parts.find((p) => p.id === id)!;
+    expect(after.ops).toHaveLength(1);
+    expect(after.geometryHash).not.toBe(before.geometryHash);
+    // the material list is the same: same parts, same dims
+    expect(cut.parts).toHaveLength(res.parts.length);
   });
 });

@@ -13,6 +13,8 @@ export interface BoreInput {
   /** Where along the member the hole is, from the nearer support, and the member's span, mm. Not needed for studs. */
   readonly fromSupport?: number;
   readonly span?: number;
+  /** How far the hole's centre is from the middle of the depth, mm: a solid joist keeps 2 in at the top and bottom wherever the hole is. */
+  readonly offset?: number;
   /** A stud in a load-bearing wall may lose less. */
   readonly bearing?: boolean;
 }
@@ -42,6 +44,15 @@ export function checkBore(i: BoreInput): BoreCheck {
   const { kind, depth, hole } = i;
   if (kind === 'solid') {
     const max = Math.min(depth / 3, depth - 2 * 50.8);
+    // off the middle, the nearer edge may be less than 2 in
+    const edge = depth / 2 - Math.abs(i.offset ?? 0) - hole / 2;
+    if (hole <= max + 0.5 && edge < 50.8 - 0.5)
+      return {
+        ok: false,
+        problem: 'location',
+        max,
+        message: `a ${inch(hole)} hole is only ${inch(Math.max(0, edge))} from the edge of a ${inch(depth)} joist: keep 2 in from the top and bottom (centre it in the depth)`,
+      };
     return hole <= max + 0.5
       ? {
           ok: true,
