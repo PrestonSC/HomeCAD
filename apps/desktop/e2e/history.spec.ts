@@ -57,6 +57,13 @@ test.describe('problems', () => {
     await expect(page.getByRole('tab', { name: 'Problems (1)' })).toBeVisible();
     const problem = page.getByTestId('panel-problems').locator('.problem');
     await expect(problem).toHaveAttribute('data-code', 'PART_UNKNOWN_ITEM');
+    // coloured by concern: red for an error, orange for a warning, never white
+    const severity = (await problem.getAttribute('data-severity')) as 'error' | 'warning' | 'info';
+    const [r, g, b] = (await problem.evaluate((el) =>
+      getComputedStyle(el).borderLeftColor.match(/\d+/g)!.map(Number),
+    )) as number[];
+    expect(r! - Math.max(g!, b!)).toBeGreaterThan(60);
+    await expect(page.getByTestId(`problem-count-${severity}`)).toContainText('1 ');
     await problem.click();
     const sel = await page.evaluate(
       () =>

@@ -221,6 +221,79 @@ function shoelace(r: ReadonlyArray<{ x: number; y: number }>): number {
   );
 }
 
+describe('wall: insulation, house wrap and siding are drawn and counted', () => {
+  const layers = [
+    { kind: 'siding', item: 'siding.lap.fibercement-8_25', side: 'exterior' },
+    { kind: 'wrb', item: 'siding.housewrap', side: 'exterior' },
+    { kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' },
+    { kind: 'insulation', item: 'insulation.batt.r13', side: 'interior' },
+    { kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' },
+  ];
+  const w = make({ layers });
+  it('has a batt in every stud bay, between the studs and inside the wall', () => {
+    const batts = w.r.parts.filter((x) => x.id.includes('/batt/'));
+    expect(batts.length).toBeGreaterThanOrEqual(8);
+    for (const b of batts) {
+      expect(b.bbox.max.y - b.bbox.min.y).toBeCloseTo(86.9, 0); // R-13 in a 2x4 wall: 3-1/2" less 2 mm, so it does not touch the sheathing
+      expect(b.bbox.min.y).toBeGreaterThanOrEqual(-44.5);
+      expect(b.bbox.max.y).toBeLessThanOrEqual(44.5);
+    }
+    // never over a stud
+    const studs = w.r.parts.filter((x) => /#studs\/field\//.test(x.id));
+    for (const b of batts)
+      for (const s of studs)
+        expect(
+          Math.min(b.bbox.max.x, s.bbox.max.x) - Math.max(b.bbox.min.x, s.bbox.min.x),
+        ).toBeLessThan(0.5);
+  });
+  it('has courses of siding up the outside, outside the sheathing and the wrap', () => {
+    const courses = w.r.parts.filter((x) => x.id.includes('/course/'));
+    expect(courses.length).toBeGreaterThan(10); // 8 ft of 7 in exposure
+    const sheathing = w.r.parts.find((x) => x.id.includes('layer:2/sheet'))!;
+    for (const c of courses) expect(c.bbox.max.y).toBeLessThanOrEqual(sheathing.bbox.min.y + 1);
+    expect(Math.min(...courses.map((c) => c.bbox.min.z))).toBeCloseTo(0, 0);
+  });
+  it('has the wrap as a thin skin between them', () => {
+    const wrap = w.r.parts.find((x) => x.id.includes('/wrap'))!;
+    const sheathing = w.r.parts.find((x) => x.id.includes('layer:2/sheet'))!;
+    expect(wrap.bbox.max.y - wrap.bbox.min.y).toBeLessThan(2);
+    expect(wrap.bbox.max.y).toBeLessThanOrEqual(sheathing.bbox.min.y + 1);
+  });
+  it('still counts each by the area (the drawn pieces are never bought)', () => {
+    const area = w.r.parts.filter((x) => /layer:[013]\/area$/.test(x.id));
+    expect(area).toHaveLength(3);
+    expect(
+      w.r.parts
+        .filter((x) => x.id.includes('/batt/'))
+        .every((x) => x.catalogItemId.startsWith('display.mat.')),
+    ).toBe(true);
+  });
+  it('leaves the openings clear, and the siding changes where the outside face is', () => {
+    const o = make({ layers }, [
+      {
+        kind: 'window',
+        offset: 6 * FT,
+        roughWidth: 36 * IN,
+        roughHeight: 48 * IN,
+        sillHeight: 36 * IN,
+      },
+    ]);
+    const courses = o.r.parts.filter((x) => x.id.includes('/course/'));
+    // the courses are cut round the opening, so there are more pieces of siding than in a plain wall
+    expect(courses.length).toBeGreaterThan(
+      w.r.parts.filter((x) => x.id.includes('/course/')).length,
+    );
+    // and the batts stop at the opening's framing
+    expect(o.r.parts.filter((x) => x.id.includes('/batt/')).length).toBeGreaterThan(0);
+    const bare = make({ layers: layers.slice(2) });
+    const out = (m: ReturnType<typeof make>) =>
+      Math.min(
+        ...m.r.surfaces.filter((x) => x.id.includes('#exterior')).map((x) => x.world.position.y),
+      );
+    expect(out(w)).toBeLessThan(out(bare) - 8); // the siding and wrap stand the finished face further out
+  });
+});
+
 describe('wall corners and joins', () => {
   const rect = [
     { id: 'w1', start: { x: 0, y: 0 }, end: { x: 5000, y: 0 } },

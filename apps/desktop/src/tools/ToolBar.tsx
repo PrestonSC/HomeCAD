@@ -2,6 +2,7 @@ import type { SnapKind } from '@homecad/geometry';
 import { ALL_SNAPS } from '@homecad/geometry';
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { FIXTURE_KINDS, FIXTURES, type FixtureGroup } from '@homecad/assemblies';
+import { useAppState } from '../app/app-context';
 import { ASSEMBLY_KINDS, buildToolId } from './assembly-tool';
 import { TOOL_NAMES, type ToolId, type ToolManager } from './tool-manager';
 
@@ -221,13 +222,26 @@ const SNAP_LABELS: Readonly<Record<SnapKind, string>> = {
   axis: 'Straight along an axis',
 };
 
-const GRIDS: ReadonlyArray<{ label: string; mm: number | null }> = [
-  { label: 'Off', mm: null },
-  { label: '25 mm', mm: 25 },
-  { label: '100 mm', mm: 100 },
-  { label: '500 mm', mm: 500 },
-  { label: '1 m', mm: 1000 },
-];
+/** Grid sizes in the units the project is in: whole inches and feet for imperial, millimetres and metres for metric. `auto` follows the grid lines on screen. */
+const GRID_SIZES: Readonly<
+  Record<'imperial' | 'metric', ReadonlyArray<{ label: string; mm: number }>>
+> = {
+  imperial: [
+    { label: '1 in', mm: 25.4 },
+    { label: '3 in', mm: 76.2 },
+    { label: '6 in', mm: 152.4 },
+    { label: '1 ft', mm: 304.8 },
+    { label: '2 ft', mm: 609.6 },
+    { label: '4 ft', mm: 1219.2 },
+  ],
+  metric: [
+    { label: '10 mm', mm: 10 },
+    { label: '25 mm', mm: 25 },
+    { label: '100 mm', mm: 100 },
+    { label: '500 mm', mm: 500 },
+    { label: '1 m', mm: 1000 },
+  ],
+};
 
 /** The tool palette (ui-ux.md §1): pick a tool, see what it wants next, type exact values, choose snaps and the working plane. */
 export function ToolBar({
@@ -238,6 +252,8 @@ export function ToolBar({
   readonly commandLine: RefObject<HTMLInputElement | null>;
 }) {
   const s = useSyncExternalStore(tools.subscribe, tools.getState);
+  const { doc } = useAppState();
+  const sizes = GRID_SIZES[doc.settings.unitSystem];
   const input = commandLine.current;
   const lastTool = useRef(s.toolId);
   useEffect(() => {
@@ -245,7 +261,7 @@ export function ToolBar({
     lastTool.current = s.toolId;
   }, [s.toolId, input]);
 
-  const lastGrid = useRef(100);
+  const lastGrid = useRef(sizes[2]!.mm);
   useEffect(() => {
     if (s.gridSize !== null) lastGrid.current = s.gridSize;
   }, [s.gridSize]);
@@ -306,15 +322,20 @@ export function ToolBar({
           <select
             aria-label="Grid size"
             data-testid="snap-grid-size"
-            value={s.gridSize ?? lastGrid.current}
+            disabled={s.gridSize === null}
+            title="Auto follows the grid lines you can see, so it gets finer as you zoom in"
+            value={s.gridAuto ? 'auto' : String(s.gridSize ?? lastGrid.current)}
             onChange={(e) => {
+              if (e.target.value === 'auto') return tools.setGridAuto(true);
               const mm = Number(e.target.value);
               lastGrid.current = mm;
-              if (s.gridSize !== null) tools.setGrid(mm);
+              tools.setGridAuto(false);
+              tools.setGrid(mm);
             }}
           >
-            {GRIDS.filter((g) => g.mm !== null).map((g) => (
-              <option key={g.label} value={g.mm ?? ''}>
+            <option value="auto">Auto</option>
+            {sizes.map((g) => (
+              <option key={g.label} value={String(g.mm)}>
                 {g.label}
               </option>
             ))}

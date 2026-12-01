@@ -3,6 +3,8 @@ import { resolverForProject } from '@homecad/catalog';
 import type { Assembly, CatalogItem, ProjectDocument } from '@homecad/core';
 import { useMemo } from 'react';
 import type { AppController } from '../app/app-controller';
+import { readLength, showLength } from './fields';
+import { TextField } from './TextField';
 
 type Layer = {
   kind: 'sheathing' | 'drywall' | 'insulation' | 'wrb' | 'siding';
@@ -10,12 +12,14 @@ type Layer = {
   side: 'exterior' | 'interior';
   orientation: 'vertical' | 'horizontal';
   stagger: boolean;
+  color?: string;
+  exposure?: number;
 };
 
 const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
   { kind: 'sheathing', label: 'Sheathing (OSB, plywood)' },
   { kind: 'drywall', label: 'Drywall' },
-  { kind: 'insulation', label: 'Insulation' },
+  { kind: 'insulation', label: 'Insulation (batts)' },
   { kind: 'wrb', label: 'House wrap' },
   { kind: 'siding', label: 'Siding' },
 ];
@@ -44,8 +48,9 @@ export function layerChoices(kind: Layer['kind'], items: readonly CatalogItem[])
 }
 
 /**
- * What is on each face of a wall, layer by layer: add, remove, reorder or change any of them (an inside wall has no sheathing; a garage
- * wall may have drywall on one side only), or start from a preset. Layers are listed from the framing outward on each face.
+ * What is on each face of a wall, layer by layer. The outside face lists its layers from the outermost in (siding, house wrap,
+ * sheathing); the inside face from the studs out (batts, drywall). Add, remove, reorder or change any of them (an inside wall has no
+ * sheathing; a garage wall may have drywall on one side), or start from a type of wall.
  */
 export function WallLayers({
   assembly,
@@ -58,6 +63,7 @@ export function WallLayers({
 }) {
   const layers = ((assembly.params as { layers?: Layer[] }).layers ?? []) as Layer[];
   const items = useMemo(() => resolverForProject(doc).items(), [doc]);
+  const units = doc.settings;
   const set = (next: readonly Layer[]): void => {
     app.bus.dispatch({
       type: 'assembly.updateParams',
@@ -66,26 +72,148 @@ export function WallLayers({
   };
   const change = (i: number, patch: Partial<Layer>): void =>
     set(layers.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+  /** Swaps a layer with the next one on the same face in the given direction. */
   const move = (i: number, d: -1 | 1): void => {
-    const j = i + d;
+    const side = layers[i]!.side;
+    let j = i + d;
+    while (j >= 0 && j < layers.length && layers[j]!.side !== side) j += d;
     if (j < 0 || j >= layers.length) return;
     const next = [...layers];
     [next[i], next[j]] = [next[j]!, next[i]!];
     set(next);
   };
-  const add = (): void => {
-    const first = layerChoices('drywall', items)[0];
+  const add = (side: Layer['side']): void => {
+    const kind: Layer['kind'] = side === 'exterior' ? 'sheathing' : 'drywall';
     set([
       ...layers,
       {
-        kind: 'drywall',
-        item: first?.id ?? 'drywall.regular.1_2',
-        side: 'interior',
+        kind,
+        item:
+          layerChoices(kind, items)[0]?.id ??
+          (kind === 'drywall' ? 'drywall.regular.1_2' : 'sheet.osb.7_16'),
+        side,
         orientation: 'vertical',
         stagger: false,
       },
     ]);
   };
+
+  const row = (l: Layer, i: number, sideLayers: number[]): React.ReactNode => {
+    const choices = layerChoices(l.kind, items);
+    const first = sideLayers[0] === i;
+    const last = sideLayers.at(-1) === i;
+    const chosen = items.find((c) => c.id === l.item);
+    return (
+      <li key={i} data-testid={`wall-layer-${i}`}>
+        <div className="layer-row">
+          <select
+            aria-label="Layer kind"
+            value={l.kind}
+            data-testid={`wall-layer-kind-${i}`}
+            onChange={(e) => {
+              const kind = e.target.value as Layer['kind'];
+              change(i, { kind, item: layerChoices(kind, items)[0]?.id ?? l.item });
+            }}
+          >
+            {KINDS.map((k) => (
+              <option key={k.kind} value={k.kind}>
+                {k.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="layer-row">
+          <select
+            aria-label="Material"
+            value={l.item}
+            data-testid={`wall-layer-item-${i}`}
+            onChange={(e) => change(i, { item: e.target.value })}
+          >
+            {!choices.some((c) => c.id === l.item) ? (
+              <option value={l.item}>{chosen?.name ?? l.item}</option>
+            ) : null}
+            {choices.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="layer-row">
+          {l.kind === 'sheathing' || l.kind === 'drywall' ? (
+            <select
+              aria-label="Sheet direction"
+              value={l.orientation}
+              onChange={(e) => change(i, { orientation: e.target.value as Layer['orientation'] })}
+            >
+              <option value="vertical">Sheets upright</option>
+              <option value="horizontal">Sheets sideways</option>
+            </select>
+          ) : (
+            <label className="layer-color">
+              Colour{' '}
+              <input
+                type="color"
+                aria-label="Layer colour"
+                value={
+                  /^#[0-9a-f]{6}$/i.test(l.color ?? '')
+                    ? l.color!
+                    : (chosen?.appearance?.color ?? '#cccccc')
+                }
+                data-testid={`wall-layer-color-${i}`}
+                onChange={(e) => change(i, { color: e.target.value })}
+              />
+            </label>
+          )}
+          {l.kind === 'siding' ? (
+            <TextField
+              label="Shows"
+              compact
+              value={showLength(l.exposure ?? 177.8, units)}
+              testId={`wall-layer-exposure-${i}`}
+              onCommit={(t) => {
+                const v = readLength(t, units);
+                if (!v.ok) return v.message;
+                change(i, { exposure: v.mm });
+                return null;
+              }}
+            />
+          ) : null}
+        </div>
+        <div className="layer-row layer-actions">
+          <button
+            type="button"
+            aria-label={l.side === 'exterior' ? 'Move toward the outside' : 'Move toward the studs'}
+            onClick={() => move(i, -1)}
+            disabled={first}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            aria-label={l.side === 'exterior' ? 'Move toward the studs' : 'Move toward the room'}
+            onClick={() => move(i, 1)}
+            disabled={last}
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            aria-label="Remove layer"
+            data-testid={`wall-layer-remove-${i}`}
+            onClick={() => set(layers.filter((_, k) => k !== i))}
+          >
+            Remove
+          </button>
+        </div>
+      </li>
+    );
+  };
+
+  const faces: Array<{ side: Layer['side']; title: string; hint: string }> = [
+    { side: 'exterior', title: 'Outside face', hint: 'outermost first' },
+    { side: 'interior', title: 'Inside face', hint: 'from the studs out' },
+  ];
   return (
     <section className="wall-layers" data-testid="wall-layers" aria-label="Wall layers">
       <h4>Layers</h4>
@@ -109,101 +237,25 @@ export function WallLayers({
         </select>
       </div>
       {layers.length === 0 ? <p className="muted">Bare framing: nothing on either face.</p> : null}
-      <ol className="layer-list">
-        {layers.map((l, i) => {
-          const choices = layerChoices(l.kind, items);
-          return (
-            <li key={i} data-testid={`wall-layer-${i}`}>
-              <div className="layer-row">
-                <select
-                  aria-label="Layer kind"
-                  value={l.kind}
-                  data-testid={`wall-layer-kind-${i}`}
-                  onChange={(e) => {
-                    const kind = e.target.value as Layer['kind'];
-                    change(i, { kind, item: layerChoices(kind, items)[0]?.id ?? l.item });
-                  }}
-                >
-                  {KINDS.map((k) => (
-                    <option key={k.kind} value={k.kind}>
-                      {k.label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Face"
-                  value={l.side}
-                  data-testid={`wall-layer-side-${i}`}
-                  onChange={(e) => change(i, { side: e.target.value as Layer['side'] })}
-                >
-                  <option value="exterior">Outside face (−y)</option>
-                  <option value="interior">Inside face (+y)</option>
-                </select>
-              </div>
-              <div className="layer-row">
-                <select
-                  aria-label="Material"
-                  value={l.item}
-                  data-testid={`wall-layer-item-${i}`}
-                  onChange={(e) => change(i, { item: e.target.value })}
-                >
-                  {!choices.some((c) => c.id === l.item) ? (
-                    <option value={l.item}>
-                      {items.find((c) => c.id === l.item)?.name ?? l.item}
-                    </option>
-                  ) : null}
-                  {choices.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="layer-row">
-                {l.kind === 'sheathing' || l.kind === 'drywall' ? (
-                  <select
-                    aria-label="Sheet direction"
-                    value={l.orientation}
-                    onChange={(e) =>
-                      change(i, { orientation: e.target.value as Layer['orientation'] })
-                    }
-                  >
-                    <option value="vertical">Sheets upright</option>
-                    <option value="horizontal">Sheets sideways</option>
-                  </select>
-                ) : null}
-                <button
-                  type="button"
-                  aria-label="Move layer toward the framing"
-                  onClick={() => move(i, -1)}
-                  disabled={i === 0}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  aria-label="Move layer outward"
-                  onClick={() => move(i, 1)}
-                  disabled={i === layers.length - 1}
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  aria-label="Remove layer"
-                  data-testid={`wall-layer-remove-${i}`}
-                  onClick={() => set(layers.filter((_, k) => k !== i))}
-                >
-                  Remove
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <button type="button" data-testid="wall-layer-add" onClick={add}>
-        + Add a layer
-      </button>
+      {faces.map((f) => {
+        const idx = layers.flatMap((l, i) => (l.side === f.side ? [i] : []));
+        return (
+          <div key={f.side} className="wall-face" data-testid={`wall-face-${f.side}`}>
+            <h5>
+              {f.title} <span className="muted">· {f.hint}</span>
+            </h5>
+            {idx.length === 0 ? <p className="muted">Nothing on this face.</p> : null}
+            <ol className="layer-list">{idx.map((i) => row(layers[i]!, i, idx))}</ol>
+            <button
+              type="button"
+              data-testid={`wall-layer-add-${f.side}`}
+              onClick={() => add(f.side)}
+            >
+              + Add a layer to the {f.side === 'exterior' ? 'outside' : 'inside'}
+            </button>
+          </div>
+        );
+      })}
     </section>
   );
 }

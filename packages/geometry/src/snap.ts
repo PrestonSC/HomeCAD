@@ -267,7 +267,10 @@ export function findSnap(q: SnapQuery): SnapResult | null {
     const a = toPlane(q.plane, q.anchor);
     const c = toPlane(q.plane, q.world);
     const alongX = Math.abs(c.x - a.x) >= Math.abs(c.y - a.y);
-    const point = fromPlane(q.plane, alongX ? c.x : a.x, alongX ? a.y : c.y, 0);
+    // with a grid on, the length along the locked direction lands on the grid too (a straight line a whole number of grid steps long)
+    const g = q.gridSize && q.gridSize > 0 ? q.gridSize : null;
+    const snapTo = (v: number): number => (g ? Math.round(v / g) * g : v);
+    const point = fromPlane(q.plane, alongX ? snapTo(c.x) : a.x, alongX ? a.y : snapTo(c.y), 0);
     const s = q.project(point);
     // locked axes always win: the user asked for them
     if (s) {

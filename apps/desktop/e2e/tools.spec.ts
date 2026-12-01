@@ -14,10 +14,24 @@ async function move(page: Page, x: number, y: number, z = 0): Promise<void> {
   await page.mouse.move(p.x, p.y);
 }
 
+/** Points land exactly where they are clicked: no snapping to edges, corners or the grid. */
+async function freePoints(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const t = (
+      window as unknown as {
+        __homecadTools: { setSnaps(s: Set<string>): void; setGrid(n: null): void };
+      }
+    ).__homecadTools;
+    t.setSnaps(new Set());
+    t.setGrid(null);
+  });
+}
+
 test.describe('place part', () => {
   test('a brick with one click, undoable', async ({ page }) => {
     await open(page, '/?testhooks');
     await chooseItem(page, 'modular brick');
+    await freePoints(page);
     await page.keyboard.press('p');
     await expect(prompt(page)).toContainText('click where it goes');
     await lookDown(page);
@@ -25,8 +39,9 @@ test.describe('place part', () => {
     const placed = await parts(page);
     expect(placed).toHaveLength(1);
     expect(placed[0]!.catalogItemId).toContain('brick');
-    expect(placed[0]!.transform.position.x).toBeCloseTo(500, -1);
-    expect(placed[0]!.transform.position.y).toBeCloseTo(300, -1);
+    // free placement: within a pixel or two (about 13 mm at this zoom) of the click
+    expect(Math.abs(placed[0]!.transform.position.x - 500)).toBeLessThan(25);
+    expect(Math.abs(placed[0]!.transform.position.y - 300)).toBeLessThan(25);
     await page.keyboard.press('Control+z');
     expect(await parts(page)).toHaveLength(0);
   });
@@ -36,13 +51,14 @@ test.describe('place part', () => {
   }) => {
     await open(page, '/?testhooks');
     await chooseItem(page, '2x4');
+    await freePoints(page);
     await page.keyboard.press('p');
     await lookDown(page);
     await click(page, 0, 0);
     await click(page, 1200, 0);
     let all = await parts(page);
     expect(all).toHaveLength(1);
-    expect(all[0]!.dims.length).toBeCloseTo(1200, -1);
+    expect(Math.abs((all[0]!.dims.length ?? 0) - 1200)).toBeLessThan(25);
 
     await click(page, 0, 500);
     await move(page, 3000, 500);

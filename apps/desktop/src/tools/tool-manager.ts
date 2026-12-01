@@ -105,6 +105,8 @@ export interface ToolState {
   readonly snaps: ReadonlySet<SnapKind>;
   /** Grid spacing in mm; `null` for none. */
   readonly gridSize: number | null;
+  /** The grid follows the lines you can see (finer as you zoom in), rather than a fixed size. */
+  readonly gridAuto: boolean;
   /** Lock every drawn point to the x or y direction from the last one (as holding Shift does). */
   readonly ortho: boolean;
 }
@@ -152,6 +154,7 @@ export class ToolManager {
   private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
   private gridSize: number | null = DEFAULT_GRID_MM;
   private ortho = false;
+  private gridAuto = true;
   private last: PointerInput | null = null;
   /** What a tool was started for: the component to insert. */
   private argument: string | null = null;
@@ -207,6 +210,7 @@ export class ToolManager {
       planeLabel: this.planeLabel,
       snaps: this.snaps,
       gridSize: this.gridSize,
+      gridAuto: this.gridAuto,
       ortho: this.ortho,
     };
   }
@@ -324,6 +328,10 @@ export class ToolManager {
   }
   setGrid(mm: number | null): void {
     this.gridSize = mm;
+    this.publish();
+  }
+  setGridAuto(on: boolean): void {
+    this.gridAuto = on;
     this.publish();
   }
   setOrtho(on: boolean): void {

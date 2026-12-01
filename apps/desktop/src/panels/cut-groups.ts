@@ -63,12 +63,15 @@ export function rangeText(numbers: readonly number[]): string {
   return out.join(', ');
 }
 
-/** The cuts of a board by size: `3 × 1500 mm, 1 × 900 mm`. */
-export function cutSummary(cuts: ReadonlyArray<{ length: number }>): string {
+/** The cuts of a board by size: `3 × 1500 mm, 1 × 900 mm` (or in whatever units `fmt` writes). */
+export function cutSummary(
+  cuts: ReadonlyArray<{ length: number }>,
+  fmt: (mm: number) => string = (mm) => `${r(mm)} mm`,
+): string {
   const by = new Map<number, number>();
   for (const c of cuts) by.set(r(c.length), (by.get(r(c.length)) ?? 0) + 1);
   return [...by]
     .sort((a, b) => b[0] - a[0])
-    .map(([len, n]) => (n > 1 ? `${n} × ${len} mm` : `${len} mm`))
+    .map(([len, n]) => (n > 1 ? `${n} × ${fmt(len)}` : fmt(len)))
     .join(', ');
 }

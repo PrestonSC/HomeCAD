@@ -8,10 +8,16 @@ export function CutDiagram({
   diagram,
   title,
   testId,
+  format,
+  sheet,
 }: {
   readonly diagram: Diagram;
   readonly title: string;
   readonly testId?: string;
+  /** Writes a length in the project's units; shown inside each piece that is big enough to hold it. */
+  readonly format?: (mm: number) => string;
+  /** A sheet: pieces are written width × height, not by their long side. */
+  readonly sheet?: boolean;
 }) {
   const scale = PX_WIDTH / diagram.width;
   const w = diagram.width * scale;
@@ -48,17 +54,27 @@ export function CutDiagram({
             height={Math.max(p.height * scale, 28)}
             className="cd-piece"
           />
-          {fits(p.width, p.height, p.label.length) && (
-            <text
-              x={(p.x + p.width / 2) * scale}
-              y={(p.y + p.height / 2) * scale}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              className="cd-label"
-            >
-              {p.label}
-            </text>
-          )}
+          {(() => {
+            const text = !format
+              ? p.label
+              : sheet
+                ? `${format(p.width)} × ${format(p.height)}`
+                : format(Math.max(p.width, p.height));
+            const ok = fits(p.width, p.height, text.length);
+            return (
+              ok && (
+                <text
+                  x={(p.x + p.width / 2) * scale}
+                  y={(p.y + Math.max(p.height * scale, 28) / scale / 2) * scale}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  className="cd-label"
+                >
+                  {text}
+                </text>
+              )
+            );
+          })()}
         </g>
       ))}
     </svg>
@@ -69,17 +85,36 @@ export const BarDiagram = ({
   stock,
   title,
   testId,
+  format,
 }: {
   stock: StockPiece;
   title: string;
   testId?: string;
-}) => <CutDiagram diagram={barDiagram(stock)} title={title} {...(testId ? { testId } : {})} />;
+  format?: (mm: number) => string;
+}) => (
+  <CutDiagram
+    diagram={barDiagram(stock)}
+    title={title}
+    {...(testId ? { testId } : {})}
+    {...(format ? { format } : {})}
+  />
+);
 export const SheetDiagram = ({
   sheet,
   title,
   testId,
+  format,
 }: {
   sheet: PlannedSheet;
   title: string;
   testId?: string;
-}) => <CutDiagram diagram={sheetDiagram(sheet)} title={title} {...(testId ? { testId } : {})} />;
+  format?: (mm: number) => string;
+}) => (
+  <CutDiagram
+    diagram={sheetDiagram(sheet)}
+    title={title}
+    sheet
+    {...(testId ? { testId } : {})}
+    {...(format ? { format } : {})}
+  />
+);

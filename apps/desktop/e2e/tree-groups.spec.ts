@@ -35,3 +35,23 @@ test('group two assemblies from the project tree, then ungroup', async ({ page }
   await expect(rows.filter({ hasText: 'Group 1' })).toHaveCount(0);
   await expect(rows.filter({ hasText: 'Slab' })).toHaveCount(1);
 });
+
+test('a new group opens its name for typing, becomes where new things go, and says so', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  await page.getByTestId('tree-new-group').click();
+  const name = page.getByTestId('tree-rename');
+  await expect(name).toBeFocused();
+  await page.keyboard.type('Front Deck');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('group-active')).toContainText('New things go into Front Deck');
+  await expect(page.getByTestId('group-active')).toHaveAttribute('data-on', 'true');
+  // the coloured bar is not white
+  const bg = await page
+    .getByTestId('group-active')
+    .evaluate((el) => getComputedStyle(el).borderLeftColor);
+  expect(bg).not.toBe('rgb(255, 255, 255)');
+  await page.getByTestId('active-group').selectOption('');
+  await expect(page.getByTestId('group-active')).toContainText('not going into a group');
+});

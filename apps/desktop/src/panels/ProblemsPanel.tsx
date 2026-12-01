@@ -17,12 +17,22 @@ export function itemFor(
 }
 
 const ICON: Record<Diagnostic['severity'], string> = { error: '⛔', warning: '⚠', info: 'ℹ' };
+const ORDER: Record<Diagnostic['severity'], number> = { error: 0, warning: 1, info: 2 };
+const NAME: Record<Diagnostic['severity'], [string, string]> = {
+  error: ['error', 'errors'],
+  warning: ['warning', 'warnings'],
+  info: ['note', 'notes'],
+};
 
 /** What is wrong with the project. Click a problem to select the thing it is about. */
 export function ProblemsPanel() {
   const app = useApp();
   const { doc } = useAppState();
-  const problems = useDiagnostics();
+  const all = useDiagnostics();
+  // the ones that need doing something about come first
+  const problems = [...all].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
+  const counts = { error: 0, warning: 0, info: 0 };
+  for (const p of problems) counts[p.severity]++;
   if (problems.length === 0)
     return (
       <div className="panel-body" data-testid="panel-problems">
@@ -31,6 +41,20 @@ export function ProblemsPanel() {
     );
   return (
     <div className="panel-body" data-testid="panel-problems">
+      <div className="problem-summary" data-testid="problem-summary">
+        {(['error', 'warning', 'info'] as const)
+          .filter((k) => counts[k] > 0)
+          .map((k) => (
+            <span
+              key={k}
+              className="problem-chip"
+              data-severity={k}
+              data-testid={`problem-count-${k}`}
+            >
+              {ICON[k]} {counts[k]} {NAME[k][counts[k] === 1 ? 0 : 1]}
+            </span>
+          ))}
+      </div>
       <ul className="problem-list" aria-label="Problems">
         {problems.map((p, i) => {
           const item = p.entityId ? itemFor(p.entityId, doc) : null;
