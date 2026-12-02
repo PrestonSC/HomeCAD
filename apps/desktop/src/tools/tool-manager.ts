@@ -187,6 +187,18 @@ export class ToolManager {
       const chosen = app.getSnapshot().activeCatalogItemId;
       if (chosen !== item) {
         item = chosen;
+        // choosing something in the Catalog starts placing it, when nothing else is under way
+        const chosenItem = chosen ? resolverForProject(app.store.getDoc()).get(chosen) : undefined;
+        if (
+          chosenItem &&
+          this.toolId === null &&
+          (chosenItem.kind === 'unit' ||
+            chosenItem.kind === 'linear' ||
+            chosenItem.kind === 'sheet')
+        ) {
+          this.activate('place');
+          return;
+        }
         if (this.toolId === 'place') {
           this.tool = this.make('place');
           this.error = null;

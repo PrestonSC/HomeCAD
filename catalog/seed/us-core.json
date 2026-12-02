@@ -66130,7 +66130,8 @@
           "y": 110,
           "z": 273
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "dreammachine"
       },
       "variants": [
         {
@@ -66172,7 +66173,8 @@
           "y": 1000,
           "z": 2010
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=cabinet,sides=1"
       },
       "variants": [
         {
@@ -66215,7 +66217,8 @@
           "y": 500,
           "z": 1330
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=open"
       },
       "variants": [
         {
@@ -66258,7 +66261,8 @@
           "y": 450,
           "z": 640
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=wall"
       },
       "variants": [
         {
@@ -66301,7 +66305,8 @@
           "y": 450,
           "z": 500
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=wall"
       },
       "variants": [
         {
@@ -69109,7 +69114,8 @@
           "y": 1372,
           "z": 100
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "atticladder"
       },
       "variants": [
         {
@@ -74315,7 +74321,8 @@
           "y": 203.2,
           "z": 1.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "termiteshield"
       },
       "variants": [
         {
@@ -74356,7 +74363,8 @@
           "y": 4.0,
           "z": 4.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "supportwire"
       },
       "variants": [
         {

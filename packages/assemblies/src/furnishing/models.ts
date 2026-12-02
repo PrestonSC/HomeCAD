@@ -171,6 +171,7 @@ import {
   tankless,
   windowHardware,
 } from './more';
+import { atticLadder, dreamMachine, rackFrame, supportWire, termiteShield } from './misc';
 import { bikeRack, hotTub, ladder, pergola, playset, shed, toolChest } from './outdoor';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
@@ -300,6 +301,11 @@ export const MODELS: Readonly<Record<string, Model>> = {
   pergola,
   playset,
   hottub: hotTub,
+  dreammachine: dreamMachine,
+  atticladder: atticLadder,
+  rackframe: rackFrame,
+  termiteshield: termiteShield,
+  supportwire: supportWire,
   winhw: windowHardware,
   cabhw: cabinetHardware,
   bidet,

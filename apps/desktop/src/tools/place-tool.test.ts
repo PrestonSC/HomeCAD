@@ -274,11 +274,21 @@ describe('furniture and appliances take a second click for the way they face', (
   });
   it('other units still place with one click', () => {
     const { h, tool } = setup(
-      // a plain box with no model and no front: a rack frame is one
-      (i) => i.kind === 'unit' && i.id === 'network.rack.9u-wall',
+      // a plain box with no model and no front
+      (i) => i.kind === 'unit' && i.id === 'tile.mesh-tape',
     );
     h.run(tool.click(h.point(100, 100)));
     expect(Object.values(h.doc().parts)).toHaveLength(1);
+  });
+});
+
+describe('what cannot be placed by hand', () => {
+  it('says what builds it instead', () => {
+    const h = harness();
+    h.state.activeItemId = 'landscape.planted.shrub-3gal';
+    const t = new PlaceTool(h.env());
+    expect(t.prompt()).toMatch(/Tree tool/);
+    expect(t.click(h.point(0, 0))?.error).toMatch(/nothing to place by hand/);
   });
 });
 

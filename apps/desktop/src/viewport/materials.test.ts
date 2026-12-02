@@ -1,3 +1,4 @@
+import { isGlass } from './scene-batches';
 import { describe, expect, it } from 'vitest';
 import { TEXTURE_KINDS, TEXTURE_PX, texturePixels, textureKind } from './materials';
 
@@ -41,4 +42,13 @@ describe('texturePixels', () => {
         Array.from(a.data.slice(0, 256)),
       );
     });
+});
+
+describe('glass', () => {
+  it('knows glass from the rest', () => {
+    expect(isGlass('display.mat.glass')).toBe(true);
+    expect(isGlass('glazing.polycarbonate-clear-4x8')).toBe(true);
+    expect(isGlass('display.mat.matte')).toBe(false);
+    expect(isGlass('lumber.spf.2x4')).toBe(false);
+  });
 });
