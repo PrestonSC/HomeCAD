@@ -1,7 +1,7 @@
 import type { Diagnostic, Vec3 } from '@homecad/core';
 import { z } from 'zod';
 import { placeLinear } from '../lib/layout';
-import { paletteFrom } from '../furnishing/kit';
+import { Kit, paletteFrom } from '../furnishing/kit';
 import { buildModel, hasModel } from '../furnishing/models';
 import { longestStock, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -385,6 +385,18 @@ export const CableRunParams = z.object({
 });
 export type CableRunParams = z.infer<typeof CableRunParams>;
 
+/** The conductors inside an NM-B cable by its item id (`...-12-3`): the colour of each, the ground last and bare. */
+export function conductorsOf(cableId: string): Array<{ name: string; color: string }> {
+  const n = /nm-b-\d+-(\d)$/.exec(cableId)?.[1];
+  if (!n) return [];
+  return [
+    { name: 'black', color: '#1c1c1c' },
+    ...(n === '3' ? [{ name: 'red', color: '#c0392b' }] : []),
+    { name: 'white', color: '#f2f2f2' },
+    { name: 'ground', color: '#b87333' },
+  ];
+}
+
 /** The gauge in an NM-B item id (`electrical.wire.nm-b-12-2` → `'12'`), or null. */
 export const gaugeOf = (cableId: string): string | null => /nm-b-(\d+)-/.exec(cableId)?.[1] ?? null;
 
@@ -452,6 +464,49 @@ export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult 
     parts[0] = { ...parts[0]!, fastening: { rules } as never };
   }
   if (p.system === 'power') {
+    // the jacket stops at each box and the conductors go in separately: black, white and a bare ground, and in a 3-conductor cable a red
+    // one as well (the travellers of a 3-way or 4-way set are the black and the red)
+    const wires = conductorsOf(p.cable);
+    if (wires.length > 0) {
+      const kit = new Kit();
+      const ends: Array<[Vec3, Vec3]> = [
+        [p.points[0]!, p.points[1]!],
+        [p.points[p.points.length - 1]!, p.points[p.points.length - 2]!],
+      ];
+      ends.forEach(([end, inner], e) => {
+        const d = { x: end.x - inner.x, y: end.y - inner.y, z: end.z - inner.z };
+        const len = Math.hypot(d.x, d.y, d.z) || 1;
+        const u = { x: d.x / len, y: d.y / len, z: d.z / len };
+        // a direction across the cable to spread them in
+        const ref = Math.abs(u.z) < 0.9 ? { x: 0, y: 0, z: 1 } : { x: 1, y: 0, z: 0 };
+        let w = {
+          x: u.y * ref.z - u.z * ref.y,
+          y: u.z * ref.x - u.x * ref.z,
+          z: u.x * ref.y - u.y * ref.x,
+        };
+        const wl = Math.hypot(w.x, w.y, w.z) || 1;
+        w = { x: w.x / wl, y: w.y / wl, z: w.z / wl };
+        wires.forEach((c, i) => {
+          const off = (i - (wires.length - 1) / 2) * 3.4;
+          const a = { x: end.x + w.x * off, y: end.y + w.y * off, z: end.z + w.z * off };
+          const tip = {
+            x: a.x + u.x * 130 + w.x * off * 1.5,
+            y: a.y + u.y * 130 + w.y * off * 1.5,
+            z: a.z + u.z * 130 + w.z * off * 1.5,
+          };
+          kit.tube(
+            `wire${e}-${c.name}`,
+            'satin',
+            c.color,
+            a,
+            tip,
+            c.name === 'ground' ? 0.9 : 1.6,
+            8,
+          );
+        });
+      });
+      parts.push(...kit.parts.map((k) => ({ ...k, layer: 'electrical' as const })));
+    }
     const staples = Math.ceil(total / 1371.6 - 1e-6) + 4;
     const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [
       { catalogItemId: 'electrical.staple.nm-pack', pattern: 'count', value: staples / 100 },

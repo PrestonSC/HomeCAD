@@ -140,6 +140,38 @@ export function planBayFit(
   const y0 = bay.run === 'x' ? bay.across0 : bay.along0;
   const y1 = bay.run === 'x' ? bay.across1 : bay.along1;
   const down = normal.z < 0;
+  if (kind === 'sheet' && item.tags?.includes('upright')) {
+    // a draft stop: stood on edge across the bay, at the cursor's place along the joists
+    const t = thick;
+    const span = bay.across1 - bay.across0;
+    const depth = bay.z1 - bay.z0;
+    const along = Math.min(
+      Math.max(bay.run === 'x' ? local.x : local.y, bay.along0),
+      bay.along1 - t,
+    );
+    // the sheet's x runs across the joists, its y goes up, its thickness lies along them
+    const rotation = bay.run === 'x' ? { x: 0.5, y: 0.5, z: 0.5, w: 0.5 } : rotAbout('x', 90);
+    const position =
+      bay.run === 'x'
+        ? { x: along, y: bay.across0, z: bay.z0 }
+        : { x: bay.across0, y: along + t, z: bay.z0 };
+    return {
+      transform: composeTransforms(world, { position, rotation }),
+      dims: {
+        kind: 'sheet',
+        outline: {
+          outer: [
+            { x: 0, y: 0 },
+            { x: span, y: 0 },
+            { x: span, y: depth },
+            { x: 0, y: depth },
+          ],
+        },
+      },
+      label: `Draft stop ${inches(span)} × ${inches(depth)}`,
+      box: { min: { x: 0, y: 0, z: 0 }, max: { x: span, y: depth, z: t } },
+    };
+  }
   if (kind === 'sheet') {
     const t = Math.min(thick, bay.z1 - bay.z0);
     const w = x1 - x0;

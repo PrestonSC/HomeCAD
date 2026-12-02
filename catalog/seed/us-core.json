@@ -72900,7 +72900,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.fire-2x4",
+      "id": "lumber.fireblock.2x4",
       "name": "Fire blocking 2x4 (laid flat, cut to a stud bay)",
       "category": "lumber",
       "kind": "linear",
@@ -73018,7 +73018,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.solid-2x6",
+      "id": "lumber.solidblock.2x6",
       "name": "Solid blocking / bridging 2x6 (cut to a joist bay)",
       "category": "lumber",
       "kind": "linear",
@@ -73123,7 +73123,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.solid-2x8",
+      "id": "lumber.solidblock.2x8",
       "name": "Solid blocking / bridging 2x8 (cut to a joist bay)",
       "category": "lumber",
       "kind": "linear",
@@ -73240,7 +73240,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.solid-2x10",
+      "id": "lumber.solidblock.2x10",
       "name": "Solid blocking / bridging 2x10 (cut to a joist bay)",
       "category": "lumber",
       "kind": "linear",
@@ -73357,7 +73357,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.solid-2x12",
+      "id": "lumber.solidblock.2x12",
       "name": "Solid blocking / bridging 2x12 (cut to a joist bay)",
       "category": "lumber",
       "kind": "linear",
@@ -73474,7 +73474,7 @@
       "source": "seed"
     },
     {
-      "id": "lumber.blocking.stud-2x4",
+      "id": "lumber.studbay-block.2x4",
       "name": "Stud-bay blocking 2x4 (cut to a stud bay)",
       "category": "lumber",
       "kind": "linear",
@@ -74064,6 +74064,318 @@
       "appearance": {
         "color": "#f4a6c0",
         "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.baffle.rafter-vent-22",
+      "name": "Attic rafter vent baffle 14-1/2\" × 48\" (keeps the soffit vent open), cut to a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "tags": [
+        "insulation",
+        "bayfit",
+        "baffle",
+        "roof"
+      ],
+      "sheet": {
+        "width": 368.3,
+        "length": 1219.2,
+        "thickness": 12.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "14-1/2\" × 48\" baffle",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2f2",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.draftstop.gypsum-1_2",
+      "name": "Draft stop / fire stop, 1/2\" gypsum, stood across a joist bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "tags": [
+        "insulation",
+        "bayfit",
+        "upright",
+        "draftstop",
+        "fireblock"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 12.7,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4' × 8' sheet",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 12.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e6df",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Drywall"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.draftstop.plywood-3_4",
+      "name": "Draft stop / fire stop, 3/4\" plywood, stood across a joist bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "tags": [
+        "insulation",
+        "bayfit",
+        "upright",
+        "draftstop",
+        "fireblock"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.3,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4' × 8' sheet",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "roofing.ice-water-shield.3x67",
+      "name": "Ice and water shield 3' × 67' roll (eaves, valleys, penetrations)",
+      "category": "roofing",
+      "kind": "coverage",
+      "tags": [
+        "roofing",
+        "underlayment"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "200 sq ft roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 118.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "area": 2074834.6
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.caulk.fire-rated",
+      "name": "Fire-rated sealant 10 oz (fire blocking around pipes and wires)",
+      "category": "paint",
+      "kind": "coverage",
+      "tags": [
+        "caulk",
+        "fireblock"
+      ],
+      "variants": [
+        {
+          "id": "tube",
+          "label": "tube",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "area": 150000.0
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#c0392b",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam.fire-block-can",
+      "name": "Fire-block spray foam 12 oz (gaps around pipes and wires)",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "fireblock"
+      ],
+      "variants": [
+        {
+          "id": "can",
+          "label": "can",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "area": 300000.0
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#e07a1f",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.termite-shield.8in",
+      "name": "Termite shield, galvanized 8\" × 10 ft (on top of the foundation wall)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "foundation"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3048.0,
+          "y": 203.2,
+          "z": 1.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "10 ft",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.support.wire-r19",
+      "name": "Insulation support wire, 16-1/4\" (holds batts up under a floor)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "insulation"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 412.0,
+          "y": 4.0,
+          "z": 4.0
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 100",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 18.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
       },
       "store": {
         "department": "Insulation"

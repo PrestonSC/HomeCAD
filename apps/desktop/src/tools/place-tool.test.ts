@@ -26,7 +26,7 @@ function setup(
   return { h, tool: new PlaceTool(h.env()) };
 }
 const two4 = (i: { kind: string; nominal?: string; id?: string }) =>
-  i.kind === 'linear' && i.nominal === '2x4' && !i.id?.startsWith('lumber.blocking');
+  i.kind === 'linear' && i.nominal === '2x4';
 
 describe('placing a board', () => {
   it('two clicks make a board along the line, resting on the plane', () => {
@@ -330,11 +330,11 @@ describe('fitting a batt into a bay', () => {
 
   it('a block spans the bay at the cursor height', () => {
     const { h, at } = wall();
-    h.state.activeItemId = 'lumber.blocking.fire-2x4';
+    h.state.activeItemId = 'lumber.fireblock.2x4';
     const tool = new PlaceTool(h.env());
     h.run(tool.click(at(3000, 1200)));
     const part = Object.values(h.doc().parts).find(
-      (p) => p.catalogItemId === 'lumber.blocking.fire-2x4',
+      (p) => p.catalogItemId === 'lumber.fireblock.2x4',
     )!;
     expect(part.dims).toMatchObject({ kind: 'linear' });
     expect((part.dims as { length: number }).length).toBeCloseTo(14.5 * IN, 1);
@@ -365,10 +365,39 @@ describe('fitting a batt into a bay', () => {
       p.catalogItemId.includes('rockwool-bay'),
     )!;
     expect(batt.dims.kind).toBe('sheet');
-    h.state.activeItemId = 'lumber.blocking.solid-2x10';
+    h.state.activeItemId = 'lumber.solidblock.2x10';
     h.run(new PlaceTool(h.env()).click(under(3000, 1000)));
-    const block = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('blocking'))!;
+    const block = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('solidblock'))!;
     expect((block.dims as { length: number }).length).toBeGreaterThan(300);
     expect((block.dims as { length: number }).length).toBeLessThan(610);
+  });
+
+  it('a draft stop stands across the bay and fills its depth', () => {
+    const h = harness({ generated: true });
+    const f = new AssemblyTool(h.env(), 'floor');
+    f.click(h.point(0, 0));
+    h.run(f.click(h.point(7000, 5000)));
+    const floor = Object.values(h.doc().assemblies)[0]!;
+    const joist = [...h.env().parts.keys()].find((k) => k.startsWith(`${floor.id}#joists/`))!;
+    h.state.activeItemId = 'insulation.draftstop.gypsum-1_2';
+    const step = new PlaceTool(h.env()).click({
+      ...h.point(3000, 1000),
+      hit: {
+        part: { id: joist } as never,
+        point: { x: 3000, y: 1000, z: 0 },
+        normal: { x: 0, y: 0, z: -1 },
+        face: 'front' as never,
+      },
+    });
+    expect(step?.error).toBeUndefined();
+    h.run(step);
+    const part = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('draftstop'))!;
+    if (part.dims.kind !== 'sheet') throw new Error('not a sheet');
+    const ys = part.dims.outline.outer.map((q) => q.y);
+    // as tall as the joists are deep, and standing: its thickness lies along the joists
+    expect(Math.max(...ys)).toBeGreaterThan(100);
+    const t = quatRotate(part.transform.rotation, { x: 0, y: 0, z: 1 });
+    expect(Math.abs(t.z)).toBeLessThan(0.01);
+    expect(Math.hypot(t.x, t.y)).toBeCloseTo(1, 5);
   });
 });

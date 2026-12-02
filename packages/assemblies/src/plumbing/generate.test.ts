@@ -207,6 +207,19 @@ describe('gas, cable and duct runs', () => {
       }).codes,
     ).toContain('CABLE_VOLTAGE_DROP');
   });
+  it('cable ends show their conductors: black, white and a bare ground, and a red one in a 3-conductor cable', () => {
+    const wires = (cable: string) =>
+      gen('cableRun', { cable, points: line(3 * FT) })
+        .parts.map((x) => x.id.split('#')[1]!)
+        .filter((k) => k.startsWith('display/wire'));
+    // two ends, three conductors each
+    expect(wires('electrical.wire.nm-b-14-2')).toHaveLength(6);
+    // two ends, four conductors each (the travellers are the black and the red)
+    const three = wires('electrical.wire.nm-b-14-3');
+    expect(three).toHaveLength(8);
+    expect(three.some((k) => k.includes('red'))).toBe(true);
+    expect(wires('electrical.wire.nm-b-14-2').some((k) => k.includes('red'))).toBe(false);
+  });
   it('duct: elbows and collars, tape and mastic, and a size check', () => {
     const d = gen('ductRun', {
       size: '6',
