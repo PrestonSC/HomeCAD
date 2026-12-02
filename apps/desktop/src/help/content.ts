@@ -335,7 +335,7 @@ export const TOPICS: readonly Topic[] = [
     [
       {
         steps: [
-          'Select the deck the stairs go to, then Outdoor → Stairs. Click the middle of the top step, right at the deck edge, then click the way the stairs go down. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
+          'Outdoor → Stairs, then click near a deck’s open edge: one click puts the stairs there, square to the edge, centred on your click, with the rise taken from the deck (hold Alt to draw them by hand instead: click the middle of the top step, then the way the stairs go down). With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
           'The stairs always start exactly where you first clicked and run out for as many steps as the rise needs (about 10 inches each), so there is no need to guess where the foot lands. A preview shows the footprint and step count.',
         ],
       },

@@ -16,6 +16,7 @@ import {
 } from '@homecad/assemblies';
 import {
   add3,
+  scale3,
   invertTransform,
   parseGeneratedPartId,
   quatRotationZ,
@@ -384,7 +385,8 @@ export class AssemblyTool implements Tool {
   }
 
   pointerMove(input: PointerInput): void {
-    this.cursor = onPlane(this.env, input.point);
+    this.altHeld = input.alt;
+    this.cursor = this.railSnap(onPlane(this.env, input.point));
     this.hoverInput =
       this.kind === 'wallBox' ||
       this.isCeilingKind ||
@@ -396,6 +398,7 @@ export class AssemblyTool implements Tool {
   }
 
   click(input: PointerInput): ToolStep | undefined {
+    this.altHeld = input.alt;
     if (this.mode === 'host')
       return this.kind === 'wallBox'
         ? this.boxAt(input)
@@ -406,10 +409,42 @@ export class AssemblyTool implements Tool {
             : this.isPanelKind
               ? this.panelAt(input)
               : this.openingAt(input);
-    return this.add(onPlane(this.env, input.point));
+    return this.add(this.railSnap(onPlane(this.env, input.point)));
+  }
+
+  /** Drawing a railing near a deck: the point jumps to the deck's corner or edge (Alt: free). */
+  private railSnap(p: Vec3): Vec3 {
+    if (this.kind !== 'railing' || this.mode !== 'path' || this.altHeld) return p;
+    let best: { d: number; at: Vec3 } | null = null;
+    for (const deck of Object.values(this.env.doc.assemblies)) {
+      if (deck.type !== 'deck') continue;
+      const ring = (
+        deck.params['outline'] as { outer?: Array<{ x: number; y: number }> } | undefined
+      )?.outer;
+      if (!ring || ring.length < 3) continue;
+      const world = worldTransformOf(this.env.doc, deck);
+      const l = transformPoint(invertTransform(world), p);
+      const corner = ring.find((c) => Math.hypot(c.x - l.x, c.y - l.y) < 500);
+      const on = corner ? { point: corner, d: 0 } : nearestOnRing(ring, l);
+      if (on.d > 600 || (best && on.d >= best.d)) continue;
+      const w = transformPoint(world, { x: on.point.x, y: on.point.y, z: 0 });
+      best = { d: on.d, at: { x: w.x, y: w.y, z: p.z } };
+    }
+    return best ? best.at : p;
   }
 
   numeric(entry: Entry): ToolStep | undefined {
+    // typed numbers are exact: no snapping to a deck's edge
+    const was = this.altHeld;
+    this.altHeld = true;
+    try {
+      return this.numericEntry(entry);
+    } finally {
+      this.altHeld = was;
+    }
+  }
+
+  private numericEntry(entry: Entry): ToolStep | undefined {
     const plane = this.env.plane;
     const last = this.points.at(-1);
     if (!last || this.mode === 'point') {
@@ -483,6 +518,21 @@ export class AssemblyTool implements Tool {
         markers: [a],
         label: `${Math.round(Math.abs(p1.x - p0.x))} × ${Math.round(Math.abs(p1.y - p0.y))} mm`,
       };
+    }
+    if (this.mode === 'stair' && this.points.length === 0 && this.cursor && !this.altHeld) {
+      const snap = this.deckEdgeAt(this.cursor);
+      if (snap) {
+        this.stairDeck = snap.deck;
+        const lay = this.stairLayout(snap.top, add3(snap.top, scale3(snap.out, 1000)));
+        this.stairDeck = null;
+        if (lay)
+          return {
+            boxes: [],
+            lines: lay.corners.map((q, i) => [q, lay.corners[(i + 1) % 4]!] as const),
+            markers: [snap.top],
+            label: `Stairs on the deck: ${lay.calc.risers} risers of ${(lay.calc.riser / IN).toFixed(2)}" · reaches ${(lay.calc.totalRun / IN).toFixed(0)}" out · Alt to draw them by hand`,
+          };
+      }
     }
     if (this.mode === 'stair' && this.points.length === 1 && this.cursor) {
       const lay = this.stairLayout(this.points[0]!, this.cursor);
@@ -561,7 +611,7 @@ export class AssemblyTool implements Tool {
     const dy = toward.y - top.y;
     const l = Math.hypot(dx, dy);
     if (l < 1 || !this.def) return null;
-    const deck = this.selectedDeck();
+    const deck = this.stairDeck ?? this.selectedDeck();
     const rise = deck ? Number(deck.params['height'] ?? 30 * IN) : (this.riseOverride ?? undefined);
     const base = this.def.defaults({
       settings: this.env.doc.settings,
@@ -621,6 +671,14 @@ export class AssemblyTool implements Tool {
       }
       case 'stair': {
         if (this.points.length === 0) {
+          // near the open edge of a deck, one click puts stairs there, square to the edge, down from the deck (Alt: draw them by hand)
+          const snap = this.altHeld ? null : this.deckEdgeAt(p);
+          if (snap) {
+            this.stairDeck = snap.deck;
+            const step = this.finishStair(snap.top, add3(snap.top, scale3(snap.out, 1000)));
+            this.stairDeck = null;
+            return step;
+          }
           this.points = [p];
           return undefined;
         }
@@ -634,6 +692,86 @@ export class AssemblyTool implements Tool {
         return this.finishLine(this.points[0]!, p);
       }
     }
+  }
+
+  /** Set while stairs are being put on a deck: the deck they take their rise from. */
+  private stairDeck: Assembly | null = null;
+  /** Alt is held: no snapping to a deck's edge. */
+  private altHeld = false;
+
+  /**
+   * The open edge of a deck near `p`: where stairs would go (their top at the rim's outer face, centred on the click, or on the middle
+   * of the edge when that is near), and which way is out. The side against the house is not an edge stairs go on.
+   */
+  private deckEdgeAt(p: Vec3): { deck: Assembly; top: Vec3; out: Vec3; width: number } | null {
+    const { env } = this;
+    let best: { deck: Assembly; top: Vec3; out: Vec3; width: number; d: number } | null = null;
+    for (const deck of Object.values(env.doc.assemblies)) {
+      if (deck.type !== 'deck') continue;
+      const ring = (
+        deck.params['outline'] as { outer?: Array<{ x: number; y: number }> } | undefined
+      )?.outer;
+      if (!ring || ring.length < 3) continue;
+      const world = worldTransformOf(env.doc, deck);
+      const inv = invertTransform(world);
+      const n = ring.length;
+      const att = deck.params['attachment'] as { kind?: string; edgeIndex?: number } | undefined;
+      const ledger = att?.kind === 'ledger' ? (att.edgeIndex ?? 0) % n : -1;
+      let area = 0;
+      ring.forEach((q, i) => {
+        const o = ring[(i + 1) % n]!;
+        area += q.x * o.y - o.x * q.y;
+      });
+      const ccw = area > 0;
+      const overhang = Number(
+        (deck.params['decking'] as { overhang?: number } | undefined)?.overhang ?? 19.05,
+      );
+      const width =
+        Number(
+          registry.get('stair')?.defaults({ settings: env.doc.settings, catalog: env.resolver }) &&
+            (
+              registry
+                .get('stair')!
+                .defaults({ settings: env.doc.settings, catalog: env.resolver }) as {
+                width?: number;
+              }
+            ).width,
+        ) || 36 * IN;
+      const local = transformPoint(inv, p);
+      for (let i = 0; i < n; i++) {
+        if (i === ledger) continue;
+        const a = ring[i]!;
+        const b = ring[(i + 1) % n]!;
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        if (len < width + 100) continue;
+        const dx = (b.x - a.x) / len;
+        const dy = (b.y - a.y) / len;
+        const t = Math.max(0, Math.min(len, (local.x - a.x) * dx + (local.y - a.y) * dy));
+        const d = Math.hypot(a.x + dx * t - local.x, a.y + dy * t - local.y);
+        if (d > 700 || (best && d >= best.d)) continue;
+        const out = ccw ? { x: dy, y: -dx } : { x: -dy, y: dx };
+        // centred where you clicked, kept on the edge, and drawn to the middle when that is near
+        let s = Math.max(width / 2, Math.min(len - width / 2, t));
+        if (Math.abs(s - len / 2) < 300) s = len / 2;
+        const top = transformPoint(world, {
+          x: a.x + dx * s - out.x * overhang,
+          y: a.y + dy * s - out.y * overhang,
+          z: 0,
+        });
+        const o = transformPoint(world, { x: a.x + dx * s + out.x, y: a.y + dy * s + out.y, z: 0 });
+        const o0 = transformPoint(world, { x: a.x + dx * s, y: a.y + dy * s, z: 0 });
+        const ow = { x: o.x - o0.x, y: o.y - o0.y, z: 0 };
+        const ol = Math.hypot(ow.x, ow.y) || 1;
+        best = {
+          deck,
+          top: { x: top.x, y: top.y, z: p.z },
+          out: { x: ow.x / ol, y: ow.y / ol, z: 0 },
+          width,
+          d,
+        };
+      }
+    }
+    return best;
   }
 
   private footingParams(): Record<string, unknown> {
