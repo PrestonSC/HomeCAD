@@ -82,7 +82,7 @@ describe('the deck example has every connector and fastener on its material list
       'fastener.anchor.foundation-bolt-1_2x10', // with an anchor cast into the concrete,
       'fastener.nut.hex-1_2',
       'fastener.washer.flat-1_2',
-      'hardware.postcap.6x6', // a cap under the beam,
+      'hardware.postcap.6x6-2ply', // a cap under the beam,
       'hardware.hurricane-tie', // a tie where each joist sits on a beam,
       'fastener.nail.hanger-10d', // nails for all of those,
       'fastener.clip.hidden-deck', // hidden clips in the grooves,
