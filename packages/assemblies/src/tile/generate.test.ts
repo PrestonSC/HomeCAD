@@ -26,6 +26,7 @@ function bathroom(tileParams: Record<string, unknown> = {}, w = 5 * FT, h = 8 * 
     r,
     mine,
     roles,
+    diag: r.diagnostics.filter((d) => d.severity === 'error'),
     count: (re: RegExp) => roles.filter((k) => re.test(k)).length,
     find: (k: string) => r.parts.find((x) => x.id === `${id}#${k}`)!,
   };
@@ -173,5 +174,26 @@ describe('tile system: barrier, thinset by trowel, spacers, caulk, backer fixing
     expect(sys({ joint: 3.175, groutItem: 'tile.grout.sanded' }).codes).not.toContain(
       'TILE_GROUT_SANDED_NARROW',
     );
+  });
+});
+
+describe('large and small tile, 1 inch to 4 feet', () => {
+  it('a 4 ft x 4 ft slab tile covers a 12 ft x 12 ft floor in 9 pieces (whole and cut) with a small joint', () => {
+    const m = bathroom({ tileItem: 'tile.porcelain.48x48', joint: 2 }, 12 * FT, 12 * FT);
+    expect(m.count(/^tile\//) + m.count(/^cut\//)).toBe(9);
+    expect(m.diag).toEqual([]);
+    const t = m.mine.find((x) => x.id.includes('#tile/'))!;
+    expect(t.bbox.max.x - t.bbox.min.x).toBeCloseTo(48 * IN, 0);
+  });
+  it('1 inch mosaic sheets and 3 inch tile lay without trouble', () => {
+    for (const tileItem of [
+      'tile.mosaic.1x1-porcelain',
+      'tile.ceramic.3x3-wall',
+      'tile.porcelain.36x48',
+    ]) {
+      const m = bathroom({ tileItem }, 6 * FT, 6 * FT);
+      expect(m.diag, tileItem).toEqual([]);
+      expect(m.count(/^tile\//), tileItem).toBeGreaterThan(0);
+    }
   });
 });

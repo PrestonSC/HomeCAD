@@ -81301,6 +81301,1742 @@
         "department": "Hardware - Fasteners"
       },
       "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-36-flush",
+      "name": "Ceiling fan 36\", three blade, flush mount, no light, white",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 176
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=3,light=0,hugger=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 69,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-42-led",
+      "name": "Ceiling fan 42\", four blade with LED light, flush mount, brushed nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1066.8,
+          "y": 1066.8,
+          "z": 406.4
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=4,light=1,hugger=1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-42-five-rod6",
+      "name": "Ceiling fan 42\", five blade with light, 6\" downrod, matte black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1066.8,
+          "y": 1066.8,
+          "z": 775
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=1,hugger=0,rod=152"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 139,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-48-light",
+      "name": "Ceiling fan 48\", four blade with light kit, 6\" downrod, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 1219.1999999999998,
+          "z": 775
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=4,light=1,hugger=0,rod=152"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4630",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-52-dc-remote",
+      "name": "Ceiling fan 52\" DC motor with remote, five blade, LED light, 8\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1320.8,
+          "y": 1320.8,
+          "z": 826
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=1,hugger=0,rod=203"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-54-four-rod12",
+      "name": "Ceiling fan 54\" four blade, 12\" downrod, white and walnut",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1371.6,
+          "y": 1371.6,
+          "z": 698
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=4,light=0,hugger=0,rod=305"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 159,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-56-cage",
+      "name": "Ceiling fan 56\" with cage light, matte black, 12\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1422.3999999999999,
+          "y": 1422.3999999999999,
+          "z": 928
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=1,hugger=0,rod=305,style=cage"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-60-dc-rod18",
+      "name": "Ceiling fan 60\" DC motor, five blade, 18\" downrod (10 ft ceilings)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1524.0,
+          "y": 1524.0,
+          "z": 1080
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=1,hugger=0,rod=457"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 279,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4a35",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-60-dual",
+      "name": "Dual-head ceiling fan 60\" with two motors, four blades, 6\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1524.0,
+          "y": 1524.0,
+          "z": 545
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=4,light=0,hugger=0,rod=152,style=dual"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-64-paddle",
+      "name": "Industrial ceiling fan 64\", wide paddle blades, 12\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1625.6,
+          "y": 1625.6,
+          "z": 698
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=4,light=0,hugger=0,rod=305,style=paddle"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-72-paddle-rod24",
+      "name": "Large-room paddle fan 72\", 24\" downrod (12 ft ceilings)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1828.8,
+          "y": 1828.8,
+          "z": 1003
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=0,hugger=0,rod=610,style=paddle"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 329,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-84-hvls",
+      "name": "Big-diameter shop fan 84\", six paddle blades, 36\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 2133.6,
+          "y": 2133.6,
+          "z": 1307
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=6,light=0,hugger=0,rod=914,style=paddle"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 480,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a7f85",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.ceiling-52-wet",
+      "name": "Wet-rated ceiling fan 52\" for covered porches, five blade, 6\" downrod",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw",
+        "exterior"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 1320.8,
+          "y": 1320.8,
+          "z": 775
+        },
+        "insertion": "bottomCenter",
+        "model": "fan:blades=5,light=1,hugger=0,rod=152"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 169,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.downrod-12in",
+      "name": "Ceiling fan downrod 12\" x 3/4\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 19,
+          "y": 19,
+          "z": 304.79999999999995
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=rod"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 15.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8c4bc",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.downrod-24in",
+      "name": "Ceiling fan downrod 24\" x 3/4\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 19,
+          "y": 19,
+          "z": 609.5999999999999
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=rod"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8c4bc",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.downrod-36in",
+      "name": "Ceiling fan downrod 36\" x 3/4\"",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 19,
+          "y": 19,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=rod"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 27.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8c4bc",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.fan.remote-kit",
+      "name": "Ceiling fan remote and receiver kit",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "ceiling-fan",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 22,
+          "z": 130
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=remote"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical - Fans"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mosaic.1x1-porcelain",
+      "name": "Porcelain mosaic 1\" x 1\" on a 12\" x 12\" sheet",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=sheet,cols=12,rows=12,shape=square"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10 sheets (1 sq ft each)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 80,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e6df",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mosaic.1x1-glass",
+      "name": "Glass mosaic 1\" x 1\" on a 12\" x 12\" sheet",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=sheet,cols=12,rows=12,shape=square"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10 sheets (1 sq ft each)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 120,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7fb5c4",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mosaic.3x3-ceramic",
+      "name": "Ceramic tile 3\" x 3\" on a 12\" x 12\" sheet",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=sheet,cols=4,rows=4,shape=square"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10 sheets (1 sq ft each)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 60,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mosaic.hex-1in",
+      "name": "Hexagon mosaic 1\" on a 12\" x 12\" sheet (porcelain)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=sheet,cols=12,rows=12,shape=hex"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10 sheets (1 sq ft each)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 90,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.mosaic.penny-3_4in",
+      "name": "Penny round mosaic 3/4\" on a 12\" x 12\" sheet",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "mosaic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 304.8,
+          "z": 6.35
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=sheet,cols=16,rows=16,shape=round"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10 sheets (1 sq ft each)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 90,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e6df",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.ceramic.2x6-wall",
+      "name": "Ceramic wall tile 2\" x 6\" (glossy)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 152.39999999999998,
+          "z": 7.62
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 50",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 50
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "2\" x 6\""
+    },
+    {
+      "id": "tile.ceramic.3x3-wall",
+      "name": "Ceramic wall tile 3\" x 3\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.19999999999999,
+          "y": 76.19999999999999,
+          "z": 7.11
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 100",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 100
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "3\" x 3\""
+    },
+    {
+      "id": "tile.ceramic.8x8-floor",
+      "name": "Ceramic floor tile 8\" x 8\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 203.2,
+          "z": 9.0
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 22",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 22
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cfc7b6",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "8\" x 8\""
+    },
+    {
+      "id": "tile.ceramic.10x14-wall",
+      "name": "Ceramic wall tile 10\" x 14\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "wall"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254.0,
+          "y": 355.59999999999997,
+          "z": 8.0
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 10",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 10
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4f1ea",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "10\" x 14\""
+    },
+    {
+      "id": "tile.porcelain.16x16",
+      "name": "Porcelain tile 16\" x 16\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406.4,
+          "y": 406.4,
+          "z": 9.5
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 9",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 9
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "16\" x 16\""
+    },
+    {
+      "id": "tile.porcelain.18x18",
+      "name": "Porcelain tile 18\" x 18\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457.2,
+          "y": 457.2,
+          "z": 9.5
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 7",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 7
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "18\" x 18\""
+    },
+    {
+      "id": "tile.porcelain.20x20",
+      "name": "Porcelain tile 20\" x 20\"",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508.0,
+          "y": 508.0,
+          "z": 9.5
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 5",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 5
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "20\" x 20\""
+    },
+    {
+      "id": "tile.porcelain.30x30",
+      "name": "Porcelain tile 30\" x 30\" large format (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 762.0,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 3",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "30\" x 30\""
+    },
+    {
+      "id": "tile.porcelain.32x32",
+      "name": "Porcelain tile 32\" x 32\" large format (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 812.8,
+          "y": 812.8,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 3",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "32\" x 32\""
+    },
+    {
+      "id": "tile.porcelain.36x36",
+      "name": "Porcelain tile 36\" x 36\" large format (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 2",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "36\" x 36\""
+    },
+    {
+      "id": "tile.porcelain.12x36",
+      "name": "Porcelain tile 12\" x 36\" (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.79999999999995,
+          "y": 914.4,
+          "z": 9.5
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 4",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 4
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "12\" x 36\""
+    },
+    {
+      "id": "tile.porcelain.24x36",
+      "name": "Porcelain tile 24\" x 36\" large format (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 914.4,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 3",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 76,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "24\" x 36\""
+    },
+    {
+      "id": "tile.porcelain.36x48",
+      "name": "Porcelain tile 36\" x 48\" large format slab (rectified)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "wall",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 1219.1999999999998,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 2",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 120,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "36\" x 48\""
+    },
+    {
+      "id": "tile.porcelain.48x48",
+      "name": "Porcelain slab tile 48\" x 48\" extra large format (rectified, 10 mm)",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "wall",
+        "large",
+        "slab"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 1219.1999999999998,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=plain"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "each (crated)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#bdb7aa",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "48\" x 48\""
+    },
+    {
+      "id": "tile.porcelain.48x48-polished",
+      "name": "Porcelain slab tile 48\" x 48\" polished, marble look",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "wall",
+        "large",
+        "slab"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 1219.1999999999998,
+          "z": 10
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=stone"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "each (crated)",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 140,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 1
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e6e0",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "48\" x 48\""
+    },
+    {
+      "id": "tile.marble.24x24",
+      "name": "Marble tile 24\" x 24\" polished",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 609.5999999999999,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=stone"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 4",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 4
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e6df",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "24\" x 24\""
+    },
+    {
+      "id": "tile.marble.36x36",
+      "name": "Marble tile 36\" x 36\" honed",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "tile",
+        "floor",
+        "large"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 15.9
+        },
+        "insertion": "bottomCenter",
+        "model": "tilepiece:kind=stone"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 2",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 190,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0dcd2",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed",
+      "nominal": "36\" x 36\""
     }
   ]
 }

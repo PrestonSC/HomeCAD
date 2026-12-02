@@ -1,4 +1,5 @@
 import { CEILING_KINDS, type CeilingKind } from '@homecad/assemblies';
+import { resolverForProject } from '@homecad/catalog';
 import type { Assembly, ProjectDocument } from '@homecad/core';
 import type { AppController } from '../app/app-controller';
 import { SwitchLinks } from './SwitchLinks';
@@ -20,7 +21,23 @@ export function CeilingFixtureEditor({
   readonly doc: ProjectDocument;
   readonly app: AppController;
 }) {
-  const p = assembly.params as { kind?: CeilingKind; color?: string; joist?: string };
+  const p = assembly.params as {
+    kind?: CeilingKind;
+    color?: string;
+    joist?: string;
+    item?: string;
+  };
+  const fans =
+    p.kind === 'fan'
+      ? resolverForProject(doc)
+          .items()
+          .filter(
+            (i) =>
+              i.tags?.includes('ceiling-fan') &&
+              i.category === 'electrical' &&
+              i.id.startsWith('electrical.fan.ceiling'),
+          )
+      : [];
   const patch = (more: Record<string, unknown>): void => {
     const r = app.bus.dispatch({
       type: 'assembly.updateParams',
@@ -45,6 +62,23 @@ export function CeilingFixtureEditor({
           ))}
         </select>
       </label>
+      {fans.length > 0 && (
+        <label className="field">
+          <span>Fan</span>
+          <select
+            value={p.item ?? ''}
+            data-testid="ceiling-fan-model"
+            onChange={(e) => patch({ item: e.target.value })}
+          >
+            <option value="">{CEILING_KINDS.fan.label} (52&quot;, five blade, light)</option>
+            {fans.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="field">
         <span>Colour</span>
         <select

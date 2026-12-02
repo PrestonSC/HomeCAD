@@ -281,6 +281,29 @@ export const utilityPart: Model = (k, { w, d, h }, c, a) => {
         );
       return;
     }
+    case 'rod': {
+      // a downrod: a pipe with a ball end and a set screw
+      k.tube('pipe', 'metal', c.main, v(0, 0, 0), v(0, 0, h), r, 14);
+      k.tube('coupler', 'metal', shade(c.main, 1.1), v(0, 0, h - 40), v(0, 0, h), r * 1.5, 14);
+      k.tube('ball', 'metal', shade(c.main, 1.1), v(0, 0, 0), v(0, 0, 30), r * 1.8, 12);
+      return;
+    }
+    case 'remote': {
+      k.box('body', 'gloss', c.main, -w / 2, -d / 2, 0, w / 2, d / 2, h);
+      for (let i = 0; i < 4; i++)
+        k.box(
+          `button/${i}`,
+          'gloss',
+          '#d8d8d8',
+          -w * 0.3,
+          -d * 0.35 + i * d * 0.2,
+          h,
+          w * 0.3,
+          -d * 0.35 + i * d * 0.2 + d * 0.12,
+          h + 2,
+        );
+      return;
+    }
     default: {
       // a nail plate or stud guard: a thin steel plate with rows of teeth
       k.box('plate', 'metal', c.main, -w / 2, -d / 2, 0, w / 2, d / 2, h);

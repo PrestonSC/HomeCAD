@@ -98,6 +98,8 @@ export const CeilingFixtureParams = z.object({
   y: z.number().default(0),
   /** The side the joist is on, for a box with a bracket (`+x`: the joist is toward +x), or `none`. */
   joist: z.enum(['none', '+x', '-x', '+y', '-y']).default('none'),
+  /** A different model of the same family (a particular ceiling fan from the catalog) in place of the kind's usual one. */
+  item: z.string().optional(),
   /** Light colour of the fixture: white, brushed nickel, bronze… (`#rrggbb`). */
   color: z
     .string()
@@ -115,7 +117,13 @@ type Host = { drywall?: { item?: string } };
 export function generateCeilingFixture(p: CeilingFixtureParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
   const diagnostics: Diagnostic[] = [];
-  const spec = CEILING_KINDS[p.kind];
+  const base = CEILING_KINDS[p.kind];
+  // a chosen fan (or other model) must be one that is tagged for this kind
+  const chosen = p.item ? ctx.catalog.get(p.item) : undefined;
+  const spec =
+    chosen?.unit?.size && p.kind === 'fan' && chosen.tags?.includes('ceiling-fan')
+      ? { ...base, light: chosen.id }
+      : base;
   const lightItem = ctx.catalog.get(spec.light);
   if (!lightItem?.unit?.size) {
     diagnostics.push({
