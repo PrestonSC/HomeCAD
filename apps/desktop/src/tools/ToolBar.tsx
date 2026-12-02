@@ -26,6 +26,20 @@ const build = (kinds: readonly string[]): ToolItem[] =>
     label: k.label,
   }));
 
+/** What each menu is for, shown when the pointer rests on its button. */
+const GROUP_HELP: Readonly<Record<string, string>> = {
+  parts: 'Place single boards, sheets, blocks and fasteners from the Catalog',
+  modify: 'Move, copy, rotate, mirror and repeat what is selected',
+  outdoor: 'Decks, patios, fences, pools, paths, trees and the ground around the house',
+  sketch: 'Quick lines and shapes to trace over before building',
+  building: 'Walls, floors, roofs, doors, windows, stairs, closets and cabinets',
+  plumbing: 'Fixtures, pipe runs, water heaters and drains',
+  electrical: 'Boxes, outlets, switches, lights, panels and cable',
+  hvac: 'Furnaces, ducts, vents, fans and gas lines',
+  lowvoltage: 'Network, phone, coax and security wiring',
+  cut: 'Cut openings in, trim and split parts',
+};
+
 /** The tools, in the menus they live in (ui-ux.md §1). Select is on its own: it is what you come back to. */
 const GROUPS: readonly ToolGroup[] = [
   {
@@ -185,6 +199,7 @@ function ToolMenu({
         aria-expanded={open}
         aria-pressed={current !== undefined}
         data-testid={`tool-menu-${group.id}`}
+        title={GROUP_HELP[group.id]}
         onClick={() => setOpen(!open)}
       >
         {current ? `${group.label}: ${current.label}` : group.label}

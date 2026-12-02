@@ -803,6 +803,10 @@ export function PropertiesPanel() {
     return (
       <div className="panel-body" data-testid="panel-properties">
         <p className="muted">Nothing selected.</p>
+        <p className="muted">
+          Click something in the 3D view or the Project tab to see and change its details here. Hold
+          Shift to pick several.
+        </p>
         <p className="muted">{file ? `File: ${file.name}` : 'Not saved yet'}</p>
       </div>
     );

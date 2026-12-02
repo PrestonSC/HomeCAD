@@ -28,7 +28,8 @@ export function CutListPanel() {
         <p className="muted">Building the list…</p>
       ) : built.cuts.length === 0 && built.sheets.length === 0 ? (
         <p className="muted" data-testid="cut-empty">
-          Nothing to cut in this scope.
+          Nothing to cut in this scope. Boards and sheets you draw or place show up here, planned
+          onto stock lengths.
         </p>
       ) : (
         <>

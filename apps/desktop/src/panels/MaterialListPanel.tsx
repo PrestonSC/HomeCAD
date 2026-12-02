@@ -143,7 +143,8 @@ export function MaterialListPanel() {
         <p className="muted">Building the list…</p>
       ) : list.lines.length === 0 ? (
         <p className="muted" data-testid="bom-empty">
-          Nothing to buy in this scope.
+          Nothing to buy in this scope. Draw or place something and its parts, fasteners and
+          finishes are counted here.
         </p>
       ) : (
         <table className="bom-table" data-testid="bom-table">
