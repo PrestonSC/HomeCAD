@@ -15,6 +15,13 @@ const HINTS: Readonly<Record<string, string>> = {
   RAILING_LOW: 'Raise the railing to at least 36 in (42 in for commercial work).',
   RAILING_POST_SPACING: 'Add posts so they are no more than 6 ft apart.',
   RAILING_SPHERE_RULE: 'Add balusters or close up the spacing: a 4 in ball must not pass through.',
+  EXIT_DOOR_SMALL:
+    'Select an outside door and make its rough opening about 38 in wide and 82 in tall.',
+  EGRESS_SILL_HIGH: 'Lower the window’s sill height to 44 in or less if it serves a bedroom.',
+  SMOKE_ALARM_LEVEL: 'Place a smoke alarm in a ceiling on that level (Electrical → Smoke alarm).',
+  BATH_NO_FAN: 'Place a bath exhaust fan (Plumbing → HVAC and gas) and run its duct outside.',
+  RECEPTACLE_SPACING:
+    'Add a receptacle along that wall (Electrical → Receptacle): one every 12 ft, and in every wall space 2 ft or wider.',
   WINDOW_EGRESS:
     'A bedroom window needs a clear opening of 5.7 sq ft: make it larger or use a casement.',
   CABLE_UNDERSIZED: 'Use heavier cable (12 AWG for 20 A) or a smaller breaker.',
