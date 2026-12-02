@@ -78709,6 +78709,186 @@
         "department": "Building Materials"
       },
       "source": "seed"
+    },
+    {
+      "id": "sheet.osb.zip-r3",
+      "name": "1\" ZIP System R-3 sheathing (OSB with polyiso foam and built-in weather barrier)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 25.4,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "wrb",
+        "zip",
+        "continuous-insulation",
+        "r-sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated WRB, R-3 polyiso, use long screws or cap nails through the foam"
+      }
+    },
+    {
+      "id": "sheet.osb.zip-r6",
+      "name": "1-1/2\" ZIP System R-6 sheathing (OSB with polyiso foam and built-in weather barrier)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1-1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 38.1,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 62,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "wrb",
+        "zip",
+        "continuous-insulation",
+        "r-sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated WRB, R-6 polyiso, use long screws or cap nails through the foam"
+      }
+    },
+    {
+      "id": "sheet.osb.zip-r9",
+      "name": "2\" ZIP System R-9 sheathing (OSB with polyiso foam and built-in weather barrier)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 50.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "wrb",
+        "zip",
+        "continuous-insulation",
+        "r-sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated WRB, R-9 polyiso, use long screws or cap nails through the foam"
+      }
+    },
+    {
+      "id": "sheet.osb.zip-r12",
+      "name": "2-5/8\" ZIP System R-12 sheathing (OSB with polyiso foam and built-in weather barrier)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "2-5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 66.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "wrb",
+        "zip",
+        "continuous-insulation",
+        "r-sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated WRB, R-12 polyiso, use long screws or cap nails through the foam"
+      }
     }
   ]
 }

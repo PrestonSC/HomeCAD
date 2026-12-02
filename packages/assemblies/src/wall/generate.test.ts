@@ -353,6 +353,24 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     );
     expect(minY(foam, 'sheet.osb.7_16')).toBeCloseTo(minY(base, 'sheet.osb.7_16'), 1);
   });
+  it('ZIP R-sheathing is a thick sheathing layer that pushes the siding out and takes seam tape', () => {
+    const thin = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.zip-7_16', side: 'exterior' }],
+      sheathingTape: 'sheathing.zip-tape.3_75x90',
+    });
+    const thick = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.zip-r9', side: 'exterior' }],
+      sheathingTape: 'sheathing.zip-tape.3_75x90',
+    });
+    const reach = (m: typeof thin): number =>
+      Math.min(
+        ...m.r.parts
+          .filter((x) => x.catalogItemId.startsWith('sheet.osb.zip'))
+          .map((x) => x.bbox.min.y),
+      );
+    expect(reach(thin) - reach(thick)).toBeGreaterThan(35);
+    expect(thick.r.parts.some((x) => /tape/i.test(x.id))).toBe(true);
+  });
   it('unfaced batts have no paper, and R-23 fills a 2x6 bay', () => {
     const un = make({
       layers: [{ kind: 'insulation', item: 'insulation.batt-unfaced.r13', side: 'interior' }],
