@@ -375,7 +375,7 @@ test.describe('walls', () => {
     await expect(panel).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
     for (const item of [
       'lumber.spf.2x4',
-      'lumber.spf.2x8',
+      'lumber.spf.2x6',
       'drywall.regular.1_2',
       'door.prehung.interior-36x80',
       'window.vinyl.36x36',

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitAtSupports } from '../lib/stock';
-import { OpeningParams } from '../opening/generate';
+import { headerItemFor, OpeningParams } from '../opening/generate';
 import { WallBoxParams } from '../wall-box/generate';
 import { sheetDetailParts, type Rect } from './sheet-details';
 import type {
@@ -259,7 +259,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   });
 
   // openings' own members
-  const headerItem = (o: Open) => item(o.p.header.item);
+  const headerItem = (o: Open) => item(headerItemFor(o.p));
   for (const o of opens) {
     const key = `opening:${o.id}`;
     const kingX = [o.xl - o.ext + half, o.xr + o.ext - half];
@@ -282,7 +282,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const y = (k - (o.p.header.plies - 1) / 2) * STUD_T;
       parts.push({
         roleKey: `${key}/header/${k}`,
-        catalogItemId: o.p.header.item,
+        catalogItemId: headerItemFor(o.p),
         transform: placeLinear(
           { x: o.xl - o.jacks * STUD_T, y, z: o.top + hw / 2 },
           { x: o.xr + o.jacks * STUD_T, y, z: o.top + hw / 2 },
@@ -421,6 +421,23 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     ],
   }));
   const cut = rects.length ? difference([face], rects) : [face];
+  // insulation also stops at the headers and sills: they fill the space across the top (and bottom) of an opening
+  const solid = opens.flatMap((o) => {
+    const [hw] = profileSize(headerItem(o));
+    const box = (x0: number, z0: number, x1: number, z1: number): Polygon => ({
+      outer: [
+        { x: x0, y: z0 },
+        { x: x1, y: z0 },
+        { x: x1, y: z1 },
+        { x: x0, y: z1 },
+      ],
+    });
+    return [
+      box(o.xl - o.jacks * STUD_T, o.top, o.xr + o.jacks * STUD_T, o.top + hw),
+      ...(o.p.kind === 'window' ? [box(o.xl, o.bottom - STUD_T, o.xr, o.bottom)] : []),
+    ];
+  });
+  const cutBatts = solid.length ? difference(cut, solid) : cut;
   // electrical boxes hosted on this wall: the sheets on their side are cut for them (a little clear all round)
   const boxCuts = ctx.hosted.flatMap((h) => {
     if (h.type !== 'wallBox') return [];
@@ -548,7 +565,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         const x0 = xs[k]! + half;
         const x1 = xs[k + 1]! - half;
         if (x1 - x0 < 25) continue;
-        clip(rect(x0, zPlateTop, x1, zTopBottom)).forEach((piece, j) =>
+        intersect([rect(x0, zPlateTop, x1, zTopBottom)], cutBatts).forEach((piece, j) =>
           strip(`layer:${i}/batt/${n}${j > 0 ? `.${j}` : ''}`, piece, th / 2, th, 'fabric'),
         );
         n++;

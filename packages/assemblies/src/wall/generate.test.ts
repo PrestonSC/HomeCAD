@@ -134,6 +134,31 @@ describe('wall: openings', () => {
     expect(xs.every((x) => x < 6 * FT - 19 * IN - 38.1 || x > 6 * FT + 19 * IN + 38.1)).toBe(true);
   });
 
+  it('sizes the header from the span: 2x6 for a narrow door, bigger as the opening widens, and keeps a chosen one when auto is off', () => {
+    const item = (width: number, header?: Record<string, unknown>) => {
+      const w = make({}, [{ ...door, roughWidth: width * IN, ...(header ? { header } : {}) }]);
+      const id = w.oids[0]!;
+      return {
+        w,
+        id,
+        cat: (w.find(`opening:${id}/header/0`) as unknown as { catalogItemId?: string })
+          .catalogItemId,
+      };
+    };
+    const small = item(36);
+    const wide = item(120);
+    expect(small.cat).toBe('lumber.spf.2x6');
+    expect(wide.cat).not.toBe('lumber.spf.2x6');
+    // a wider opening never gets a smaller header
+    const h = (n: number) => Number(/2x(\d+)/.exec(item(n).cat ?? '')?.[1]);
+    expect(h(72)).toBeGreaterThanOrEqual(h(48));
+    expect(h(120)).toBeGreaterThanOrEqual(h(72));
+    // auto off keeps the chosen lumber
+    expect(item(36, { item: 'lumber.spf.2x10', plies: 2, auto: false }).cat).toBe(
+      'lumber.spf.2x10',
+    );
+  });
+
   it('a wide opening gets a second jack stud at each end, under a header that bears on both', () => {
     const w = make({}, [{ ...door, roughWidth: 60 * IN, offset: 6 * FT }]);
     const id = w.oids[0]!;
@@ -215,7 +240,7 @@ describe('wall: openings', () => {
         sillHeight: 30 * IN,
         roughWidth: 96 * IN,
         roughHeight: 48 * IN,
-        header: { item: 'lumber.spf.2x6', plies: 2 },
+        header: { item: 'lumber.spf.2x6', plies: 2, auto: false },
       },
     ]);
     expect(wide.r.diagnostics.some((d) => d.code === 'HEADER_UNDERSIZED')).toBe(true);
@@ -257,6 +282,29 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
         expect(
           Math.min(b.bbox.max.x, s.bbox.max.x) - Math.max(b.bbox.min.x, s.bbox.min.x),
         ).toBeLessThan(0.5);
+  });
+  it('stops at headers and sills: no batt runs across a header or the sill of a window', () => {
+    const win = {
+      kind: 'window',
+      offset: 6 * FT,
+      sillHeight: 36 * IN,
+      roughWidth: 36 * IN,
+      roughHeight: 36 * IN,
+    };
+    const ww = make({ layers }, [win]);
+    const id = ww.oids[0]!;
+    const hdr = ww.find(`opening:${id}/header/0`).bbox;
+    const sill = ww.find(`opening:${id}/sill`).bbox;
+    const batts = ww.r.parts.filter((x) => x.id.includes('/batt/'));
+    for (const b of batts) {
+      const overX = Math.min(b.bbox.max.x, hdr.max.x) - Math.max(b.bbox.min.x, hdr.min.x) > 1;
+      if (overX) {
+        // over the header's span a batt is above it or below the opening, never across them
+        expect(b.bbox.min.z >= hdr.max.z - 0.5 || b.bbox.max.z <= hdr.min.z + 0.5).toBe(true);
+        expect(b.bbox.min.z >= sill.max.z - 0.5 || b.bbox.max.z <= sill.min.z + 0.5).toBe(true);
+      }
+    }
+    expect(batts.some((b) => b.bbox.min.z >= hdr.max.z - 0.5)).toBe(true);
   });
   it('has courses of siding up the outside, outside the sheathing and the wrap', () => {
     const courses = w.r.parts.filter((x) => x.id.includes('/course/'));
