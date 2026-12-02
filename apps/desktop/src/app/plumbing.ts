@@ -202,6 +202,7 @@ const WORDS: Readonly<Record<UtilitySystem, string>> = {
   gas: 'gas',
   power: 'power (a cable)',
   low: 'a low-voltage cable',
+  conduit: 'conduit',
   supply: 'supply air (a duct)',
   return: 'return air (a duct)',
   exhaust: 'an exhaust duct',

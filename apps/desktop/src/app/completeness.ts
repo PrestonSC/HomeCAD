@@ -111,6 +111,7 @@ export function missingProblems(doc: ProjectDocument): MissingProblem[] {
       () =>
         'The roof has no gutters or downspouts: add gutters along the eaves to carry water away from the foundation',
     );
+  const floors = ofType('floor');
   // systems
   const electrical = ofType('wallBox', 'ceilingFixture');
   const hasPanel = all.some(
@@ -122,6 +123,51 @@ export function missingProblems(doc: ProjectDocument): MissingProblem[] {
       electrical,
       () => 'There are boxes and lights but no panel to feed them: place the main panel',
     );
+  // plumbing: hot water has to come from somewhere, and a house with toilets and sinks needs the water in and the waste out
+  const fixtureKinds = new Set(
+    all.flatMap((a) =>
+      a.type === 'fixture' ? [String((a.params as { kind?: string }).kind ?? '')] : [],
+    ),
+  );
+  const wet = ['kitchenSink', 'lavatory', 'shower', 'tub'].filter((k) => fixtureKinds.has(k));
+  if (wet.length > 0 && !fixtureKinds.has('waterHeater') && !fixtureKinds.has('tanklessHeater'))
+    say(
+      'MISSING_WATER_HEATER',
+      all.filter(
+        (a) => a.type === 'fixture' && wet.includes(String((a.params as { kind?: string }).kind)),
+      ),
+      () =>
+        'Sinks, showers or tubs but no water heater: place a water heater and run hot water to them',
+    );
+  const pipes = ofType('pipeRun');
+  const plumbed = all.filter(
+    (a) =>
+      a.type === 'fixture' &&
+      ['toilet', 'lavatory', 'kitchenSink', 'tub', 'shower'].includes(
+        String((a.params as { kind?: string }).kind),
+      ),
+  );
+  if (plumbed.length > 0 && pipes.length === 0)
+    say(
+      'MISSING_PIPES',
+      plumbed,
+      (n) =>
+        `${n === 1 ? 'A fixture has' : `${n} fixtures have`} no pipes yet: run supply, drain and vent pipes to them`,
+    );
+  // stairs: a second floor needs a way up
+  if (floors.length > 1 && ofType('stair').length === 0)
+    say('MISSING_STAIRS', floors, () => 'There is more than one floor and no stairs between them');
+  // the site: bare ground round a building under way washes away without erosion control
+  const hasErosion = Object.values(doc.parts).some((p) =>
+    p.catalogItemId.startsWith('site.erosion.'),
+  );
+  if (ofType('foundation', 'slab', 'footing').length > 0 && !hasErosion)
+    say(
+      'MISSING_EROSION_CONTROL',
+      ofType('foundation', 'slab', 'footing'),
+      () =>
+        'Nothing keeps soil from washing off the site while you build: place a silt fence downhill (many permits require it)',
+    );
   // finishes
   const hasDrywall = walls.some((w) => some(w, 'drywall')) || ofType('ceiling').length > 0;
   if (hasDrywall && ofType('paint').length === 0)
@@ -131,7 +177,6 @@ export function missingProblems(doc: ProjectDocument): MissingProblem[] {
       () =>
         'Nothing is painted: add paint to the walls and ceilings (the supplies are counted with it)',
     );
-  const floors = ofType('floor');
   if (floors.length > 0 && ofType('flooring', 'tile').length === 0)
     say(
       'MISSING_FLOORING',

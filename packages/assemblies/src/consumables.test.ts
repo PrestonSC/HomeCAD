@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import seed from '../../../catalog/seed/us-core.json';
 import { project } from './test-fixtures';
 import { ceilingDefinition } from './ceiling/generate';
+import { cableRunDefinition } from './plumbing/generate';
 import { ceilingFixtureDefinition } from './ceiling-fixture/generate';
 import { openingDefinition } from './opening/generate';
 import { SUPPLIES } from './paint/generate';
@@ -102,5 +103,37 @@ describe('the small materials a job needs', () => {
       { catalogItemId: 'building.weatherstrip.door-kit', pattern: 'count', value: 1 },
     ]);
     expect(make([{ kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' }])).toEqual([]);
+  });
+});
+
+describe('conduit runs', () => {
+  const make = (cable: string, length: number, points = 2) => {
+    const p = project([cableRunDefinition as never]);
+    const pts = Array.from({ length: points }, (_, i) => ({
+      x: i === 0 ? 0 : i === 1 ? length : length,
+      y: i < 2 ? 0 : 1000,
+      z: 0,
+    }));
+    const id = p.addAssembly('cableRun', { system: 'conduit', cable, points: pts });
+    const r = p.resolve();
+    const first = r.parts.find((x) => x.id.startsWith(`${id}#`))!;
+    return (first as unknown as Rules).fastening?.rules ?? [];
+  };
+  it('EMT counts couplings between lengths, straps and a connector at each end', () => {
+    const rules = make('electrical.conduit.emt-3_4in', 9 * FT * 10); // 90 ft
+    const get = (id: string) => rules.find((r) => r.catalogItemId === id)?.value ?? 0;
+    expect(get('electrical.conduit.coupling-emt-1_2')).toBe(8); // nine 10 ft lengths
+    expect(get('electrical.conduit.connector-emt-1_2')).toBe(2);
+    expect(get('electrical.conduit.strap-emt-1_2')).toBeGreaterThan(0);
+  });
+  it('PVC counts elbows at the bends and cement instead of couplings', () => {
+    const rules = make('electrical.conduit.pvc-3_4in', 10 * FT, 3);
+    expect(rules.find((r) => r.catalogItemId === 'electrical.conduit.elbow-pvc-3_4')!.value).toBe(
+      1,
+    );
+    expect(rules.some((r) => r.catalogItemId === 'electrical.conduit.cement-pvc')).toBe(true);
+    expect(rules.some((r) => r.catalogItemId === 'electrical.conduit.coupling-emt-1_2')).toBe(
+      false,
+    );
   });
 });

@@ -830,6 +830,7 @@ export const TOPICS: readonly Topic[] = [
         steps: [
           'Choose Electrical and a device (panel, receptacle, switch, light…). For one on a wall, click where its back goes, against the wall, then the way it faces. They go at the usual heights: receptacles 16 inches up, switches 48 inches.',
           'Choose Electrical → Electrical cable. The power connections are marked: click the panel, then the device it feeds. The cable is routed for you and sized by the load: 14/2 on a 15 amp breaker for lights, 12/2 on 20 amps for receptacles, 10/3 on 30 amps for a dryer, 6/3 on 50 amps for a range.',
+          'Electrical → Conduit draws conduit between the same boxes and panels (EMT 3/4 in, or the conduit you chose in the Catalog). It is not a circuit: the list counts the lengths, couplings or elbows, straps and connectors.',
           'To carry on to the next device, start the next cable at the device you have just wired: it is on the same circuit, with the same cable. Each cable that leaves the panel starts a new circuit.',
         ],
       },
@@ -1322,7 +1323,7 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         steps: [
-          'Open the Problems tab. Besides errors and warnings, items in blue say what is not there yet: a foundation, house wrap, siding, insulation, drywall, a roof, gutters, a door, windows, a main panel, paint, floor finishes.',
+          'Plumbing, stairs and the site are in the list too: a water heater, pipes to the fixtures, stairs between floors, and a silt fence while you build. Open the Problems tab. Besides errors and warnings, items in blue say what is not there yet: a foundation, house wrap, siding, insulation, drywall, a roof, gutters, a door, windows, a main panel, paint, floor finishes.',
           'Each says how many walls it applies to, once for the whole project, and what to add. Click it to select the first one. Nothing is wrong with a house that is half drawn: use the list as the next steps.',
         ],
       },

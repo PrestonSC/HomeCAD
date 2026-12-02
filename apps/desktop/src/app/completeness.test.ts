@@ -107,4 +107,31 @@ describe('what a house is still missing', () => {
       'MISSING_PANEL',
     );
   });
+  it('plumbing fixtures with no water heater or pipes, a second floor with no stairs, and no erosion control', () => {
+    const w = wall(layer('sheathing', 'exterior'));
+    const fx = (kind: string) => asm('fixture', { kind });
+    const c = codes(
+      w,
+      fx('kitchenSink'),
+      fx('toilet'),
+      asm('floor', {}),
+      asm('floor', {}),
+      asm('slab', {}),
+    );
+    expect(c).toContain('MISSING_WATER_HEATER');
+    expect(c).toContain('MISSING_PIPES');
+    expect(c).toContain('MISSING_STAIRS');
+    expect(c).toContain('MISSING_EROSION_CONTROL');
+    const done = codes(
+      w,
+      fx('kitchenSink'),
+      fx('waterHeater'),
+      asm('pipeRun', {}),
+      asm('floor', {}),
+      asm('stair', {}),
+    );
+    expect(done).not.toContain('MISSING_WATER_HEATER');
+    expect(done).not.toContain('MISSING_PIPES');
+    expect(done).not.toContain('MISSING_STAIRS');
+  });
 });

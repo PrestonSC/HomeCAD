@@ -1,7 +1,7 @@
 export const PIPE_SYSTEMS = ['cold', 'hot', 'drain', 'vent', 'gas'] as const;
 export type PipeSystem = (typeof PIPE_SYSTEMS)[number];
 /** Cable (`power`: NM-B cable; `low`: data, coax, thermostat) and duct (`supply`, `return`, `exhaust`) systems. */
-export const CABLE_SYSTEMS = ['power', 'low'] as const;
+export const CABLE_SYSTEMS = ['power', 'low', 'conduit'] as const;
 export const DUCT_SYSTEMS = ['supply', 'return', 'exhaust'] as const;
 export type CableSystem = (typeof CABLE_SYSTEMS)[number];
 export type DuctSystem = (typeof DUCT_SYSTEMS)[number];
@@ -945,6 +945,7 @@ export const PIPE_COLORS: Readonly<Record<UtilitySystem, number>> = {
   gas: 0xe0b020,
   power: 0xe07a30,
   low: 0x3aa860,
+  conduit: 0x9aa0a6,
   supply: 0x4aa3d8,
   return: 0xa0522d,
   exhaust: 0x8a8a8a,

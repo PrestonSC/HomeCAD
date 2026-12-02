@@ -146,7 +146,7 @@ describe('electrical, HVAC and gas runs', () => {
     )!;
   const run = (
     h: ReturnType<typeof harness>,
-    mode: 'cable-power' | 'duct-supply' | 'pipe-gas' | 'cable-low',
+    mode: 'cable-power' | 'duct-supply' | 'pipe-gas' | 'cable-low' | 'cable-conduit',
     from: { x: number; y: number },
     to: { x: number; y: number },
   ) => {
@@ -160,6 +160,18 @@ describe('electrical, HVAC and gas runs', () => {
       .filter((a) => a.type.endsWith('Run'))
       .at(-1)!;
   };
+
+  it('conduit runs between a panel and a receptacle, is EMT by default, and is not a circuit', async () => {
+    const h = harness();
+    const { circuitsOf } = await import('../app/utilities');
+    const panel = put(h, 'panel', 0, 0);
+    const r1 = put(h, 'receptacle', 0, 3000);
+    const c = run(h, 'cable-conduit', conn(h, panel.id, 'power').pos, conn(h, r1.id, 'power').pos);
+    expect(c.type).toBe('cableRun');
+    expect(c.params['system']).toBe('conduit');
+    expect(c.params['cable']).toBe('electrical.conduit.emt-3_4in');
+    expect(circuitsOf(h.doc())).toEqual([]);
+  });
 
   it('a cable from the panel to a receptacle is 12/2 on a 20 A breaker, and carries on to the next with the same cable', async () => {
     const h = harness();

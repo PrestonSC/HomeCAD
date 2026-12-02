@@ -428,6 +428,29 @@ export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult 
     });
   }
   if (parts.length === 0) return { parts, diagnostics };
+  if (p.system === 'conduit') {
+    // conduit: a coupling at each joint between lengths, a strap within 3 ft of each end and every 10 ft (NEC 358.30, 352.30), a connector
+    // at each end and an elbow at each change of direction; PVC is glued, so it also takes cement
+    const pvc = p.cable.includes('.pvc-');
+    const joints = Math.max(0, Math.ceil(total / max - 1e-6) - 1);
+    const straps = Math.ceil(Math.max(0, total - 2 * 914.4) / 3048 - 1e-6) + 2;
+    const bends = Math.max(0, p.points.length - 2);
+    const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [];
+    const add = (id: string, n: number, per = 1): void => {
+      if (n > 0 && ctx.catalog.get(id))
+        rules.push({ catalogItemId: id, pattern: 'count', value: n / per });
+    };
+    if (pvc) {
+      add('electrical.conduit.elbow-pvc-3_4', bends);
+      add('electrical.conduit.cement-pvc', 1, Math.max(1, Math.ceil(total / 30480)));
+    } else {
+      add('electrical.conduit.coupling-emt-1_2', joints);
+      add('electrical.conduit.connector-emt-1_2', 2);
+      add('electrical.conduit.strap-emt-1_2', straps, 25);
+    }
+    if (pvc) add('electrical.conduit.strap-emt-1_2', straps, 25);
+    parts[0] = { ...parts[0]!, fastening: { rules } as never };
+  }
   if (p.system === 'power') {
     const staples = Math.ceil(total / 1371.6 - 1e-6) + 4;
     const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [
