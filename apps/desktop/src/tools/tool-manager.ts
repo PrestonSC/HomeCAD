@@ -549,6 +549,15 @@ export class ToolManager {
     this.publish();
   }
 
+  /** Move or Copy is active and nothing is picked up yet: a press on a thing can start the move. */
+  canGrab(): boolean {
+    return (this.toolId === 'move' || this.toolId === 'copy') && !this.tool?.anchor();
+  }
+  /** The selection changed under a tool that has not started: it takes the new one. */
+  reselect(): void {
+    this.rebuild();
+  }
+
   private rebuild(): void {
     if (this.toolId) this.tool = this.make(this.toolId);
   }

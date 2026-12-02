@@ -379,7 +379,7 @@ export function Shell() {
 
   return (
     <div className="shell" data-testid="shell">
-      <ContextMenuHost zoomTo={bridge.zoomToItems} />
+      <ContextMenuHost zoomTo={bridge.zoomToItems} move={() => tools.activate('move')} />
       <header className="topbar">
         {!nativeActive && <MenuBar menus={menuModel} onRun={run} />}
         <ProjectName

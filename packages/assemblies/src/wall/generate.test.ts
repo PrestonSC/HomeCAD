@@ -331,6 +331,37 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     });
     expect(rock.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
   });
+  it('foam board is a continuous layer over the framing and pushes the other layers out', () => {
+    const base = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }],
+    });
+    const foam = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.foam-board.xps-2in-r10', side: 'exterior' },
+        { kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' },
+      ],
+    });
+    const sheetsOf = (m: typeof foam, item: string): number =>
+      m.r.parts.filter((x) => x.catalogItemId === item && /\/sheet\//.test(x.id)).length;
+    expect(sheetsOf(foam, 'insulation.foam-board.xps-2in-r10')).toBeGreaterThan(0);
+    expect(foam.r.parts.some((x) => /\/batt\//.test(x.id))).toBe(false);
+    const minY = (m: typeof foam, item: string): number =>
+      Math.min(...m.r.parts.filter((x) => x.catalogItemId === item).map((x) => x.bbox.min.y));
+    // the foam goes over the sheathing, further out by the sheathing's thickness
+    expect(minY(foam, 'insulation.foam-board.xps-2in-r10')).toBeLessThan(
+      minY(foam, 'sheet.osb.7_16') - 40,
+    );
+    expect(minY(foam, 'sheet.osb.7_16')).toBeCloseTo(minY(base, 'sheet.osb.7_16'), 1);
+  });
+  it('spray foam fills the bays like a batt, with no paper', () => {
+    const sp = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.sprayfoam.open-cell-3_5in-r13', side: 'interior' },
+      ],
+    });
+    expect(sp.r.parts.filter((x) => /\/batt\/\d+(\.\d+)?$/.test(x.id)).length).toBeGreaterThan(0);
+    expect(sp.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+  });
   it('stops at headers and sills: no batt runs across a header or the sill of a window', () => {
     const win = {
       kind: 'window',

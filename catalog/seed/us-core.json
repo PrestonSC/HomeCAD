@@ -77726,6 +77726,430 @@
         "department": "Railing and Fence"
       },
       "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.xps-1in-r5",
+      "name": "XPS foam board R-5 (1\" x 4' x 8')",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "xps"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 25.4,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2a3c4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.xps-1_5in-r7_5",
+      "name": "XPS foam board R-7.5 (1.5\" x 4' x 8')",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1.5\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "xps"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 38.1,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2a3c4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.xps-2in-r10",
+      "name": "XPS foam board R-10 (2\" x 4' x 8')",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "xps"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 50.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2a3c4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.eps-1in-r4",
+      "name": "EPS foam board R-4 (1\" x 4' x 8')",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "eps"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 25.4,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.eps-2in-r8",
+      "name": "EPS foam board R-8 (2\" x 4' x 8')",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "eps"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 50.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.polyiso-1in-r6",
+      "name": "Polyiso foam board R-6 (1\" x 4' x 8', foil faced)",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "polyiso"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 25.4,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4c27a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.foam-board.polyiso-2in-r13",
+      "name": "Polyiso foam board R-13 (2\" x 4' x 8', foil faced)",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2\"",
+      "tags": [
+        "insulation",
+        "foam-board",
+        "polyiso"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 50.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "4x8",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4c27a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.sprayfoam.open-cell-3_5in-r13",
+      "name": "Spray foam, open cell, 3.5\" (R-13) 2-part kit",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "spray-foam",
+        "open-cell"
+      ],
+      "variants": [
+        {
+          "id": "kit",
+          "label": "kit (~200 sq ft at 3.5\")",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 590,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 5308745.142857143
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4e3a1",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.sprayfoam.open-cell-5_5in-r20",
+      "name": "Spray foam, open cell, 5.5\" (R-20) 2-part kit",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "spray-foam",
+        "open-cell"
+      ],
+      "variants": [
+        {
+          "id": "kit",
+          "label": "kit (~127 sq ft at 5.5\")",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 590,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3378292.3636363638
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4e3a1",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.sprayfoam.closed-cell-2in-r13",
+      "name": "Spray foam, closed cell, 2\" (R-13) 2-part kit",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "spray-foam",
+        "closed-cell"
+      ],
+      "variants": [
+        {
+          "id": "kit",
+          "label": "kit (~300 sq ft at 2\")",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 680,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 27870911.999999996
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f1c14e",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.sprayfoam.closed-cell-3in-r20",
+      "name": "Spray foam, closed cell, 3\" (R-20) 2-part kit",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "spray-foam",
+        "closed-cell"
+      ],
+      "variants": [
+        {
+          "id": "kit",
+          "label": "kit (~200 sq ft at 3\")",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 680,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 18580607.999999996
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f1c14e",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
     }
   ]
 }

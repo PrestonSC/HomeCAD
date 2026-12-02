@@ -591,8 +591,12 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   };
   const netArea = cut.reduce((s, q) => s + polygonArea(q), 0);
   /** How far a layer stands off the framing: sheets by their thickness, house wrap and siding by what they are; batts sit between the studs and add nothing. */
+  const isFoamBoard = (l: z.infer<typeof Layer>): boolean =>
+    l.kind === 'insulation' && Boolean(item(l.item)?.sheet) && /foam-board/.test(l.item);
   const thicknessOf = (l: z.infer<typeof Layer>): number => {
     const sheet = item(l.item)?.sheet?.thickness;
+    // cut-to-fit batts and boards sit between the studs; rigid foam board is a continuous layer over the framing
+    if (l.kind === 'insulation') return isFoamBoard(l) ? (sheet ?? 0) : 0;
     if (sheet !== undefined) return sheet;
     if (l.kind === 'wrb') return 1;
     if (l.kind === 'siding')
@@ -729,7 +733,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   };
   for (const { l, i, y } of place) {
     const sheet = item(l.item)?.sheet;
-    if ((l.kind === 'sheathing' || l.kind === 'drywall') && sheet) {
+    if ((l.kind === 'sheathing' || l.kind === 'drywall' || isFoamBoard(l)) && sheet) {
       if (massing) {
         parts.push({
           roleKey: `layer:${i}/area`,

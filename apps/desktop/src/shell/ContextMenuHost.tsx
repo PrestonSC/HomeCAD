@@ -8,8 +8,10 @@ import { selectionKey, type SelectionItem } from '@homecad/core';
 /** The right-click menu: shown where the pointer was, closed by Escape, a click elsewhere, scrolling or choosing something. */
 export function ContextMenuHost({
   zoomTo,
+  move,
 }: {
   readonly zoomTo: (items: readonly SelectionItem[]) => void;
+  readonly move?: () => void;
 }) {
   const app = useApp();
   const { doc } = useAppState();
@@ -20,6 +22,7 @@ export function ContextMenuHost({
   const rows = state
     ? contextRows(app, doc, state.items, {
         zoomTo,
+        ...(move ? { move } : {}),
         rename: (id) => contextMenu.renameRequested?.(id),
       })
     : [];

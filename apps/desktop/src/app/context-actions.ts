@@ -14,6 +14,8 @@ export type MenuRow = MenuEntry | 'separator';
 export interface ContextHooks {
   /** Zoom the camera to these. */
   readonly zoomTo: (items: readonly SelectionItem[]) => void;
+  /** Start the Move tool on the selection (then drag it, or click a base point and a target). */
+  readonly move?: () => void;
   /** Rename a group in place in the tree. */
   readonly rename: (groupId: string) => void;
 }
@@ -99,6 +101,13 @@ export function contextRows(
   if (n > 0) {
     const anyVisible = things.some((i) => !hiddenOf(i));
     rows.push({ id: 'zoom', label: 'Zoom to', run: () => hooks.zoomTo(things) });
+    if (hooks.move)
+      rows.push({
+        id: 'move',
+        label: 'Move',
+        hint: 'drag it',
+        run: hooks.move,
+      });
     rows.push({
       id: 'hide',
       label: anyVisible ? (n > 1 ? 'Hide them' : 'Hide') : n > 1 ? 'Show them' : 'Show',
