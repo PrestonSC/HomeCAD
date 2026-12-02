@@ -233,6 +233,7 @@ button {
   background: var(--bg);
 }
 .center-content {
+  position: relative;
   display: grid;
   place-items: center;
   background: repeating-conic-gradient(var(--surface-2) 0% 25%, var(--bg) 0% 50%) 0 0 / 24px 24px;
@@ -2298,4 +2299,145 @@ body:has(.drag-ghost) {
   margin: 2px 0 4px 18px;
   padding-left: 12px;
   font-weight: 400;
+}
+
+.start-card {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  width: min(520px, calc(100% - 32px));
+  padding: 16px 18px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.start-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.start-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.start-card-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.start-card-buttons button {
+  height: auto;
+  min-height: 52px;
+  line-height: 1.3;
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.start-card-buttons small {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: 12px;
+}
+.start-card-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.start-card .link {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+}
+.start-card-buttons .primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.start-card button {
+  pointer-events: auto;
+}
+.tool-keys {
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.start-card-templates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.start-card-templates .chip {
+  height: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.prop-general {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.prop-general > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.params-advanced {
+  margin-top: 8px;
+}
+.params-advanced > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.bom-headline {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+.problem-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tour {
+  margin: auto auto 24px;
+}
+.tour::backdrop {
+  background: rgb(0 0 0 / 0.12);
+}
+.tour-target {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 4px;
+  animation: tour-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  50% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-target {
+    animation: none;
+  }
 }

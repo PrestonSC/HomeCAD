@@ -3,7 +3,15 @@ import type { Assembly, ProjectDocument } from '@homecad/core';
 import { useMemo } from 'react';
 import type { AppController } from '../app/app-controller';
 import { readAngle, readLength, showLength } from './fields';
-import { leavesOf, pathLength, patchFor, rectOutline, rectSize, type Leaf } from './params-model';
+import {
+  isAdvanced,
+  leavesOf,
+  pathLength,
+  patchFor,
+  rectOutline,
+  rectSize,
+  type Leaf,
+} from './params-model';
 import { TextField } from './TextField';
 
 const registry = createDefaultRegistry();
@@ -76,9 +84,19 @@ export function ParamsForm({
           Path: {path.length} points, {showLength(pathLength(path), units)} long
         </p>
       )}
-      {leaves.map((leaf) => (
-        <LeafField key={leaf.path.join('.')} leaf={leaf} units={units} onSet={setFromShown} />
-      ))}
+      {leaves
+        .filter((l) => !isAdvanced(l))
+        .map((leaf) => (
+          <LeafField key={leaf.path.join('.')} leaf={leaf} units={units} onSet={setFromShown} />
+        ))}
+      {leaves.some(isAdvanced) && (
+        <details className="params-advanced" data-testid="params-advanced">
+          <summary>Advanced: how the ends join</summary>
+          {leaves.filter(isAdvanced).map((leaf) => (
+            <LeafField key={leaf.path.join('.')} leaf={leaf} units={units} onSet={setFromShown} />
+          ))}
+        </details>
+      )}
     </div>
   );
 }

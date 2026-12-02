@@ -28,10 +28,18 @@ export function CutListPanel() {
         <p className="muted">Building the list…</p>
       ) : built.cuts.length === 0 && built.sheets.length === 0 ? (
         <p className="muted" data-testid="cut-empty">
-          Nothing to cut in this scope.
+          Nothing to cut in this scope. Boards and sheets you draw or place show up here, planned
+          onto stock lengths.
         </p>
       ) : (
         <>
+          <p className="bom-headline" data-testid="cut-headline">
+            <strong>{built.cuts.reduce((n, c) => n + c.plan.stock.length, 0)} boards to cut</strong>{' '}
+            from {built.cuts.length} {built.cuts.length === 1 ? 'kind' : 'kinds'} of stock
+            {built.sheets.length > 0
+              ? `, and ${built.sheets.length} ${built.sheets.length === 1 ? 'sheet item' : 'sheet items'} to lay out`
+              : ''}
+          </p>
           {built.cuts.map((c) => {
             const patterns = stockPatterns(c.plan.stock);
             return (

@@ -9,6 +9,7 @@ import { ItemPreview } from './ItemPreview';
 import { usePlatform } from '../platform/context';
 import {
   browse,
+  type Job,
   FAVORITES_FILE,
   formatPrice,
   parseFavorites,
@@ -30,6 +31,7 @@ export function CatalogPanel() {
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CatalogItem['category'] | null>(null);
+  const [job, setJob] = useState<Job | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [favorites, setFavorites] = useState<ReadonlySet<string>>(new Set());
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -56,8 +58,8 @@ export function CatalogPanel() {
   };
 
   const result = useMemo(
-    () => browse(resolver, { query, category, favoritesOnly, favorites }),
-    [resolver, query, category, favoritesOnly, favorites],
+    () => browse(resolver, { query, category, job, favoritesOnly, favorites }),
+    [resolver, query, category, job, favoritesOnly, favorites],
   );
   const detail = detailId ? resolver.get(detailId) : undefined;
 
@@ -72,6 +74,23 @@ export function CatalogPanel() {
         onChange={(e) => setQuery(e.target.value)}
       />
       <div className="catalog-filters">
+        <select
+          aria-label="Job"
+          title="What you are working on"
+          value={job ?? ''}
+          data-testid="catalog-job"
+          onChange={(e) => {
+            setJob((e.target.value || null) as Job | null);
+            setCategory(null);
+          }}
+        >
+          <option value="">Any job</option>
+          {result.jobs.map((j) => (
+            <option key={j.job} value={j.job}>
+              {j.job} ({j.count})
+            </option>
+          ))}
+        </select>
         <select
           aria-label="Category"
           value={category ?? ''}

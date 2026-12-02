@@ -49,7 +49,7 @@ describe('ToolManager', () => {
     mgr.click(point(500, 500));
     expect(parts(app)).toHaveLength(1);
     expect(app.getSnapshot().undoLabel).toBe('Place masonry.brick.modular');
-    expect(mgr.getState().message).toBe('Place masonry.brick.modular');
+    expect(mgr.getState().message).toBe('Place masonry.brick.modular · Ctrl+Z undoes it');
     expect(mgr.active).toBe(true); // still ready for the next one
     mgr.click(point(900, 500));
     expect(parts(app)).toHaveLength(2);

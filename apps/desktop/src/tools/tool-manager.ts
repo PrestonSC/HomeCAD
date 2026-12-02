@@ -485,7 +485,8 @@ export class ToolManager {
       });
       if (!r.ok) this.error = r.error.message;
       else {
-        this.message = step.label ?? null;
+        // say what was done, and how to take it back
+        this.message = step.label ? `${step.label} · Ctrl+Z undoes it` : null;
         if (step.select) this.app.selection.select([...step.select], 'replace');
       }
     } else if (step?.message) this.message = step.message;

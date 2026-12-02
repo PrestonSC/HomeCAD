@@ -422,16 +422,6 @@ function AssemblyEditor({
         <Fact label="Type" value={assembly.type} />
         <Fact label="Parts" value={String(owned)} />
       </dl>
-      <CommonFields kind="assembly" entity={assembly} app={app} />
-      <LayerField kind="assembly" entity={assembly} doc={doc} app={app} />
-      <PlacementFields
-        transform={assembly.placement}
-        units={doc.settings}
-        onChange={(placement) =>
-          app.bus.dispatch({ type: 'assembly.place', payload: { id: assembly.id, placement } })
-        }
-      />
-      <InsideObject assembly={assembly} doc={doc} app={app} />
       <ParamsForm assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'wall' && (
         <button
@@ -459,6 +449,20 @@ function AssemblyEditor({
       {assembly.type === 'wallBox' && <WallBoxEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'pool' && <PoolActions assembly={assembly} doc={doc} app={app} />}
+      <InsideObject assembly={assembly} doc={doc} app={app} />
+      {/* what you change most (its size and make-up) comes first; the name, notes and exact position are here, below */}
+      <details className="prop-general" open data-testid="prop-general">
+        <summary>Name, notes and position</summary>
+        <CommonFields kind="assembly" entity={assembly} app={app} />
+        <LayerField kind="assembly" entity={assembly} doc={doc} app={app} />
+        <PlacementFields
+          transform={assembly.placement}
+          units={doc.settings}
+          onChange={(placement) =>
+            app.bus.dispatch({ type: 'assembly.place', payload: { id: assembly.id, placement } })
+          }
+        />
+      </details>
       <AssemblyEdits assembly={assembly} app={app} />
     </div>
   );
@@ -803,6 +807,10 @@ export function PropertiesPanel() {
     return (
       <div className="panel-body" data-testid="panel-properties">
         <p className="muted">Nothing selected.</p>
+        <p className="muted">
+          Click something in the 3D view or the Project tab to see and change its details here. Hold
+          Shift to pick several.
+        </p>
         <p className="muted">{file ? `File: ${file.name}` : 'Not saved yet'}</p>
       </div>
     );

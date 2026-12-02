@@ -4,6 +4,8 @@ import {
   browse,
   DISPLAY_LIMIT,
   formatPrice,
+  JOBS,
+  jobOf,
   parseFavorites,
   parsePriceInput,
   serializeFavorites,
@@ -62,7 +64,7 @@ describe('browse', () => {
   });
   it('no match is an empty result, not an error', () => {
     const r = browse(resolver, { ...base, query: 'zzzzqqq' });
-    expect(r).toEqual({ items: [], categories: [], total: 0 });
+    expect(r).toEqual({ items: [], categories: [], jobs: [], total: 0 });
   });
   it('ignores surrounding spaces in the query', () => {
     expect(browse(resolver, { ...base, query: '  2x4  ' }).total).toBe(
@@ -107,4 +109,26 @@ describe('prices', () => {
   it.each(['', 'abc', '-3', '1.2.3', '$', '1e3'])('rejects %j', (text) =>
     expect(parsePriceInput(text)).toBeNull(),
   );
+});
+
+describe('browsing by job', () => {
+  it('every item belongs to a job, and jobs add up to the whole catalog', () => {
+    const r = browse(resolver, base);
+    expect(r.jobs.reduce((n, j) => n + j.count, 0)).toBe(resolver.items().length);
+    for (const i of resolver.items()) expect(JOBS).toContain(jobOf(i));
+  });
+  it('puts things where a builder looks for them', () => {
+    const job = (id: string) => jobOf(resolver.get(id)!);
+    expect(job('lumber.spf.2x4')).toBe('Framing and sheathing');
+    expect(job('insulation.rockwool.comfortbatt-3_5in-r15')).toBe('Insulation and drywall');
+    expect(job('hardware.postbase.aba44z')).toBe('Hardware and fasteners');
+    expect(job('electrical.breaker.afci-15a')).toBe('Electrical and low voltage');
+    expect(job('hvac.fan.bath-80cfm')).toBe('Heating and cooling');
+  });
+  it('narrowing by job narrows the categories and the items', () => {
+    const r = browse(resolver, { ...base, job: 'Plumbing' });
+    expect(r.items.length).toBeGreaterThan(0);
+    for (const i of r.items) expect(jobOf(i)).toBe('Plumbing');
+    expect(r.categories.some((c) => c.category === 'lumber')).toBe(false);
+  });
 });
