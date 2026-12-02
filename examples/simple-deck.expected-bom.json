@@ -236,15 +236,6 @@
       "extPrice": 73.5
     },
     {
-      "lineKey": "hardware.hurricane-tie|each",
-      "name": "Hurricane tie (H2.5A-type)",
-      "variant": "each",
-      "quantity": 13,
-      "net": 13,
-      "unit": "each",
-      "extPrice": 12.35
-    },
-    {
       "lineKey": "hardware.hanger.2x8|each",
       "name": "Joist hanger, 2x8 single (LUS28-type)",
       "variant": "each",
@@ -252,6 +243,15 @@
       "net": 13,
       "unit": "each",
       "extPrice": 30.55
+    },
+    {
+      "lineKey": "hardware.joist-tie.3ply|each",
+      "name": "Joist-to-beam tie for a 3-ply 2x beam (H2.5A type)",
+      "variant": "each",
+      "quantity": 13,
+      "net": 13,
+      "unit": "each",
+      "extPrice": 12.35
     },
     {
       "lineKey": "hardware.flashing.ledger-z|10ft",
@@ -464,7 +464,7 @@
   "total": 3741.46,
   "unpricedLines": 0,
   "assemblies": {
-    "Back deck": 677,
+    "Back deck": 625,
     "Stair landing pad": 196,
     "Deck stairs": 57,
     "Deck railing": 109,

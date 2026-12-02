@@ -25,7 +25,7 @@ const holeZ = (k: Kit, x: number, y: number, z0: number, z1: number, s = 4): voi
  *   header's face or top flanges lapped over its top, with nail holes in the flanges and the walls;
  * - `postbase` (`style` adjustable, fixed): a standoff post base: a base plate with an anchor bolt, a standoff, and a saddle of two straps;
  * - `postcap`: a cap that holds a beam on a post: two straps down the post and a saddle up round the beam;
- * - `tie` (`style` hurricane, l, flat): a rafter or truss tie: a strap with nail holes, bent over for the L and hurricane kinds;
+ * - `tie` (`style` hurricane, l, flat): a rafter or truss tie: a strap with nail holes, bent over for the L and hurricane kinds (`style` joist: a joist on a beam, over the beam's top and down its outer face);
  * - `strap` : a twist strap, flat, with a quarter turn at its middle;
  * - `holdown`: a hold-down: a tall steel column with a seat and the anchor rod and nut through it;
  * - `stringer`: a stair stringer connector: two upright legs in an L, one on the rim's face and one on the stringer's side;
@@ -291,6 +291,36 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
       k.box('strap', 'metal', steel, -w / 2, -t / 2, 0, w / 2, t / 2, h);
       for (let i = 0; i < 6; i++)
         holeY(k, ((i % 2) - 0.5) * (w * 0.4), 8 + i * ((h - 16) / 5), -t / 2, t / 2, 3.5);
+      return;
+    }
+    if (style === 'joist') {
+      // a joist lying on a beam: origin at the joist's centre over the beam's centre, x along the joist. A strap on the joist's -y side:
+      // an upper leg up the joist's face, a step across the beam's top, and a lower leg down the beam's outer face (+x)
+      const bw = Number(a['bw'] ?? 76.2);
+      const jt = Number(a['jt'] ?? 38.1);
+      const sw = 38.1;
+      const down = 45;
+      const up = 70;
+      const y0 = -jt / 2 - sw;
+      const y1 = -jt / 2;
+      const xo = bw / 2;
+      const xs = xo - 60;
+      k.box('lower', 'metal', steel, xo, y0, 0, xo + t, y1, down + t);
+      k.box('step', 'metal', steel, xs, y0, down, xo + t, y1, down + t);
+      k.box('upper', 'metal', steel, xs, y1 - t, down, xs + sw, y1, down + up);
+      for (const [x, z] of [
+        [xs + sw * 0.28, down + up * 0.3],
+        [xs + sw * 0.72, down + up * 0.3],
+        [xs + sw * 0.5, down + up * 0.55],
+        [xs + sw * 0.28, down + up * 0.8],
+        [xs + sw * 0.72, down + up * 0.8],
+      ] as const)
+        holeY(k, x, z, y1 - t, y1, 3.5);
+      for (const [y, z] of [
+        [y0 + sw * 0.28, down * 0.3],
+        [y0 + sw * 0.72, down * 0.3],
+      ] as const)
+        holeX(k, y, z, xo, xo + t, 3.5);
       return;
     }
     if (style === 'hurricane') {

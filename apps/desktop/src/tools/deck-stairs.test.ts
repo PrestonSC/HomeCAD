@@ -51,6 +51,38 @@ describe('railing snaps to a deck', () => {
   });
 });
 
+describe('railing on a deck', () => {
+  it('two points along an edge make a railing hosted on the deck, posts on the rim', () => {
+    const { h, deck } = deckHarness();
+    const r = new AssemblyTool(h.env(), 'railing');
+    r.click(h.point(100, 12 * 12 * IN - 80));
+    r.click(h.point(16 * 12 * IN - 90, 12 * 12 * IN - 60));
+    h.run(r.confirm());
+    const rail = Object.values(h.doc().assemblies).find((a) => a.type === 'railing')!;
+    expect(rail.host).toMatchObject({ assemblyId: deck.id });
+    const path = rail.params['path'] as Array<{ x: number; y: number; z: number }>;
+    expect(path).toHaveLength(2);
+    // the corners of the deck, set in by the rim
+    expect(path[0]!.x).toBeLessThan(200);
+    expect(path[1]!.x).toBeGreaterThan(16 * 12 * IN - 200);
+    expect(path[0]!.z).toBeCloseTo(Number(deck.params['height']), 3);
+  });
+});
+
+describe('railing ghost', () => {
+  it('shows a post at the cursor, then posts and railing between points', () => {
+    const { h } = deckHarness();
+    const r = new AssemblyTool(h.env(), 'railing');
+    r.pointerMove(h.point(2000, 3600));
+    expect(r.preview().boxes).toHaveLength(1);
+    r.click(h.point(2000, 3600));
+    r.pointerMove(h.point(4000, 3600));
+    const pv = r.preview();
+    expect(pv.boxes).toHaveLength(2);
+    expect(pv.lines.length).toBeGreaterThan(10);
+  });
+});
+
 function stairTop(h: ReturnType<typeof harness>, id: string): number {
   return Math.max(
     ...[...h.env().parts.values()]

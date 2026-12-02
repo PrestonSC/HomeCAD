@@ -52,6 +52,7 @@ import {
   err,
   NO_PREVIEW,
   type PointerInput,
+  type PreviewBox,
   type Preview,
   type Tool,
   type ToolEnv,
@@ -412,6 +413,46 @@ export class AssemblyTool implements Tool {
     return this.add(this.railSnap(onPlane(this.env, input.point)));
   }
 
+  /** A railing as it is drawn: a post at each point and at the cursor, with rails and balusters filling in between. */
+  private railingGhost(): Preview {
+    const cursor = this.cursor!;
+    const pts = [...this.points];
+    const last = pts.at(-1);
+    if (!last || Math.hypot(cursor.x - last.x, cursor.y - last.y) > 1) pts.push(cursor);
+    const post = 89;
+    const height = 1067;
+    const boxes: PreviewBox[] = pts.map((q) => ({
+      matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, q.x, q.y, q.z, 1],
+      min: { x: -post / 2, y: -post / 2, z: 0 },
+      max: { x: post / 2, y: post / 2, z: height },
+    }));
+    const lines: Array<readonly [Vec3, Vec3]> = [];
+    let run = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1]!;
+      const b = pts[i]!;
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      run += len;
+      const at = (t: number, z: number): Vec3 => ({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t + z,
+      });
+      for (const z of [height, 90]) lines.push([at(0, z), at(1, z)]);
+      const n = Math.floor(len / 100);
+      for (let k = 1; k < n; k++) lines.push([at(k / n, 90), at(k / n, height)]);
+    }
+    return {
+      boxes,
+      lines,
+      markers: [cursor],
+      label:
+        pts.length > 1
+          ? `${(run / IN / 12).toFixed(1)} ft of railing · click for the next post · Enter to finish · Alt: no snapping`
+          : 'click to put the first post down (it snaps to a deck’s corners and edges)',
+    };
+  }
+
   /** Drawing a railing near a deck: the point jumps to the deck's corner or edge (Alt: free). */
   private railSnap(p: Vec3): Vec3 {
     if (this.kind !== 'railing' || this.mode !== 'path' || this.altHeld) return p;
@@ -428,7 +469,7 @@ export class AssemblyTool implements Tool {
       const on = corner ? { point: corner, d: 0 } : nearestOnRing(ring, l);
       if (on.d > 600 || (best && on.d >= best.d)) continue;
       const w = transformPoint(world, { x: on.point.x, y: on.point.y, z: 0 });
-      best = { d: on.d, at: { x: w.x, y: w.y, z: p.z } };
+      best = { d: on.d, at: { x: w.x, y: w.y, z: w.z + Number(deck.params['height'] ?? 0) } };
     }
     return best ? best.at : p;
   }
@@ -507,6 +548,7 @@ export class AssemblyTool implements Tool {
       if (ghost) return ghost;
     }
     if (pts.length === 0) return NO_PREVIEW;
+    if (this.kind === 'railing' && this.mode === 'path' && this.cursor) return this.railingGhost();
     if (this.mode === 'rect' && this.points.length === 1 && this.cursor) {
       const a = this.points[0]!;
       const [p0, p1] = [toPlane(this.env.plane, a), toPlane(this.env.plane, this.cursor)];

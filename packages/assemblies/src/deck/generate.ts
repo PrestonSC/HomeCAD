@@ -471,21 +471,28 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
     });
   }
 
-  // ── hurricane ties where the joists sit on a beam ──
-  if (full && !massing)
+  // ── ties where the joists sit on a beam: a strap up the joist's side and over the beam's top, down its outer face ──
+  if (full && !massing) {
+    const tieId = `hardware.joist-tie.${Math.min(4, Math.max(1, p.beams.plies))}ply`;
     beamUs.forEach((bu, b) =>
       joistVs.forEach((jv, j) => {
         if (!pointIn(framing, bu, jv)) return;
+        if (!ctx.catalog.get(tieId)) return;
         parts.push({
           roleKey: `ties/${b}/${j}`,
-          catalogItemId: 'hardware.hurricane-tie',
-          transform: at(...xyz(frame.P(bu, jv, zJoistC))),
+          catalogItemId: tieId,
+          // origin at the joist's centre over the beam's top less the strap's lower leg; local x runs along the joist (the frame's u)
+          transform: {
+            position: frame.P(bu, jv, zBeamTop - 45),
+            rotation: { x: 0, y: 0, z: Math.sin(theta / 2), w: Math.cos(theta / 2) },
+          },
           dims: { kind: 'unit' },
           ...withNails([HANGER_NAIL, NAILS_PER_TIE]),
           layer: 'hardware',
         });
       }),
     );
+  }
 
   // ── beams, posts, footings ──
   const beamMax = longestStock(beamItem);
@@ -701,8 +708,6 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
 }
 
 const pointIn = (poly: Polygon, x: number, y: number): boolean => pointInPolygon({ x, y }, poly);
-
-const xyz = (p: { x: number; y: number; z: number }): [number, number, number] => [p.x, p.y, p.z];
 
 /** Fasteners that go with a part, counted in the material list: `[item, how many]` pairs. */
 const withNails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } => ({
