@@ -49,6 +49,13 @@ export const ClosetParams = z.object({
   extraShelves: z.number().int().min(0).max(8).default(0),
   /** The shelf: ventilated wire, or wood boards. */
   shelfStyle: z.enum(['wire', 'wood', 'builtin']).default('wire'),
+  /** A built-in's toe kick: its height above the floor (a bottom shelf sits on it), 0 for none. */
+  toeKick: z
+    .number()
+    .min(0)
+    .default(4 * IN),
+  /** Drawers in a bank at the left of a built-in, on the toe kick (8 in tall each). */
+  drawers: z.number().int().min(0).max(5).default(0),
   /** The panel material of a built-in (sides, back and fixed shelves). */
   builtinItem: z.string().default('sheet.plywood.sanded.3_4'),
   /** Clothes on hangers in the drawing. */
@@ -262,6 +269,59 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
     }
   });
 
+  if (builtin && p.toeKick > 0) {
+    // a bottom shelf on the toe kick, and the kick board set back from the front
+    const [ya, yb] = y0 < back ? [y0, back - bt] : [back + bt, y0];
+    panel(
+      'shelf/bottom',
+      { x: innerL, y: ya, z: p.toeKick - bt },
+      { x: 0, y: 0, z: 0, w: 1 },
+      innerW,
+      yb - ya,
+    );
+    const setback = 3 * IN;
+    const qk = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+    const yk = sign > 0 ? y0 + setback + bt : y0 - setback;
+    panel('kick', { x: innerL, y: yk, z: 0 }, qk, innerW, p.toeKick - bt);
+  }
+  if (builtin && p.drawers > 0) {
+    // each drawer: a front flush with the closet's front, two sides, a back and a bottom, all of the panel material
+    const dh = 8 * IN;
+    const bankW = Math.min(innerW, 30 * IN);
+    const dd = Math.min(Math.max(p.depth - 2 * bt - 2 * IN, 6 * IN), 20 * IN);
+    const q = { x: 0.5, y: 0.5, z: 0.5, w: 0.5 };
+    const qx = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+    const yFront = sign > 0 ? y0 + bt : y0;
+    const boxMin = sign > 0 ? y0 + bt : y0 - bt - dd;
+    const boxBack = sign > 0 ? y0 + bt + dd : y0 - bt;
+    for (let i = 0; i < p.drawers; i++) {
+      const z0 = p.toeKick + i * dh;
+      const k = `drawer/${i}`;
+      panel(`${k}/front`, { x: innerL + 3, y: yFront, z: z0 + 3 }, qx, bankW - 6, dh - 6);
+      panel(`${k}/left`, { x: innerL + 6, y: boxMin, z: z0 + 6 }, q, dd, dh - 24);
+      panel(`${k}/right`, { x: innerL + bankW - 6 - bt, y: boxMin, z: z0 + 6 }, q, dd, dh - 24);
+      panel(
+        `${k}/back`,
+        { x: innerL + 6 + bt, y: sign > 0 ? boxBack : boxMin + bt, z: z0 + 6 },
+        qx,
+        bankW - 12 - 2 * bt,
+        dh - 24,
+      );
+      panel(
+        `${k}/bottom`,
+        { x: innerL + 6, y: boxMin, z: z0 + 6 },
+        { x: 0, y: 0, z: 0, w: 1 },
+        bankW - 12,
+        dd,
+      );
+    }
+    if (p.toeKick + p.drawers * dh + 3 * IN > p.shelfHeight)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'CLOSET_DRAWERS_TOO_TALL',
+        message: 'The drawers reach nearly to the top shelf: fewer drawers, or a taller built-in',
+      });
+  }
   if (builtin) {
     const top = Math.max(p.shelfHeight, ...levels);
     const h = top;

@@ -131,3 +131,56 @@ describe('a cased opening', () => {
     expect(plates(cased)).toBe(plates(door));
   });
 });
+
+describe('a built-in with a toe kick', () => {
+  const m = make({ width: 72 * IN, depth: 24 * IN, shelfStyle: 'builtin' });
+  const find = (s: string) => m.mine.find((x) => x.id.endsWith(`#${s}`))!;
+  it('has a bottom shelf on a kick board set back from the front', () => {
+    const shelf = find('shelf/bottom').bbox;
+    const kick = find('kick').bbox;
+    expect(shelf.max.z).toBeCloseTo(4 * IN, 0);
+    expect(kick.min.z).toBeCloseTo(0, 0);
+    expect(kick.max.z).toBeCloseTo(4 * IN - 18.2562, 0);
+    // the kick is back from the front edge of the shelf (the wall face is at y0, the front)
+    const front = Math.min(shelf.min.y, kick.min.y);
+    expect(kick.min.y - front).toBeGreaterThan(2 * IN);
+  });
+  it('no kick, no bottom shelf', () => {
+    const none = make({ width: 72 * IN, shelfStyle: 'builtin', toeKick: 0 });
+    expect(none.mine.some((x) => x.id.endsWith('#kick'))).toBe(false);
+    expect(none.mine.some((x) => x.id.endsWith('#shelf/bottom'))).toBe(false);
+  });
+});
+
+describe('built-in drawers', () => {
+  const m = make({ width: 72 * IN, depth: 24 * IN, shelfStyle: 'builtin', drawers: 3 });
+  const has = (s: string) => m.mine.some((x) => x.id.endsWith(`#${s}`));
+  it('makes a front, two sides, a back and a bottom for each drawer, counted as sheets', () => {
+    for (let i = 0; i < 3; i++)
+      for (const part of ['front', 'left', 'right', 'back', 'bottom'])
+        expect(has(`drawer/${i}/${part}`), `${i}/${part}`).toBe(true);
+    expect(has('drawer/3/front')).toBe(false);
+  });
+  it('the fronts stack from the toe kick, each 8 in, flush with the closet front', () => {
+    const f = (i: number) => m.mine.find((x) => x.id.endsWith(`#drawer/${i}/front`))!.bbox;
+    expect(f(0).min.z).toBeCloseTo(4 * IN + 3, 0);
+    expect(f(1).min.z - f(0).min.z).toBeCloseTo(8 * IN, 0);
+    const shelfFront = m.mine.find((x) => x.id.endsWith('#shelf/bottom'))!.bbox.min.y;
+    expect(f(0).min.y).toBeLessThanOrEqual(shelfFront + 0.5);
+  });
+  it('the box is inside: the sides are behind the front and shorter than it', () => {
+    const f = m.mine.find((x) => x.id.endsWith('#drawer/0/front'))!.bbox;
+    const s = m.mine.find((x) => x.id.endsWith('#drawer/0/left'))!.bbox;
+    expect(s.min.y).toBeGreaterThanOrEqual(f.min.y);
+    expect(s.max.z - s.min.z).toBeLessThan(f.max.z - f.min.z);
+  });
+  it('too many drawers for the shelf height warns', () => {
+    const tall = make({
+      shelfStyle: 'builtin',
+      drawers: 5,
+      shelfHeight: 46 * IN,
+      rodHeight: 30 * IN,
+    });
+    expect(tall.r.diagnostics.map((d) => d.code)).toContain('CLOSET_DRAWERS_TOO_TALL');
+  });
+});

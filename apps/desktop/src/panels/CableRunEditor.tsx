@@ -31,6 +31,7 @@ export function CableRunEditor({
     breaker?: string;
     system?: string;
   };
+  if (p.system === 'conduit') return <ConduitEditor assembly={assembly} app={app} />;
   if (p.system !== 'power') return null;
   const cable = p.cable ?? CABLES[2]!;
   const f = cableFacts(cable);
@@ -115,6 +116,50 @@ export function CableRunEditor({
           {need && WIRE[need] ? ` (${WIRE[need]!.amps} A)` : ''} or a {f.amps} A breaker.
         </p>
       )}
+    </section>
+  );
+}
+
+/** A conduit run: which conduit (EMT or PVC, and the trade size), from the conduit the catalog has. */
+function ConduitEditor({
+  assembly,
+  app,
+}: {
+  readonly assembly: Assembly;
+  readonly app: AppController;
+}) {
+  const cable = String((assembly.params as { cable?: string }).cable ?? '');
+  const options = app
+    .catalog()
+    .search('', { tag: 'conduit' }, 100)
+    .filter((i) => i.kind === 'linear');
+  return (
+    <section className="cable-editor" data-testid="conduit-editor">
+      <h4>Conduit</h4>
+      <label className="field">
+        <span>Conduit</span>
+        <select
+          value={cable}
+          data-testid="conduit-item"
+          onChange={(e) => {
+            const r = app.bus.dispatch({
+              type: 'assembly.updateParams',
+              payload: { id: assembly.id, patch: { cable: e.target.value } },
+            });
+            if (!r.ok) app.notify('error', r.error.message);
+          }}
+        >
+          {options.map((i) => (
+            <option key={i.id} value={i.id}>
+              {i.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="hint">
+        EMT is metal and goes on straps with couplings and connectors; PVC is glued, with elbows at
+        the bends.
+      </p>
     </section>
   );
 }
