@@ -292,7 +292,7 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
   ];
   const w = make({ layers });
   it('has a batt in every stud bay, between the studs and inside the wall', () => {
-    const batts = w.r.parts.filter((x) => x.id.includes('/batt/'));
+    const batts = w.r.parts.filter((x) => /\/batt\/\d+(\.\d+)?$/.test(x.id));
     expect(batts.length).toBeGreaterThanOrEqual(8);
     for (const b of batts) {
       expect(b.bbox.max.y - b.bbox.min.y).toBeCloseTo(86.9, 0); // R-13 in a 2x4 wall: 3-1/2" less 2 mm, so it does not touch the sheathing
@@ -306,6 +306,30 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
         expect(
           Math.min(b.bbox.max.x, s.bbox.max.x) - Math.max(b.bbox.min.x, s.bbox.min.x),
         ).toBeLessThan(0.5);
+  });
+  it('fiberglass batts are faced with kraft paper on the room side with the R-value printed on it', () => {
+    const facing = w.r.parts.filter((x) => x.id.endsWith('/facing'));
+    expect(facing.length).toBeGreaterThanOrEqual(8);
+    const batt = w.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    // the paper is on the room side (+y) of its batt
+    expect(w.r.parts.find((x) => x.id === `${batt.id}/facing`)!.bbox.min.y).toBeGreaterThanOrEqual(
+      batt.bbox.max.y - 0.5,
+    );
+    // R-13: an R, a dash and two digits, each stroke a thin part
+    expect(w.r.parts.filter((x) => x.id.startsWith(`${batt.id}/print/`)).length).toBeGreaterThan(8);
+    // a bare layer (facing none) and rock wool have no paper
+    const bare = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.batt.r13', side: 'interior', facing: 'none' },
+      ],
+    });
+    expect(bare.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+    const rock = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.rockwool.comfortbatt-3_5in-r15', side: 'interior' },
+      ],
+    });
+    expect(rock.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
   });
   it('stops at headers and sills: no batt runs across a header or the sill of a window', () => {
     const win = {

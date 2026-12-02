@@ -10540,7 +10540,7 @@
     },
     {
       "id": "insulation.batt.r13",
-      "name": "Fiberglass batt R-13",
+      "name": "Fiberglass batt R-13 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [
@@ -10574,7 +10574,7 @@
     },
     {
       "id": "insulation.batt.r15",
-      "name": "Fiberglass batt R-15",
+      "name": "Fiberglass batt R-15 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [
@@ -10608,7 +10608,7 @@
     },
     {
       "id": "insulation.batt.r19",
-      "name": "Fiberglass batt R-19",
+      "name": "Fiberglass batt R-19 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [
@@ -10642,7 +10642,7 @@
     },
     {
       "id": "insulation.batt.r21",
-      "name": "Fiberglass batt R-21",
+      "name": "Fiberglass batt R-21 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [
@@ -10676,7 +10676,7 @@
     },
     {
       "id": "insulation.batt.r30",
-      "name": "Fiberglass batt R-30",
+      "name": "Fiberglass batt R-30 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [
@@ -10710,7 +10710,7 @@
     },
     {
       "id": "insulation.batt.r38",
-      "name": "Fiberglass batt R-38",
+      "name": "Fiberglass batt R-38 (kraft faced)",
       "category": "insulation",
       "kind": "coverage",
       "tags": [

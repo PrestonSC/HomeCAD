@@ -1,5 +1,5 @@
 import type { Diagnostic, FasteningSpec, PartDims } from '@homecad/core';
-import { difference, intersect, polygonArea, type Polygon } from '@homecad/geometry';
+import { bounds, difference, intersect, polygonArea, type Polygon } from '@homecad/geometry';
 import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
@@ -16,6 +16,69 @@ import type {
 } from '../types';
 
 const STUD_T = 38.1;
+
+// ── printed marks: seven-segment letters and digits, as thin rectangles in the plane of a wall ──
+const GLYPH_W = 26;
+const GLYPH_H = 48;
+const GLYPH_T = 5;
+const GLYPH_GAP = 10;
+const SEGMENTS: Readonly<Record<string, string>> = {
+  '0': 'abcdef',
+  '1': 'bc',
+  '2': 'abged',
+  '3': 'abgcd',
+  '4': 'fgbc',
+  '5': 'afgcd',
+  '6': 'afgedc',
+  '7': 'abc',
+  '8': 'abcdefg',
+  '9': 'abcdfg',
+  R: 'abfeg',
+  '-': 'g',
+};
+const glyphsWidth = (text: string): number => text.length * (GLYPH_W + GLYPH_GAP) - GLYPH_GAP;
+/** The rectangles that print `text`, its bottom-left corner at (x, z). */
+function glyphStrokes(text: string, x: number, z: number): Polygon[] {
+  const w = GLYPH_W;
+  const h = GLYPH_H;
+  const t = GLYPH_T;
+  const seg: Record<string, [number, number, number, number]> = {
+    a: [0, h - t, w, h],
+    d: [0, 0, w, t],
+    g: [0, h / 2 - t / 2, w, h / 2 + t / 2],
+    f: [0, h / 2, t, h],
+    e: [0, 0, t, h / 2],
+    b: [w - t, h / 2, w, h],
+    c: [w - t, 0, w, h / 2],
+  };
+  const out: Polygon[] = [];
+  [...text].forEach((ch, i) => {
+    const ox = x + i * (w + GLYPH_GAP);
+    const keys = SEGMENTS[ch] ?? '';
+    for (const k of keys) {
+      const [x0, z0, x1, z1] = seg[k]!;
+      out.push({
+        outer: [
+          { x: ox + x0, y: z + z0 },
+          { x: ox + x1, y: z + z0 },
+          { x: ox + x1, y: z + z1 },
+          { x: ox + x0, y: z + z1 },
+        ],
+      });
+    }
+    // the leg of an R
+    if (ch === 'R')
+      out.push({
+        outer: [
+          { x: ox + w - t, y: z },
+          { x: ox + w, y: z },
+          { x: ox + w, y: z + h * 0.3 },
+          { x: ox + w - t, y: z + h * 0.3 },
+        ],
+      });
+  });
+  return out;
+}
 
 /**
  * How many jack (trimmer) studs carry each end of a header: one up to 4 ft, two up to 8 ft, three above that. (From memory of the code's
@@ -43,6 +106,8 @@ const Layer = z.object({
   stagger: z.boolean().optional(),
   /** The colour it is drawn in (insulation, house wrap, siding); the catalog item's own when not given. */
   color: z.string().optional(),
+  /** Insulation: the paper or foil on the room side, with the R-value printed on it. Unset: kraft paper on fiberglass batts, none on the rest. */
+  facing: z.enum(['none', 'kraft', 'foil']).optional(),
   /** Siding: how much of each board shows, mm; by the product when not given. */
   exposure: z.number().positive().optional(),
 });
@@ -559,6 +624,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       at: number,
       th: number,
       cls: 'fabric' | 'matte',
+      paint?: string,
     ): void => {
       const outline: PartDims = {
         kind: 'sheet',
@@ -576,7 +642,9 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         transform: { position: { x: 0, y: at, z: 0 }, rotation: STAND_UP },
         dims: outline,
         layer: 'finish',
-        ...(colour ? { finish: [{ catalogItemId: `display.mat.${cls}`, color: colour }] } : {}),
+        ...((paint ?? colour)
+          ? { finish: [{ catalogItemId: `display.mat.${cls}`, color: (paint ?? colour)! }] }
+          : {}),
       });
     };
     const rect = (x0: number, z0: number, x1: number, z1: number): Polygon => ({
@@ -597,15 +665,40 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const named = inch ? Number(`${inch[1]}.${inch[2] ?? 0}`) * 25.4 : null;
       const want = named ?? (rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 21 ? 139.7 : 241.3);
       const th = Math.min(want, depth - 2);
+      // fiberglass batts come faced with kraft paper (or foil) on the room side, the R-value printed on it; rock wool comes bare
+      const facing = l.facing ?? (/^insulation\.batt\./.test(l.item) ? 'kraft' : 'none');
       const xs = [...new Set(studXs.map((x) => Math.round(x * 100) / 100))].sort((a, b) => a - b);
       let n = 0;
       for (let k = 0; k + 1 < xs.length; k++) {
         const x0 = xs[k]! + half;
         const x1 = xs[k + 1]! - half;
         if (x1 - x0 < 25) continue;
-        intersect([rect(x0, zPlateTop, x1, zTopBottom)], cutBatts).forEach((piece, j) =>
-          strip(`layer:${i}/batt/${n}${j > 0 ? `.${j}` : ''}`, piece, th / 2, th, 'fabric'),
-        );
+        intersect([rect(x0, zPlateTop, x1, zTopBottom)], cutBatts).forEach((piece, j) => {
+          const key = `layer:${i}/batt/${n}${j > 0 ? `.${j}` : ''}`;
+          strip(key, piece, th / 2, th, 'fabric');
+          if (facing === 'none') return;
+          // the facing on the room side, a little wider than the bay (its flanges are stapled to the studs), with the R-value printed on it
+          const bb = bounds(piece.outer);
+          const paper = rect(Math.max(x0 - 19, bb.x0 - 19), bb.y0, bb.x1 + 19, bb.y1);
+          strip(
+            `${key}/facing`,
+            paper,
+            th / 2 + 0.8,
+            0.8,
+            'matte',
+            facing === 'foil' ? '#c9ced4' : '#b78a5c',
+          );
+          const text = `R-${rv}`;
+          const width = glyphsWidth(text);
+          const cx = (bb.x0 + bb.x1) / 2 - width / 2;
+          // printed near the middle of the bay, and again each 4 ft up for a tall one
+          for (let z = Math.max(bb.y0 + 200, bb.y0); z < bb.y1 - 80; z += 1219.2) {
+            if (bb.x1 - bb.x0 < width + 10) break;
+            glyphStrokes(text, cx, z).forEach((r, g) =>
+              strip(`${key}/print/${z.toFixed(0)}.${g}`, r, th / 2 + 1.1, 0.3, 'matte', '#8c2a2a'),
+            );
+          }
+        });
         n++;
       }
     } else if (l.kind === 'wrb') {

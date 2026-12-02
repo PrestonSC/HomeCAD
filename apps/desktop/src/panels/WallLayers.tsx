@@ -15,6 +15,7 @@ type Layer = {
   stagger?: boolean;
   color?: string;
   exposure?: number;
+  facing?: 'none' | 'kraft' | 'foil';
 };
 
 const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
@@ -198,6 +199,26 @@ export function WallLayers({
               />{' '}
               Stagger joints
             </label>
+          ) : null}
+          {l.kind === 'insulation' && /r(\d+)/.exec(l.item) ? (
+            <span className="muted" data-testid={`wall-layer-rvalue-${i}`}>
+              R-{/r(\d+)/.exec(l.item)![1]}
+            </span>
+          ) : null}
+          {l.kind === 'insulation' ? (
+            <select
+              aria-label="Insulation facing"
+              data-testid={`wall-layer-facing-${i}`}
+              value={l.facing ?? (/^insulation\.batt\./.test(l.item) ? 'kraft' : 'none')}
+              title="The paper or foil on the room side of a batt, with its R-value printed on it"
+              onChange={(e) =>
+                change(i, { facing: e.target.value as NonNullable<Layer['facing']> })
+              }
+            >
+              <option value="kraft">Kraft paper facing</option>
+              <option value="foil">Foil facing</option>
+              <option value="none">Unfaced</option>
+            </select>
           ) : null}
           {l.kind === 'siding' ? (
             <TextField
