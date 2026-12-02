@@ -66,7 +66,8 @@ describe("deck: the 12' × 16' ledger deck", () => {
 
   it('has a post under the beam at every footing, long enough to reach the ground', () => {
     const post = d.find('posts/0/0');
-    expect(post.bbox.min.z).toBeCloseTo(0, 1);
+    // the post base holds the post 1" above the footing
+    expect(post.bbox.min.z).toBeCloseTo(25.4, 1);
     expect(post.bbox.max.z).toBeCloseTo(36 * IN - 25.4 - 184.15 - 234.95, 1);
   });
 

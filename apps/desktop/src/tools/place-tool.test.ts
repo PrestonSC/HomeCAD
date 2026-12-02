@@ -1,6 +1,7 @@
 import { quatRotate, type Vec3 } from '@homecad/core';
 import { levelPlane, planeFromFace } from '@homecad/geometry';
 import { describe, expect, it } from 'vitest';
+import { AssemblyTool } from './assembly-tool';
 import { PlaceTool } from './place-tool';
 import { harness, seedItem } from './test-env';
 
@@ -24,7 +25,8 @@ function setup(
   h.state.activeItemId = seedItem(h, match as never).id;
   return { h, tool: new PlaceTool(h.env()) };
 }
-const two4 = (i: { kind: string; nominal?: string }) => i.kind === 'linear' && i.nominal === '2x4';
+const two4 = (i: { kind: string; nominal?: string; id?: string }) =>
+  i.kind === 'linear' && i.nominal === '2x4';
 
 describe('placing a board', () => {
   it('two clicks make a board along the line, resting on the plane', () => {
@@ -277,5 +279,125 @@ describe('furniture and appliances take a second click for the way they face', (
     );
     h.run(tool.click(h.point(100, 100)));
     expect(Object.values(h.doc().parts)).toHaveLength(1);
+  });
+});
+
+describe('fitting a batt into a bay', () => {
+  const wall = () => {
+    const h = harness({ generated: true });
+    const w = new AssemblyTool(h.env(), 'wall');
+    w.click(h.point(1000, 1000));
+    w.click(h.point(7000, 1000));
+    h.run(w.confirm());
+    const id = Object.values(h.doc().assemblies)[0]!.id;
+    h.state.activeItemId = 'insulation.rockwool-bay.comfortbatt-3_5in-r15-15_25';
+    const at = (x: number, z: number, nz = 1) => ({
+      ...h.point(x, 1000),
+      hit: {
+        part: { id: `${id}#studs/field/1` } as never,
+        point: { x, y: 1000, z },
+        normal: { x: 0, y: nz, z: 0 },
+        face: 'front' as never,
+      },
+    });
+    return { h, id, at };
+  };
+
+  it('fills the stud bay under the cursor, as thick as the batt, flush with the face clicked', () => {
+    const { h, at } = wall();
+    const tool = new PlaceTool(h.env());
+    expect(tool.wantsHit()).toBe(true);
+    h.run(tool.click(at(3000, 1200)));
+    const part = Object.values(h.doc().parts).find((p) =>
+      p.catalogItemId.includes('rockwool-bay'),
+    )!;
+    expect(part.dims.kind).toBe('sheet');
+    if (part.dims.kind !== 'sheet') return;
+    const xs = part.dims.outline.outer.map((q) => q.x);
+    // 16 in on centre with 1-1/2 in studs leaves 14-1/2 in
+    expect(Math.max(...xs)).toBeCloseTo(14.5 * IN, 1);
+    // it stands up: the sheet's thickness points into the wall (along the wall's y)
+    const t = quatRotate(part.transform.rotation, { x: 0, y: 0, z: 1 });
+    expect(Math.abs(t.y)).toBeGreaterThan(0.99);
+  });
+
+  it('says so when the cursor is not over a bay, and Alt places it freely', () => {
+    const { h, at } = wall();
+    const tool = new PlaceTool(h.env());
+    expect(tool.click(at(500, 1200))!.error).toMatch(/bay/);
+    expect(tool.click({ ...at(500, 1200), alt: true })?.error).toBeUndefined();
+  });
+
+  it('a block spans the bay at the cursor height', () => {
+    const { h, at } = wall();
+    h.state.activeItemId = 'lumber.fireblock.2x4';
+    const tool = new PlaceTool(h.env());
+    h.run(tool.click(at(3000, 1200)));
+    const part = Object.values(h.doc().parts).find(
+      (p) => p.catalogItemId === 'lumber.fireblock.2x4',
+    )!;
+    expect(part.dims).toMatchObject({ kind: 'linear' });
+    expect((part.dims as { length: number }).length).toBeCloseTo(14.5 * IN, 1);
+  });
+
+  it('fills a floor joist bay, flush with the underside, and bridging spans it on edge', () => {
+    const h = harness({ generated: true });
+    const f = new AssemblyTool(h.env(), 'floor');
+    f.click(h.point(0, 0));
+    h.run(f.click(h.point(7000, 5000)));
+    const floor = Object.values(h.doc().assemblies)[0]!;
+    const joist = [...h.env().parts.keys()].find((k) => k.startsWith(`${floor.id}#joists/`));
+    expect(joist).toBeDefined();
+    h.state.activeItemId = 'insulation.rockwool-bay.comfortbatt-5_5in-r23-15_25';
+    const under = (x: number, y: number) => ({
+      ...h.point(x, y),
+      hit: {
+        part: { id: joist! } as never,
+        point: { x, y, z: 0 },
+        normal: { x: 0, y: 0, z: -1 },
+        face: 'front' as never,
+      },
+    });
+    const step = new PlaceTool(h.env()).click(under(3000, 1000));
+    expect(step?.error).toBeUndefined();
+    h.run(step);
+    const batt = Object.values(h.doc().parts).find((p) =>
+      p.catalogItemId.includes('rockwool-bay'),
+    )!;
+    expect(batt.dims.kind).toBe('sheet');
+    h.state.activeItemId = 'lumber.solidblock.2x10';
+    h.run(new PlaceTool(h.env()).click(under(3000, 1000)));
+    const block = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('solidblock'))!;
+    expect((block.dims as { length: number }).length).toBeGreaterThan(300);
+    expect((block.dims as { length: number }).length).toBeLessThan(610);
+  });
+
+  it('a draft stop stands across the bay and fills its depth', () => {
+    const h = harness({ generated: true });
+    const f = new AssemblyTool(h.env(), 'floor');
+    f.click(h.point(0, 0));
+    h.run(f.click(h.point(7000, 5000)));
+    const floor = Object.values(h.doc().assemblies)[0]!;
+    const joist = [...h.env().parts.keys()].find((k) => k.startsWith(`${floor.id}#joists/`))!;
+    h.state.activeItemId = 'insulation.draftstop.gypsum-1_2';
+    const step = new PlaceTool(h.env()).click({
+      ...h.point(3000, 1000),
+      hit: {
+        part: { id: joist } as never,
+        point: { x: 3000, y: 1000, z: 0 },
+        normal: { x: 0, y: 0, z: -1 },
+        face: 'front' as never,
+      },
+    });
+    expect(step?.error).toBeUndefined();
+    h.run(step);
+    const part = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('draftstop'))!;
+    if (part.dims.kind !== 'sheet') throw new Error('not a sheet');
+    const ys = part.dims.outline.outer.map((q) => q.y);
+    // as tall as the joists are deep, and standing: its thickness lies along the joists
+    expect(Math.max(...ys)).toBeGreaterThan(100);
+    const t = quatRotate(part.transform.rotation, { x: 0, y: 0, z: 1 });
+    expect(Math.abs(t.z)).toBeLessThan(0.01);
+    expect(Math.hypot(t.x, t.y)).toBeCloseTo(1, 5);
   });
 });

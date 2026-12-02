@@ -218,3 +218,33 @@ describe('built-in doors and hardware', () => {
     expect(rules(tall, 'door/0')[0]).toEqual(['cabinet.hardware.hinge-concealed', 3]);
   });
 });
+
+describe('closet towers', () => {
+  it('towers stand at the right end, each with a divider, shelves and a top, and the hanging space is narrower', () => {
+    const plain = make({ width: 96 * IN, depth: 24 * IN, shelfStyle: 'builtin' });
+    const at = (o: ReturnType<typeof make>, k: string) =>
+      o.mine.find((x) => x.id.endsWith(`#${k}`))!;
+    const m = make({
+      width: 96 * IN,
+      depth: 24 * IN,
+      shelfStyle: 'builtin',
+      towers: 2,
+      towerWidth: 14 * IN,
+      towerHeight: 72 * IN,
+      towerShelves: 4,
+    });
+    for (const k of [0, 1]) {
+      expect(m.roles).toContain(`tower/${k}/divider`);
+      expect(m.roles).toContain(`tower/${k}/top`);
+      expect(m.roles.filter((r) => r.startsWith(`tower/${k}/shelf/`))).toHaveLength(4 + 1);
+    }
+    // a tower is as tall as asked and 14 in wide
+    const top = at(m, 'tower/0/top');
+    expect(top.bbox.max.z).toBeCloseTo(72 * IN, 1);
+    expect(top.bbox.max.x - top.bbox.min.x).toBeCloseTo(14 * IN, 1);
+    // the main bay's fixed shelf is shorter by the towers
+    const shelf = (o: typeof m) => at(o, 'shelf/0').bbox;
+    const w = (b: { min: { x: number }; max: { x: number } }) => b.max.x - b.min.x;
+    expect(w(shelf(plain)) - w(shelf(m))).toBeCloseTo(2 * (14 * IN + 18.2562), 0);
+  });
+});

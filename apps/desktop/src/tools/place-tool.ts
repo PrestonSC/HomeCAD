@@ -2,6 +2,7 @@ import type { Assembly, CatalogItem, Part, PartDims, Transform, Vec3 } from '@ho
 import { hasModel } from '@homecad/assemblies';
 import { add3, length3, normalize3, scale3, sub3, transformToMat4 } from '@homecad/core';
 import { fromPlane, localBoundsOf, planeFrame, rotationOnPlane, toPlane } from '@homecad/geometry';
+import { bayFitKind, planBayFit, type BayFit } from './bay-fit';
 import type { Entry, Expected } from './numeric-entry';
 import {
   err,
@@ -52,6 +53,8 @@ export class PlaceTool implements Tool {
   readonly name = 'Place part';
   private first: Vec3 | null = null;
   private cursor: Vec3 | null = null;
+  /** Where a batt or block would snap in under the cursor, or why not (items that fit a bay only). */
+  private fit: BayFit | { error: string } | null = null;
   private readonly item: CatalogItem | undefined;
 
   constructor(private readonly env: ToolEnv) {
@@ -68,6 +71,8 @@ export class PlaceTool implements Tool {
     if (!this.kind)
       return `${this.item.name} cannot be placed with a click: it is measured, not drawn`;
     const name = this.item.name;
+    if (bayFitKind(this.item))
+      return `${name}: click a stud or joist bay to fit it in (hold Alt to place it freely)`;
     switch (this.kind) {
       case 'linear':
         return this.first
@@ -125,11 +130,27 @@ export class PlaceTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
+    this.fit = this.fitFor(input);
+  }
+
+  /** Batts, boards and blocks that fit a bay snap into the stud or joist bay under the cursor (Alt places them freely). */
+  wantsHit(): boolean {
+    return bayFitKind(this.item) !== null;
+  }
+
+  private fitFor(input: PointerInput): BayFit | { error: string } | null {
+    if (!this.item || input.alt || bayFitKind(this.item) === null) return null;
+    return planBayFit(this.env, this.item, input);
   }
 
   click(input: PointerInput): ToolStep | undefined {
     if (!this.item) return err('Choose an item in the Catalog first');
     if (!this.kind) return err(`${this.item.name} cannot be placed with a click`);
+    const snapped = this.fitFor(input);
+    if (snapped) {
+      if ('error' in snapped) return err(snapped.error);
+      return create(newPart(this.env, this.item!, snapped.dims, snapped.transform));
+    }
     const p = onPlane(this.env, input.point);
     if (this.kind === 'unit' && this.oriented) {
       if (!this.first) {
@@ -193,6 +214,13 @@ export class PlaceTool implements Tool {
   preview(): Preview {
     if (!this.item || !this.kind) return NO_PREVIEW;
     const { env } = this;
+    if (this.fit && !('error' in this.fit))
+      return {
+        boxes: [{ matrix: [...transformToMat4(this.fit.transform)], ...this.fit.box }],
+        lines: [],
+        markers: [],
+        label: this.fit.label,
+      };
     if (this.kind === 'unit') {
       if (!this.cursor) return NO_PREVIEW;
       const dims: PartDims = { kind: 'unit' };

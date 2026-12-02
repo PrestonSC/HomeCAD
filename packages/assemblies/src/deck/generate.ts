@@ -52,6 +52,9 @@ const at = (x: number, y: number, z: number): Transform => ({
  * `decking/<row>/<seg>/<piece>`, `border/<edge>/<i>`, `fascia/<edge>/<i>`, `tape`.
  * Joist grid index n = floor(offset / spacing) from the first joist, so a deck made wider keeps the keys it had.
  */
+/** How far a Simpson post base holds the post above the footing (1 inch). */
+const POST_BASE_STANDOFF = 25.4;
+
 export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
   const diagnostics: Diagnostic[] = [];
@@ -381,10 +384,19 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           });
         });
       }
+      const postSize = /(\dx\d+)$/.exec(p.posts.item)?.[1] ?? '';
+      const postBase =
+        p.posts.base === undefined
+          ? postSize === '4x4' || postSize === '6x6'
+            ? `hardware.postbase.${postSize}`
+            : ''
+          : p.posts.base;
       for (const pv of postVs) {
         const loc = frame.P(bu, pv, 0);
         const ground = groundAt(loc.x, loc.y);
-        const length = zBeamBottom - ground + p.posts.embed;
+        // a post base lifts the post 1" off the concrete (the ABA pedestal, the ABU standoff) so it never sits in water
+        const lift = postBase && p.posts.embed === 0 ? POST_BASE_STANDOFF : 0;
+        const length = zBeamBottom - ground + p.posts.embed - lift;
         postsMaxLen.push(length);
         const key = `${b}/${postCounter++}`;
         if (length < 100) {
@@ -399,17 +411,17 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           roleKey: `posts/${key}`,
           catalogItemId: p.posts.item,
           transform: placeLinear(
-            { x: loc.x, y: loc.y, z: ground - p.posts.embed },
+            { x: loc.x, y: loc.y, z: ground - p.posts.embed + lift },
             { x: loc.x, y: loc.y, z: zBeamBottom },
           ).transform,
           dims: { kind: 'linear', length },
           layer: 'framing',
         });
-        if (p.posts.base) {
+        if (postBase) {
           // the base is bolted to the footing with an anchor cast into the concrete (nut and washer on top) and nailed to the post
           parts.push({
             roleKey: `postBases/${key}`,
-            catalogItemId: p.posts.base,
+            catalogItemId: postBase,
             transform: at(loc.x, loc.y, ground),
             dims: { kind: 'unit' },
             ...withNails(

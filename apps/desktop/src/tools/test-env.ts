@@ -1,3 +1,4 @@
+import { createDefaultRegistry, AssemblyEngine } from '@homecad/assemblies';
 import { bundledCatalogs, CatalogResolver } from '@homecad/catalog';
 import {
   builtinCommands,
@@ -18,7 +19,9 @@ import {
 import type { PointerInput, ToolEnv, ToolStep } from './tool';
 
 /** A real document, bus and catalog, so tool tests check the commands actually work, not just their shape. */
-export function harness(options: { units?: 'imperial' | 'metric'; plane?: WorkingPlane } = {}) {
+export function harness(
+  options: { units?: 'imperial' | 'metric'; plane?: WorkingPlane; generated?: boolean } = {},
+) {
   let n = 7;
   const ids = createIdGenerator({
     now: () => 1_764_000_000_000,
@@ -35,6 +38,7 @@ export function harness(options: { units?: 'imperial' | 'metric'; plane?: Workin
   const bus = new CommandBus(store, { validate: 'full' }).registerAll(builtinCommands);
   const resolver = new CatalogResolver({ seed: bundledCatalogs() });
   const derivation = new PartsDerivation();
+  const engine = options.generated ? new AssemblyEngine(createDefaultRegistry()) : null;
   const state = {
     selection: [] as SelectionItem[],
     activeItemId: null as string | null,
@@ -44,8 +48,12 @@ export function harness(options: { units?: 'imperial' | 'metric'; plane?: Workin
 
   const env = (): ToolEnv => {
     const doc = store.getDoc();
+    // with `generated`, the parts the assembly engine makes (studs, joists) are there too, as they are in the app
     const parts = new Map<string, ResolvedPart>(
-      derivation.resolve(doc, (id) => resolver.get(id)).map((p) => [p.id, p]),
+      (engine
+        ? engine.resolve(doc, resolver).parts
+        : derivation.resolve(doc, (id) => resolver.get(id))
+      ).map((p) => [p.id, p]),
     );
     return {
       doc,

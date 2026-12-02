@@ -1268,6 +1268,25 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: 'bay-fit',
+    group: 'Building a house',
+    title: 'Insulation, blocking and draft stops that snap into bays',
+    summary: 'Pieces that fit between two studs or two joists, cut to the bay you point at.',
+    blocks: [
+      {
+        steps: [
+          'In the Catalog search "Rockwool", "fiberglass batt", "foam board", "blocking", "draft stop" or "baffle" and choose a piece whose name says it is cut to a bay (these are the ones that snap).',
+          'Press P and move over a framed wall or a floor, ceiling or roof with joists. The outline shows the bay it would fill. Click to place it. A batt fills the bay between two studs (or two joists) and is as thick as the batt, squeezed to the depth of the cavity when that is less; it sits against the face you point at.',
+          'Blocking is cut to the width of the bay at the height of your pointer in a wall (fire blocking, laid flat) or stood on edge across a joist bay (bridging). A draft stop stands across a joist bay, as deep as the joists.',
+          'Hold Alt to place a piece freely instead of snapping it. Each piece is on the cut list, cut from the stock batt, board or sheet.',
+        ],
+      },
+      {
+        p: 'Rockwool Comfortbatt (R-15, R-23, R-30), Safe’n’Sound and ComfortBoard are in the Catalog both as a wall layer (Properties > Layers > Insulation, drawn between every pair of studs) and as pieces to fit by hand. R-values and prices are typical, so check the bag.',
+      },
+    ],
+  },
+  {
     id: 'enclosures',
     group: 'Building a house',
     title: 'Animal enclosures',
@@ -1276,7 +1295,7 @@ export const TOPICS: readonly Topic[] = [
       {
         steps: [
           'Search the Catalog for "reptile", "aquarium", "cage" or "crate" and place one like any furniture. The standard 4 x 2 x 2 ft reptile enclosure is 48 x 24 x 24 in; there are also 36 x 18 x 18, 48 x 24 x 18, 72 x 24 x 24 and 96 x 24 x 24.',
-          'Reptile cabinets have two sliding glass doors, vent slots and a light bar. Put them on an enclosure stand (two or three shelves) to stack them up a wall of a reptile room; each is counted in the material list.',
+          'Reptile cabinets have two sliding glass doors, vent slots and a light bar. Put them on an enclosure stand (two or three shelves) to stack them up a wall of a reptile room; each is counted in the material list. A reptile cabinet comes with a rock-look background panel, a hide and a water dish drawn inside.',
         ],
       },
     ],
@@ -1291,7 +1310,7 @@ export const TOPICS: readonly Topic[] = [
         steps: [
           'Doors and windows > "Open doorway (cased opening)", then click a wall. It is a 6 ft wide opening framed to the floor with a header and casing, and no door. Change its width and height in Properties (a wide opening gets a header warning if the header is too small).',
           '"Closet shelves and rod" then click the wall where the closet is. It goes on the side you click, 6 ft wide and 2 ft deep: set width, depth, rod height (or double hang), the top shelf, extra shelves and wire or wood shelving in Properties. Rods and shelves are counted in the stock lengths (48, 72, 96 in).',
-          'Set the shelving to "builtin" for a built-in closet: side panels, a back and fixed shelves of 3/4 in plywood from the floor to the top shelf, with the rod between the sides. Each panel is counted and goes on the cut list. It has a toe kick (set it to 0 for none), and you can add up to five 8 in drawers at the left and up to four doors beside them. Slides, hinges and pulls are counted for each.',
+          'Set the shelving to "builtin" for a built-in closet: side panels, a back and fixed shelves of 3/4 in plywood from the floor to the top shelf, with the rod between the sides. Each panel is counted and goes on the cut list. It has a toe kick (set it to 0 for none), and you can add up to five 8 in drawers at the left and up to four doors beside them. Slides, hinges and pulls are counted for each. Up to three towers (full-depth shelf stacks with their own dividers and tops, 14 in wide and 84 in tall unless you change them) stand at the right end.',
           'Problems warns when a closet is too shallow for hangers or the shelf is too close to the rod.',
         ],
       },
@@ -1342,6 +1361,9 @@ export const TOPICS: readonly Topic[] = [
           'Press X, Y or Z to hold the move to that axis (Z is up and down). With an axis held, the height of the mouse sets how far; press the key again to let go.',
           'Or type: a distance moves it along the held axis (or toward the cursor), @x,y,z moves it by that much (z is up), and x,y,z puts it exactly there.',
         ],
+      },
+      {
+        p: 'With nothing else active, a selected part or assembly shows three arrows (x, y and z). Drag an arrow to slide the selection along that axis in half-inch steps; it moves when you let go, as one undo step. Shift-click and Ctrl-click still add to the selection, even over an arrow.',
       },
       {
         p: 'An opening or a box on a wall slides along the wall and up or down it; how far it stands out of the wall is the wall’s own business. Move a wall and what is built on it goes with it. Walls you move are joined to their neighbours again (corners and tees follow).',

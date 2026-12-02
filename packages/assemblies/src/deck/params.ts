@@ -58,13 +58,13 @@ export const DeckParams = z.object({
       maxSpacing: z.number().positive().default(2438.4),
       /** How far a post reaches below the top of its footing (0 on a post base). */
       embed: z.number().min(0).default(0),
-      base: z.string().optional().default('hardware.postbase.6x6'),
+      /** Post base catalog id; left out it follows the post size (4x4 -> ABA44Z, 6x6 -> ABU66Z). An empty string means none. */
+      base: z.string().optional(),
     })
     .default({
       item: 'pt-lumber.gc.6x6',
       maxSpacing: 2438.4,
       embed: 0,
-      base: 'hardware.postbase.6x6',
     }),
   footings: z
     .object({

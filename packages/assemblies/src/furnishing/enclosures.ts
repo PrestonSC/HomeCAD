@@ -239,4 +239,59 @@ export const enclosure: Model = (k, { w, d, h }, c, a) => {
     y1 - 3 * WALL,
     h + 1.2,
   );
+  // what goes in: a rock-look background panel on the back wall, a hide (a low cave, entrance toward the front) at the cool end and a
+  // water dish by the front. `furnish=0` leaves the inside bare.
+  if ((a['furnish'] ?? '1') !== '0') {
+    const floor = base + WALL;
+    k.box(
+      'background',
+      'stone',
+      '#6b5f52',
+      x0 + WALL,
+      y0 + WALL,
+      floor,
+      x1 - WALL,
+      y0 + WALL + 20,
+      h - WALL - 4,
+    );
+    const hx1 = x1 - WALL - 30;
+    const hx0 = Math.max(x0 + w * 0.55, hx1 - 280);
+    const hy0 = y0 + WALL + 50;
+    const hh = Math.min(120, (h - floor) * 0.3);
+    k.box('hide', 'stone', '#7a6c5c', hx0, hy0, floor, hx1, hy0 + 220, floor + hh);
+    k.box(
+      'hide-top',
+      'stone',
+      '#8a7b6a',
+      hx0 + 20,
+      hy0 + 20,
+      floor + hh,
+      hx1 - 20,
+      hy0 + 200,
+      floor + hh + 14,
+    );
+    // the entrance: a dark opening in the front face
+    k.box(
+      'hide-door',
+      'matte',
+      '#1a1713',
+      (hx0 + hx1) / 2 - 45,
+      hy0 + 218,
+      floor,
+      (hx0 + hx1) / 2 + 45,
+      hy0 + 221,
+      floor + hh * 0.7,
+    );
+    k.disc(
+      'water-dish',
+      'gloss',
+      '#4f7a8c',
+      x0 + w * 0.3,
+      y1 - WALL - 90,
+      55,
+      floor,
+      floor + 28,
+      18,
+    );
+  }
 };
