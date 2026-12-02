@@ -103,5 +103,27 @@ export const DeckParams = z.object({
       overhang: 19.05,
     }),
   fascia: z.object({ item: z.string() }).optional(),
+  /**
+   * Skirting round the deck from the underside of the decking down to near the ground, on every edge but the one against the house:
+   * `vertical` boards side by side on a rail at the top and the bottom, or `horizontal` boards stacked on upright furring strips.
+   */
+  skirting: z
+    .object({
+      kind: z.enum(['none', 'vertical', 'horizontal']).default('none'),
+      item: z.string().default('lumber.cedar.1x6'),
+      /** The gap between boards (mm): air gets under a deck. */
+      gap: z.number().min(0).default(6.35),
+      /** How far above the ground the bottom stops, mm. */
+      groundClearance: z.number().min(0).default(38.1),
+      /** The rails and furring strips behind the boards. */
+      backer: z.string().default('lumber.spf.2x4'),
+    })
+    .default({
+      kind: 'none',
+      item: 'lumber.cedar.1x6',
+      gap: 6.35,
+      groundClearance: 38.1,
+      backer: 'lumber.spf.2x4',
+    }),
 });
 export type DeckParams = z.infer<typeof DeckParams>;

@@ -179,6 +179,7 @@ export class ToolManager {
     private readonly ids: () => string = appIds,
   ) {
     this.snapshot = this.compute();
+    app.railingRoundDeckHook = (id) => this.railingRoundDeck(id);
     // the working plane follows the level being drawn on
     let level = app.getSnapshot().activeLevelId;
     let item = app.getSnapshot().activeCatalogItemId;
@@ -376,6 +377,12 @@ export class ToolManager {
     this.gridAuto = on;
     this.publish();
   }
+  /** A railing round the open sides of this deck (the Properties button). */
+  railingRoundDeck(deckId: string): void {
+    if (this.toolId) return;
+    this.finish(new AssemblyTool(this.env(), 'railing').railingRound(deckId));
+  }
+
   setFloorSnap(on: boolean): void {
     this.floorSnap = on;
     // a tool already under way sees the new setting

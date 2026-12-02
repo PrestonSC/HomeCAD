@@ -748,6 +748,32 @@ export class AssemblyTool implements Tool {
   }
 
   /** The deck a railing is for: the one selected, or the one whose edge all of its points lie along. */
+  /**
+   * A guard round a deck's open sides in one go: along every edge but the one against the house (a freestanding deck is railed all
+   * round), bolted to the outer joists like one drawn by hand. Gaps for the stairs are left to be cut by editing the path.
+   */
+  railingRound(deckId: string): ToolStep {
+    const deck = this.env.doc.assemblies[deckId];
+    const ring = (
+      deck?.params['outline'] as { outer?: Array<{ x: number; y: number }> } | undefined
+    )?.outer;
+    if (!deck || deck.type !== 'deck' || !ring || ring.length < 3)
+      return err('Select a deck first');
+    const n = ring.length;
+    const att = deck.params['attachment'] as { kind?: string; edgeIndex?: number } | undefined;
+    const ledger = att?.kind === 'ledger' ? (att.edgeIndex ?? 0) % n : -1;
+    const order =
+      ledger >= 0
+        ? Array.from({ length: n }, (_, k) => (ledger + 1 + k) % n)
+        : [...Array.from({ length: n }, (_, k) => k), 0];
+    const world = worldTransformOf(this.env.doc, deck);
+    this.points = order.map((i) => {
+      const w = transformPoint(world, { x: ring[i]!.x, y: ring[i]!.y, z: 0 });
+      return { x: w.x, y: w.y, z: w.z };
+    });
+    return this.deckRailing(deck);
+  }
+
   private deckForPath(): Assembly | undefined {
     const chosen = this.selectedDeck();
     if (chosen) return chosen;

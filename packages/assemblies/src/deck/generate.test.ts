@@ -378,3 +378,42 @@ describe('deck: hangers, rim screws and blocking nails', () => {
     }
   });
 });
+
+describe('deck: skirting', () => {
+  it.each(['vertical', 'horizontal'] as const)(
+    '%s skirting runs round the open sides from the decking down to near the ground',
+    (kind) => {
+      const d = make({ skirting: { kind } });
+      expect(d.r.diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+      const sk = d.r.parts.filter((x) => x.id.includes('#skirting/'));
+      expect(sk.length).toBeGreaterThan(20);
+      // none on the side against the house (y = 0)
+      for (const x of sk) expect(x.bbox.max.y).toBeGreaterThan(10);
+      const boards = sk.filter((x) => !/furring|rail/.test(x.id));
+      const top = Math.max(...boards.map((x) => x.bbox.max.z));
+      const bottom = Math.min(...boards.map((x) => x.bbox.min.z));
+      expect(top).toBeCloseTo(36 * IN - 25.4, 0);
+      expect(bottom).toBeCloseTo(38.1, 0);
+      // outside the joists, on the three open sides
+      const joists = d.r.parts.filter((x) => new RegExp(`^${d.id}#joists/`).test(x.id));
+      const jx0 = Math.min(...joists.map((x) => x.bbox.min.x));
+      const jx1 = Math.max(...joists.map((x) => x.bbox.max.x));
+      const jy1 = Math.max(...joists.map((x) => x.bbox.max.y));
+      for (const x of boards) {
+        const outside =
+          x.bbox.min.x >= jx1 - 1 || x.bbox.max.x <= jx0 + 1 || x.bbox.min.y >= jy1 - 1;
+        expect(outside, x.id).toBe(true);
+      }
+      // every board counts its screws
+      expect(boards.every((x) => (x.fastening?.rules ?? []).length > 0)).toBe(true);
+    },
+  );
+  it('vertical boards are spaced by the gap and horizontal ones stack with the gap', () => {
+    const v = make({ skirting: { kind: 'vertical', gap: 10 } });
+    const boards = v.r.parts.filter((x) => /#skirting\/\d+\/\d+$/.test(x.id) && !/rail/.test(x.id));
+    expect(boards.length).toBeGreaterThan(20);
+    const h = make({ skirting: { kind: 'horizontal', gap: 10 } });
+    const rows = h.r.parts.filter((x) => /#skirting\/\d+\/\d+$/.test(x.id));
+    expect(rows.length).toBeGreaterThan(5);
+  });
+});

@@ -83,3 +83,77 @@ describe('railing', () => {
     ]);
   });
 });
+
+describe('railing styles', () => {
+  it('pickets, metal balusters and vinyl balusters all keep the 4" rule', () => {
+    for (const item of [
+      'railing.picket.cedar-1x4',
+      'railing.baluster.aluminum-3_4',
+      'railing.baluster.steel-5_8',
+      'railing.baluster.vinyl-1_5',
+    ]) {
+      const s = make({ infill: { kind: 'balusters', item } });
+      expect(
+        s.r.diagnostics.filter((d) => d.severity === 'error'),
+        item,
+      ).toEqual([]);
+      const xs = s.r.parts
+        .filter((x) => x.id.includes('#balusters/0.0/'))
+        .map((x) => [x.bbox.min.x, x.bbox.max.x] as const)
+        .sort((a, b) => a[0] - b[0]);
+      expect(xs.length, item).toBeGreaterThan(3);
+      for (let i = 1; i < xs.length; i++)
+        expect(xs[i]![0] - xs[i - 1]![1], item).toBeLessThanOrEqual(4 * IN + 0.1);
+    }
+  });
+  it('horizontal slats never leave a gap over 4" between boards', () => {
+    const s = make({ infill: { kind: 'slats', item: 'railing.slat.cedar-1x4', maxGap: 4 * IN } });
+    const zs = s.r.parts
+      .filter((x) => x.id.includes('#slats/0.0/'))
+      .map((x) => [x.bbox.min.z, x.bbox.max.z] as const)
+      .sort((a, b) => a[0] - b[0]);
+    expect(zs.length).toBeGreaterThan(3);
+    for (let i = 1; i < zs.length; i++)
+      expect(zs[i]![0] - zs[i - 1]![1]).toBeLessThanOrEqual(4 * IN + 0.1);
+  });
+  it('glass: one pane in each bay with four standoffs', () => {
+    const s = make({ infill: { kind: 'glass' } });
+    expect(s.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(s.count('glass/')).toBe(2);
+    const pane = s.find('glass/0.0');
+    expect(pane.bbox.max.z - pane.bbox.min.z).toBeGreaterThan(500);
+    const rules = (pane.fastening?.rules ?? []).map((r) => r.catalogItemId);
+    expect(rules).toContain('railing.glass.standoff-2in');
+  });
+  it('hog wire: a panel counted for each bay and drawn as wires', () => {
+    const s = make({ infill: { kind: 'hogwire' } });
+    expect(s.count('hogwire/')).toBe(2);
+    expect(s.roles.filter((k) => k.includes('hw-h')).length).toBeGreaterThan(6);
+    expect(s.roles.filter((k) => k.includes('hw-v')).length).toBeGreaterThan(6);
+  });
+  it('cable runs have fittings counted at the ends', () => {
+    const s = make({ infill: { kind: 'cable', item: 'railing.cable.stainless-1_8' } });
+    const c = s.find('cables/0.0/0');
+    expect((c.fastening?.rules ?? []).map((r) => r.catalogItemId)).toContain(
+      'railing.cable.fitting-swage',
+    );
+  });
+  it('posts can be any post in the catalog, and a stain or paint colour is drawn on them', () => {
+    for (const post of [
+      'pt-lumber.gc.4x4',
+      'railing.post.vinyl-4x4',
+      'railing.post.steel-3x3',
+      'railing.post.aluminum-2_5',
+      'railing.post.cedar-6x6-stainable',
+    ]) {
+      const s = make({ postItem: post, postColor: '#8a4b2a' });
+      expect(
+        s.r.diagnostics.filter((d) => d.severity === 'error'),
+        post,
+      ).toEqual([]);
+      const p0 = s.find('posts/0');
+      expect(p0.catalogItemId).toBe(post);
+      expect(p0.color).toBe('#8a4b2a');
+    }
+  });
+});

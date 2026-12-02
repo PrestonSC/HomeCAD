@@ -865,6 +865,9 @@ export class AppController {
   }
 
   /** Builds a floor on top of the selected walls: no level needed. Returns whether one was made. */
+  /** Set by the tool manager: puts a railing round a deck's open sides. */
+  railingRoundDeckHook: ((deckId: string) => void) | null = null;
+
   buildFloorOnWalls(ids: readonly string[]): boolean {
     const doc = this.store.getDoc();
     const f = floorOnWalls(doc, ids);

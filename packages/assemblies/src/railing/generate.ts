@@ -1,6 +1,7 @@
 import { quatFromBasis, type Diagnostic, type FasteningSpec } from '@homecad/core';
 import { z } from 'zod';
-import { placeLinear } from '../lib/layout';
+import { Kit } from '../furnishing/kit';
+import { placeLinear, placeUpright } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
 
@@ -12,6 +13,11 @@ const nails = (...rules: Array<[string, number]>): { fastening: FasteningSpec } 
   } as FasteningSpec,
 });
 const SPHERE = 4 * IN;
+const tint = (
+  id: string,
+  color?: string,
+): { finish?: Array<{ catalogItemId: string; color: string }> } =>
+  color ? { finish: [{ catalogItemId: id, color }] } : {};
 const Pt3 = z.object({ x: z.number(), y: z.number(), z: z.number().default(0) });
 
 /**
@@ -31,6 +37,19 @@ export const RailingParams = z.object({
     .positive()
     .default(72 * IN),
   topRail: z.string().default('pt-lumber.gc.2x4'),
+  /** A stain or paint colour (`#rrggbb`) for the posts, the rails and the infill: drawn in it. Unset: the catalog item's own colour. */
+  postColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  railColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  infillColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   bottomRail: z.string().nullable().default('pt-lumber.gc.2x4'),
   infill: z
     .discriminatedUnion('kind', [
@@ -43,6 +62,23 @@ export const RailingParams = z.object({
         kind: z.literal('cable'),
         item: z.string(),
         spacing: z.number().positive().default(76.2),
+      }),
+      /** Boards laid flat across the bays, one above another, no more than `maxGap` apart (a horizontal slat guard). */
+      z.object({
+        kind: z.literal('slats'),
+        item: z.string().default('railing.slat.cedar-1x4'),
+        maxGap: z.number().positive().default(SPHERE),
+      }),
+      /** A pane of tempered glass in each bay, held off the posts by standoffs. */
+      z.object({
+        kind: z.literal('glass'),
+        item: z.string().default('railing.glass.tempered-3_8'),
+        standoff: z.string().default('railing.glass.standoff-2in'),
+      }),
+      /** A welded-wire (hog wire) panel in each bay, drawn as its wires. */
+      z.object({
+        kind: z.literal('hogwire'),
+        item: z.string().default('railing.hogwire.panel-34x8'),
       }),
     ])
     .default({ kind: 'balusters', item: 'pt-lumber.gc.2x2', maxGap: SPHERE }),
@@ -154,6 +190,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           { x: pt.x, y: pt.y, z: pt.z + p.height },
         ).transform,
         dims: { kind: 'linear', length: p.height - postBottom },
+        ...tint(p.postItem, p.postColor),
         layer: 'framing',
       });
     }
@@ -216,6 +253,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           dims: { kind: 'linear', length: e - s },
           // two 3" screws driven through each end of the rail into the post
           ...nails(['fastener.screw.deck-3_0in', 4]),
+          ...tint(p.topRail, p.railColor),
           layer: 'framing',
         });
       });
@@ -227,6 +265,7 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           transform: placeLinear(at(s0, z), at(s1, z)).transform,
           dims: { kind: 'linear', length: clear },
           ...nails(['fastener.screw.deck-3_0in', 4]),
+          ...tint(p.bottomRail, p.railColor),
           layer: 'framing',
         });
       }
@@ -246,10 +285,12 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
           parts.push({
             roleKey: `balusters/${r}.${k}/${j}`,
             catalogItemId: p.infill.item,
-            transform: placeLinear(base, { ...base, z: at(t, top).z }).transform,
+            // turned so the broad face of a picket or flat baluster faces along the guard, as the spacing counts it
+            transform: placeUpright(base, { ...base, z: at(t, top).z }, normals[r]!).transform,
             dims: { kind: 'linear', length: top - bottomZ },
             // two screws at each end, through the baluster into the rails
             ...nails(['fastener.screw.deck-2_0in', 4]),
+            ...tint(p.infill.item, p.infillColor),
             layer: 'infill',
           });
         }
@@ -257,14 +298,104 @@ export function generateRailing(p: RailingParams, ctx: GenContext): GenResult {
       } else {
         const bottomZ = p.bottomRail ? p.clearance + brT : p.clearance;
         const top = p.height - trT;
-        const rows = Math.max(1, Math.floor((top - bottomZ) / p.infill.spacing));
-        for (let j = 0; j < rows; j++) {
-          const z = bottomZ + (j + 1) * ((top - bottomZ) / (rows + 1));
+        const infill = p.infill;
+        if (infill.kind === 'cable') {
+          const rows = Math.max(1, Math.floor((top - bottomZ) / infill.spacing));
+          for (let j = 0; j < rows; j++) {
+            const z = bottomZ + (j + 1) * ((top - bottomZ) / (rows + 1));
+            parts.push({
+              roleKey: `cables/${r}.${k}/${j}`,
+              catalogItemId: infill.item,
+              transform: placeLinear(at(s0, z), at(s1, z)).transform,
+              dims: { kind: 'linear', length: clear },
+              // a swaged fitting at each end of each run
+              ...nails(['railing.cable.fitting-swage', 2]),
+              ...tint(infill.item, p.infillColor),
+              layer: 'infill',
+            });
+          }
+        } else if (infill.kind === 'slats') {
+          // boards laid flat one above another, never more than the gap apart
+          const [, st] = profileSize(ctx.catalog.get(infill.item));
+          const [sw] = profileSize(ctx.catalog.get(infill.item));
+          const rows = Math.max(
+            1,
+            Math.ceil((top - bottomZ - infill.maxGap) / (sw + infill.maxGap) - 1e-9),
+          );
+          const gap = (top - bottomZ - rows * sw) / (rows + 1);
+          for (let j = 0; j < rows; j++) {
+            const z = bottomZ + gap + sw / 2 + j * (gap + sw);
+            parts.push({
+              roleKey: `slats/${r}.${k}/${j}`,
+              catalogItemId: infill.item,
+              transform: placeLinear(at(s0, z), at(s1, z), { roll: Math.PI / 2 }).transform,
+              dims: { kind: 'linear', length: clear },
+              ...nails(['fastener.screw.deck-2_0in', 4]),
+              ...tint(infill.item, p.infillColor),
+              layer: 'infill',
+            });
+          }
+          void st;
+        } else if (infill.kind === 'glass') {
+          // a pane between the posts, with a gap at each side and under, held by a standoff in each corner
+          const gapSide = 25;
+          const w = horizClear - 2 * gapSide;
+          const h = top - bottomZ - 20;
+          if (w > 100 && h > 100) {
+            const th = ctx.catalog.get(infill.item)?.sheet?.thickness ?? 9.525;
+            const t0 = s0 + (gapSide / horizClear) * (s1 - s0);
+            const q0 = at(t0, bottomZ + 10);
+            const q1 = at(t0 + (w / horizClear) * (s1 - s0), bottomZ + 10);
+            const dx = q1.x - q0.x;
+            const dy = q1.y - q0.y;
+            const dl = Math.hypot(dx, dy) || 1;
+            const xh = { x: dx / dl, y: dy / dl, z: 0 };
+            const nrm = { x: xh.y, y: -xh.x, z: 0 };
+            const rise = q1.z - q0.z;
+            parts.push({
+              roleKey: `glass/${r}.${k}`,
+              catalogItemId: infill.item,
+              transform: {
+                position: { x: q0.x - (nrm.x * th) / 2, y: q0.y - (nrm.y * th) / 2, z: q0.z },
+                rotation: quatFromBasis(xh, { x: 0, y: 0, z: 1 }, nrm),
+              },
+              dims: {
+                kind: 'sheet',
+                outline: {
+                  outer: [
+                    { x: 0, y: 0 },
+                    { x: dl, y: rise },
+                    { x: dl, y: rise + h },
+                    { x: 0, y: h },
+                  ],
+                },
+              },
+              ...nails([infill.standoff, 4]),
+              layer: 'infill',
+            });
+          }
+        } else if (infill.kind === 'hogwire') {
+          // counted by the panel, drawn as its wires: a horizontal wire every 4 in and a vertical one every 6
+          const m = new Kit();
+          const hh = top - bottomZ;
+          const nH = Math.max(2, Math.floor(hh / 101.6));
+          const nV = Math.max(2, Math.floor(horizClear / 152.4));
+          for (let j = 0; j <= nH; j++) {
+            const z = bottomZ + (j * hh) / nH;
+            m.tube('hw-h', 'metal', '#9aa0a6', at(s0, z), at(s1, z), 2.4, 6);
+          }
+          for (let j = 0; j <= nV; j++) {
+            const t = s0 + (j / nV) * (s1 - s0);
+            m.tube('hw-v', 'metal', '#9aa0a6', at(t, bottomZ), at(t, bottomZ + hh), 2.4, 6);
+          }
+          parts.push(
+            ...m.parts.map((x) => ({ ...x, roleKey: `${x.roleKey}@${r}.${k}`, layer: 'infill' })),
+          );
           parts.push({
-            roleKey: `cables/${r}.${k}/${j}`,
-            catalogItemId: p.infill.item,
-            transform: placeLinear(at(s0, z), at(s1, z)).transform,
-            dims: { kind: 'linear', length: clear },
+            roleKey: `hogwire/${r}.${k}`,
+            catalogItemId: infill.item,
+            transform: { position: at(s0, bottomZ), rotation: { x: 0, y: 0, z: 0, w: 1 } },
+            dims: { kind: 'coverage', area: horizClear * hh },
             layer: 'infill',
           });
         }

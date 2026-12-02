@@ -76510,6 +76510,994 @@
         "department": "Hardware - Connectors"
       },
       "source": "seed"
+    },
+    {
+      "id": "railing.post.vinyl-4x4",
+      "name": "Vinyl post sleeve 4-1/2\" x 4-1/2\" (slides over a 4x4), 9 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "vinyl"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 114.3,
+        "thickness": 114.3
+      },
+      "variants": [
+        {
+          "id": "9ft",
+          "label": "9 ft",
+          "length": 2743.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 62.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.vinyl-6x6",
+      "name": "Vinyl post sleeve 6\" x 6\" (slides over a 6x6), 9 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "vinyl"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 152.4,
+        "thickness": 152.4
+      },
+      "variants": [
+        {
+          "id": "9ft",
+          "label": "9 ft",
+          "length": 2743.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 92.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.cedar-4x4-stainable",
+      "name": "Cedar 4x4 railing post, stain grade, 8 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "cedar"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 88.9
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a5e",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.cedar-6x6-stainable",
+      "name": "Cedar 6x6 railing post, stain grade, 8 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "cedar"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 139.7
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 96.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a5e",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.steel-2x2",
+      "name": "Steel railing post 2\" x 2\" tube, powder-coated black, 42 in",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "steel"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 50.8,
+        "thickness": 50.8
+      },
+      "variants": [
+        {
+          "id": "42in",
+          "label": "42 in",
+          "length": 1066.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 64.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.steel-3x3",
+      "name": "Steel railing post 3\" x 3\" tube, powder-coated black, 42 in",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "steel"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76.2,
+        "thickness": 76.2
+      },
+      "variants": [
+        {
+          "id": "42in",
+          "label": "42 in",
+          "length": 1066.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 96.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.aluminum-2_5",
+      "name": "Aluminum railing post 2-1/2\" x 2-1/2\", black, 42 in",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "aluminum"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 63.5,
+        "thickness": 63.5
+      },
+      "variants": [
+        {
+          "id": "42in",
+          "label": "42 in",
+          "length": 1066.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 54.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.5,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.post.aluminum-4x4",
+      "name": "Aluminum railing post 4\" x 4\", white, 6 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "post",
+        "aluminum"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 101.6,
+        "thickness": 101.6
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 92.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.5,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.rail.vinyl-2x3_5",
+      "name": "Vinyl top rail 2\" x 3-1/2\", 6 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "rail",
+        "vinyl"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 50.8
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 50.67,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.rail.aluminum-2x3",
+      "name": "Aluminum top rail 2\" x 3\", black, 6 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "rail",
+        "aluminum"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76.2,
+        "thickness": 50.8
+      },
+      "variants": [
+        {
+          "id": "6ft",
+          "label": "6 ft",
+          "length": 1828.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 46.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 61.33,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.5,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.rail.steel-round-1_5",
+      "name": "Steel top rail 1-1/2\" round tube, black, 10 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "rail",
+        "steel"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 38.1
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.rail.composite-cap-5_5",
+      "name": "Composite railing cap 5-1/2\" wide, 8 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "rail",
+        "composite"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b5b4b",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.baluster.aluminum-3_4",
+      "name": "Aluminum square baluster 3/4\" x 32-1/4\", black",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "baluster",
+        "aluminum"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 19.05,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "32in",
+          "label": "32 in",
+          "length": 812.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 2.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.5,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.baluster.aluminum-round-5_8",
+      "name": "Aluminum round baluster 5/8\" x 32-1/4\", bronze",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "baluster",
+        "aluminum"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 15.9
+      },
+      "variants": [
+        {
+          "id": "32in",
+          "label": "32 in",
+          "length": 812.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 2.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a3a2c",
+        "roughness": 0.5,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.baluster.steel-5_8",
+      "name": "Steel square baluster 5/8\" x 34\", black",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "baluster",
+        "steel"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 15.9,
+        "thickness": 15.9
+      },
+      "variants": [
+        {
+          "id": "34in",
+          "label": "34 in",
+          "length": 863.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.baluster.vinyl-1_5",
+      "name": "Vinyl square baluster 1-1/2\" x 36\", white",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "baluster",
+        "vinyl"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 38.1,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "36in",
+          "label": "36 in",
+          "length": 914.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.picket.cedar-1x4",
+      "name": "Cedar 1x4 railing picket, 42 in",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "picket",
+        "cedar"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "42in",
+          "label": "42 in",
+          "length": 1066.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a5e",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.picket.vinyl-3_5",
+      "name": "Vinyl picket 3-1/2\" x 7/8\", 36 in, white",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "picket",
+        "vinyl"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 22.2
+      },
+      "variants": [
+        {
+          "id": "36in",
+          "label": "36 in",
+          "length": 914.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.slat.cedar-1x4",
+      "name": "Cedar 1x4 horizontal slat, 8 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "slat",
+        "cedar"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a5e",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.slat.composite-1x4",
+      "name": "Composite 1x4 horizontal slat, 8 ft",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "slat",
+        "composite"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b5b4b",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.cable.stainless-1_8",
+      "name": "Stainless railing cable 1/8\", 100 ft coil (fittings bought separately)",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "cable",
+        "stainless"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 3.2
+      },
+      "variants": [
+        {
+          "id": "100ft",
+          "label": "100 ft",
+          "length": 30480.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 68.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.3,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.glass.tempered-3_8",
+      "name": "Tempered glass railing panel 3/8\" (cut to the bay), 4' x 8' lite",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/8\"",
+      "tags": [
+        "railing",
+        "glass"
+      ],
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 9.525,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "lite",
+          "label": "4' x 8' lite",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 640.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9d3dc",
+        "roughness": 0.05
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.hogwire.panel-34x8",
+      "name": "Hog wire (welded wire) railing panel 34\" x 8 ft, galvanized",
+      "category": "landscape",
+      "kind": "coverage",
+      "tags": [
+        "railing",
+        "hogwire"
+      ],
+      "variants": [
+        {
+          "id": "panel",
+          "label": "34\" x 8 ft panel",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2105802.2
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa0a6",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.glass.standoff-2in",
+      "name": "Glass railing standoff, 2\" stainless (each)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "railing",
+        "glass"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 30
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.3,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "railing.cable.fitting-swage",
+      "name": "Cable railing end fitting, stainless swage (each)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "railing",
+        "cable"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 14,
+          "y": 14,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.3,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Railing and Fence"
+      },
+      "source": "seed"
     }
   ]
 }

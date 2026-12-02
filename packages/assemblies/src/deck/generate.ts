@@ -18,7 +18,7 @@ import {
 import type { z } from 'zod';
 import { generateFooting } from '../footing/generate';
 import { boardRuns } from '../lib/fill';
-import { gridIndex, layoutOnCenter, placeLinear } from '../lib/layout';
+import { gridIndex, layoutOnCenter, placeLinear, placeUpright } from '../lib/layout';
 import { DECK_JOIST_TABLE, maxSpan, nominalOf, spanGroupFor } from '../lib/span-tables';
 import { longestStock, profileSize, splitAtSupports, splitRun } from '../lib/stock';
 import type { AssemblyDefinition, GeneratedPart, GenContext, GenResult } from '../types';
@@ -361,6 +361,114 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
         });
       }
     }
+  }
+
+  // ── skirting: boards round the open sides of the deck, from under the decking to near the ground ──
+  if (p.skirting.kind !== 'none' && full && !massing) {
+    const sk = p.skirting;
+    const [sw, st] = profileSize(item(sk.item));
+    const [bw, bt] = profileSize(item(sk.backer));
+    const ring2 = framing.outer;
+    // which way round the outline goes decides which side of an edge is outside
+    let area2 = 0;
+    ring2.forEach((q, i) => {
+      const n2 = ring2[(i + 1) % ring2.length]!;
+      area2 += q.x * n2.y - n2.x * q.y;
+    });
+    const ccw = area2 > 0;
+    const top = zJoistTop;
+    ring2.forEach((q, e) => {
+      const n2 = ring2[(e + 1) % ring2.length]!;
+      const len = Math.hypot(n2.x - q.x, n2.y - q.y);
+      if (len < 50) return;
+      // not on the side against the house
+      if (isLedger && Math.abs(q.x - fb.x0) < 2 && Math.abs(n2.x - fb.x0) < 2) return;
+      const d = { x: (n2.x - q.x) / len, y: (n2.y - q.y) / len };
+      const out = ccw ? { x: d.y, y: -d.x } : { x: -d.y, y: d.x };
+      // a point on this edge, `s` along it, `off` out from the framing, at height `z`
+      const P = (s: number, off: number, z: number) =>
+        frame.P(q.x + d.x * s + out.x * off, q.y + d.y * s + out.y * off, z);
+      const groundAtS = (s: number): number => {
+        const w = P(s, 0, 0);
+        return groundAt(w.x, w.y);
+      };
+      const minGround = Math.min(...[0, 0.25, 0.5, 0.75, 1].map((t) => groundAtS(len * t)));
+      const w0 = frame.P(0, 0, 0);
+      const wo = frame.P(out.x, out.y, 0);
+      const outW = { x: wo.x - w0.x, y: wo.y - w0.y };
+      const key = `skirting/${e}`;
+      if (sk.kind === 'vertical') {
+        // two rails (under the rim and near the ground) with a board at every pitch down their faces
+        const railZ = [top - bw / 2 - 10, minGround + sk.groundClearance + bw / 2 + 10];
+        railZ.forEach((z, k) =>
+          parts.push({
+            roleKey: `${key}/rail/${k}`,
+            catalogItemId: sk.backer,
+            transform: placeLinear(P(0, -bt / 2, z), P(len, -bt / 2, z), { roll: Math.PI / 2 })
+              .transform,
+            dims: { kind: 'linear', length: len },
+            ...withNails(['fastener.screw.deck-3_0in', Math.ceil(len / 406.4) + 1]),
+            layer: 'framing',
+          }),
+        );
+        const pitch = sw + sk.gap;
+        const n = Math.max(1, Math.floor((len + sk.gap) / pitch));
+        const margin = (len - (n * sw + (n - 1) * sk.gap)) / 2;
+        for (let j = 0; j < n; j++) {
+          const s = margin + sw / 2 + j * pitch;
+          const bottom = groundAtS(s) + sk.groundClearance;
+          if (top - bottom < 60) continue;
+          parts.push({
+            roleKey: `${key}/${j}`,
+            catalogItemId: sk.item,
+            transform: placeUpright(P(s, st / 2, bottom), P(s, st / 2, top), outW).transform,
+            dims: { kind: 'linear', length: top - bottom },
+            // two screws at each rail
+            ...withNails(['fastener.screw.deck-2_0in', 4]),
+            layer: 'finish',
+          });
+        }
+      } else {
+        // upright furring every 24 in, with boards stacked across it, top to bottom
+        const stripN = Math.max(2, Math.ceil(len / 609.6) + 1);
+        const stripS = (j: number): number =>
+          Math.min(Math.max((j * len) / (stripN - 1), bw / 2), len - bw / 2);
+        const bottom = minGround + sk.groundClearance;
+        for (let j = 0; j < stripN; j++) {
+          const s = stripS(j);
+          const b2 = Math.max(bottom, groundAtS(s) + sk.groundClearance);
+          parts.push({
+            roleKey: `${key}/furring/${j}`,
+            catalogItemId: sk.backer,
+            transform: placeUpright(P(s, -bt / 2, b2), P(s, -bt / 2, top), outW).transform,
+            dims: { kind: 'linear', length: top - b2 },
+            ...withNails(['fastener.screw.deck-3_0in', 2]),
+            layer: 'framing',
+          });
+        }
+        const pitch = sw + sk.gap;
+        // from the decking down; the last board is ripped to the height that is left above the ground
+        const rows = Math.max(1, Math.ceil((top - bottom) / pitch - 1e-9));
+        for (let j = 0; j < rows; j++) {
+          const rowTop = top - j * pitch;
+          const h = Math.min(sw, rowTop - bottom);
+          if (h < 20) continue;
+          const z = rowTop - h / 2;
+          const pieces = splitRun(len, joistMax, 0);
+          pieces.forEach(([s0, s1], k) =>
+            parts.push({
+              roleKey: `${key}/${j}${pieces.length > 1 ? `/${k}` : ''}`,
+              catalogItemId: sk.item,
+              transform: placeLinear(P(s0, st / 2, z), P(s1, st / 2, z), { roll: Math.PI / 2 })
+                .transform,
+              dims: { kind: 'linear', length: s1 - s0, ...(h < sw - 0.5 ? { ripWidth: h } : {}) },
+              ...withNails(['fastener.screw.deck-2_0in', 2 * stripN]),
+              layer: 'finish',
+            }),
+          );
+        }
+      }
+    });
   }
 
   // ── hurricane ties where the joists sit on a beam ──
