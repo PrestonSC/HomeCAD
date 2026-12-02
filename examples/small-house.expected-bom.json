@@ -744,10 +744,10 @@
   "assemblies": {
     "Foundation": 70,
     "Floor": 88,
-    "South wall": 208,
-    "East wall": 160,
+    "South wall": 210,
+    "East wall": 162,
     "North wall": 208,
-    "West wall": 152,
+    "West wall": 154,
     "Front door": 23,
     "Front window": 21,
     "East window": 27,

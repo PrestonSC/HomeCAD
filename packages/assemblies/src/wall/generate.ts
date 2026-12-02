@@ -32,7 +32,8 @@ const Layer = z.object({
   item: z.string(),
   side: z.enum(['exterior', 'interior']),
   orientation: z.enum(['vertical', 'horizontal']).default('vertical'),
-  stagger: z.boolean().default(false),
+  /** Joints between rows offset by half a sheet. Unset: on for sheets laid horizontally (where the rows run the length of the wall), off for vertical ones. */
+  stagger: z.boolean().optional(),
   /** The colour it is drawn in (insulation, house wrap, siding); the catalog item's own when not given. */
   color: z.string().optional(),
   /** Siding: how much of each board shows, mm; by the product when not given. */
@@ -65,6 +66,8 @@ export const WallParams = z.object({
   /** Other walls that end on this one, at a distance along it: extra studs to nail their ends to. */
   tees: z.array(z.object({ at: z.number() })).default([]),
   layers: z.array(Layer).default([]),
+  /** Tape over the seams of the sheathing (ZIP System tape): off until asked for. */
+  sheathingTape: z.string().nullable().default(null),
   /** Tape, joint compound and corner bead for the drywall layers: off until asked for. */
   drywallFinish: z
     .object({
@@ -78,6 +81,9 @@ export const WallParams = z.object({
     .default(null),
 });
 export type WallParams = z.infer<typeof WallParams>;
+
+/** ZIP System tape is 3-3/4 in wide. */
+const ZIP_TAPE_WIDTH = 95.25;
 
 const sheetFasteners: Record<string, FasteningSpec> = {
   sheathing: {
@@ -182,9 +188,13 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
 
   // ── studs ──
   const studXs: number[] = [];
+  /** What sheets are fastened to: studs (x, and how high they stand) and, below, the plates, headers and sills across them. */
+  const framingUp: Array<{ at: number; from: number; to: number }> = [];
+  const framingAcross: Array<{ at: number; from: number; to: number }> = [];
   const stud = (roleKey: string, x: number, from: number, to: number): void => {
     if (to - from < 20) return;
     studXs.push(x);
+    framingUp.push({ at: x, from, to });
     parts.push({
       roleKey,
       catalogItemId: p.studItem,
@@ -362,6 +372,16 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     );
   }
 
+  // what the sheets are fastened to across the wall: the plates, the headers and the sills
+  for (const [a, b] of bottomRuns) framingAcross.push({ at: base + half, from: a, to: b });
+  for (let n = 0; n < topN; n++)
+    framingAcross.push({ at: zTopBottom + half + n * STUD_T, from: startX, to: endX });
+  for (const o of opens) {
+    const [hw] = profileSize(headerItem(o));
+    framingAcross.push({ at: o.top + hw / 2, from: o.xl - STUD_T, to: o.xr + STUD_T });
+    if (o.p.kind === 'window') framingAcross.push({ at: o.bottom - half, from: o.xl, to: o.xr });
+  }
+
   // ── layers ──
   const face: Polygon = {
     outer: [
@@ -402,6 +422,28 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       },
     ];
   });
+  // two boxes on one face cannot share the same hole in the sheets
+  for (let i = 0; i < boxCuts.length; i++)
+    for (let j = i + 1; j < boxCuts.length; j++) {
+      const a = boxCuts[i]!;
+      const b = boxCuts[j]!;
+      if (a.side !== b.side) continue;
+      const ax = a.poly.outer.map((q) => q.x);
+      const ay = a.poly.outer.map((q) => q.y);
+      const bx = b.poly.outer.map((q) => q.x);
+      const by = b.poly.outer.map((q) => q.y);
+      if (
+        Math.min(...ax) < Math.max(...bx) - 3 &&
+        Math.min(...bx) < Math.max(...ax) - 3 &&
+        Math.min(...ay) < Math.max(...by) - 3 &&
+        Math.min(...by) < Math.max(...ay) - 3
+      )
+        diagnostics.push({
+          severity: 'error',
+          code: 'BOX_OVERLAP',
+          message: 'Two electrical boxes are on top of each other: move one',
+        });
+    }
   const cutFor = (side: string): Polygon[] => {
     const holes = boxCuts.filter((c) => c.side === side).map((c) => c.poly);
     return holes.length > 0 ? difference(cut, holes) : cut;
@@ -538,7 +580,10 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         for (const c of fillSheets(
           region,
           { width: w, length: h },
-          { stagger: l.stagger, origin: { x: startX, y: base } },
+          {
+            stagger: l.stagger ?? l.orientation === 'horizontal',
+            origin: { x: startX, y: base },
+          },
         )) {
           const outline: PartDims = {
             kind: 'sheet',
@@ -571,7 +616,14 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             catalogItemId: l.item,
             transform: { position: { x: 0, y, z: 0 }, rotation: STAND_UP },
             dims: outline,
-            ...(sheetFasteners[l.kind] ? { fastening: sheetFasteners[l.kind]! } : {}),
+            ...(sheetFasteners[l.kind]
+              ? {
+                  fastening: {
+                    ...sheetFasteners[l.kind]!,
+                    supports: { x: framingUp, y: framingAcross },
+                  } as FasteningSpec,
+                }
+              : {}),
             layer: l.kind === 'drywall' ? 'finish' : 'sheathing',
           });
         }
@@ -595,6 +647,11 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
               }
             : {}),
           cells: layerCells,
+          region: cutFor(l.side),
+          supports: { x: framingUp, y: framingAcross },
+          ...(l.kind === 'sheathing' && p.sheathingTape
+            ? { seamTape: { width: ZIP_TAPE_WIDTH, color: '#b3322a' } }
+            : {}),
         }),
       );
     } else {
@@ -608,6 +665,29 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       });
       if (!massing) parts.push(...drawLayer(l, i, y));
     }
+  }
+  // ── ZIP tape: over every seam of the outside sheathing, counted by the seam length and the tape's width
+  if (p.sheathingTape && !massing) {
+    const sheathed = new Set(p.layers.flatMap((l, i) => (l.kind === 'sheathing' ? [i] : [])));
+    const seamLength = parts
+      .filter((x) => {
+        const m = /^layer:(\d+)\/tape\//.exec(x.roleKey);
+        return m !== null && sheathed.has(Number(m[1])) && x.dims.kind === 'sheet';
+      })
+      .reduce((n, x) => {
+        const o = (x.dims as { outline: { outer: Array<{ x: number; y: number }> } }).outline.outer;
+        const xs = o.map((q) => q.x);
+        const ys = o.map((q) => q.y);
+        return n + Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+      }, 0);
+    if (seamLength > 0)
+      parts.push({
+        roleKey: 'sheathing/tape',
+        catalogItemId: p.sheathingTape,
+        transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+        dims: { kind: 'coverage', area: seamLength * ZIP_TAPE_WIDTH },
+        layer: 'finish',
+      });
   }
   // ── finishing the drywall: tape and compound over its area, bead down the outside corners
   const drywallLayers = p.layers.filter((l) => l.kind === 'drywall');

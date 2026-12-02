@@ -401,3 +401,45 @@ describe('fitting a batt into a bay', () => {
     expect(Math.hypot(t.x, t.y)).toBeCloseTo(1, 5);
   });
 });
+
+describe('electrical boxes', () => {
+  it('cannot be put on top of another box on the same face', () => {
+    const h = harness({ generated: true });
+    const w = new AssemblyTool(h.env(), 'wall');
+    w.click(h.point(1000, 1000));
+    w.click(h.point(7000, 1000));
+    h.run(w.confirm());
+    const id = Object.values(h.doc().assemblies)[0]!.id;
+    const at = (x: number, z: number) => ({
+      ...h.point(x, 1000),
+      hit: {
+        part: { id: `${id}#studs/field/1` } as never,
+        point: { x, y: 1000, z },
+        normal: { x: 0, y: 1, z: 0 },
+        face: 'front' as never,
+      },
+    });
+    h.run(new AssemblyTool(h.env(), 'wallBox').click(at(3000, 400)));
+    expect(Object.values(h.doc().assemblies).filter((a) => a.type === 'wallBox')).toHaveLength(1);
+    const again = new AssemblyTool(h.env(), 'wallBox').click(at(3000, 400));
+    expect(again?.error).toMatch(/already a box/);
+    // beside it is fine
+    h.run(new AssemblyTool(h.env(), 'wallBox').click(at(4500, 400)));
+    expect(Object.values(h.doc().assemblies).filter((a) => a.type === 'wallBox')).toHaveLength(2);
+  });
+});
+
+describe('shadows before the first click', () => {
+  it('a fixture and a rack show their size where the cursor is', () => {
+    const h = harness();
+    for (const kind of ['toilet', 'rack'] as const) {
+      const t = new AssemblyTool(h.env(), kind as never);
+      t.pointerMove(h.point(2000, 3000));
+      const pv = t.preview();
+      expect(pv.boxes, kind).toHaveLength(1);
+      const b = pv.boxes[0]!;
+      expect(b.max.x - b.min.x, kind).toBeGreaterThan(100);
+      expect(b.max.z, kind).toBeGreaterThan(100);
+    }
+  });
+});

@@ -74381,6 +74381,42 @@
         "department": "Insulation"
       },
       "source": "seed"
+    },
+    {
+      "id": "sheathing.zip-tape.3_75x90",
+      "name": "ZIP System flashing tape 3.75\" × 90 ft (for sheathing seams)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "sheathing",
+        "tape",
+        "zip"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "90 ft roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 32.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2612898.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b3322a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
     }
   ]
 }

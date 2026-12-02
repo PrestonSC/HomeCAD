@@ -36,7 +36,14 @@ import {
   snapRecessedOffJoists,
   studExtentsOf,
 } from './stud-snap';
-import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
+import {
+  fromPlane,
+  offsetPolygons,
+  planeFrame,
+  pointInPolygon,
+  rotationOnPlane,
+  toPlane,
+} from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { onPlane } from './place-tool';
 import {
@@ -418,6 +425,10 @@ export class AssemblyTool implements Tool {
     if (this.kind === 'closet') return this.closetGhost() ?? NO_PREVIEW;
     if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
+    if (this.points.length === 0) {
+      const ghost = this.pointGhost();
+      if (ghost) return ghost;
+    }
     if (pts.length === 0) return NO_PREVIEW;
     if (this.mode === 'rect' && this.points.length === 1 && this.cursor) {
       const a = this.points[0]!;
@@ -445,6 +456,57 @@ export class AssemblyTool implements Tool {
       boxes: [],
       lines: pts.slice(1).map((q, i) => [pts[i]!, q] as const),
       markers: this.points,
+    };
+  }
+
+  /**
+   * A shadow of what a click would place, where the cursor is, before the first click: a fixture's own size, or the footprint of a
+   * rack, tree or footing as it is made by default. `null` for tools that are drawn out with several points (they show their lines).
+   */
+  private pointGhost(): Preview | null {
+    const c = this.cursor;
+    if (!c || !this.def) return null;
+    const { env } = this;
+    let min: Vec3 | null = null;
+    let max: Vec3 | null = null;
+    if (isFixtureKind(this.kind)) {
+      const size = env.resolver.get(FIXTURES[this.kind].item)?.unit?.size;
+      if (size) {
+        min = { x: -size.x / 2, y: -size.y / 2, z: 0 };
+        max = { x: size.x / 2, y: size.y / 2, z: size.z };
+      }
+    } else if (MODE[this.kind] === 'point') {
+      const params = this.def.defaults({ settings: env.doc.settings, catalog: env.resolver });
+      // a rack is its frame; anything else, its footprint
+      const frame = env.resolver.get(String((params as { frame?: string }).frame ?? ''))?.unit
+        ?.size;
+      const fp = this.def.footprint?.(params as never);
+      if (frame) {
+        min = { x: -frame.x / 2, y: -frame.y / 2, z: 0 };
+        max = { x: frame.x / 2, y: frame.y / 2, z: frame.z };
+      } else if (fp) {
+        const xs = fp.outer.map((q) => q.x);
+        const ys = fp.outer.map((q) => q.y);
+        min = { x: Math.min(...xs), y: Math.min(...ys), z: 0 };
+        max = { x: Math.max(...xs), y: Math.max(...ys), z: this.kind === 'rack' ? 2000 : 300 };
+      }
+    }
+    if (!min || !max) return null;
+    return {
+      boxes: [
+        {
+          matrix: [
+            ...transformToMat4({
+              position: c,
+              rotation: rotationOnPlane(env.plane, planeFrame(env.plane).x),
+            }),
+          ],
+          min,
+          max,
+        },
+      ],
+      lines: [],
+      markers: [c],
     };
   }
 
@@ -993,7 +1055,25 @@ export class AssemblyTool implements Tool {
           size.x,
           length,
         );
-    return { wall, item, size, spot, side: ny > 0 ? 'interior' : 'exterior' };
+    // never on top of another box on the same face
+    const side = ny > 0 ? 'interior' : 'exterior';
+    for (const other of Object.values(env.doc.assemblies)) {
+      if (
+        other.type !== 'wallBox' ||
+        other.host.kind !== 'assembly' ||
+        other.host.assemblyId !== wall.id
+      )
+        continue;
+      const o = other.params as { offset?: number; height?: number; side?: string; item?: string };
+      if ((o.side ?? 'interior') !== side) continue;
+      const os = env.resolver.get(o.item ?? '')?.unit?.size ?? size;
+      if (
+        Math.abs((o.offset ?? 0) - spot.offset) < (os.x + size.x) / 2 &&
+        Math.abs((o.height ?? 0) - spot.height) < (os.z + size.z) / 2
+      )
+        return { error: 'There is already a box there: pick a spot beside it' };
+    }
+    return { wall, item, size, spot, side };
   }
 
   /** A see-through box where the next click would put it, as the cursor moves over a wall. */

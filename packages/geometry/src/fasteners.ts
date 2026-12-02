@@ -6,6 +6,7 @@ import {
   type Part,
   type Vec3,
 } from '@homecad/core';
+import { pointInPolygon } from './polygon';
 import { resolvePart, type ItemLookup, type ResolvedPart } from './resolved-part';
 
 const MM_PER_IN = 25.4;
@@ -68,6 +69,73 @@ export function drywallScrewSpots(w: number, h: number, fieldIn: number): Array<
   return out;
 }
 
+/**
+ * Nail or screw spots for a sheet fastened to known framing: down each stud that stands behind it (every 6 in at an edge, 12 in in the
+ * field; 8 and 16 in for drywall screws), and along each plate, header or sill the sheet's edge meets. Only where the sheet really is
+ * and where the framing really stands, so nothing is driven into an opening or a box cut-out. Sheet-local coordinates.
+ */
+export function supportedSpots(
+  outline: {
+    outer: ReadonlyArray<{ x: number; y: number }>;
+    holes?: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>> | undefined;
+  },
+  supports: {
+    x: ReadonlyArray<{ at: number; from: number; to: number }>;
+    y: ReadonlyArray<{ at: number; from: number; to: number }>;
+  },
+  edgeIn: number,
+  fieldIn: number,
+): Array<[number, number]> {
+  const xs = outline.outer.map((q) => q.x);
+  const ys = outline.outer.map((q) => q.y);
+  const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
+  const [y0, y1] = [Math.min(...ys), Math.max(...ys)];
+  const poly = {
+    outer: outline.outer.map((q) => ({ ...q })),
+    ...(outline.holes ? { holes: outline.holes.map((h) => h.map((q) => ({ ...q }))) } : {}),
+  };
+  // fasteners stay 3/8 in back from an edge, and 3/8 in from the edge of any hole
+  const inset = (3 / 8) * MM_PER_IN;
+  const ok = (x: number, y: number): boolean =>
+    pointInPolygon({ x, y }, poly) &&
+    [
+      [inset, 0],
+      [-inset, 0],
+      [0, inset],
+      [0, -inset],
+    ].every(([dx, dy]) => pointInPolygon({ x: x + dx!, y: y + dy! }, poly));
+  const out: Array<[number, number]> = [];
+  const seen = new Set<string>();
+  const add = (x: number, y: number): void => {
+    const key = `${Math.round(x / 4)},${Math.round(y / 4)}`;
+    if (seen.has(key) || !ok(x, y)) return;
+    seen.add(key);
+    out.push([x, y]);
+  };
+  const run = (a: number, b: number, step: number): number[] => {
+    if (b - a < 1) return [(a + b) / 2];
+    const n = Math.max(1, Math.ceil((b - a) / step));
+    return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+  };
+  for (const s of supports.x) {
+    if (s.at < x0 - 1 || s.at > x1 + 1) continue;
+    // a stud under the sheet's own edge takes the closer spacing
+    const edge = Math.min(Math.abs(s.at - x0), Math.abs(s.at - x1)) < 30;
+    const step = (edge ? edgeIn : fieldIn) * MM_PER_IN;
+    for (const y of run(Math.max(s.from, y0), Math.min(s.to, y1), step)) {
+      // a stud's centre line, kept inside the sheet at its edge
+      const x = Math.min(Math.max(s.at, x0 + inset), x1 - inset);
+      add(x, y);
+    }
+  }
+  for (const s of supports.y) {
+    if (s.at < y0 - 1 || s.at > y1 + 1) continue;
+    const step = edgeIn * MM_PER_IN;
+    for (const x of run(Math.max(s.from, x0), Math.min(s.to, x1), step)) add(x, s.at);
+  }
+  return out;
+}
+
 /** True for the drywall screws the code pattern applies to. */
 const isDrywallScrew = (id: string): boolean => id.includes('screw.drywall');
 
@@ -98,7 +166,15 @@ export function fastenerInstances(
     if (!item || !size) return;
     const n = Math.min(limit, Math.max(0, Math.round(countFor(part, rule, w, h))));
     let spots: Array<[number, number]> = [];
-    if (part.dims.kind === 'sheet' && isDrywallScrew(rule.catalogItemId)) {
+    const supports = part.fastening?.supports;
+    if (part.dims.kind === 'sheet' && supports) {
+      // into the framing behind the sheet: studs and plates, where the sheet is
+      const drywall = isDrywallScrew(rule.catalogItemId);
+      spots = supportedSpots(part.dims.outline, supports, drywall ? 8 : 6, drywall ? 16 : 12).slice(
+        0,
+        limit,
+      );
+    } else if (part.dims.kind === 'sheet' && isDrywallScrew(rule.catalogItemId)) {
       // the code pattern; ceilings (denser rule) get 12 in in the field, walls 16 in
       const cx = (min.x + max.x) / 2;
       const cy = (min.y + max.y) / 2;

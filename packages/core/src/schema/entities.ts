@@ -49,6 +49,17 @@ export const FasteningSpec = z.strictObject({
       display: z.enum(['hidden', 'instanced']).optional(),
     }),
   ),
+  /**
+   * What lies behind a sheet, in the sheet's own frame, so drawn nails and screws go into it and not into nothing: the lines of the
+   * framing that runs up the sheet (`x`: the stud at x, from y0 to y1) and across it (`y`: the plate or header at y, from x0 to x1).
+   * Only for display: the material list counts from the rules.
+   */
+  supports: z
+    .strictObject({
+      x: z.array(z.strictObject({ at: z.number(), from: z.number(), to: z.number() })),
+      y: z.array(z.strictObject({ at: z.number(), from: z.number(), to: z.number() })),
+    })
+    .optional(),
 });
 
 export const PartFace = z.enum(['top', 'bottom', 'left', 'right', 'start', 'end']);
