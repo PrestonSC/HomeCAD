@@ -56,6 +56,14 @@ export const ClosetParams = z.object({
     .default(4 * IN),
   /** Drawers in a bank at the left of a built-in, on the toe kick (8 in tall each). */
   drawers: z.number().int().min(0).max(5).default(0),
+  /** Doors on the front of a built-in, side by side over the bay (beside the drawers), up to `doorHeight` above the floor. */
+  doors: z.number().int().min(0).max(4).default(0),
+  doorHeight: z
+    .number()
+    .positive()
+    .default(36 * IN),
+  /** The pull on each drawer and door (a bar pull in the catalog). */
+  pullItem: z.string().default('cabinet.hardware.pull-5-nickel'),
   /** The panel material of a built-in (sides, back and fixed shelves). */
   builtinItem: z.string().default('sheet.plywood.sanded.3_4'),
   /** Clothes on hangers in the drawing. */
@@ -134,6 +142,16 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
       },
       layer: 'furnishing',
     } as GeneratedPart);
+  };
+
+  /** Counts hardware on a panel already made: slides, hinges and pulls (nothing is drawn for them). */
+  const hardware = (role: string, list: ReadonlyArray<readonly [string, number]>): void => {
+    const part = parts.find((x) => x.roleKey === role);
+    if (!part) return;
+    const rules = list.flatMap(([id, n]) =>
+      ctx.catalog.get(id) ? [{ catalogItemId: id, pattern: 'count' as const, value: n }] : [],
+    );
+    if (rules.length > 0) (part as { fastening?: unknown }).fastening = { rules };
   };
 
   // rods, about a foot from the back wall (the clothes hang in the middle of the depth, a hanger is 20 in wide)
@@ -298,6 +316,13 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
       const z0 = p.toeKick + i * dh;
       const k = `drawer/${i}`;
       panel(`${k}/front`, { x: innerL + 3, y: yFront, z: z0 + 3 }, qx, bankW - 6, dh - 6);
+      // the slides (a pair, in the length that fits) and the pull are counted on the front
+      const slide =
+        dd >= 22 * IN ? 'cabinet.hardware.slide-full-22' : 'cabinet.hardware.slide-full-18';
+      hardware(`${k}/front`, [
+        [slide, 1],
+        [p.pullItem, 1],
+      ]);
       panel(`${k}/left`, { x: innerL + 6, y: boxMin, z: z0 + 6 }, q, dd, dh - 24);
       panel(`${k}/right`, { x: innerL + bankW - 6 - bt, y: boxMin, z: z0 + 6 }, q, dd, dh - 24);
       panel(
@@ -321,6 +346,48 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
         code: 'CLOSET_DRAWERS_TOO_TALL',
         message: 'The drawers reach nearly to the top shelf: fewer drawers, or a taller built-in',
       });
+  }
+  if (builtin && p.doors > 0) {
+    const bankW = p.drawers > 0 ? Math.min(innerW, 30 * IN) : 0;
+    const x0 = innerL + bankW;
+    const span = innerW - bankW;
+    const z0 = p.toeKick + p.drawers * 8 * IN;
+    const h = p.doorHeight - z0;
+    const dw = span / p.doors;
+    const qx = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+    const yFront = sign > 0 ? y0 + bt : y0;
+    if (span < 6 * IN || h < 6 * IN)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'CLOSET_NO_ROOM_FOR_DOORS',
+        message: 'There is no room for the doors beside the drawers and under the door height',
+      });
+    else {
+      for (let i = 0; i < p.doors; i++) {
+        const k = `door/${i}`;
+        panel(k, { x: x0 + i * dw + 1.5, y: yFront, z: z0 + 1.5 }, qx, dw - 3, h - 3);
+        // two hinges, three on a tall door, and a pull
+        hardware(k, [
+          ['cabinet.hardware.hinge-concealed', h > 40 * IN ? 3 : 2],
+          [p.pullItem, 1],
+        ]);
+      }
+      if (dw > 24 * IN)
+        diagnostics.push({
+          severity: 'warning',
+          code: 'CLOSET_DOOR_WIDE',
+          message: `Each door is ${Math.round(dw / IN)} in wide: doors over 24 in sag on their hinges, use more doors`,
+        });
+      // the top of the cabinet: a fixed shelf over the doors
+      const [ya, yb] = y0 < back ? [y0, back - bt] : [back + bt, y0];
+      panel(
+        'shelf/doors-top',
+        { x: innerL, y: ya, z: p.doorHeight - bt },
+        { x: 0, y: 0, z: 0, w: 1 },
+        innerW,
+        yb - ya,
+      );
+    }
   }
   if (builtin) {
     const top = Math.max(p.shelfHeight, ...levels);

@@ -184,3 +184,37 @@ describe('built-in drawers', () => {
     expect(tall.r.diagnostics.map((d) => d.code)).toContain('CLOSET_DRAWERS_TOO_TALL');
   });
 });
+
+describe('built-in doors and hardware', () => {
+  type Rules = { fastening?: { rules: Array<{ catalogItemId: string; value: number }> } };
+  const rules = (m: ReturnType<typeof make>, role: string) =>
+    (
+      (m.mine.find((x) => x.id.endsWith(`#${role}`)) as unknown as Rules)?.fastening?.rules ?? []
+    ).map((r) => [r.catalogItemId, r.value]);
+  const m = make({ width: 72 * IN, depth: 24 * IN, shelfStyle: 'builtin', drawers: 2, doors: 2 });
+  it('drawers count a pair of slides and a pull each', () => {
+    expect(rules(m, 'drawer/0/front')).toEqual([
+      ['cabinet.hardware.slide-full-18', 1],
+      ['cabinet.hardware.pull-5-nickel', 1],
+    ]);
+  });
+  it('doors sit beside the drawers, count two hinges and a pull, and are topped with a shelf', () => {
+    const d0 = m.mine.find((x) => x.id.endsWith('#door/0'))!.bbox;
+    const d1 = m.mine.find((x) => x.id.endsWith('#door/1'))!.bbox;
+    const drawer = m.mine.find((x) => x.id.endsWith('#drawer/0/front'))!.bbox;
+    expect(d0.min.x).toBeGreaterThanOrEqual(drawer.max.x - 0.5);
+    expect(d1.min.x).toBeGreaterThan(d0.max.x - 0.5);
+    expect(d0.max.z).toBeCloseTo(36 * IN - 1.5, 0);
+    expect(rules(m, 'door/0')).toEqual([
+      ['cabinet.hardware.hinge-concealed', 2],
+      ['cabinet.hardware.pull-5-nickel', 1],
+    ]);
+    expect(m.mine.some((x) => x.id.endsWith('#shelf/doors-top'))).toBe(true);
+  });
+  it('wide doors warn, and a tall door takes three hinges', () => {
+    const wide = make({ width: 72 * IN, shelfStyle: 'builtin', doors: 2 });
+    expect(wide.r.diagnostics.map((d) => d.code)).toContain('CLOSET_DOOR_WIDE');
+    const tall = make({ width: 72 * IN, shelfStyle: 'builtin', doors: 3, doorHeight: 60 * IN });
+    expect(rules(tall, 'door/0')[0]).toEqual(['cabinet.hardware.hinge-concealed', 3]);
+  });
+});
