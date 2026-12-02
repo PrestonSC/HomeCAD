@@ -9,6 +9,13 @@ async function click(page: Page, x: number, y: number, z = 0): Promise<void> {
   const p = await screenAt(page, x, y, z);
   await page.mouse.click(p.x, p.y);
 }
+/** The first click of a board or sheet you size yourself (a plain click puts a whole one down). */
+async function sizedClick(page: Page, x: number, y: number, z = 0): Promise<void> {
+  const p = await screenAt(page, x, y, z);
+  await page.keyboard.down('Shift');
+  await page.mouse.click(p.x, p.y);
+  await page.keyboard.up('Shift');
+}
 async function move(page: Page, x: number, y: number, z = 0): Promise<void> {
   const p = await screenAt(page, x, y, z);
   await page.mouse.move(p.x, p.y);
@@ -54,13 +61,13 @@ test.describe('place part', () => {
     await freePoints(page);
     await page.keyboard.press('p');
     await lookDown(page);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 1200, 0);
     let all = await parts(page);
     expect(all).toHaveLength(1);
     expect(Math.abs((all[0]!.dims.length ?? 0) - 1200)).toBeLessThan(25);
 
-    await click(page, 0, 500);
+    await sizedClick(page, 0, 500);
     await move(page, 3000, 500);
     await page.keyboard.type(`3' 6"`); // typing in the viewport goes to the command line
     await expect(commandLine(page)).toBeFocused();
@@ -76,7 +83,7 @@ test.describe('place part', () => {
     await chooseItem(page, '2x4');
     await page.keyboard.press('p');
     await lookDown(page);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await commandLine(page).fill('banana');
     await commandLine(page).press('Enter');
     await expect(page.getByTestId('tool-error')).toBeVisible();
@@ -88,7 +95,7 @@ test.describe('place part', () => {
     await chooseItem(page, 'osb');
     await page.keyboard.press('p');
     await lookDown(page, 600, 1200, 9000);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await page.keyboard.type(`4',8'`);
     await page.keyboard.press('Enter');
     const [sheet] = await parts(page);
@@ -102,10 +109,10 @@ test.describe('place part', () => {
     await chooseItem(page, '2x4');
     await page.keyboard.press('p');
     await lookDown(page);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await expect(prompt(page)).toContainText('end point');
     await page.keyboard.press('Escape');
-    await expect(prompt(page)).toContainText('start point');
+    await expect(prompt(page)).toContainText('put one down');
     await page.keyboard.press('Escape');
     await expect(prompt(page)).toHaveCount(0);
   });
@@ -150,7 +157,7 @@ test.describe('working plane', () => {
     await chooseItem(page, 'osb');
     await page.keyboard.press('p');
     await lookDown(page, 600, 600, 5000);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 1200, 1200);
     const [sheet] = await parts(page);
     const sheetTop = sheet!.transform.position.z + 11; // OSB 7/16" is about 11 mm
@@ -189,7 +196,7 @@ test.describe('transform tools', () => {
     await chooseItem(page, '2x4');
     await page.keyboard.press('p');
     await lookDown(page, 600, 0, 5000);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 1000, 0);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
@@ -210,7 +217,7 @@ test.describe('transform tools', () => {
     await noSnaps(page);
     await page.keyboard.press('m');
     await expect(prompt(page)).toContainText('base point');
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 0, 800);
     const [board] = await parts(page);
     // a pixel is about 10 mm at this zoom: within a pixel or two of the 800 that was meant
@@ -224,7 +231,7 @@ test.describe('transform tools', () => {
     await oneBoard(page);
     await noSnaps(page);
     await page.keyboard.press('c');
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 0, 300);
     await click(page, 0, 600);
     expect(await parts(page)).toHaveLength(3);
@@ -255,7 +262,7 @@ test.describe('transform tools', () => {
       ).__homecadTools.setGrid(null),
     );
     await pickTool(page, 'layout');
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     // a click is only accurate to a pixel (a few mm here), so aim a little past 8' to land on the 7th mark
     await click(page, 2450, 0);
     await expect(prompt(page)).toContainText('spacing');
@@ -279,7 +286,7 @@ test.describe('fasteners', () => {
     await chooseItem(page, 'osb');
     await page.keyboard.press('p');
     await lookDown(page, 600, 600, 5000);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 1200, 1200);
     const sheetTop = (await parts(page))[0]!.transform.position.z + 11;
     await page.keyboard.press('Escape');
@@ -349,9 +356,9 @@ test.describe('cuts on parts', () => {
     await page.keyboard.press('p');
     await lookDown(page, 1000, 0, 6000);
     await exact(page);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 2000, 0);
-    await click(page, 800, -800);
+    await sizedClick(page, 800, -800);
     await click(page, 1400, 800);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
@@ -363,7 +370,7 @@ test.describe('cuts on parts', () => {
     await page.keyboard.press('p');
     await lookDown(page, 600, 0, 4000);
     await exact(page);
-    await click(page, 0, 0);
+    await sizedClick(page, 0, 0);
     await click(page, 1200, 0);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
@@ -463,7 +470,7 @@ test('a part with a cut is drawn with the cut: the exact shape arrives from the 
     t.setSnaps(new Set());
     t.setGrid(null);
   });
-  await click(page, 0, 0);
+  await sizedClick(page, 0, 0);
   await click(page, 1200, 0);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');

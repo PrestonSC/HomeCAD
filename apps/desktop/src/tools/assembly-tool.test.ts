@@ -86,7 +86,7 @@ describe('assembly drawing tool', () => {
     const deck = Object.values(h.doc().assemblies)[0]!;
     h.state.selection = [{ kind: 'assembly', id: deck.id }];
     const s = new AssemblyTool(h.env(), 'stair');
-    s.click(h.point(1000, 3000)); // the top step, at the deck's north edge
+    s.click({ ...h.point(1000, 3000), alt: true }); // the top step, at the deck's north edge (Alt: by hand)
     h.run(s.click(h.point(1000, 4000))); // they go down toward +y
     const stair = Object.values(h.doc().assemblies).find((a) => a.type === 'stair')!;
     expect(stair.params['totalRise']).toBe(deck.params['height']);
@@ -98,8 +98,8 @@ describe('assembly drawing tool', () => {
     // and the middle of the stair is under the click
     expect(stair.placement.position.x).toBeCloseTo(1000 - Number(stair.params['width']) / 2, 3);
     const bad = new AssemblyTool(h.env(), 'stair');
-    bad.click(h.point(0, 0));
-    expect(bad.click(h.point(0, 0))!.error).toBeDefined();
+    bad.click({ ...h.point(0, 0), alt: true });
+    expect(bad.click({ ...h.point(0, 0), alt: true })!.error).toBeDefined();
   });
 
   it('a footing takes one click; Escape steps back then leaves', () => {

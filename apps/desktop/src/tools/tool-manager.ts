@@ -321,7 +321,7 @@ export class ToolManager {
     const env = this.env();
     switch (id) {
       case 'place':
-        return new PlaceTool(env);
+        return new PlaceTool(env, { whole: true });
       case 'fastener':
         return new FastenerTool(env);
       case 'plane':

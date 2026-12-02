@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- reaches into the app through the test hook */
 import { expect, test } from '@playwright/test';
 import { open } from './helpers';
 
@@ -14,5 +15,32 @@ test('choosing an item in the Catalog starts placing it, and a click puts it dow
     .catch(() => undefined);
   await page.locator('[data-testid^="catalog-item-lumber.spf.2x4"]').first().click();
   // the Place tool is on, with that item
-  await expect(page.getByTestId('tool-prompt')).toContainText(/click the start point/i);
+  await expect(page.getByTestId('tool-prompt')).toContainText(/put one down/i);
+});
+
+test('a click puts a whole sheet down, and R turns the next one', async ({ page }) => {
+  await open(page, '/?testhooks');
+  await page.getByRole('tab', { name: 'Catalog' }).click();
+  await page.getByTestId('catalog-search').fill('osb 7/16');
+  await page.locator('[data-testid^="catalog-item-sheet.osb.7_16"]').first().click();
+  await expect(page.getByTestId('tool-prompt')).toContainText(/whole sheet/i);
+  const centre = page.getByTestId('viewport-3d');
+  const box = (await centre.boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  await page.keyboard.press('r');
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
+  const sizes = await page.evaluate(() =>
+    Object.values((window as any).__homecad.store.getDoc().parts).map((p: any) => {
+      const xs = p.dims.outline.outer.map((q: any) => q.x);
+      const ys = p.dims.outline.outer.map((q: any) => q.y);
+      return [
+        Math.round(Math.max(...xs) - Math.min(...xs)),
+        Math.round(Math.max(...ys) - Math.min(...ys)),
+      ];
+    }),
+  );
+  expect(sizes).toHaveLength(2);
+  // 4 x 8 ft, then the same sheet turned
+  expect(sizes[0]).toEqual([1219, 2438]);
+  expect(sizes[1]).toEqual([2438, 1219]);
 });

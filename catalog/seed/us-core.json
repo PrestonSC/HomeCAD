@@ -24287,11 +24287,11 @@
         "shape": "box",
         "size": {
           "x": 76.2,
-          "y": 38.1,
+          "y": 76.2,
           "z": 127.0
         },
         "insertion": "bottomCenter",
-        "model": "connector:kind=angle"
+        "model": "connector:kind=stringer"
       },
       "variants": [
         {

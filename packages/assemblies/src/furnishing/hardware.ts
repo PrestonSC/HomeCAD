@@ -28,6 +28,7 @@ const holeZ = (k: Kit, x: number, y: number, z0: number, z1: number, s = 4): voi
  * - `tie` (`style` hurricane, l, flat): a rafter or truss tie: a strap with nail holes, bent over for the L and hurricane kinds;
  * - `strap` : a twist strap, flat, with a quarter turn at its middle;
  * - `holdown`: a hold-down: a tall steel column with a seat and the anchor rod and nut through it;
+ * - `stringer`: a stair stringer connector: two upright legs in an L, one on the rim's face and one on the stringer's side;
  * - `angle`: an angle bracket (stringer connector, 2x2 angle): two legs with holes.
  */
 export const connector: Model = (k, { w, d, h }, c, a) => {
@@ -368,6 +369,18 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
           s < 0 ? -w / 2 + 3 : w / 2,
           5,
         );
+    return;
+  }
+  if (kind === 'stringer') {
+    // a stair stringer connector: an L in plan with both legs standing: one flat against the face of the deck's rim, one against the
+    // side of the stringer, each with nail holes. The rim leg is on the -y side, the stringer leg on the +x side.
+    const tt = 2.0;
+    k.box('leg-rim', 'metal', steel, -w / 2, -d / 2, 0, w / 2, -d / 2 + tt, h);
+    k.box('leg-stringer', 'metal', steel, w / 2 - tt, -d / 2, 0, w / 2, d / 2, h);
+    for (const x of [-w * 0.22, w * 0.05])
+      for (const z of [h * 0.3, h * 0.7]) holeY(k, x, z, -d / 2, -d / 2 + tt, 4);
+    for (const y of [-d * 0.15, d * 0.3])
+      for (const z of [h * 0.3, h * 0.7]) holeX(k, y, z, w / 2 - tt, w / 2, 4);
     return;
   }
   // angle: an angle bracket with a hole in each leg

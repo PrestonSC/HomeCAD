@@ -61,7 +61,7 @@ describe('ToolManager', () => {
     const { app, mgr } = setup();
     app.setActiveCatalogItem('lumber.spf.2x4');
     mgr.activate('place');
-    mgr.click(point(0, 0));
+    mgr.click({ ...point(0, 0), shift: true }); // Shift+click starts a board you size yourself
     mgr.pointer(point(5000, 0));
     expect(mgr.numeric(`3' 6"`)).toBeNull();
     const [part] = parts(app);
@@ -72,7 +72,7 @@ describe('ToolManager', () => {
     const { app, mgr } = setup();
     app.setActiveCatalogItem('lumber.spf.2x4');
     mgr.activate('place');
-    mgr.click(point(0, 0));
+    mgr.click({ ...point(0, 0), shift: true });
     expect(mgr.numeric('banana')).toBeTruthy();
     expect(mgr.getState().error).toBeTruthy();
     expect(parts(app)).toHaveLength(0);

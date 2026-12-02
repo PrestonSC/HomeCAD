@@ -106,7 +106,7 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
-        p: 'A new, empty project shows a Start card over the 3D view with the first things to try: draw walls, draw a deck, browse the Catalog, open an example, or start from a ready-made house, deck, pool or room. Press "Do not show this again" to hide it for good. The Catalog can be narrowed by job (framing, plumbing, electrical…) as well as by category, and Ctrl+K searches commands, tools and items together.',
+        p: 'In the Catalog, click an item and then click in the view: a sheet or board goes down whole, centred where you click, with a shadow before you click. Press R to turn it a quarter, and hold Shift while you click if you want to size it yourself. A new, empty project shows a Start card over the 3D view with the first things to try: draw walls, draw a deck, browse the Catalog, open an example, or start from a ready-made house, deck, pool or room. Press "Do not show this again" to hide it for good. The Catalog can be narrowed by job (framing, plumbing, electrical…) as well as by category, and Ctrl+K searches commands, tools and items together.',
       },
       {
         tip: 'Made a mistake? Ctrl+Z undoes it. The History tab in the bottom drawer lists every step and you can click one to go back to it.',
@@ -335,7 +335,7 @@ export const TOPICS: readonly Topic[] = [
     [
       {
         steps: [
-          'Select the deck the stairs go to, then Outdoor → Stairs. Click the middle of the top step, right at the deck edge, then click the way the stairs go down. With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
+          'Outdoor → Stairs, then click near a deck’s open edge: one click puts the stairs there, square to the edge, centred on your click, with the rise taken from the deck (hold Alt to draw them by hand instead: click the middle of the top step, then the way the stairs go down). With a deck selected, the rise is its height; otherwise set Total rise in Properties.',
           'The stairs always start exactly where you first clicked and run out for as many steps as the rise needs (about 10 inches each), so there is no need to guess where the foot lands. A preview shows the footprint and step count.',
         ],
       },
@@ -1279,7 +1279,7 @@ export const TOPICS: readonly Topic[] = [
       {
         steps: [
           'In the Catalog search "Rockwool", "fiberglass batt", "foam board", "blocking", "draft stop" or "baffle" and choose a piece whose name says it is cut to a bay (these are the ones that snap).',
-          'Press P and move over a framed wall or a floor, ceiling or roof with joists. The outline shows the bay it would fill. Click to place it. A batt fills the bay between two studs (or two joists) and is as thick as the batt, squeezed to the depth of the cavity when that is less; it sits against the face you point at.',
+          'Choose the piece, then move over a framed wall or a floor, ceiling or roof with joists. The outline shows the bay it would fill. Click to place it. A batt fills the bay between two studs (or two joists) and is as thick as the batt, squeezed to the depth of the cavity when that is less; it sits against the face you point at.',
           'Blocking is cut to the width of the bay at the height of your pointer in a wall (fire blocking, laid flat) or stood on edge across a joist bay (bridging). A draft stop stands across a joist bay, as deep as the joists.',
           'Hold Alt to place a piece freely instead of snapping it. Each piece is on the cut list, cut from the stock batt, board or sheet.',
         ],

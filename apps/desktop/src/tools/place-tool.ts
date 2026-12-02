@@ -53,11 +53,20 @@ export class PlaceTool implements Tool {
   readonly name = 'Place part';
   private first: Vec3 | null = null;
   private cursor: Vec3 | null = null;
+  /** Quarter turns the piece has been given with R (a sheet or board lies the other way; a unit faces another way). */
+  private turns = 0;
   /** Where a batt or block would snap in under the cursor, or why not (items that fit a bay only). */
   private fit: BayFit | { error: string } | null = null;
   private readonly item: CatalogItem | undefined;
 
-  constructor(private readonly env: ToolEnv) {
+  /**
+   * `whole`: a click puts a whole board or sheet down where it is clicked (what the app does); without it a board or sheet is sized
+   * by two clicks (scripts and tests that draw one to a length).
+   */
+  constructor(
+    private readonly env: ToolEnv,
+    private readonly opts: { readonly whole?: boolean } = {},
+  ) {
     this.item = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
   }
 
@@ -97,11 +106,11 @@ export class PlaceTool implements Tool {
       case 'linear':
         return this.first
           ? `${name}: click the end point, or type a length`
-          : `${name}: click the start point`;
+          : `${name}: click to put one down (R turns it, Shift+click to size it yourself)`;
       case 'sheet':
         return this.first
           ? `${name}: click the opposite corner, or type width,height`
-          : `${name}: click a corner`;
+          : `${name}: click to put a whole sheet down (R turns it, Shift+click to size it yourself)`;
       case 'unit':
         if (this.oriented)
           return this.first
@@ -142,6 +151,45 @@ export class PlaceTool implements Tool {
     if (this.kind === 'unit') return 'point';
     if (!this.first) return 'point';
     return this.kind === 'linear' ? 'length' : 'size';
+  }
+
+  /** R turns what is about to be placed a quarter turn. */
+  key(k: string): boolean {
+    if (k !== 'r' && k !== 'R') return false;
+    if (!this.item || !this.kind) return false;
+    this.turns = (this.turns + 1) % 4;
+    return true;
+  }
+
+  /** The direction along the plane that the piece's own x runs, turned by R. */
+  private along(): Vec3 {
+    const f = planeFrame(this.env.plane);
+    const a = (this.turns * Math.PI) / 2;
+    return add3(scale3(f.x, Math.cos(a)), scale3(f.y, Math.sin(a)));
+  }
+
+  /**
+   * A whole piece of what is chosen, centred on `c`: a stock board at its usual length, or a sheet at its full size (a 4x8 of plywood is
+   * 4 ft one way and 8 the other; R turns it). `null` for what has no stock size to put down.
+   */
+  private wholePiece(c: Vec3): { a: Vec3; b: Vec3 } | null {
+    const item = this.item;
+    if (!item) return null;
+    const f = planeFrame(this.env.plane);
+    if (this.kind === 'linear') {
+      const v = item.variants.find((x) => x.default) ?? item.variants[0];
+      const length = v?.length ?? 2438.4;
+      const d = this.along();
+      return { a: add3(c, scale3(d, -length / 2)), b: add3(c, scale3(d, length / 2)) };
+    }
+    if (this.kind === 'sheet' && item.sheet) {
+      const w = item.sheet.width;
+      const l = item.sheet.length ?? item.sheet.width;
+      const [sx, sy] = this.turns % 2 === 0 ? [w, l] : [l, w];
+      const half = add3(scale3(f.x, sx / 2), scale3(f.y, sy / 2));
+      return { a: sub3(c, half), b: add3(c, half) };
+    }
+    return null;
   }
 
   anchor(): Vec3 | null {
@@ -185,6 +233,12 @@ export class PlaceTool implements Tool {
     }
     if (this.kind === 'unit') return this.placeUnit(p);
     if (!this.first) {
+      // a click puts down a whole board or sheet where you click; Shift-click starts one you size yourself
+      const whole = this.opts.whole && !input.shift ? this.wholePiece(p) : null;
+      if (whole)
+        return this.kind === 'linear'
+          ? this.placeBoard(whole.a, whole.b)
+          : this.placeSheet(whole.a, whole.b);
       this.first = p;
       return undefined;
     }
@@ -260,7 +314,7 @@ export class PlaceTool implements Tool {
       const rotation =
         this.oriented && this.first
           ? this.facing(this.first, this.cursor)
-          : rotationOnPlane(env.plane, planeFrame(env.plane).x);
+          : rotationOnPlane(env.plane, this.along());
       return b
         ? {
             boxes: [{ matrix: [...transformToMat4({ position: at, rotation })], ...b }],
@@ -271,44 +325,21 @@ export class PlaceTool implements Tool {
     }
     if (!this.first) {
       if (!this.cursor) return NO_PREVIEW;
-      // before the first click: a shadow of what a click would start, where the cursor is (a board's section a little way along the
-      // plane, a sheet's whole face, so you see its size and where it will go)
-      const item = this.item;
-      const frame = planeFrame(env.plane);
-      const rotation = rotationOnPlane(env.plane, frame.x);
-      let ghost: Preview['boxes'][number] | null = null;
-      if (this.kind === 'linear') {
-        const local = localBoundsOf({ kind: 'linear', length: 600 }, item);
-        const t = local ? local.max.z - local.min.z : 38.1;
-        if (local) {
-          const position = add3(this.cursor, scale3(frame.z, t / 2));
-          ghost = { matrix: [...transformToMat4({ position, rotation })], ...local };
-        }
-      } else if (this.kind === 'sheet' && item.sheet) {
-        const w = item.sheet.width;
-        const l = item.sheet.length ?? item.sheet.width;
-        const local = localBoundsOf(
-          {
-            kind: 'sheet',
-            outline: {
-              outer: [
-                { x: 0, y: 0 },
-                { x: w, y: 0 },
-                { x: w, y: l },
-                { x: 0, y: l },
-              ],
-            },
-          },
-          item,
-        );
-        if (local)
-          ghost = { matrix: [...transformToMat4({ position: this.cursor, rotation })], ...local };
-      }
+      // before the first click: a shadow of what a click would put down, centred on the cursor (a board at its stock length, a sheet at
+      // its full size, turned with R)
+      const whole = this.opts.whole ? this.wholePiece(this.cursor) : null;
+      const placed = whole
+        ? this.kind === 'linear'
+          ? this.boardFor(whole.a, whole.b)
+          : this.sheetFor(whole.a, whole.b)
+        : null;
       return {
-        boxes: ghost ? [ghost] : [],
+        boxes: placed ? [placed.box] : [],
         lines: [],
         markers: [this.cursor],
-        ...(ghost ? { label: 'click to start; click again for the end' } : {}),
+        ...(placed
+          ? { label: 'click to place · R turns it · Shift+click to size it yourself' }
+          : {}),
       };
     }
     if (!this.cursor) return { boxes: [], lines: [], markers: [this.first] };
@@ -444,7 +475,7 @@ export class PlaceTool implements Tool {
   }
 
   private placeUnit(p: Vec3, facing?: Transform['rotation']): ToolStep {
-    const rotation = facing ?? rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x);
+    const rotation = facing ?? rotationOnPlane(this.env.plane, this.along());
     const model = this.item?.unit?.model;
     if (model && this.drawnByModel) return this.placeModelled(p, rotation);
     return create(newPart(this.env, this.item!, { kind: 'unit' }, { position: p, rotation }));

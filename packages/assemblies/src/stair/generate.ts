@@ -189,6 +189,7 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
     { op: 'miter', end: 'end', angle: alpha, axis: 'width' },
     { op: 'miter', end: 'start', angle: -(Math.PI / 2 - alpha), axis: 'width' },
   ];
+  const conn = p.connector ? ctx.catalog.get(p.connector)?.unit?.size : undefined;
   ys.forEach((y, k) => {
     const a = { x: lineStart.x + (dx / 2) * 0 + dx, y, z: lineStart.z + dz };
     void a;
@@ -209,9 +210,15 @@ export function generateStair(p: StairParams, ctx: GenContext): GenResult {
       parts.push({
         roleKey: `connectors/${k}`,
         catalogItemId: p.connector,
+        // on the face of the deck's rim at the top end (its leg flat against it, inside the rim's depth), its other leg against the side of
+        // the stringer: turned so its rim leg faces the deck (the model's -y becomes the stair's +x)
         transform: {
-          position: { x: calc.totalRun, y: y - 0, z: p.totalRise - tt - 60 },
-          rotation: TRANSFORM_IDENTITY.rotation,
+          position: {
+            x: calc.totalRun - (conn?.y ?? 76.2) / 2,
+            y: y + st / 2 - (conn?.x ?? 76.2) / 2 + 2,
+            z: p.totalRise - tt - 15 - (conn?.z ?? 127),
+          },
+          rotation: { x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 },
         },
         dims: { kind: 'unit' },
         // eight connector screws (SD9 x 1-1/2") per connector: half into the deck's rim, half into the stringer
