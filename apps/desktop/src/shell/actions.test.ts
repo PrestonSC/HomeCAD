@@ -30,6 +30,8 @@ const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   notice: null,
   title: 't',
   fasteners: 'off',
+  hiddenDetail: new Map(),
+  fastenerAssemblies: new Set(),
   siteView: { contourInterval: 500, sun: { on: false, date: '2026-06-21', hour: 12 } },
   phaseFilter: 'complete',
   editExisting: false,

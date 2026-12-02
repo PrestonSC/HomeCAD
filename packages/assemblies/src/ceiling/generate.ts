@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { fillSheets } from '../lib/fill';
 import { layoutOnCenter, placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitRun } from '../lib/stock';
+import { CeilingFixtureParams, CEILING_KINDS } from '../ceiling-fixture/generate';
 import type {
   AssemblyDefinition,
   GeneratedPart,
@@ -39,8 +40,24 @@ export type CeilingParams = z.infer<typeof CeilingParams>;
 /** Role keys: `drywall/<row>/<col>`, `furring/<n>/<i>`, `tape`, `compound` (coverage). */
 export function generateCeiling(p: CeilingParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
-  const region: Polygon = p.outline;
-  const b = bounds(region.outer);
+  // lights hosted on this ceiling: the drywall is cut round each (a box or a recessed light, a round hole)
+  const holes: Polygon[] = ctx.hosted.flatMap((h) => {
+    if (h.type !== 'ceilingFixture') return [];
+    const r = CeilingFixtureParams.safeParse(h.params);
+    if (!r.success) return [];
+    const radius = CEILING_KINDS[r.data.kind].hole / 2;
+    return [
+      {
+        outer: Array.from({ length: 20 }, (_, i) => ({
+          x: r.data.x + radius * Math.cos((i * Math.PI * 2) / 20),
+          y: r.data.y + radius * Math.sin((i * Math.PI * 2) / 20),
+        })),
+      },
+    ];
+  });
+  const whole: Polygon = p.outline;
+  const region: Polygon = holes.length > 0 ? (difference([whole], holes)[0] ?? whole) : whole;
+  const b = bounds(whole.outer);
   const sheet = ctx.catalog.get(p.drywall.item)?.sheet;
   const thickness = sheet?.thickness ?? 15.9;
   let area = 0;

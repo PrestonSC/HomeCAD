@@ -146,7 +146,7 @@ describe('electrical, HVAC and gas runs', () => {
     )!;
   const run = (
     h: ReturnType<typeof harness>,
-    mode: 'cable-power' | 'duct-supply' | 'pipe-gas' | 'cable-low',
+    mode: 'cable-power' | 'duct-supply' | 'pipe-gas' | 'cable-low' | 'cable-conduit',
     from: { x: number; y: number },
     to: { x: number; y: number },
   ) => {
@@ -160,6 +160,18 @@ describe('electrical, HVAC and gas runs', () => {
       .filter((a) => a.type.endsWith('Run'))
       .at(-1)!;
   };
+
+  it('conduit runs between a panel and a receptacle, is EMT by default, and is not a circuit', async () => {
+    const h = harness();
+    const { circuitsOf } = await import('../app/utilities');
+    const panel = put(h, 'panel', 0, 0);
+    const r1 = put(h, 'receptacle', 0, 3000);
+    const c = run(h, 'cable-conduit', conn(h, panel.id, 'power').pos, conn(h, r1.id, 'power').pos);
+    expect(c.type).toBe('cableRun');
+    expect(c.params['system']).toBe('conduit');
+    expect(c.params['cable']).toBe('electrical.conduit.emt-3_4in');
+    expect(circuitsOf(h.doc())).toEqual([]);
+  });
 
   it('a cable from the panel to a receptacle is 12/2 on a 20 A breaker, and carries on to the next with the same cable', async () => {
     const h = harness();
@@ -189,7 +201,24 @@ describe('electrical, HVAC and gas runs', () => {
     h.run({
       commands: [{ type: 'assembly.updateParams', payload: { id: wet.id, patch: { wet: true } } }],
     });
-    run(h, 'cable-power', conn(h, panel.id, 'power').pos, conn(h, wet.id, 'power').pos);
+    const cable = run(
+      h,
+      'cable-power',
+      conn(h, panel.id, 'power').pos,
+      conn(h, wet.id, 'power').pos,
+    );
+    // the tool puts a ground-fault breaker on a wet circuit, and that protects it
+    expect((h.doc().assemblies[cable.id]!.params as { breaker: string }).breaker).toBe('gfci');
+    expect(utilityProblems(h.doc()).map((p) => p.code)).not.toContain('GFCI_REQUIRED');
+    // with a plain breaker it is flagged
+    h.run({
+      commands: [
+        {
+          type: 'assembly.updateParams',
+          payload: { id: cable.id, patch: { breaker: 'standard' } },
+        },
+      ],
+    });
     expect(utilityProblems(h.doc()).map((p) => p.code)).toContain('GFCI_REQUIRED');
     // a GFCI receptacle ahead of it on the circuit protects it
     const h2 = harness();

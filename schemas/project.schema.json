@@ -523,7 +523,8 @@
       "properties": {
         "type": {
           "enum": [
-            "wall", "opening", "floor", "slab", "roof", "stair", "deck", "railing", "patio", "masonryWall",
+            "wall", "opening", "wallBox",
+          "closet", "ceilingFixture", "rack", "floor", "slab", "roof", "stair", "deck", "railing", "patio", "masonryWall",
             "retainingWall", "fence", "foundation", "footing", "pool", "yardZone", "path", "tree", "plant", "gradingPad",
             "edging", "ceiling", "trimRun", "flooring", "tile", "veneer", "paint", "cabinetRun", "fixture", "pipeRun", "cableRun", "ductRun", "furnishing"
           ]

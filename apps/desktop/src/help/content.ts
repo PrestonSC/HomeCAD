@@ -44,6 +44,7 @@ const tool = (
 export const GROUPS: readonly string[] = [
   'Getting started',
   'Basic tools',
+  'Selecting and changing',
   'Outdoor builds',
   'Building a house',
   'Furniture and appliances',
@@ -52,6 +53,7 @@ export const GROUPS: readonly string[] = [
   'Heating, cooling and gas',
   'The site',
   'Looks and finishes',
+  'Checking the design',
   'Lists and prices',
   'Drawings',
   'Remodels',
@@ -828,6 +830,7 @@ export const TOPICS: readonly Topic[] = [
         steps: [
           'Choose Electrical and a device (panel, receptacle, switch, light…). For one on a wall, click where its back goes, against the wall, then the way it faces. They go at the usual heights: receptacles 16 inches up, switches 48 inches.',
           'Choose Electrical → Electrical cable. The power connections are marked: click the panel, then the device it feeds. The cable is routed for you and sized by the load: 14/2 on a 15 amp breaker for lights, 12/2 on 20 amps for receptacles, 10/3 on 30 amps for a dryer, 6/3 on 50 amps for a range.',
+          'Electrical → Conduit draws conduit between the same boxes and panels (EMT 3/4 in, or the conduit you chose in the Catalog). It is not a circuit: the list counts the lengths, couplings or elbows, straps and connectors.',
           'To carry on to the next device, start the next cable at the device you have just wired: it is on the same circuit, with the same cable. Each cable that leaves the panel starts a new circuit.',
         ],
       },
@@ -962,7 +965,7 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
-    id: 'prices',
+    id: 'price-sources',
     group: 'Looks and finishes',
     title: 'Where the prices come from',
     summary:
@@ -1169,6 +1172,182 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         p: 'Click the "Shaded" button in the corner of the 3D view to switch to Realistic: wood grain, brick, drywall and other textures drawn on the surfaces, with shadows from the sun. It is only how the view looks; nothing in the project changes.',
+      },
+    ],
+  },
+  {
+    id: 'masonry-wall-details',
+    group: 'Building a house',
+    title: 'Block walls: size, rebar, footing and fill',
+    summary: 'Choose the block, stand rebar up from a footing into the cores, and fill them.',
+    blocks: [
+      {
+        p: 'A new masonry wall starts as the usual block wall: 8 inch block, a #4 bar every 32 inches in the cores (the cores with a bar are grouted), on a 16 by 8 inch footing. Select the wall and use "Block, rebar and footing" in Properties to change any of it.',
+      },
+      {
+        steps: [
+          'Block: 4, 6, 8, 10 or 12 inch concrete block, or a brick. Each block size has its own half blocks, so the ends of a run are not cut from whole ones. Lintel and bond-beam blocks are 8 inch only.',
+          'Rebar in the cores: bar size (#3 to #6) and how far apart the bars are (16 to 48 inches). Each bar is moved to the middle of a core and goes down into the footing, 3 inches above its bottom, and up to the top of the wall.',
+          'Fill with concrete: nothing, the cores that have a bar, or every core. The fill is counted as grout on the material list.',
+          'Footing under the wall: width, depth and the bars that run along it. Turn it off if the wall stands on a slab or a foundation you drew separately; then the bars go down a set distance instead.',
+        ],
+      },
+      {
+        tip: 'The blocks are solid boxes in the picture, so to look at the rebar, select the wall (the bars show in the outline) or hide the wall’s masonry layer from the Layers tab.',
+      },
+    ],
+  },
+  {
+    id: 'wall-detail',
+    group: 'Building a house',
+    title: 'Digging into a wall: layers, boxes, tape and screws',
+    summary:
+      'Strip a wall back layer by layer, see every sheet and screw, and put boxes beside studs.',
+    blocks: [
+      {
+        steps: [
+          'Select a wall. In Properties, "Inside this object" lists its layers: framing, openings, the sheathing, insulation, drywall, tape and joint compound. Untick a layer to hide it, press "only" to see just that layer, "Show all layers" to bring them back. This changes only what you see, not the project.',
+          'Every sheet of OSB and drywall is drawn on its own, with a seam where two meet. "Draw screws and nails" shows the fasteners for this wall.',
+          '"Tape and joint compound" draws paper tape over each seam, compound over the tape (hide the compound layer to see the tape under it) and a spot of compound over every screw head. They are also counted on the material list.',
+        ],
+      },
+      {
+        steps: [
+          'Electrical > "Outlet or switch box", then click the face of a wall. The box goes beside the nearest stud, against its side, with its front flush with the drywall, and the drywall is cut for it. Hold Alt to put it exactly where you click.',
+          'The height lands on a standard one when you are near it: 16 or 18 inches for a receptacle, 44 for a counter, 48 for a switch. Change the box (1, 2, 3 or 4 gang new work, 1 or 2 gang old work, low-voltage bracket, weatherproof), the height or the side in Properties; the boxes are drawn as they are: a gray plastic shell open at the front, with the screw posts for the devices, the cable knockouts and the nail into the stud; "Move beside the nearest stud" puts it back after you slide it.',
+        ],
+      },
+      {
+        steps: [
+          'In Properties choose what goes in each gang of a box: a receptacle (15 or 20 A), a GFCI, a switch, a 3-way, a dimmer or nothing; the colour and style (flat rocker or toggle), and the cover plate. A 20 A receptacle has the T-shaped slot.',
+          'Wire a panel to a box with the Electrical cable tool, and set the cable and the breaker on the cable that leaves the panel. Cables are shown in the jacket colour that goes with the size: 14 AWG white (15 A), 12 yellow (20 A), 10 orange (30 A), 8 and 6 black.',
+          'Problems tells you when it is wrong. A 15 A receptacle on a 20 A breaker, or cable that cannot carry the breaker (14 AWG on 20 A), is an error. A 20 A receptacle on a 15 A circuit, or heavier cable than needed, is only information: it is safe.',
+        ],
+      },
+      {
+        tip: 'Ceiling boxes and recessed lights that snap to the ceiling drywall and joists are next; for now a ceiling light is placed as a part.',
+      },
+    ],
+  },
+  {
+    id: 'ceiling-lights',
+    group: 'Building a house',
+    title: 'Ceiling lights and the switches that control them',
+    summary:
+      'Lights on boxes or recessed, snapped to joists and drywall, and wired to their switches.',
+    blocks: [
+      {
+        steps: [
+          'Electrical > "Ceiling light (on a box)", then click the underside of a ceiling. The octagon box goes against the side of the nearest joist (the joists are read from the floor or trusses above) and the drywall is cut for it. Pick the kind in the Catalog first, or change it in Properties: flush, pendant, chandelier or ceiling fan (a fan gets a fan-rated box).',
+          'Electrical > "Recessed light (no box)" puts a 6 inch light, or a slim 4 inch one, straight into the drywall: it has no box and a round hole is cut for it. If you click on a joist it moves into the bay beside it. Hold Alt to put either exactly where you click.',
+          'A see-through ghost shows where each will land. After placing, Properties has the kind, the colour and what switches it.',
+        ],
+      },
+      {
+        steps: [
+          'To wire a switch to a light, select the switch box and the light (Ctrl-click) and press "Wire this switch to the light" in Properties. The cable is made in the size the switch’s circuit needs: 14/2 white on 15 A, 12/2 yellow on 20 A, 10/2 orange on 30 A.',
+          'Problems says when a light has no switch (information), a switch controls nothing (information), a 3-way switch has no partner (warning), or two 3-way switches are joined by 2-conductor cable (error: they need 14/3 or 12/3).',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'network-racks',
+    group: 'Building a house',
+    title: 'Network racks and access points',
+    summary: 'Server racks with switches, gateways and patch panels, and ceiling access points.',
+    blocks: [
+      {
+        steps: [
+          'Electrical > "Equipment rack", then click the floor. Properties has the rack (42U cabinet, 25U open frame, 12U or 9U wall rack), a glass door and side panels for the cabinet, and a list of gear.',
+          'Pick gear from "Add gear" (Dream Machine, 48 port switches, patch panels, UPS, PDU, servers, shelves, blanks) and it goes in the lowest free unit. Change the unit number to move it; the map shows which units are used.',
+          'Problems warns when two things share a unit, when gear is above the top, or when a server is deeper than a wall rack. Gear sizes are approximate: check the maker’s sheet before buying a rack.',
+          'Problems adds up the power the ceiling access points draw against the PoE switches in your racks (and their ports). Access points are ceiling lights: choose the UniFi U6 Pro or U6 Lite in the Catalog, then use "Recessed light (no box)". It hangs from the ceiling with only a small cable hole.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'enclosures',
+    group: 'Building a house',
+    title: 'Animal enclosures',
+    summary: 'Reptile cabinets, aquariums, cages and stands from the Catalog.',
+    blocks: [
+      {
+        steps: [
+          'Search the Catalog for "reptile", "aquarium", "cage" or "crate" and place one like any furniture. The standard 4 x 2 x 2 ft reptile enclosure is 48 x 24 x 24 in; there are also 36 x 18 x 18, 48 x 24 x 18, 72 x 24 x 24 and 96 x 24 x 24.',
+          'Reptile cabinets have two sliding glass doors, vent slots and a light bar. Put them on an enclosure stand (two or three shelves) to stack them up a wall of a reptile room; each is counted in the material list.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'closets',
+    group: 'Building a house',
+    title: 'Open doorways and closets',
+    summary: 'A wide opening with no door, and a closet with a rod and shelves behind it.',
+    blocks: [
+      {
+        steps: [
+          'Doors and windows > "Open doorway (cased opening)", then click a wall. It is a 6 ft wide opening framed to the floor with a header and casing, and no door. Change its width and height in Properties (a wide opening gets a header warning if the header is too small).',
+          '"Closet shelves and rod" then click the wall where the closet is. It goes on the side you click, 6 ft wide and 2 ft deep: set width, depth, rod height (or double hang), the top shelf, extra shelves and wire or wood shelving in Properties. Rods and shelves are counted in the stock lengths (48, 72, 96 in).',
+          'Set the shelving to "builtin" for a built-in closet: side panels, a back and fixed shelves of 3/4 in plywood from the floor to the top shelf, with the rod between the sides. Each panel is counted and goes on the cut list. It has a toe kick (set it to 0 for none), and you can add up to five 8 in drawers at the left and up to four doors beside them. Slides, hinges and pulls are counted for each.',
+          'Problems warns when a closet is too shallow for hangers or the shelf is too close to the rod.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'stretch-and-lights',
+    group: 'Selecting and changing',
+    title: 'Stretching walls, light grids and breakers',
+    summary: 'Move one end of a wall, lay out recessed lights, and choose breaker protection.',
+    blocks: [
+      {
+        steps: [
+          'Select one wall and choose Modify > "Stretch wall end". Click near the end you want to move, then click where it goes (or type a point). The other end stays; the wall changes length and angle, and its corners are joined again.',
+          'Select a ceiling and press "Lay out recessed lights" in Properties: lights 4, 5 or 6 ft apart, centred, at least half the spacing from the walls and in the bay beside any joist.',
+          'A ceiling under a sloped roof: select it and set the pitch (rise in 12) and the direction it rises in Properties. Its drywall, lights and the recessed grid tilt with it, and a roof’s rafters are read as the framing to keep lights off.',
+          'On a cable from the panel, Properties has "Breaker protection": standard, arc-fault or ground-fault. Problems suggests arc-fault on ordinary circuits (information), and a ground-fault breaker covers wet receptacles on its circuit.',
+          'A switch wired from its light (a switch loop) needs 3-conductor cable so the box has a neutral; a box with two switches wants a cable leaving for each.',
+          'To wire a 3-way (or 4-way) set, Ctrl-click the switch boxes in order from the feed to the light, add the light, and press "Wire these as a 3-way set": 3-conductor cable goes between the switches and 2-conductor to the light. A 4-way switch goes between the two 3-way switches, never at an end. A weatherproof box outside gets an in-use cover with a clear bubble. A ceiling fan must be fixed to a joist or a brace.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'whats-missing',
+    group: 'Checking the design',
+    title: 'What is still missing',
+    summary: 'Problems lists the steps a house still needs, not only what is wrong.',
+    blocks: [
+      {
+        steps: [
+          'Plumbing, stairs and the site are in the list too: a water heater, pipes to the fixtures, stairs between floors, and a silt fence while you build. Open the Problems tab. Besides errors and warnings, items in blue say what is not there yet: a foundation, house wrap, siding, insulation, drywall, a roof, gutters, a door, windows, a main panel, paint, floor finishes.',
+          'Each says how many walls it applies to, once for the whole project, and what to add. Click it to select the first one. Nothing is wrong with a house that is half drawn: use the list as the next steps.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'move-3d',
+    group: 'Selecting and changing',
+    title: 'Moving things in 3D',
+    summary: 'Move and copy walls, boxes and parts in any direction, including up.',
+    blocks: [
+      {
+        steps: [
+          'Select what to move (parts, or walls, slabs, openings, boxes: anything in the Project tab) and choose Move (or Copy to leave the original).',
+          'Click a base point, then click where it goes. It follows snaps in 3D, so snapping to the top of a wall lifts it there.',
+          'Press X, Y or Z to hold the move to that axis (Z is up and down). With an axis held, the height of the mouse sets how far; press the key again to let go.',
+          'Or type: a distance moves it along the held axis (or toward the cursor), @x,y,z moves it by that much (z is up), and x,y,z puts it exactly there.',
+        ],
+      },
+      {
+        p: 'An opening or a box on a wall slides along the wall and up or down it; how far it stands out of the wall is the wall’s own business. Move a wall and what is built on it goes with it. Walls you move are joined to their neighbours again (corners and tees follow).',
+      },
+      {
+        p: 'Rotate, Array, Polar array and Layout also take walls, slabs and other assemblies: they turn or repeat about the same point. Mirror is for parts only. An opening or box on a wall slides along it and is not turned on its own.',
       },
     ],
   },

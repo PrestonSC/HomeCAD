@@ -24,12 +24,26 @@ const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
   { kind: 'siding', label: 'Siding' },
 ];
 
+/** " · $15.80 (4'x8')" for the sheet price in the list, so thicknesses and grades can be compared where they are picked. */
+export function priceNote(item: CatalogItem): string {
+  const v = item.variants.find((x) => x.default) ?? item.variants[0];
+  const a = v?.price?.amount;
+  return a !== undefined && (item.kind === 'sheet' || item.kind === 'coverage')
+    ? ` · $${a.toFixed(2)}${v?.label ? ` (${v.label})` : ''}`
+    : '';
+}
+
 /** The catalog items that make sense for a kind of layer. */
 export function layerChoices(kind: Layer['kind'], items: readonly CatalogItem[]): CatalogItem[] {
   const pick = (i: CatalogItem): boolean => {
     switch (kind) {
       case 'sheathing':
-        return i.category === 'sheet' && i.kind === 'sheet';
+        // wall sheathing: OSB, plywood and the like sold for it, not cabinet panels or finish veneers
+        return (
+          i.category === 'sheet' &&
+          i.kind === 'sheet' &&
+          Boolean(i.tags?.some((t) => t === 'sheathing' || t === 'subfloor'))
+        );
       case 'drywall':
         return i.category === 'drywall' && i.kind === 'sheet';
       case 'insulation':
@@ -135,6 +149,7 @@ export function WallLayers({
             {choices.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+                {priceNote(c)}
               </option>
             ))}
           </select>

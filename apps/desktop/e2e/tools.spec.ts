@@ -269,7 +269,7 @@ test.describe('transform tools', () => {
   test('with nothing selected the tools say so', async ({ page }) => {
     await open(page, '/?testhooks');
     await pickTool(page, 'move');
-    await expect(prompt(page)).toContainText('select the parts first');
+    await expect(prompt(page)).toContainText('select what to move first');
   });
 });
 
@@ -326,10 +326,10 @@ test('the tools live on the toolbar, not in a second Tools menu, and keep their 
   await expect(page.getByRole('menuitem', { name: 'Tools', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: /^Modify/ }).click();
   await page.getByRole('menuitem', { name: /^Move/ }).click();
-  await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
+  await expect(page.getByTestId('tool-prompt')).toContainText('select what to move first');
   await page.keyboard.press('Escape');
   await page.keyboard.press('m');
-  await expect(page.getByTestId('tool-prompt')).toContainText('select the parts first');
+  await expect(page.getByTestId('tool-prompt')).toContainText('select what to move first');
 });
 
 test.describe('cuts on parts', () => {

@@ -15,6 +15,10 @@ import { veneerDefinition } from './veneer/generate';
 import { trimRunDefinition } from './trim-run/generate';
 import { cabinetRunDefinition } from './cabinet-run/generate';
 import { openingDefinition } from './opening/generate';
+import { closetDefinition } from './closet/generate';
+import { wallBoxDefinition } from './wall-box/generate';
+import { ceilingFixtureDefinition } from './ceiling-fixture/generate';
+import { rackDefinition } from './rack/generate';
 import { patioDefinition } from './patio/generate';
 import { railingDefinition } from './railing/generate';
 import { roofDefinition } from './roof/generate';
@@ -48,6 +52,10 @@ export function createDefaultRegistry(): AssemblyRegistry {
     .register(gradingPadDefinition)
     .register(wallDefinition)
     .register(openingDefinition)
+    .register(wallBoxDefinition)
+    .register(closetDefinition)
+    .register(ceilingFixtureDefinition)
+    .register(rackDefinition)
     .register(floorDefinition)
     .register(foundationDefinition)
     .register(roofDefinition)

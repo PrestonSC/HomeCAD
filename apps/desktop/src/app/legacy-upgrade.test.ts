@@ -23,7 +23,7 @@ const part = (catalogItemId: string, x: number): Part =>
 describe('old projects keep their furniture', () => {
   it('turns a hand-placed bed into a furnishing in the same place, and leaves other parts alone', () => {
     const bed = part('furniture.bed-queen', 1500);
-    const post = part('hardware.postbase.4x4', 0);
+    const post = part('fastener.screw.deck-3_0in', 0);
     const doc = { ...base, parts: { [bed.id]: bed, [post.id]: post } };
     const r = upgradeLegacyParts(doc, resolverForProject(doc), ids);
     expect(r.changed).toBe(1);

@@ -147,6 +147,33 @@ describe('other kinds', () => {
     expect(m.bbox.min.z).toBeCloseTo(0);
     expect(m.bbox.min.x).toBeCloseTo(-s.x / 2, 4);
   });
+  it('a concrete block is hollow: two cores straight through, between its shells and web', () => {
+    const cmu = item('masonry.cmu.8x8x16');
+    const s = cmu.unit!.size;
+    const h = cmu.unit!.hollow!;
+    const m = build(cmu.id, { kind: 'unit' });
+    const coreLen = (s.x - 2 * h.endShell - h.web) / 2;
+    const cores = 2 * coreLen * (s.y - 2 * h.faceShell) * s.z;
+    expect(m.volume).toBeCloseTo(s.x * s.y * s.z - cores, -1);
+    // about 48% solid: a real 8 inch block is a little over half
+    expect(m.volume / (s.x * s.y * s.z)).toBeGreaterThan(0.45);
+    expect(m.volume / (s.x * s.y * s.z)).toBeLessThan(0.6);
+    // its outside is still the block, bottom-centred
+    expect(m.bbox.min.x).toBeCloseTo(-s.x / 2, 4);
+    expect(m.bbox.max.x).toBeCloseTo(s.x / 2, 4);
+    expect(m.bbox.min.z).toBeCloseTo(0);
+    expect(m.bbox.max.z).toBeCloseTo(s.z, 4);
+    // the half block has one core
+    const half = item('masonry.cmu.8x8x8-half');
+    const hm = build(half.id, { kind: 'unit' });
+    const hs = half.unit!.size;
+    const hh = half.unit!.hollow!;
+    expect(hh.cores).toBe(1);
+    expect(hm.volume).toBeCloseTo(
+      hs.x * hs.y * hs.z - (hs.x - 2 * hh.endShell) * (hs.y - 2 * hh.faceShell) * hs.z,
+      -1,
+    );
+  });
   it('a cut brick is its outline at the brick height', () => {
     const brick = item('masonry.brick.modular');
     const outline = {

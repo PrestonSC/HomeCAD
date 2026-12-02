@@ -144,6 +144,18 @@ export const CatalogItem = z
         /** A built-in model that draws it in detail (`fridge:french`, `bed`, `cabinet:base`): the item is then counted but not drawn as a block. */
         model: z.string().optional(),
         fastener: FastenerSpec.optional(),
+        /**
+         * A hollow concrete block: vertical cores straight through, between the face shells (the two long sides), the end shells
+         * and, in a two-core block, a web across the middle. All in mm. A box shape without this is solid.
+         */
+        hollow: z
+          .strictObject({
+            faceShell: pos,
+            endShell: pos,
+            web: pos,
+            cores: z.union([z.literal(1), z.literal(2)]),
+          })
+          .optional(),
       })
       .optional(),
     bulk: z.strictObject({ density: pos.optional() }).optional(),

@@ -36,7 +36,7 @@ import {
   type WorkingPlane,
 } from '@homecad/geometry';
 import type { PointerInput, Preview } from '../tools/tool';
-import type { CatalogItem } from '@homecad/core';
+import type { CatalogItem, Vec3 } from '@homecad/core';
 import type { GeometryApi } from '../workers/geometry-api';
 import type { WorkerPool } from '../workers/pool';
 import { GeometryCache } from './geometry-cache';
@@ -51,6 +51,8 @@ import { CUBE_MARGIN_PX, CUBE_SIZE_PX, ViewCube } from './view-cube';
 import {
   cameraPose,
   clipPlanes,
+  refocus,
+  standoffOf,
   currentStandardView,
   defaultView,
   easeInOut,
@@ -95,6 +97,10 @@ export interface ToolHooks {
   confirm(): void;
   /** A digit or sign was typed with the viewport focused: start the command line with it. */
   typed(key: string): void;
+  /** A letter key while a tool is active (X, Y, Z hold a move to an axis); `true` when the tool used it. */
+  key(key: string): boolean;
+  /** The tool wants the part under the cursor on every move (a ghost of what a click would do). */
+  wantsHit(): boolean;
   nameOf(part: { catalogItemId: string }): string;
 }
 
@@ -348,12 +354,12 @@ export class Viewport3D {
   refreshPreview(): void {
     const t = this.tools;
     const marker = Math.max(this.view.distance * 0.008, 5);
-    this.previewLayer.update(
-      t?.active() ? t.preview() : null,
-      t?.active() ? this.lastSnap : null,
-      marker,
-    );
+    const preview = t?.active() ? t.preview() : null;
+    this.previewLayer.update(preview, t?.active() ? this.lastSnap : null, marker);
     this.container.dataset['tool'] = t?.active() ? 'on' : '';
+    // for tests and the status line: how many ghosts are showing, and what they say
+    this.container.dataset['ghosts'] = String(preview?.boxes.length ?? 0);
+    this.container.dataset['ghostLabel'] = preview?.label ?? '';
     this.invalidate();
   }
 
@@ -435,7 +441,25 @@ export class Viewport3D {
       ctrl: e.ctrlKey || e.metaKey,
       alt: e.altKey,
       hit,
+      ray: { origin: ray.origin, direction: ray.direction },
     };
+  }
+
+  private surfaceCache: { x: number; y: number; at: number; point: Vec3 | null } | null = null;
+
+  /**
+   * Where the surface under a pixel is, in the project's frame, or `null` over empty space. Remembered for a moment while the pointer
+   * stays put, so a spin of the wheel does not read the GPU for every notch.
+   */
+  private surfaceUnder(x: number, y: number): Vec3 | null {
+    const now = performance.now();
+    const c = this.surfaceCache;
+    if (c && now - c.at < 250 && Math.hypot(c.x - x, c.y - y) < 6) return c.point;
+    const id = this.pickAt(x, y);
+    const part = id ? this.parts.find((q) => q.id === id) : undefined;
+    const hit = part ? rayBox(this.rayAt(x, y), part.localBounds, part.worldTransform) : null;
+    this.surfaceCache = { x, y, at: now, point: hit ? hit.point : null };
+    return hit ? hit.point : null;
   }
 
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
@@ -808,7 +832,7 @@ export class Viewport3D {
 
   private activeCamera(): PerspectiveCamera | OrthographicCamera {
     const s = this.view;
-    const pose = cameraPose(s);
+    const pose = cameraPose(s, standoffOf(s));
     const { near, far } = clipPlanes(s);
     const aspect = this.size.width / this.size.height;
     let cam: PerspectiveCamera | OrthographicCamera;
@@ -979,7 +1003,7 @@ export class Viewport3D {
         // a tool is active: pointer input goes to it (with snapping), not to hover-selection
         if (e.buttons === 0) {
           const p = this.local(e);
-          const input = this.toolInput(p.x, p.y, e, false);
+          const input = this.toolInput(p.x, p.y, e, this.tools.wantsHit());
           if (input) this.tools.pointer(input);
           this.setHover(null);
           this.refreshPreview();
@@ -1059,14 +1083,14 @@ export class Viewport3D {
         const p = this.local(e);
         const ndc = pixelToNdc(p.x, p.y, this.size.width, this.size.height);
         this.anim = null;
-        this.apply(
-          zoomAt(
-            this.view,
-            wheelFactor(e.deltaY, e.deltaMode, e.ctrlKey),
-            ndc,
-            this.size.width / this.size.height,
-          ),
-        );
+        const factor = wheelFactor(e.deltaY, e.deltaMode, e.ctrlKey);
+        // zooming in goes toward the surface under the cursor, so the camera can come right up to it
+        let view = this.view;
+        if (factor < 1 && view.projection === 'perspective') {
+          const surface = this.surfaceUnder(p.x, p.y);
+          if (surface) view = refocus(view, surface);
+        }
+        this.apply(zoomAt(view, factor, ndc, this.size.width / this.size.height));
       },
       { passive: false },
     );
@@ -1088,6 +1112,11 @@ export class Viewport3D {
         if (e.key === 'Enter') {
           e.preventDefault();
           this.tools.confirm();
+          this.refreshPreview();
+          return;
+        }
+        if (this.tools.key(e.key)) {
+          e.preventDefault();
           this.refreshPreview();
           return;
         }

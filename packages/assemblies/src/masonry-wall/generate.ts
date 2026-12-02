@@ -4,8 +4,9 @@ import {
   type Diagnostic,
   type PartDims,
 } from '@homecad/core';
-import { bandAroundPath } from '@homecad/geometry';
+import { bandAroundPath, difference } from '@homecad/geometry';
 import { z } from 'zod';
+import { displayLayer, stripOutline } from '../lib/display';
 import { placeLinear } from '../lib/layout';
 import {
   courseCount,
@@ -74,6 +75,32 @@ export const MasonryWallParams = z.object({
     })
     .nullable()
     .default(null),
+  /**
+   * A strip footing under the wall, centred on it, with continuous bars. The wall's vertical bars then start inside the footing (and
+   * rise into the cores, which are grouted), so the footing and the wall are tied together. `null`: the wall stands on something else.
+   */
+  footing: z
+    .object({
+      width: z
+        .number()
+        .positive()
+        .default(16 * IN),
+      depth: z
+        .number()
+        .positive()
+        .default(8 * IN),
+      item: z.string().default('concrete.mix.general'),
+      barItem: z.string().default('concrete.rebar.4'),
+      /** Continuous bars along the footing (spread across its width). */
+      bars: z.number().int().min(0).default(2),
+      /** Concrete over the bars, down to the bottom of the footing. */
+      cover: z
+        .number()
+        .min(0)
+        .default(3 * IN),
+    })
+    .nullable()
+    .default(null),
   /** A course of bond-beam units with a continuous bar in it, every so many courses (0 for none). */
   bondBeam: z
     .object({
@@ -90,6 +117,25 @@ export const MasonryWallParams = z.object({
 });
 export type MasonryWallParams = z.infer<typeof MasonryWallParams>;
 
+/** The open share of a hollow block's plan from its real core size, or `undefined` for a block that is not modelled. */
+function coreFractionOf(
+  h: { faceShell: number; endShell: number; web: number; cores: 1 | 2 } | undefined,
+  L: number,
+  t: number,
+): number | undefined {
+  if (!h) return undefined;
+  const coreLen = h.cores === 2 ? (L - 2 * h.endShell - h.web) / 2 : L - 2 * h.endShell;
+  return coreLen > 0 ? (h.cores * coreLen * (t - 2 * h.faceShell)) / (L * t) : undefined;
+}
+const polygonAreaOf = (pts: ReadonlyArray<{ x: number; y: number }>): number => {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const q = pts[i]!;
+    const r = pts[(i + 1) % pts.length]!;
+    a += q.x * r.y - r.x * q.y;
+  }
+  return Math.abs(a / 2);
+};
 const bulk = (mm3: number): PartDims => ({ kind: 'bulk', volume: { mode: 'explicit', mm3 } });
 const rotZ = (a: number) => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 
@@ -130,6 +176,7 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     });
     return { parts, diagnostics };
   }
+  const hollowSpec = ctx.catalog.get(p.unitItem)?.unit?.hollow;
   const L = unit.x;
   const t = unit.y;
   const j = p.mortarJoint;
@@ -256,11 +303,62 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
       at(run, piece.b, rowOffset + across / 2),
       at(run, piece.a, rowOffset + across / 2),
     ];
+    // a cut hollow block keeps its cores, cut off where the block is: they are laid out as in a whole block from the cut's start
+    const spec = piece.orient === 'stretcher' ? ctx.catalog.get(itemId)?.unit?.hollow : undefined;
+    let outline: {
+      outer: Array<{ x: number; y: number }>;
+      holes?: Array<Array<{ x: number; y: number }>>;
+    } = {
+      outer: corners,
+    };
+    if (spec) {
+      const uLen = size.x;
+      const coreLen =
+        spec.cores === 2 ? (uLen - 2 * spec.endShell - spec.web) / 2 : uLen - 2 * spec.endShell;
+      const y0 = rowOffset - across / 2 + spec.faceShell;
+      const y1 = rowOffset + across / 2 - spec.faceShell;
+      const spans: Array<[number, number]> =
+        spec.cores === 2
+          ? [
+              [spec.endShell, spec.endShell + coreLen],
+              [uLen - spec.endShell - coreLen, uLen - spec.endShell],
+            ]
+          : [[spec.endShell, uLen - spec.endShell]];
+      if (coreLen > 0 && y1 > y0) {
+        const cores = spans.map(([a0, a1]) => ({
+          outer: [
+            { x: piece.a + a0, y: y0 },
+            { x: piece.a + a1, y: y0 },
+            { x: piece.a + a1, y: y1 },
+            { x: piece.a + a0, y: y1 },
+          ],
+        }));
+        const rect = {
+          outer: [
+            { x: piece.a, y: rowOffset - across / 2 },
+            { x: piece.b, y: rowOffset - across / 2 },
+            { x: piece.b, y: rowOffset + across / 2 },
+            { x: piece.a, y: rowOffset + across / 2 },
+          ],
+        };
+        // the biggest piece left (a cut can split off a sliver)
+        const cut = difference([rect], cores).sort(
+          (m, n) => polygonAreaOf(n.outer) - polygonAreaOf(m.outer),
+        )[0];
+        if (cut)
+          outline = {
+            outer: cut.outer.map((q) => at(run, q.x, q.y)),
+            ...(cut.holes && cut.holes.length > 0
+              ? { holes: cut.holes.map((h) => h.map((q) => at(run, q.x, q.y))) }
+              : {}),
+          };
+      }
+    }
     parts.push({
       roleKey: `course/${course}/${kind === 'unit' ? 'cut' : kind}/${suffix}`,
       catalogItemId: itemId,
       transform: { position: { x: 0, y: 0, z }, rotation: TRANSFORM_IDENTITY.rotation },
-      dims: { kind: 'cutUnit', outline: { outer: corners } },
+      dims: { kind: 'cutUnit', outline },
       layer: 'masonry',
     });
     tally.units += 1;
@@ -448,6 +546,51 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     });
   }
 
+  // ── footing under the wall
+  if (p.footing) {
+    const f = p.footing;
+    const fz = z0 - f.depth;
+    const bar = ctx.catalog.get(f.barItem);
+    const max = longestStock(bar, 6096);
+    const dia = profileSize(bar)[0];
+    runs.forEach((run, ri) => {
+      const a = run.a;
+      const b = at(run, run.len, 0);
+      parts.push({
+        roleKey: `footing/${ri}`,
+        catalogItemId: f.item,
+        transform: { position: { x: a.x, y: a.y, z: fz }, rotation: TRANSFORM_IDENTITY.rotation },
+        dims: bulk(run.len * f.width * f.depth),
+        layer: 'concrete',
+      });
+      parts.push(
+        displayLayer(
+          `footing/${ri}`,
+          'concrete',
+          stripOutline(a, b, f.width),
+          fz,
+          f.depth,
+          'concrete',
+        ),
+      );
+      for (let k = 0; k < f.bars; k++) {
+        const off =
+          f.bars === 1 ? 0 : (k / (f.bars - 1) - 0.5) * Math.max(0, f.width - 2 * f.cover);
+        splitRun(run.len, max, dia * 40).forEach(([s0, e0], i) => {
+          const z = fz + f.cover;
+          parts.push({
+            roleKey: `rebar/footing/${k}/${ri}.${i}`,
+            catalogItemId: f.barItem,
+            transform: placeLinear({ ...at(run, s0, off), z }, { ...at(run, e0, off), z })
+              .transform,
+            dims: { kind: 'linear', length: e0 - s0 },
+            layer: 'reinforcement',
+          });
+        });
+      }
+    });
+  }
+
   // ── reinforcement and grout
   let groutVolume = 0;
   const rf = p.reinforcement;
@@ -456,15 +599,23 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     const max = longestStock(bar, 6096);
     const dia = profileSize(bar)[0];
     const barTop = top - j;
-    const cellArea = (p.hollow ? p.coreFraction * L * t : L * t) / 2; // two cells to a unit
+    const coreFraction = coreFractionOf(hollowSpec, L, t) ?? p.coreFraction;
+    const cellArea = (p.hollow ? coreFraction * L * t : L * t) / 2; // two cells to a unit
     let bars = 0;
     runs.forEach((run, ri) => {
       const inset = Math.min(T, run.len / 4);
       const usable = Math.max(0, run.len - 2 * inset);
       const n = usable < 1 ? 1 : Math.ceil(usable / rf.verticalSpacing - 1e-9) + 1;
       for (let k = 0; k < n; k++) {
-        const u = n === 1 ? run.len / 2 : inset + (usable * k) / (n - 1);
-        const bottom = z0 - rf.embed;
+        let u = n === 1 ? run.len / 2 : inset + (usable * k) / (n - 1);
+        if (p.hollow && p.bond !== 'flemish' && p.bond !== 'english') {
+          // a bar goes down a core: the cores of a hollow unit sit a quarter of the way in from each end, so every half unit along
+          const pitch = (L + j) / 2;
+          const origin = spanOf(ri, 0)[0] + (L + j) / 4;
+          u = origin + Math.round((u - origin) / pitch) * pitch;
+          u = Math.min(Math.max(u, origin), Math.max(origin, run.len - (L + j) / 4));
+        }
+        const bottom = p.footing ? z0 - p.footing.depth + p.footing.cover : z0 - rf.embed;
         const pt = at(run, u, 0);
         splitRun(barTop - bottom, max, dia * 40).forEach(([s, e], i) => {
           parts.push({
@@ -484,7 +635,10 @@ export function generateMasonryWall(p: MasonryWallParams, ctx: GenContext): GenR
     if (rf.groutFill === 'reinforcedCells') groutVolume += bars * cellArea * (barTop - z0);
     if (rf.groutFill === 'all')
       groutVolume +=
-        (p.hollow ? p.coreFraction : 1) * Math.max(0, wallLengthSum) * T * (barTop - z0);
+        (p.hollow ? (coreFractionOf(hollowSpec, L, t) ?? p.coreFraction) : 1) *
+        Math.max(0, wallLengthSum) *
+        T *
+        (barTop - z0);
   }
   if (p.bondBeam && p.bondBeam.every > 0 && beamCourses.size > 0) {
     const bar = ctx.catalog.get(p.bondBeam.barItem);

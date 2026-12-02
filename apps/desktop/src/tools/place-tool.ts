@@ -86,12 +86,17 @@ export class PlaceTool implements Tool {
     }
   }
 
+  /** A modelled item that is counted and not drawn as a block is placed as a furnishing; one modelled only for its catalog picture (a brick, a tile) is placed as a plain part. */
+  private get drawnByModel(): boolean {
+    return hasModel(this.item?.unit?.model) && Boolean(this.item?.tags?.includes('nodraw'));
+  }
+
   /** Furniture and appliances have a front, so they take a second click to say which way it faces. */
   private get oriented(): boolean {
     return (
       this.item?.category === 'furniture' ||
       this.item?.category === 'appliance' ||
-      hasModel(this.item?.unit?.model)
+      this.drawnByModel
     );
   }
 
@@ -351,7 +356,7 @@ export class PlaceTool implements Tool {
   private placeUnit(p: Vec3, facing?: Transform['rotation']): ToolStep {
     const rotation = facing ?? rotationOnPlane(this.env.plane, planeFrame(this.env.plane).x);
     const model = this.item?.unit?.model;
-    if (model && hasModel(model)) return this.placeModelled(p, rotation);
+    if (model && this.drawnByModel) return this.placeModelled(p, rotation);
     return create(newPart(this.env, this.item!, { kind: 'unit' }, { position: p, rotation }));
   }
 }

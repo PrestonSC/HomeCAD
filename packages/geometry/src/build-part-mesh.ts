@@ -15,7 +15,7 @@ import {
 import { circleRing, type Polygon, type Pt } from './polygon';
 
 /** Bump when the shape a given input produces changes, so cached meshes are not reused. */
-export const SHAPE_VERSION = 1;
+export const SHAPE_VERSION = 2;
 
 export interface BuildOptions {
   /** How far a curved surface may stray from true, in mm. Default 2. */
@@ -118,7 +118,9 @@ export function buildPartMesh(
       else {
         extrude(
           b,
-          { outer: rectRing(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2) },
+          shape === 'box' && item?.unit?.hollow
+            ? hollowBlockOutline(size, item.unit.hollow)
+            : { outer: rectRing(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2) },
           size.z,
           MAP_XY_Z,
         );
@@ -142,6 +144,36 @@ export function buildPartMesh(
     pendingOps: part.ops.length,
     ...(approximated ? { approximated } : {}),
   };
+}
+
+/**
+ * The plan of a hollow block, centred on its middle: the outer rectangle and the cores as holes (clockwise), straight through from top
+ * to bottom. The cores run across the block between the face shells; a two-core block has a web between them.
+ */
+export function hollowBlockOutline(
+  size: Vec3,
+  h: { faceShell: number; endShell: number; web: number; cores: 1 | 2 },
+): Polygon {
+  const hx = size.x / 2;
+  const hy = size.y / 2;
+  const coreLen = h.cores === 2 ? (size.x - 2 * h.endShell - h.web) / 2 : size.x - 2 * h.endShell;
+  const y = hy - h.faceShell;
+  if (coreLen <= 0 || y <= 0) return { outer: rectRing(-hx, -hy, hx, hy) };
+  // holes wind the opposite way to the outer ring
+  const hole = (x0: number, x1: number) => [
+    { x: x0, y: -y },
+    { x: x0, y },
+    { x: x1, y },
+    { x: x1, y: -y },
+  ];
+  const holes =
+    h.cores === 2
+      ? [
+          hole(-hx + h.endShell, -hx + h.endShell + coreLen),
+          hole(hx - h.endShell - coreLen, hx - h.endShell),
+        ]
+      : [hole(-hx + h.endShell, hx - h.endShell)];
+  return { outer: rectRing(-hx, -hy, hx, hy), holes };
 }
 
 /** A screw, nail or bolt: a shank with a head on top, sized so the whole thing fits the catalog's size box. */

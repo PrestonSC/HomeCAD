@@ -17,7 +17,7 @@ export const HEADER_TABLE = headers;
  * z up from the wall's base. The wall frames round it; the opening itself is the fixture and its trim.
  */
 export const OpeningParams = z.object({
-  kind: z.enum(['door', 'window']).default('door'),
+  kind: z.enum(['door', 'window', 'cased']).default('door'),
   /** Along the wall from its start to the middle of the rough opening. */
   offset: z.number().default(914.4),
   /** Bottom of the rough opening above the wall's base (0 for a door). */
@@ -55,7 +55,7 @@ export const OpeningParams = z.object({
 export type OpeningParams = z.infer<typeof OpeningParams>;
 
 /** The door or window unit that goes in a rough opening of this size, when none is named. */
-export function defaultFixture(kind: 'door' | 'window', roughWidth: number): string {
+export function defaultFixture(kind: 'door' | 'window' | 'cased', roughWidth: number): string {
   if (kind === 'door')
     return roughWidth > 60 * IN ? 'door.french.double-60x80' : 'door.prehung.interior-36x80';
   return roughWidth > 54 * IN
@@ -71,18 +71,39 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
   const diagnostics: Diagnostic[] = [];
   const zb = p.sillHeight;
   const fixture = p.fixtureItemId ?? defaultFixture(p.kind, p.roughWidth);
-  parts.push({
-    roleKey: 'fixture',
-    catalogItemId: fixture,
-    transform: { position: { x: p.offset, y: 0, z: zb }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
-    dims: { kind: 'unit' },
-    layer: 'fixture',
-  });
+  // an outside opening (its wall has sheathing) is flashed with self-adhesive tape round the rough opening (sill, jambs and head, with the
+  // overlaps), and an outside door also needs weatherstripping and a sweep
+  const outside = (
+    (Object.values(ctx.deps)[0]?.params as { layers?: Array<{ kind?: string }> } | undefined)
+      ?.layers ?? []
+  ).some((l) => l.kind === 'sheathing');
+  const rules: Array<{ catalogItemId: string; pattern: 'count'; value: number }> = [];
+  if (outside && p.kind !== 'cased') {
+    if (ctx.catalog.get('hardware.flashing.tape-4in'))
+      rules.push({
+        catalogItemId: 'hardware.flashing.tape-4in',
+        pattern: 'count',
+        // the perimeter and a quarter more for the overlaps, as a part of a 75 ft roll
+        value: (2 * (p.roughWidth + p.roughHeight) * 1.25) / (75 * 304.8),
+      });
+    if (p.kind === 'door' && ctx.catalog.get('building.weatherstrip.door-kit'))
+      rules.push({ catalogItemId: 'building.weatherstrip.door-kit', pattern: 'count', value: 1 });
+  }
+  // a cased opening is an open doorway: framed and trimmed, with no door in it
+  if (p.kind !== 'cased')
+    parts.push({
+      roleKey: 'fixture',
+      catalogItemId: fixture,
+      transform: { position: { x: p.offset, y: 0, z: zb }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      dims: { kind: 'unit' },
+      layer: 'fixture',
+      ...(rules.length > 0 ? { fastening: { rules } as never } : {}),
+    });
   // a model draws it in detail (frame, sashes, glass, grilles, hardware, panels); the counted unit is then not drawn
   const item = ctx.catalog.get(fixture);
   const model = item?.unit?.model;
   const unitSize = item?.unit?.size;
-  if (model && unitSize && hasModel(model) && ctx.lod !== 'massing')
+  if (p.kind !== 'cased' && model && unitSize && hasModel(model) && ctx.lod !== 'massing')
     parts.push(
       ...buildModel(
         model,
@@ -98,7 +119,7 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
       code: 'WINDOW_AT_FLOOR',
       message: 'A window with its sill on the floor is unusual: check the sill height',
     });
-  if (p.kind === 'door' && p.sillHeight > 1)
+  if (p.kind !== 'window' && p.sillHeight > 1)
     diagnostics.push({
       severity: 'info',
       code: 'DOOR_RAISED',
@@ -123,6 +144,24 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
       code: 'HEADER_UNDERSIZED',
       message: `A ${p.header.plies}-ply ${size} header is rated for about ${Math.round(allowed / IN)}" here; this opening is ${Math.round(p.roughWidth / IN)}" (the table is unverified: check it with the local code)`,
     });
+  // a drip cap over the head of an outside opening sheds water off the trim
+  if (outside && p.kind !== 'cased' && ctx.catalog.get('trim.drip-cap-2')) {
+    const hostParams = Object.values(ctx.deps)[0]?.params as Record<string, unknown> | undefined;
+    const studDepth = profileSize(
+      ctx.catalog.get(String(hostParams?.['studItem'] ?? 'lumber.spf.2x4')),
+    )[0];
+    const y = -(studDepth / 2 + 12.7 + 14);
+    const z = zb + p.roughHeight + 60;
+    const x0 = p.offset - p.roughWidth / 2 - 50;
+    const x1 = p.offset + p.roughWidth / 2 + 50;
+    parts.push({
+      roleKey: 'trim/exterior/drip-cap',
+      catalogItemId: 'trim.drip-cap-2',
+      transform: placeLinear({ x: x0, y, z }, { x: x1, y, z }).transform,
+      dims: { kind: 'linear', length: x1 - x0 },
+      layer: 'trim',
+    });
+  }
   if (p.trim.casingItem && ctx.lod !== 'massing') {
     const hostParams = Object.values(ctx.deps)[0]?.params as Record<string, unknown> | undefined;
     const studDepth = profileSize(

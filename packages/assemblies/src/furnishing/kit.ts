@@ -163,6 +163,51 @@ export class Kit {
     return this;
   }
 
+  /**
+   * A round tube (a solid cylinder) from a to b with radius `r`, in any direction: pipe, a bolt, a rod, a handle. Built as a circle outline
+   * extruded along the axis.
+   */
+  tube(role: string, cls: Cls, color: string, a: Vec3, b: Vec3, r: number, sides = 14): this {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dz = b.z - a.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 0.05 || r <= 0) return this;
+    const zh = { x: dx / len, y: dy / len, z: dz / len };
+    // any vector not parallel to the axis gives the first side direction
+    const ref = Math.abs(zh.z) < 0.9 ? { x: 0, y: 0, z: 1 } : { x: 1, y: 0, z: 0 };
+    let xh = {
+      x: ref.y * zh.z - ref.z * zh.y,
+      y: ref.z * zh.x - ref.x * zh.z,
+      z: ref.x * zh.y - ref.y * zh.x,
+    };
+    const xl = Math.hypot(xh.x, xh.y, xh.z) || 1;
+    xh = { x: xh.x / xl, y: xh.y / xl, z: xh.z / xl };
+    const yh = {
+      x: zh.y * xh.z - zh.z * xh.y,
+      y: zh.z * xh.x - zh.x * xh.z,
+      z: zh.x * xh.y - zh.y * xh.x,
+    };
+    this.parts.push({
+      roleKey: `display/${role}-${this.n++}`,
+      catalogItemId: `display.mat.${cls}`,
+      transform: { position: { x: a.x, y: a.y, z: a.z }, rotation: quatFromBasis(xh, yh, zh) },
+      dims: {
+        kind: 'sheet',
+        outline: {
+          outer: Array.from({ length: sides }, (_, i) => ({
+            x: r * Math.cos((2 * Math.PI * i) / sides),
+            y: r * Math.sin((2 * Math.PI * i) / sides),
+          })),
+        },
+        thicknessOverride: len,
+      },
+      layer: 'furnishing',
+      finish: [{ catalogItemId: `display.mat.${cls}`, color }],
+    });
+    return this;
+  }
+
   /** A box from corner to corner. */
   box(
     role: string,

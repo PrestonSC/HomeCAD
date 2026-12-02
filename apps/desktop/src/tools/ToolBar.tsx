@@ -47,6 +47,7 @@ const GROUPS: readonly ToolGroup[] = [
       { id: 'array', label: 'Array', key: 'A' },
       { id: 'layout', label: 'Layout' },
       { id: 'polar', label: 'Polar array' },
+      { id: 'stretch-wall', label: 'Stretch wall end' },
     ],
   },
   {
@@ -80,7 +81,17 @@ const GROUPS: readonly ToolGroup[] = [
   {
     id: 'building',
     label: 'Building',
-    items: build(['wall', 'interiorWall', 'door', 'window', 'floor', 'foundation', 'cabinetRun']),
+    items: build([
+      'wall',
+      'interiorWall',
+      'door',
+      'window',
+      'cased',
+      'closet',
+      'floor',
+      'foundation',
+      'cabinetRun',
+    ]),
   },
   {
     id: 'plumbing',
@@ -96,7 +107,12 @@ const GROUPS: readonly ToolGroup[] = [
   {
     id: 'electrical',
     label: 'Electrical',
-    items: [...build(fixturesIn('Electrical')), { id: 'cable-power', label: 'Electrical cable' }],
+    items: [
+      ...build(['wallBox', 'ceilingMount', 'ceilingRecessed', 'rack']),
+      ...build(fixturesIn('Electrical')),
+      { id: 'cable-power', label: 'Electrical cable' },
+      { id: 'cable-conduit', label: 'Conduit' },
+    ],
   },
   {
     id: 'hvac',

@@ -35,6 +35,7 @@ import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
 import { sketchSnapPoints } from '../app/sketch';
 import { SKETCH_NAMES, SketchTool, type SketchMode } from './sketch-tool';
 import { OP_NAMES, PartOpTool, type OpMode } from './part-op-tool';
+import { StretchWallTool } from './stretch-wall-tool';
 import { TransformTool, TRANSFORM_NAMES, type TransformMode } from './transform-tool';
 
 export type ToolId =
@@ -44,6 +45,7 @@ export type ToolId =
   | 'component'
   | 'spot'
   | 'calibrate'
+  | 'stretch-wall'
   | DraftMode
   | SketchMode
   | RunMode
@@ -72,6 +74,12 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   'build-wall': 'Draw walls',
   'build-interiorWall': 'Draw interior walls (drywall both sides, no sheathing)',
   'build-door': 'Put in a door',
+  'build-cased': 'Put in an open doorway (no door)',
+  'build-closet': 'Fit out a closet with a rod and shelves',
+  'build-rack': 'Place an equipment rack',
+  'build-wallBox': 'Place an outlet or switch box',
+  'build-ceilingMount': 'Place a ceiling light on a box',
+  'build-ceilingRecessed': 'Place a recessed light',
   'build-window': 'Put in a window',
   'build-floor': 'Draw floor',
   'build-foundation': 'Draw foundation',
@@ -91,6 +99,7 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   ...SKETCH_NAMES,
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
+  'stretch-wall': 'Stretch wall end',
 };
 
 export interface ToolState {
@@ -292,6 +301,8 @@ export class ToolManager {
         return new SpotTool(env);
       case 'calibrate':
         return new CalibrateTool(env, this.argument ?? '');
+      case 'stretch-wall':
+        return new StretchWallTool(env);
       case 'draft-line':
       case 'draft-region':
       case 'draft-text':
@@ -406,6 +417,17 @@ export class ToolManager {
 
   confirm(): void {
     if (this.tool) this.finish(this.tool.confirm());
+  }
+
+  wantsHit(): boolean {
+    return this.tool?.wantsHit?.() ?? false;
+  }
+
+  /** A letter key pressed while a tool is active; `true` when the tool took it (X, Y, Z hold a move to an axis). */
+  key(k: string): boolean {
+    const used = this.tool?.key?.(k) ?? false;
+    if (used) this.publish();
+    return used;
   }
 
   /** Escape: step back, or leave the tool. */

@@ -153,6 +153,8 @@ export class ViewportBridge {
       cancel: () => t.cancel(),
       confirm: () => t.confirm(),
       typed: (key) => this.onTyped?.(key),
+      key: (key) => t.key(key),
+      wantsHit: () => t.wantsHit(),
       nameOf: (p) =>
         this.app.store.getDoc().catalog.items.find((i) => i.id === p.catalogItemId)?.name ??
         p.catalogItemId,

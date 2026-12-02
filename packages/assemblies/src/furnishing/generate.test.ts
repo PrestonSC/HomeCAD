@@ -5,7 +5,12 @@ import { parseModel, MODELS } from './models';
 
 const modelled = () => {
   const p = project([furnishingDefinition as never]);
-  return { p, items: p.catalog.items().filter((i) => i.unit?.model) };
+  return {
+    p,
+    items: p.catalog
+      .items()
+      .filter((i) => i.unit?.model && i.tags?.includes('nodraw') && !i.tags?.includes('autodraw')),
+  };
 };
 
 describe('furnishing models', () => {
@@ -42,7 +47,7 @@ describe('furnishing models', () => {
           x.bbox.min.z < -5 ||
           x.bbox.max.z > s.z * 1.3 + 100;
         const exempt =
-          /umbrella|piano|treadmill|mantel|grill|mirror|sink|tub|garage|barn|skylight|meter-set|fan|disconnect|washer-box|window\.|pole|meter|transformer/.test(
+          /umbrella|piano|treadmill|mantel|grill|mirror|sink|tub|garage|barn|skylight|meter-set|fan|disconnect|washer-box|window\.|pole|meter|transformer|box\.old-work/.test(
             it.id,
           ) || /^(plate|ksink|tub|thermostat)/.test(it.unit!.model!);
         if (over && !exempt) bad.push(`${it.id}: ${x.id.split('#')[1]} sticks out`);

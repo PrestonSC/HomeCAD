@@ -1,16 +1,27 @@
 import {
   AssemblyEngine,
+  CEILING_KINDS,
   createDefaultRegistry,
   explodeCommand,
+  worldTransformOf,
   type EngineResult,
 } from '@homecad/assemblies';
 import { floorOnWalls } from './floor-on-walls';
+import {
+  joistExtentsOf,
+  recessedGrid,
+  slopedPlacement,
+  snapRecessedOffJoists,
+} from '../tools/stud-snap';
+import { connectionsOf } from './plumbing';
+import { circuitsOf, nmCable, travellerChainProblem } from './utilities';
 import { upgradeLegacyParts } from './legacy-upgrade';
 import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
 import { pricesCsv, pricesFromCsv } from './price-csv';
 import { utilityProblems } from './utilities';
+import { missingProblems } from './completeness';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
@@ -22,6 +33,7 @@ import {
   type PhaseFilter,
   type ProjectDocument,
   type SelectionItem,
+  invertTransform,
 } from '@homecad/core';
 import {
   PlatformError,
@@ -92,6 +104,10 @@ export interface AppSnapshot {
   readonly notice: Notice | null;
   readonly title: string;
   readonly fasteners: FastenerMode;
+  /** Layers hidden inside particular assemblies (a view setting: the "Inside this object" toggles), by assembly id. */
+  readonly hiddenDetail: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Assemblies whose fasteners are drawn whatever the global fastener mode is. */
+  readonly fastenerAssemblies: ReadonlySet<string>;
   readonly siteView: SiteView;
   /** Which phases the viewport shows and how (a view setting). */
   readonly phaseFilter: PhaseFilter;
@@ -132,6 +148,7 @@ export function withPlumbing(
     ...plumbingProblems(doc),
     ...ventSizeProblems(doc),
     ...utilityProblems(doc),
+    ...missingProblems(doc),
     ...framing.problems,
   ];
   // the holes the runs make are cut in the joists and studs they pass through
@@ -164,6 +181,8 @@ export class AppController {
   private activeCatalogItemId: string | null = null;
   private activeGroup: string | null = null;
   private fastenerMode: FastenerMode = 'off';
+  private hiddenDetailState: ReadonlyMap<string, ReadonlySet<string>> = new Map();
+  private fastenerAssembliesState: ReadonlySet<string> = new Set();
   private phaseFilterState: PhaseFilter = 'complete';
   private editExistingState = false;
   private editOptionState: { setId: string; optionId: string } | null = null;
@@ -506,6 +525,8 @@ export class AppController {
       activeGroupId:
         this.activeGroup && this.store.getDoc().groups[this.activeGroup] ? this.activeGroup : null,
       fasteners: this.fastenerMode,
+      hiddenDetail: this.hiddenDetailState,
+      fastenerAssemblies: this.fastenerAssembliesState,
       siteView: this.siteViewState,
       phaseFilter: this.phaseFilterState,
       editExisting: this.editExistingState,
@@ -557,6 +578,46 @@ export class AppController {
   /** Work inside a design option: what is drawn from now on belongs to it. `null` to work on the plain project. */
   setEditOption(option: { setId: string; optionId: string } | null): void {
     this.editOptionState = option;
+    this.refresh();
+  }
+
+  /** Hides or shows one layer inside an assembly (framing, a layer of sheets, tape and mud…). A view setting, not part of the project. */
+  setDetailHidden(assemblyId: string, layerId: string, hidden: boolean): void {
+    const next = new Map(this.hiddenDetailState);
+    const set = new Set(next.get(assemblyId) ?? []);
+    if (hidden) set.add(layerId);
+    else set.delete(layerId);
+    if (set.size === 0) next.delete(assemblyId);
+    else next.set(assemblyId, set);
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  /** Shows only these layers of the assembly (`layerIds` is every layer it has; `keep` stay visible). */
+  isolateDetail(assemblyId: string, layerIds: readonly string[], keep: readonly string[]): void {
+    const next = new Map(this.hiddenDetailState);
+    const hide = layerIds.filter((id) => !keep.includes(id));
+    if (hide.length === 0) next.delete(assemblyId);
+    else next.set(assemblyId, new Set(hide));
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  showAllDetail(assemblyId: string): void {
+    if (!this.hiddenDetailState.has(assemblyId)) return;
+    const next = new Map(this.hiddenDetailState);
+    next.delete(assemblyId);
+    this.hiddenDetailState = next;
+    this.refresh();
+  }
+
+  /** Draws (or stops drawing) the screws and nails of one assembly, whatever the global fastener mode is. */
+  setAssemblyFasteners(assemblyId: string, on: boolean): void {
+    if (this.fastenerAssembliesState.has(assemblyId) === on) return;
+    const next = new Set(this.fastenerAssembliesState);
+    if (on) next.add(assemblyId);
+    else next.delete(assemblyId);
+    this.fastenerAssembliesState = next;
     this.refresh();
   }
 
@@ -841,6 +902,233 @@ export class AppController {
     }
     this.selection.select([{ kind: 'assembly', id }], 'replace');
     this.say('info', 'Built a floor on top of the walls. Change it in Properties.');
+    return true;
+  }
+
+  /**
+   * Wires a switch box to the lights it turns on: a power cable from the switch to each light (a switch leg), up the wall and across the
+   * ceiling, in the size the switch's circuit needs (14/2 white on a 15 A breaker, 12/2 yellow on 20 A, 10/2 orange on 30 A).
+   */
+  /** Tilts a ceiling to a pitch (inches of rise in 12) rising toward a direction: 0 makes it level again. */
+  setCeilingSlope(ceilingId: string, rise: number, directionDeg: number): boolean {
+    const a = this.store.getDoc().assemblies[ceilingId];
+    if (!a || a.type !== 'ceiling') return false;
+    const r = this.bus.dispatch({
+      type: 'assembly.place',
+      payload: { id: a.id, placement: slopedPlacement(a.placement.position, rise, directionDeg) },
+    });
+    if (!r.ok) this.notify('error', r.error.message);
+    return r.ok;
+  }
+
+  layoutRecessedLights(ceilingId: string, spacing: number, margin: number): number {
+    const doc = this.store.getDoc();
+    const ceiling = doc.assemblies[ceilingId];
+    const outline = (ceiling?.params as { outline?: { outer?: Array<{ x: number; y: number }> } })
+      ?.outline?.outer;
+    if (!ceiling || ceiling.type !== 'ceiling' || !outline) {
+      this.say('info', 'Select a ceiling first.');
+      return 0;
+    }
+    const inv = invertTransform(worldTransformOf(doc, ceiling));
+    const joists = joistExtentsOf(this.parts().parts.values(), inv);
+    const diameter = CEILING_KINDS.recessed.hole;
+    const spots = recessedGrid(outline, spacing, margin).map((at) =>
+      snapRecessedOffJoists(joists, at, diameter),
+    );
+    if (spots.length === 0) {
+      this.say('info', 'The ceiling is too small for a grid at that spacing.');
+      return 0;
+    }
+    const existing = Object.values(doc.assemblies).filter(
+      (a) => a.type === 'ceilingFixture',
+    ).length;
+    const def = createDefaultRegistry().get('ceilingFixture')!;
+    const r = this.bus.transaction('Lay out recessed lights', (tx) => {
+      spots.forEach((s, i) =>
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id: appIds(),
+              type: 'ceilingFixture',
+              name: `Recessed light ${existing + i + 1}`,
+              typeVersion: def.version,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'assembly', assemblyId: ceiling.id },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                ...(def.defaults({ settings: doc.settings, catalog: this.catalog() }) as Record<
+                  string,
+                  unknown
+                >),
+                kind: 'recessed',
+                x: s.x,
+                y: s.y,
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        }),
+      );
+    });
+    if (!r.ok) {
+      this.notify('error', r.error.message);
+      return 0;
+    }
+    this.say('info', `${spots.length} recessed lights, ${Math.round(spacing / 304.8)} ft apart`);
+    return spots.length;
+  }
+
+  /**
+   * Wires 3-way (and 4-way) switches as one set, in the order given from the source to the light: a 3-conductor cable between each pair (the
+   * two travellers and the neutral), and a 2-conductor cable from the last switch to the light when one is given. The cable is the size
+   * the circuit's breaker needs.
+   */
+  wireTravellers(chain: readonly string[], lightId?: string): boolean {
+    const doc = this.store.getDoc();
+    const problem = travellerChainProblem(doc, chain);
+    if (problem) {
+      this.say('info', problem);
+      return false;
+    }
+    const at = new Map(
+      connectionsOf(doc)
+        .filter((c) => c.system === 'power')
+        .map((c) => [c.fixtureId, c.pos] as const),
+    );
+    const breaker =
+      circuitsOf(doc).find((c) => chain.some((id) => c.devices.includes(id)))?.breaker ?? 15;
+    const legs: Array<{ from: string; to: string; cable: string; name: string }> = [];
+    for (let i = 0; i + 1 < chain.length; i++)
+      legs.push({
+        from: chain[i]!,
+        to: chain[i + 1]!,
+        cable: nmCable(breaker, 3),
+        name: `Travellers ${i + 1}`,
+      });
+    if (lightId)
+      legs.push({
+        from: chain.at(-1)!,
+        to: lightId,
+        cable: nmCable(breaker, 2),
+        name: 'Switch leg',
+      });
+    const created: string[] = [];
+    const r = this.bus.transaction('Wire 3-way switches', (tx) => {
+      for (const leg of legs) {
+        const a = at.get(leg.from);
+        const b = at.get(leg.to);
+        if (!a || !b) continue;
+        const id = appIds();
+        created.push(id);
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'cableRun',
+              name: leg.name,
+              typeVersion: 1,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                system: 'power',
+                cable: leg.cable,
+                from: leg.from,
+                to: leg.to,
+                breakerAmps: 0,
+                points: [a, { x: a.x, y: a.y, z: b.z }, b],
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        });
+      }
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    this.say(
+      'info',
+      `Wired ${created.length} cable${created.length > 1 ? 's' : ''}: 3-conductor between the switches${lightId ? ', 2-conductor to the light' : ''}. Bring the feed in to the first switch.`,
+    );
+    return true;
+  }
+
+  wireSwitchToLights(switchId: string, lightIds: readonly string[]): boolean {
+    const doc = this.store.getDoc();
+    const at = new Map(
+      connectionsOf(doc)
+        .filter((c) => c.system === 'power')
+        .map((c) => [c.fixtureId, c.pos] as const),
+    );
+    const from = at.get(switchId);
+    if (!from || lightIds.length === 0) {
+      this.say('info', 'Select one switch box (with a switch in it) and the light it controls.');
+      return false;
+    }
+    // the cable for the circuit the switch is on
+    const breaker = circuitsOf(doc).find((c) => c.devices.includes(switchId))?.breaker ?? 15;
+    const cable =
+      breaker >= 30
+        ? 'electrical.wire.nm-b-10-2'
+        : breaker >= 20
+          ? 'electrical.wire.nm-b-12-2'
+          : 'electrical.wire.nm-b-14-2';
+    const created: string[] = [];
+    const r = this.bus.transaction('Wire switch to light', (tx) => {
+      for (const lightId of lightIds) {
+        const to = at.get(lightId);
+        if (!to) continue;
+        const id = appIds();
+        created.push(id);
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'cableRun',
+              name: `Switch leg ${created.length}`,
+              typeVersion: 1,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                system: 'power',
+                cable,
+                from: switchId,
+                to: lightId,
+                breakerAmps: 0,
+                points: [from, { x: from.x, y: from.y, z: to.z }, to],
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        });
+      }
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    if (created.length === 0) {
+      this.say('info', 'That light has no place to wire to yet.');
+      return false;
+    }
+    this.selection.select(
+      created.map((id) => ({ kind: 'assembly' as const, id })),
+      'replace',
+    );
+    this.say(
+      'info',
+      `Wired ${created.length} cable${created.length > 1 ? 's' : ''} from the switch.`,
+    );
     return true;
   }
 

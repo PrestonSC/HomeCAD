@@ -263,7 +263,7 @@
     },
     {
       "lineKey": "hardware.postbase.6x6|each",
-      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "name": "Adjustable post base 6x6 (ABU66Z)",
       "variant": "each",
       "quantity": 3,
       "net": 3,
@@ -323,6 +323,15 @@
       "net": 8,
       "unit": "piece",
       "extPrice": 112
+    },
+    {
+      "lineKey": "hardware.flashing.tape-4in|roll",
+      "name": "Self-adhesive flashing tape 4\" x 75'",
+      "variant": "75 ft roll",
+      "quantity": 2,
+      "net": 2,
+      "unit": "roll",
+      "extPrice": 38
     },
     {
       "lineKey": "insulation.batt.r13|bag",
@@ -494,6 +503,15 @@
       "net": 2,
       "unit": "piece",
       "extPrice": 59.73
+    },
+    {
+      "lineKey": "building.weatherstrip.door-kit|each",
+      "name": "Door weatherstripping kit, 36\" door (jamb seal and sweep)",
+      "variant": "each",
+      "quantity": 2,
+      "net": 2,
+      "unit": "each",
+      "extPrice": 48
     },
     {
       "lineKey": "pt-lumber.gc.2x10|16ft",
@@ -676,6 +694,15 @@
       "extPrice": 736
     },
     {
+      "lineKey": "trim.drip-cap-2|10ft",
+      "name": "Drip cap 1-1/8\" x 2\" (exterior)",
+      "variant": "10 ft",
+      "quantity": 3,
+      "net": 3,
+      "unit": "piece",
+      "extPrice": 39
+    },
+    {
       "lineKey": "trim.casing-2_25|7ft",
       "name": "MDF casing 2-1/4\" ranch (primed)",
       "variant": "7 ft",
@@ -712,24 +739,24 @@
       "extPrice": 390
     }
   ],
-  "total": 18923.21,
+  "total": 19048.21,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
     "Floor": 88,
-    "South wall": 164,
-    "East wall": 122,
-    "North wall": 164,
-    "West wall": 120,
-    "Front door": 22,
-    "Front window": 20,
-    "East window": 26,
-    "Back door": 22,
-    "Back window": 26,
-    "West window": 26,
+    "South wall": 208,
+    "East wall": 160,
+    "North wall": 208,
+    "West wall": 152,
+    "Front door": 23,
+    "Front window": 21,
+    "East window": 27,
+    "Back door": 23,
+    "Back window": 27,
+    "West window": 27,
     "Ceiling": 26,
-    "Roof": 211,
-    "Back deck": 109,
-    "Deck railing": 111
+    "Roof": 723,
+    "Back deck": 673,
+    "Deck railing": 183
   }
 }

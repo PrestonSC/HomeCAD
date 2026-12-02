@@ -5,6 +5,8 @@ import { fillSheets } from '../lib/fill';
 import { placeLinear } from '../lib/layout';
 import { longestStock, profileSize, splitAtSupports } from '../lib/stock';
 import { OpeningParams } from '../opening/generate';
+import { WallBoxParams } from '../wall-box/generate';
+import { sheetDetailParts, type Rect } from './sheet-details';
 import type {
   AssemblyDefinition,
   GeneratedPart,
@@ -240,7 +242,12 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     (['l', 'r'] as const).forEach((side, i) => {
       stud(`${key}/king/${side}`, claim(kingX[i]!), zPlateTop, zTopBottom);
       // the trimmer stands on the plate (or the floor, for a door) and carries the header
-      stud(`${key}/jack/${side}`, claim(jackX[i]!), o.p.kind === 'door' ? base : zPlateTop, o.top);
+      stud(
+        `${key}/jack/${side}`,
+        claim(jackX[i]!),
+        o.p.kind !== 'window' ? base : zPlateTop,
+        o.top,
+      );
     });
     const [hw] = profileSize(headerItem(o));
     const span = o.xr - o.xl + 2 * STUD_T;
@@ -298,7 +305,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   // ── plates ──
   const bottomItem = p.plates.bottomItem ?? p.studItem;
   const supports = [...studXs].sort((a, b) => a - b);
-  const doors = opens.filter((o) => o.p.kind === 'door');
+  const doors = opens.filter((o) => o.p.kind !== 'window');
   const bottomRuns: Array<[number, number]> = [];
   let cursor = startX;
   for (const d of doors) {
@@ -373,6 +380,32 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     ],
   }));
   const cut = rects.length ? difference([face], rects) : [face];
+  // electrical boxes hosted on this wall: the sheets on their side are cut for them (a little clear all round)
+  const boxCuts = ctx.hosted.flatMap((h) => {
+    if (h.type !== 'wallBox') return [];
+    const r = WallBoxParams.safeParse(h.params);
+    const size = r.success ? item(r.data.item)?.unit?.size : undefined;
+    if (!r.success || !size) return [];
+    const b = r.data;
+    const pad = 1.5;
+    return [
+      {
+        side: b.side,
+        poly: {
+          outer: [
+            { x: b.offset - size.x / 2 - pad, y: base + b.height - size.z / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height - size.z / 2 - pad },
+            { x: b.offset + size.x / 2 + pad, y: base + b.height + size.z / 2 + pad },
+            { x: b.offset - size.x / 2 - pad, y: base + b.height + size.z / 2 + pad },
+          ],
+        },
+      },
+    ];
+  });
+  const cutFor = (side: string): Polygon[] => {
+    const holes = boxCuts.filter((c) => c.side === side).map((c) => c.poly);
+    return holes.length > 0 ? difference(cut, holes) : cut;
+  };
   const netArea = cut.reduce((s, q) => s + polygonArea(q), 0);
   /** How far a layer stands off the framing: sheets by their thickness, house wrap and siding by what they are; batts sit between the studs and add nothing. */
   const thicknessOf = (l: z.infer<typeof Layer>): number => {
@@ -497,7 +530,8 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const h = l.orientation === 'vertical' ? sheet.length : sheet.width;
       // a sheet that an opening cuts into pieces gives several pieces for one grid cell: the first keeps the plain key
       const seen = new Map<string, number>();
-      for (const region of cut)
+      const layerCells: Array<{ rect: Rect; outline: Polygon }> = [];
+      for (const region of cutFor(l.side))
         for (const c of fillSheets(
           region,
           { width: w, length: h },
@@ -514,6 +548,19 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             },
           };
           const cell = `layer:${i}/sheet/${c.row}/${c.col}`;
+          if (c.full || c.outline.outer.length > 0) {
+            const xs = c.outline.outer.map((q) => q.x);
+            const ys = c.outline.outer.map((q) => q.y);
+            layerCells.push({
+              rect: {
+                x0: Math.min(...xs),
+                y0: Math.min(...ys),
+                x1: Math.max(...xs),
+                y1: Math.max(...ys),
+              },
+              outline: c.outline,
+            });
+          }
           const k = seen.get(cell) ?? 0;
           seen.set(cell, k + 1);
           parts.push({
@@ -525,6 +572,28 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             layer: l.kind === 'drywall' ? 'finish' : 'sheathing',
           });
         }
+      // the seams between the sheets, and for drywall being finished the tape, joint compound and the dimples over the screws
+      const isDrywall = l.kind === 'drywall';
+      parts.push(
+        ...sheetDetailParts({
+          roleBase: `layer:${i}`,
+          y,
+          thickness: thicknessOf(l),
+          side: l.side,
+          look: isDrywall
+            ? { seamWidth: 1.5, seamColor: '#a8a496' }
+            : { seamWidth: 3, seamColor: '#4a4234' },
+          ...(isDrywall && p.drywallFinish
+            ? {
+                finish: {
+                  tape: Boolean(p.drywallFinish.tape),
+                  compound: Boolean(p.drywallFinish.compound),
+                },
+              }
+            : {}),
+          cells: layerCells,
+        }),
+      );
     } else {
       // bought by the area (batts, house wrap, siding): counted from the face's area, and drawn so it can be seen
       parts.push({

@@ -19,16 +19,23 @@ const BLOCK = PICK_RADIUS * 2 + 1;
 
 // Must agree with `encodePick` in pick.ts: top 12 bits = batch + 1, low 20 bits = instance.
 const VERTEX = /* glsl */ `
+#include <clipping_planes_pars_vertex>
 uniform float uBatch;
 flat varying vec4 vPick;
 void main() {
   uint id = ((uint(uBatch) + 1u) << 20u) | uint(gl_InstanceID);
   vPick = vec4(float(id & 255u), float((id >> 8u) & 255u), float((id >> 16u) & 255u), float((id >> 24u) & 255u)) / 255.0;
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mvPosition;
+  #include <clipping_planes_vertex>
 }`;
 const FRAGMENT = /* glsl */ `
+#include <clipping_planes_pars_fragment>
 flat varying vec4 vPick;
-void main() { gl_FragColor = vPick; }`;
+void main() {
+  #include <clipping_planes_fragment>
+  gl_FragColor = vPick;
+}`;
 
 /**
  * GPU picking: draws the parts in id colours into a tiny render target around the cursor and reads that block back. The cost
@@ -50,6 +57,8 @@ export class Picker {
         vertexShader: VERTEX,
         fragmentShader: FRAGMENT,
         uniforms: { uBatch: { value: batch } },
+        // the plan's cut plane hides what is above it from picking too
+        clipping: true,
       });
       this.materials.set(batch, m);
     }

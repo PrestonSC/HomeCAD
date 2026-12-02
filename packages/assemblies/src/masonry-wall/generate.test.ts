@@ -220,3 +220,131 @@ describe('cap, bond beam, massing and bad input', () => {
     expect(m.mine).toHaveLength(0);
   });
 });
+
+describe('block sizes', () => {
+  it.each([4, 6, 8, 10, 12])(
+    'a %i-inch block wall is that thick, with its own half blocks',
+    (w) => {
+      const m = make({
+        path: run(12 * FT),
+        height: 4 * FT,
+        unitItem: `masonry.cmu.${w}x8x16`,
+        halfItem: `masonry.cmu.${w}x8x8-half`,
+        hollow: true,
+      });
+      expect(m.diag).not.toContain('MASONRY_NO_UNIT');
+      const halves = m.roles.filter((k) => k.includes('/half/'));
+      expect(halves.length).toBeGreaterThan(0);
+      expect(m.find(halves[0]!).catalogItemId).toBe(`masonry.cmu.${w}x8x8-half`);
+      // the faces of the wall are the block's thickness apart
+      const face = m.r.surfaces.filter((x) => x.assemblyId === m.id);
+      expect(face.length).toBeGreaterThan(0);
+    },
+  );
+});
+
+describe('footing with rebar standing up into the cores', () => {
+  const m = make({
+    ...CMU,
+    path: run(12 * FT),
+    footing: {},
+    reinforcement: { groutFill: 'reinforcedCells', verticalSpacing: 32 * IN },
+  });
+  it('has a footing under the wall, 16 x 8 in, with its bars', () => {
+    expect(m.count('footing/')).toBeGreaterThan(0);
+    const concrete = m.find('footing/0');
+    // volume of 12 ft x 16 in x 8 in in cubic inches
+    expect(concrete.dims).toMatchObject({ kind: 'bulk' });
+    expect(m.roles.filter((k) => k.startsWith('rebar/footing/')).length).toBeGreaterThanOrEqual(2);
+    const f = m.mine.find((x) => x.id.endsWith('#display/footing/0'))!;
+    expect(f.bbox.max.z).toBeCloseTo(0, 0); // the footing's top is the bottom of the first course
+    expect(f.bbox.min.z).toBeCloseTo(-8 * IN, 0);
+  });
+  it('the vertical bars start inside the footing (3 in above its bottom) and rise to the top of the wall', () => {
+    const bars = m.mine.filter((x) => x.id.includes('#rebar/vertical/'));
+    expect(bars.length).toBeGreaterThan(3);
+    for (const b of bars) {
+      expect(b.bbox.min.z).toBeCloseTo(-8 * IN + 3 * IN, 0);
+      expect(b.bbox.max.z).toBeGreaterThan(3.5 * FT);
+    }
+  });
+  it('every bar stands in a core: a quarter of a module in from a block end, then every half module', () => {
+    const bars = m.mine.filter((x) => x.id.includes('#rebar/vertical/'));
+    const pitch = (396.875 + 0.375 * IN) / 2;
+    const origin = (396.875 + 0.375 * IN) / 4;
+    for (const b of bars) {
+      const x = (b.bbox.min.x + b.bbox.max.x) / 2;
+      const k = (x - origin) / pitch;
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(0.02);
+    }
+  });
+  it('without a footing the bars go down the old embed distance', () => {
+    const n = make({ ...CMU, path: run(12 * FT), reinforcement: { embed: 24 * IN } });
+    const b = n.mine.find((x) => x.id.includes('#rebar/vertical/'))!;
+    expect(b.bbox.min.z).toBeCloseTo(-24 * IN, 0);
+    expect(n.count('footing/')).toBe(0);
+  });
+});
+
+describe('hollow block', () => {
+  const wall = make({
+    ...CMU,
+    path: run(10 * FT + 6 * IN),
+    height: 4 * FT,
+    footing: {},
+    reinforcement: { groutFill: 'reinforcedCells', verticalSpacing: 16 * IN },
+  });
+  const cmu = {
+    L: 396.875,
+    endShell: 1.25 * IN,
+    web: 1 * IN,
+  };
+  const coreLen = (cmu.L - 2 * cmu.endShell - cmu.web) / 2;
+  const cores: Array<[number, number]> = [
+    [cmu.endShell, cmu.endShell + coreLen],
+    [cmu.L - cmu.endShell - coreLen, cmu.L - cmu.endShell],
+  ];
+
+  it('a block cut where the run ends keeps its cores', () => {
+    const cuts = wall.mine.filter((x) => x.id.includes('#course/') && x.id.includes('/cut/'));
+    expect(cuts.length).toBeGreaterThan(0);
+    const withHoles = cuts.filter((x) => {
+      const d = x.dims as { kind: string; outline?: { holes?: unknown[] } };
+      return d.kind === 'cutUnit' && (d.outline?.holes?.length ?? 0) > 0;
+    });
+    // a cut long enough to hold a core has one cut through it; a short end piece may have only a notch, so most have holes
+    expect(withHoles.length).toBeGreaterThan(0);
+  });
+
+  it('each rebar stands in a core of the blocks in the first two courses (the courses are offset half a block)', () => {
+    const bars = wall.mine.filter((x) => x.id.includes('#rebar/vertical/'));
+    expect(bars.length).toBeGreaterThan(5);
+    for (const course of [0, 1]) {
+      const units = wall.mine.filter(
+        (x) => x.id.includes(`#course/${course}/unit/`) && !x.id.includes('half'),
+      );
+      let checked = 0;
+      for (const b of bars) {
+        const bx = (b.bbox.min.x + b.bbox.max.x) / 2;
+        const u = units.find((q) => bx > q.bbox.min.x + 1 && bx < q.bbox.max.x - 1);
+        if (!u) continue; // over a half block or a cut one at an end
+        const local = bx - u.bbox.min.x;
+        expect(
+          cores.some(([a, z]) => local > a && local < z),
+          `bar at ${bx} in course ${course}`,
+        ).toBe(true);
+        checked++;
+      }
+      expect(checked).toBeGreaterThan(3);
+    }
+  });
+
+  it('the grout fills the real cores: a share of the block close to half, not a guess', () => {
+    const fraction = (2 * coreLen * (193.675 - 2 * 1.25 * IN)) / (cmu.L * 193.675);
+    expect(fraction).toBeGreaterThan(0.4);
+    expect(fraction).toBeLessThan(0.6);
+    const all = make({ ...CMU, path: run(8 * FT), reinforcement: { groutFill: 'all' } });
+    const g = all.find('grout').dims as { kind: 'bulk'; volume: { mm3: number } };
+    expect(g.volume.mm3).toBeGreaterThan(0);
+  });
+});

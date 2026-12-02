@@ -9,6 +9,7 @@ import {
   type UtilitySystem,
 } from '@homecad/assemblies';
 import { transformPoint, type Assembly, type ProjectDocument, type Vec3 } from '@homecad/core';
+import { CeilingFixtureParams, WallBoxParams, isLowVoltage } from '@homecad/assemblies';
 
 /** A place on a fixture in the world where a pipe joins. */
 export interface WorldConnection {
@@ -37,6 +38,87 @@ const kindOf = (a: Assembly): FixtureKind | null => {
 export function connectionsOf(doc: ProjectDocument): WorldConnection[] {
   const out: WorldConnection[] = [];
   for (const a of Object.values(doc.assemblies)) {
+    // a light on a ceiling is where a power cable ends too
+    if (a.type === 'ceilingFixture') {
+      const r = CeilingFixtureParams.safeParse(a.params);
+      if (!r.success) continue;
+      const as: FixtureKind =
+        r.data.kind === 'flush'
+          ? 'ceilingLight'
+          : r.data.kind === 'pendant'
+            ? 'pendantLight'
+            : r.data.kind === 'chandelier'
+              ? 'chandelier'
+              : r.data.kind === 'fan'
+                ? 'ceilingFan'
+                : 'recessedLight';
+      out.push({
+        fixtureId: a.id,
+        fixtureKind: as,
+        name: 'Power',
+        system: 'power',
+        size: '',
+        // above the drywall, in the joist bay, where the cable comes in
+        pos: transformPoint(worldTransformOf(doc, a), { x: r.data.x, y: r.data.y, z: 30 }),
+        dfu: 0,
+        wsfu: 0,
+        multi: false,
+        optional: false,
+        cfm: 0,
+        btu: 0,
+      });
+      continue;
+    }
+    // a box with devices in it is a place a power cable ends: it behaves as the device in it (a receptacle, a GFCI, a switch)
+    if (a.type === 'wallBox') {
+      const r = WallBoxParams.safeParse(a.params);
+      const devs = r.success ? r.data.devices.filter((d) => d.kind !== 'blank') : [];
+      if (!r.success || devs.length === 0) continue;
+      const world = worldTransformOf(doc, a);
+      const at = transformPoint(world, { x: r.data.offset, y: 0, z: r.data.height });
+      const mk = (as: FixtureKind, name: string, system: 'power' | 'low'): void => {
+        out.push({
+          fixtureId: a.id,
+          fixtureKind: as,
+          name,
+          system,
+          size: '',
+          // behind the box, on the wall's centre line, where the cable comes in
+          pos: at,
+          dfu: 0,
+          wsfu: 0,
+          multi: false,
+          optional: false,
+          cfm: 0,
+          btu: 0,
+        });
+      };
+      const power = devs.filter((d) => !isLowVoltage(d.kind));
+      if (power.length > 0)
+        mk(
+          power.some((d) => d.kind === 'gfci')
+            ? 'gfciReceptacle'
+            : power.some((d) => d.kind === 'duplex')
+              ? 'receptacle'
+              : power.some((d) => d.kind === 'dimmer')
+                ? 'dimmer'
+                : power.some((d) => d.kind === 'switch3way')
+                  ? 'switch3way'
+                  : 'switch',
+          'Power',
+          'power',
+        );
+      // data and coax jacks are low-voltage: Cat 6 and coax come to the box
+      if (devs.some((d) => isLowVoltage(d.kind)))
+        mk(
+          devs.some((d) => d.kind === 'coax') && !devs.some((d) => d.kind !== 'coax')
+            ? 'coaxJack'
+            : 'dataJack',
+          'Data',
+          'low',
+        );
+      continue;
+    }
     const kind = kindOf(a);
     if (!kind) continue;
     const world = worldTransformOf(doc, a);
@@ -120,6 +202,7 @@ const WORDS: Readonly<Record<UtilitySystem, string>> = {
   gas: 'gas',
   power: 'power (a cable)',
   low: 'a low-voltage cable',
+  conduit: 'conduit',
   supply: 'supply air (a duct)',
   return: 'return air (a duct)',
   exhaust: 'an exhaust duct',

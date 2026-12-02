@@ -173,7 +173,7 @@ describe('the electrical, HVAC and gas example is complete and sound', () => {
       'electrical.wire.se-4-0',
       'electrical.meter.socket-200a',
       'electrical.outlet.duplex-20a',
-      'electrical.outlet.gfci-15a',
+      'electrical.outlet.gfci-20a',
       'electrical.switch.single-pole',
       'electrical.detector.smoke-co',
       'electrical.wire.nm-b-12-2',

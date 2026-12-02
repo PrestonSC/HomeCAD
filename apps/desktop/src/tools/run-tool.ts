@@ -26,6 +26,7 @@ import {
   type WorldConnection,
 } from '../app/plumbing';
 import { crossingsOf, RUN_OD } from '../app/penetrations';
+import { travellersIn } from '../app/utilities';
 import type { Entry, Expected } from './numeric-entry';
 import {
   err,
@@ -44,6 +45,7 @@ export type RunMode =
   | 'pipe-gas'
   | 'cable-power'
   | 'cable-low'
+  | 'cable-conduit'
   | 'duct-supply'
   | 'duct-return'
   | 'duct-exhaust';
@@ -55,6 +57,7 @@ export const RUN_NAMES: Readonly<Record<RunMode, string>> = {
   'pipe-gas': 'Gas pipe',
   'cable-power': 'Electrical cable',
   'cable-low': 'Low-voltage cable',
+  'cable-conduit': 'Conduit',
   'duct-supply': 'Supply duct',
   'duct-return': 'Return duct',
   'duct-exhaust': 'Exhaust duct',
@@ -115,6 +118,8 @@ export class RunTool implements Tool {
   readonly id: RunMode;
   readonly name: string;
   private readonly system: UtilitySystem;
+  /** The connections a run of this system joins (conduit goes to power connections). */
+  private readonly connectsTo: UtilitySystem;
   private readonly family: 'pipe' | 'cable' | 'duct';
   /** Points fixed so far (the first is the connection it started at). */
   private path: Vec3[] = [];
@@ -131,6 +136,8 @@ export class RunTool implements Tool {
     this.name = RUN_NAMES[id];
     this.system = systemOf(id);
     this.family = familyOf(id);
+    // conduit joins the same boxes and panels a power cable does
+    this.connectsTo = this.system === 'conduit' ? 'power' : this.system;
   }
 
   private what(): string {
@@ -141,6 +148,7 @@ export class RunTool implements Tool {
       vent: 'vent',
       gas: 'gas',
       power: 'power',
+      conduit: 'power (box or panel)',
       low: 'low-voltage',
       supply: 'supply air',
       return: 'return air',
@@ -161,7 +169,7 @@ export class RunTool implements Tool {
 
   // ── what is under the cursor ──
   private connections(): WorldConnection[] {
-    return connectionsOf(this.env.doc).filter((c) => c.system === this.system);
+    return connectionsOf(this.env.doc).filter((c) => c.system === this.connectsTo);
   }
   private nearTarget(p: Vec3): Target | null {
     let best: { t: Target; d: number } | null = null;
@@ -477,7 +485,15 @@ export class RunTool implements Tool {
         return a?.type === 'fixture' && k && k in FIXTURES ? (k as FixtureKind) : null;
       };
       const kinds = [kindOf(from), kindOf(to)];
-      if (this.system === 'low') {
+      if (this.system === 'conduit') {
+        // the conduit chosen in the Catalog, else 3/4 in EMT
+        const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+        const cable =
+          chosen?.tags?.includes('conduit') && chosen.kind === 'linear'
+            ? chosen.id
+            : 'electrical.conduit.emt-3_4in';
+        params = { system: 'conduit', cable, points: local, from, to };
+      } else if (this.system === 'low') {
         const cable =
           (kinds[0] && LOW_CABLE[kinds[0]]) ||
           (kinds[1] && LOW_CABLE[kinds[1]]) ||
@@ -496,10 +512,19 @@ export class RunTool implements Tool {
         );
         // devices with no load of their own (a switch) take the lightest circuit
         const need = kinds.every((k) => k && !FIXTURES[k].load) ? 15 : amps || 20;
-        const cable =
+        const baseCable =
           !touchesPanel && feeder
             ? String((feeder.params as { cable?: string }).cable)
             : bySize(need);
+        // a cable between two 3-way or 4-way switches carries the travellers: three conductors. Out to the light or in from the source two
+        const travelling = (fid: string | null): boolean =>
+          travellersIn(fid ? env.doc.assemblies[fid] : undefined).length > 0;
+        const wanted = baseCable.replace(
+          /-[23]$/,
+          travelling(from) && travelling(to) ? '-3' : '-2',
+        );
+        const cable =
+          (travelling(from) || travelling(to)) && env.resolver.get(wanted) ? wanted : baseCable;
         // the service: cable from the pole or meter is service-entrance cable, not NM
         const service =
           kinds.some(

@@ -9,8 +9,13 @@ import {
   type AssemblyDefinition,
   type FixtureKind,
   type WallLine,
+  finishedFace,
+  profileSize,
+  CEILING_KINDS,
+  type CeilingKind,
 } from '@homecad/assemblies';
 import {
+  add3,
   invertTransform,
   parseGeneratedPartId,
   quatRotationZ,
@@ -20,7 +25,17 @@ import {
   type Command,
   type Transform,
   type Vec3,
+  composeTransforms,
+  transformToMat4,
 } from '@homecad/core';
+import {
+  joistExtentsOf,
+  snapBoxBesideJoist,
+  snapBoxToStud,
+  snapHeight,
+  snapRecessedOffJoists,
+  studExtentsOf,
+} from './stud-snap';
 import { fromPlane, offsetPolygons, pointInPolygon, toPlane } from '@homecad/geometry';
 import type { Entry, Expected } from './numeric-entry';
 import { onPlane } from './place-tool';
@@ -56,7 +71,13 @@ export type AssemblyKind =
   | 'cabinetRun'
   | FixtureKind
   | 'door'
-  | 'window';
+  | 'window'
+  | 'wallBox'
+  | 'cased'
+  | 'closet'
+  | 'rack'
+  | 'ceilingMount'
+  | 'ceilingRecessed';
 
 export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }> = [
   { kind: 'deck', label: 'Deck' },
@@ -74,6 +95,12 @@ export const ASSEMBLY_KINDS: ReadonlyArray<{ kind: AssemblyKind; label: string }
   { kind: 'interiorWall', label: 'Interior wall' },
   { kind: 'door', label: 'Door' },
   { kind: 'window', label: 'Window' },
+  { kind: 'cased', label: 'Open doorway (cased opening)' },
+  { kind: 'closet', label: 'Closet shelves and rod' },
+  { kind: 'wallBox', label: 'Outlet or switch box' },
+  { kind: 'rack', label: 'Equipment rack' },
+  { kind: 'ceilingMount', label: 'Ceiling light (on a box)' },
+  { kind: 'ceilingRecessed', label: 'Recessed light (no box)' },
   { kind: 'floor', label: 'Floor' },
   { kind: 'foundation', label: 'Foundation' },
   { kind: 'masonryWall', label: 'Masonry wall' },
@@ -127,6 +154,7 @@ const MODE: Record<AssemblyKind, Mode> = {
   stair: 'stair',
   footing: 'point',
   tree: 'point',
+  rack: 'point',
   yardZone: 'rect',
   groundPaint: 'rect',
   path: 'path',
@@ -141,19 +169,26 @@ const MODE: Record<AssemblyKind, Mode> = {
   ...(Object.fromEntries(FIXTURE_KINDS.map((k) => [k, 'line'])) as Record<FixtureKind, Mode>),
   door: 'host',
   window: 'host',
+  wallBox: 'host',
+  cased: 'host',
+  closet: 'host',
+  ceilingMount: 'host',
+  ceilingRecessed: 'host',
 };
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
-  k === 'door' || k === 'window'
+  k === 'door' || k === 'window' || k === 'cased'
     ? 'opening'
-    : k === 'groundPaint'
-      ? 'yardZone'
-      : isFixtureKind(k)
-        ? 'fixture'
-        : k === 'interiorWall'
-          ? 'wall'
-          : k;
+    : k === 'ceilingMount' || k === 'ceilingRecessed'
+      ? 'ceilingFixture'
+      : k === 'groundPaint'
+        ? 'yardZone'
+        : isFixtureKind(k)
+          ? 'fixture'
+          : k === 'interiorWall'
+            ? 'wall'
+            : k;
 
 /** A wall as a line on the ground: where it starts, and where its centre line ends. */
 function wallLine(a: Assembly): WallLine {
@@ -166,6 +201,34 @@ function wallLine(a: Assembly): WallLine {
     end: { x: x + Math.cos(yaw) * length, y: y + Math.sin(yaw) * length },
   };
 }
+
+const IN_MM = 25.4;
+/**
+ * A new masonry wall starts as the usual block wall: 8 inch block with its half blocks and lintels, a #4 bar every 32 inches standing
+ * in the cores (the cores with a bar are filled), on a 16 by 8 inch footing. Brick, other block sizes, and any of the rest are set in
+ * Properties afterward.
+ */
+const STANDARD_BLOCK_WALL = {
+  unitItem: 'masonry.cmu.8x8x16',
+  halfItem: 'masonry.cmu.8x8x8-half',
+  lintelItem: 'masonry.cmu.8x8x16-lintel',
+  hollow: true,
+  reinforcement: {
+    verticalItem: 'concrete.rebar.4',
+    verticalSpacing: 32 * IN_MM,
+    embed: 24 * IN_MM,
+    groutItem: 'masonry.grout.coarse',
+    groutFill: 'reinforcedCells',
+  },
+  footing: {
+    width: 16 * IN_MM,
+    depth: 8 * IN_MM,
+    item: 'concrete.mix.general',
+    barItem: 'concrete.rebar.4',
+    bars: 2,
+    cover: 3 * IN_MM,
+  },
+};
 
 /** What belongs to a floor of a building rather than to the site. */
 const LEVEL_KINDS: ReadonlySet<AssemblyKind> = new Set([
@@ -201,6 +264,8 @@ export class AssemblyTool implements Tool {
   private readonly mode: Mode;
   private points: Vec3[] = [];
   private cursor: Vec3 | null = null;
+  /** The last pointer position over the view, for the box ghost. */
+  private hoverInput: PointerInput | null = null;
   private readonly def: AssemblyDefinition | undefined;
 
   constructor(
@@ -221,7 +286,17 @@ export class AssemblyTool implements Tool {
           ? `${labelOf(this.kind)}: click a corner`
           : `${labelOf(this.kind)}: click the opposite corner, or type width,depth`;
       case 'host':
-        return `${labelOf(this.kind)}: click on a wall where it goes`;
+        return this.kind === 'wallBox'
+          ? 'Box: click the face of a wall where it goes. It lands beside the nearest stud; Alt keeps it where you click'
+          : this.kind === 'ceilingMount'
+            ? 'Ceiling light: click the ceiling where it goes. Its box lands beside the nearest joist; Alt keeps it where you click'
+            : this.kind === 'ceilingRecessed'
+              ? 'Recessed light: click the ceiling where it goes. It moves into the bay if it is on a joist; Alt keeps it where you click'
+              : this.kind === 'closet'
+                ? 'Closet: click the wall at the middle of the closet. It goes on the side you click and is 6 ft wide by 2 ft deep; change it in Properties'
+                : this.kind === 'cased'
+                  ? 'Open doorway: click on a wall where it goes. It is framed and cased with no door in it; change its size in Properties'
+                  : `${labelOf(this.kind)}: click on a wall where it goes`;
       case 'walls':
         return n === 0
           ? 'Wall: click the start (draw counter-clockwise so the inside is on the left)'
@@ -239,7 +314,9 @@ export class AssemblyTool implements Tool {
           ? 'Stairs: click the middle of the top step, where they meet the deck or floor'
           : 'Stairs: click the way they go down (they reach as far as their rise needs)';
       case 'point':
-        return 'Footing: click where it goes';
+        return this.kind === 'rack'
+          ? 'Equipment rack: click the floor where it stands'
+          : 'Footing: click where it goes';
     }
   }
 
@@ -266,10 +343,21 @@ export class AssemblyTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
+    this.hoverInput =
+      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+        ? input
+        : null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
-    if (this.mode === 'host') return this.openingAt(input);
+    if (this.mode === 'host')
+      return this.kind === 'wallBox'
+        ? this.boxAt(input)
+        : this.isCeilingKind
+          ? this.ceilingAt(input)
+          : this.kind === 'closet'
+            ? this.closetAt(input)
+            : this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -325,6 +413,10 @@ export class AssemblyTool implements Tool {
   }
 
   preview(): Preview {
+    if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
+    if (this.isOpeningKind) return this.openingGhost() ?? NO_PREVIEW;
+    if (this.kind === 'closet') return this.closetGhost() ?? NO_PREVIEW;
+    if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (pts.length === 0) return NO_PREVIEW;
     if (this.mode === 'rect' && this.points.length === 1 && this.cursor) {
@@ -441,7 +533,7 @@ export class AssemblyTool implements Tool {
   }
 
   private footingParams(): Record<string, unknown> {
-    return this.kind === 'tree' ? { kind: 'shade' } : { kind: 'pier' };
+    return this.kind === 'tree' ? { kind: 'shade' } : this.kind === 'rack' ? {} : { kind: 'pier' };
   }
 
   private finishRect(a: Vec3, b: Vec3): ToolStep {
@@ -853,29 +945,425 @@ export class AssemblyTool implements Tool {
   }
 
   /** A door or window where the cursor is on a wall. */
-  private openingAt(input: PointerInput): ToolStep {
-    const { env, def } = this;
-    if (!def) return err('There is no generator for openings');
+  /** An electrical box on the face of a wall, beside the nearest stud at a standard height (Alt: exactly where clicked). */
+  /** Where a box would go for this pointer position, or why not: the same answer for the ghost and for the click. */
+  private planBox(input: PointerInput):
+    | {
+        wall: Assembly;
+        item: NonNullable<ReturnType<ToolEnv['resolver']['get']>>;
+        size: Vec3;
+        spot: {
+          offset: number;
+          height: number;
+          stud: string | null;
+          studSide: 'left' | 'right' | 'none';
+        };
+        side: 'interior' | 'exterior';
+      }
+    | { error: string } {
+    const { env } = this;
     const hit = input.hit;
     const g = hit ? parseGeneratedPartId(hit.part.id) : null;
     const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
-    if (!hit || !wall || wall.type !== 'wall') return err('Click on a wall to put it there');
+    if (!hit || !wall || wall.type !== 'wall')
+      return { error: 'Click on the face of a wall to put it there' };
+    const inv = invertTransform(worldTransformOf(env.doc, wall));
+    const local = transformPoint(inv, hit.point);
+    const n = transformPoint(inv, add3(hit.point, hit.normal));
+    const ny = n.y - local.y;
+    if (Math.abs(ny) < 0.5) return { error: 'Click on the flat face of the wall, not its edge' };
+    const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
+    const item =
+      chosen && chosen.tags?.includes('box') && chosen.unit && chosen.category === 'electrical'
+        ? chosen
+        : env.resolver.get('electrical.box.new-work-1gang');
+    const size = item?.unit?.size;
+    if (!item || !size) return { error: 'There is no box in the catalog' };
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const spot = input.alt
+      ? {
+          offset: Math.round(local.x),
+          height: snapHeight(local.z),
+          stud: null,
+          studSide: 'none' as const,
+        }
+      : snapBoxToStud(
+          studExtentsOf(env.parts.values(), wall.id, inv),
+          { x: local.x, z: local.z },
+          size.x,
+          length,
+        );
+    return { wall, item, size, spot, side: ny > 0 ? 'interior' : 'exterior' };
+  }
+
+  /** A see-through box where the next click would put it, as the cursor moves over a wall. */
+  private boxGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planBox(input);
+    if ('error' in plan) return null;
+    const { env } = this;
+    const { wall, size, spot, side } = plan;
+    const host = wall.params as {
+      studItem?: string;
+      layers?: Array<{ kind?: string; item?: string; side?: string }>;
+    };
+    const depthOf = (id: string): number =>
+      id.startsWith('sheet:')
+        ? (env.resolver.get(id.slice(6))?.sheet?.thickness ?? 0)
+        : profileSize(env.resolver.get(id))[0];
+    const face = finishedFace(host, side, depthOf);
+    const sign = side === 'interior' ? 1 : -1;
+    const yaw = side === 'interior' ? 0 : Math.PI;
+    const local: Transform = {
+      position: { x: spot.offset, y: sign * (face - size.y / 2), z: spot.height - size.z / 2 },
+      rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+    };
+    const world = composeTransforms(worldTransformOf(env.doc, wall), local);
+    const inches = Math.round((spot.height / IN) * 2) / 2;
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -size.x / 2, y: -size.y / 2, z: 0 },
+          max: { x: size.x / 2, y: size.y / 2, z: size.z },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${spot.stud ? 'Beside a stud' : 'No stud near'}, ${inches} in up`,
+    };
+  }
+
+  /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
+  wantsHit(): boolean {
+    return (
+      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+    );
+  }
+
+  private get isOpeningKind(): boolean {
+    return this.kind === 'door' || this.kind === 'window' || this.kind === 'cased';
+  }
+
+  private get isCeilingKind(): boolean {
+    return this.kind === 'ceilingMount' || this.kind === 'ceilingRecessed';
+  }
+
+  /** Where a light would go for this pointer position on a ceiling, or why not. */
+  private planCeiling(input: PointerInput):
+    | {
+        ceiling: Assembly;
+        kind: CeilingKind;
+        spot: {
+          x: number;
+          y: number;
+          joist: 'none' | '+x' | '-x' | '+y' | '-y';
+          joistId: string | null;
+        };
+      }
+    | { error: string } {
+    const { env } = this;
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const ceiling = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !ceiling || ceiling.type !== 'ceiling')
+      return { error: 'Click on the underside of a ceiling to put it there' };
+    const inv = invertTransform(worldTransformOf(env.doc, ceiling));
+    const local = transformPoint(inv, hit.point);
+    const n = transformPoint(inv, add3(hit.point, hit.normal));
+    if (n.z - local.z > -0.5)
+      return { error: 'Click on the underside of the ceiling, not its top or edge' };
+    // which light: the one chosen in the Catalog, when it is one of these, else the usual one
+    const boxed = this.kind === 'ceilingMount';
+    const ids = (Object.keys(CEILING_KINDS) as CeilingKind[]).filter(
+      (k) => (CEILING_KINDS[k].box !== null) === boxed,
+    );
+    const chosen = ids.find((k) => CEILING_KINDS[k].light === env.activeItemId);
+    const kind: CeilingKind = chosen ?? (boxed ? 'flush' : 'recessed');
+    const joists = joistExtentsOf(env.parts.values(), inv);
+    const at = { x: local.x, y: local.y };
+    const spec = CEILING_KINDS[kind];
+    const spot = input.alt
+      ? { x: Math.round(at.x), y: Math.round(at.y), joist: 'none' as const, joistId: null }
+      : spec.box !== null
+        ? snapBoxBesideJoist(joists, at, env.resolver.get(spec.box)?.unit?.size.x ?? 100)
+        : snapRecessedOffJoists(joists, at, spec.hole);
+    return { ceiling, kind, spot };
+  }
+
+  /** A see-through light where the next click would put it. */
+  private ceilingGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planCeiling(input);
+    if ('error' in plan) return null;
+    const { env } = this;
+    const { ceiling, kind, spot } = plan;
+    const spec = CEILING_KINDS[kind];
+    const size = env.resolver.get(spec.light)?.unit?.size;
+    if (!size) return null;
+    const host = ceiling.params as { drywall?: { item?: string } };
+    const t =
+      env.resolver.get(host.drywall?.item ?? 'drywall.regular.5_8')?.sheet?.thickness ?? 15.9;
+    const hanging = spec.box !== null;
+    const local: Transform = {
+      position: { x: spot.x, y: spot.y, z: -t - (hanging ? size.z : 0) },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    };
+    const world = composeTransforms(worldTransformOf(env.doc, ceiling), local);
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -size.x / 2, y: -size.y / 2, z: 0 },
+          max: { x: size.x / 2, y: size.y / 2, z: size.z },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${spec.label}${spot.joistId ? ', beside a joist' : spec.box === null ? '' : ', no joist near'}`,
+    };
+  }
+
+  private ceilingAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for ceiling lights');
+    const plan = this.planCeiling(input);
+    if ('error' in plan) return err(plan.error);
+    const { ceiling, kind, spot } = plan;
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const count = Object.values(env.doc.assemblies).filter(
+      (a) => a.type === 'ceilingFixture',
+    ).length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'ceilingFixture',
+      name: `${CEILING_KINDS[kind].label.replace(/ \(.*\)$/, '')} ${count + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: ceiling.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: { ...base, kind, x: spot.x, y: spot.y, joist: spot.joist },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: `Add ${CEILING_KINDS[kind].label.toLowerCase()}`,
+      ...(spot.joistId
+        ? { message: 'Beside a joist' }
+        : spot.joist === 'none' && CEILING_KINDS[kind].box
+          ? { message: 'No joist near: the box is where you clicked' }
+          : {}),
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
+  private boxAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for boxes');
+    const plan = this.planBox(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, item, spot, side } = plan;
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const count = Object.values(env.doc.assemblies).filter((a) => a.type === 'wallBox').length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'wallBox',
+      name: `Box ${count + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: wall.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: {
+        ...base,
+        item: item.id,
+        offset: spot.offset,
+        height: spot.height,
+        side,
+        studSide: spot.studSide,
+      },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: 'Add box',
+      message: spot.stud ? 'Box beside the stud' : 'No stud near: the box is where you clicked',
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
+  /** Where a closet would go for this pointer position, or why not: the same answer for the ghost and the click. */
+  private planCloset(
+    input: PointerInput,
+  ):
+    | { wall: Assembly; offset: number; width: number; side: 'interior' | 'exterior' }
+    | { error: string } {
+    const { env } = this;
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall')
+      return { error: 'Click on a wall where the closet goes' };
     const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
-    const door = this.kind === 'door';
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const width = Math.min(72 * IN, Math.max(24 * IN, length - 4 * IN));
+    const offset = Math.round(Math.max(width / 2, Math.min(length - width / 2, local.x)));
+    return { wall, offset, width, side: local.y >= 0 ? 'interior' : 'exterior' };
+  }
+
+  private closetGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planCloset(input);
+    if ('error' in plan) return null;
+    const { wall, offset, width, side } = plan;
+    const sign = side === 'interior' ? 1 : -1;
+    const depth = 24 * IN;
+    const world = composeTransforms(worldTransformOf(this.env.doc, wall), {
+      position: { x: offset, y: sign * 100, z: 0 },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    });
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -width / 2, y: sign > 0 ? 0 : -depth, z: 0 },
+          max: { x: width / 2, y: sign > 0 ? depth : 0, z: 96 * IN },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `Closet ${Math.round(width / IN)} x ${Math.round(depth / IN)} in, ${side === 'interior' ? 'room side' : 'other side'}`,
+    };
+  }
+
+  /** A closet fitted behind a wall opening: where the wall was clicked, on the side clicked, 6 ft wide and 2 ft deep. */
+  private closetAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for closets');
+    const plan = this.planCloset(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, offset, width, side } = plan;
+    const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
+      string,
+      unknown
+    >;
+    const n = Object.values(env.doc.assemblies).filter((a) => a.type === 'closet').length;
+    const id = env.ids();
+    const assembly: Assembly = {
+      id,
+      type: 'closet',
+      name: `Closet ${n + 1}`,
+      typeVersion: def.version,
+      phaseCreatedId: env.doc.settings.currentPhaseId,
+      host: { kind: 'assembly', assemblyId: wall.id },
+      placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+      params: { ...base, offset, width, side },
+      relations: [],
+      overrides: {},
+    } as Assembly;
+    return {
+      commands: [{ type: 'assembly.create', payload: { assembly } }],
+      label: 'Add closet',
+      done: false,
+      select: [{ kind: 'assembly', id }],
+    };
+  }
+
+  /** Where a door, window or open doorway would go for this pointer position, or why not: the same answer for the ghost and the click. */
+  private planOpening(input: PointerInput):
+    | {
+        wall: Assembly;
+        offset: number;
+        width: number;
+        rough: number;
+        sill: number;
+        pick: NonNullable<ReturnType<ToolEnv['resolver']['get']>> | undefined;
+      }
+    | { error: string } {
+    const { env } = this;
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall') return { error: 'Click on a wall to put it there' };
+    const local = transformPoint(invertTransform(worldTransformOf(env.doc, wall)), hit.point);
+    const door = this.kind === 'door' || this.kind === 'cased';
+    const cased = this.kind === 'cased';
     // a door or window chosen in the Catalog sets the unit and the rough opening round it
     const chosen = env.activeItemId ? env.resolver.get(env.activeItemId) : undefined;
     const pick =
-      chosen?.category === (door ? 'door' : 'window') && chosen.unit && chosen.unit.size.z > 300
+      !cased &&
+      chosen?.category === (door ? 'door' : 'window') &&
+      chosen.unit &&
+      chosen.unit.size.z > 300
         ? chosen
         : undefined;
-    const width = pick ? pick.unit!.size.x + 0.5 * IN : door ? 38 * IN : 36.5 * IN;
+    const width = pick
+      ? pick.unit!.size.x + 0.5 * IN
+      : cased
+        ? 72 * IN
+        : door
+          ? 38 * IN
+          : 36.5 * IN;
     const rough = pick ? pick.unit!.size.z + 0.5 * IN : door ? 82 * IN : 36.5 * IN;
     // a window's head is at 80 in, like the doors'; low windows keep a 36 in sill
     const sill = door ? 0 : pick ? Math.max(12 * IN, Math.min(36 * IN, 80 * IN - rough)) : 36 * IN;
     const length = Number((wall.params as { length?: number }).length ?? 0);
     const offset = Math.round(local.x);
     if (offset - width / 2 - 2 * 38.1 < 0 || offset + width / 2 + 2 * 38.1 > length)
-      return err('Too close to the end of the wall: click further along it');
+      return { error: 'Too close to the end of the wall: click further along it' };
+    return { wall, offset, width, rough, sill, pick };
+  }
+
+  /** A see-through box where the opening would be cut, across the wall's thickness. */
+  private openingGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planOpening(input);
+    if ('error' in plan) return null;
+    const { wall, offset, width, rough, sill } = plan;
+    const depth = profileSize(
+      this.env.resolver.get(
+        String((wall.params as { studItem?: string }).studItem ?? 'lumber.spf.2x4'),
+      ),
+    )[0];
+    const world = composeTransforms(worldTransformOf(this.env.doc, wall), {
+      position: { x: offset, y: 0, z: sill },
+      rotation: { x: 0, y: 0, z: 0, w: 1 },
+    });
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -width / 2, y: -depth / 2 - 20, z: 0 },
+          max: { x: width / 2, y: depth / 2 + 20, z: rough },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: `${labelOf(this.kind)}, ${Math.round(width / IN)} x ${Math.round(rough / IN)} in${sill > 1 ? `, sill ${Math.round(sill / IN)} in` : ''}`,
+    };
+  }
+
+  private openingAt(input: PointerInput): ToolStep {
+    const { env, def } = this;
+    if (!def) return err('There is no generator for openings');
+    const plan = this.planOpening(input);
+    if ('error' in plan) return err(plan.error);
+    const { wall, offset, width, rough, sill, pick } = plan;
     const base = def.defaults({ settings: env.doc.settings, catalog: env.resolver }) as Record<
       string,
       unknown
@@ -937,7 +1425,12 @@ export class AssemblyTool implements Tool {
       string,
       unknown
     >;
-    const params = { ...base, ...patch, ...more };
+    const params = {
+      ...base,
+      ...(this.kind === 'masonryWall' ? STANDARD_BLOCK_WALL : {}),
+      ...patch,
+      ...more,
+    };
     const type = typeOf(this.kind);
     const n = Object.values(env.doc.assemblies).filter((a) => a.type === type).length;
     const id = env.ids();

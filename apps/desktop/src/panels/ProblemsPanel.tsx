@@ -1,6 +1,36 @@
 import type { Diagnostic, SelectionItem } from '@homecad/core';
 import { useApp, useAppState } from '../app/app-context';
+import { stagesOf } from '../app/completeness';
 import { useDiagnostics } from './use-diagnostics';
+
+/** The build stages in order, each ticked off or listing what is left; only for a project with outside walls. */
+function Stages({ doc }: { doc: Parameters<typeof stagesOf>[0] }) {
+  const stages = stagesOf(doc);
+  const walls = Object.values(doc.assemblies).filter((a) => a.type === 'wall').length;
+  if (walls === 0) return null;
+  const left = stages.filter((s) => s.todo.length > 0).length;
+  return (
+    <details className="build-stages" data-testid="build-stages" open>
+      <summary>
+        Build stages: {stages.length - left} of {stages.length} done
+      </summary>
+      <ol>
+        {stages.map((s) => (
+          <li key={s.id} data-stage={s.id} data-done={s.todo.length === 0 ? 'yes' : 'no'}>
+            <span aria-hidden="true">{s.todo.length === 0 ? '✓' : '○'}</span> {s.label}
+            {s.todo.length > 0 && (
+              <ul>
+                {s.todo.map((m) => (
+                  <li key={m.code}>{m.message}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
 
 /** The selection item an entity id stands for, by looking it up in the document. */
 export function itemFor(
@@ -37,10 +67,12 @@ export function ProblemsPanel() {
     return (
       <div className="panel-body" data-testid="panel-problems">
         <p className="muted">No problems found.</p>
+        <Stages doc={doc} />
       </div>
     );
   return (
     <div className="panel-body" data-testid="panel-problems">
+      <Stages doc={doc} />
       <div className="problem-summary" data-testid="problem-summary">
         {(['error', 'warning', 'info'] as const)
           .filter((k) => counts[k] > 0)

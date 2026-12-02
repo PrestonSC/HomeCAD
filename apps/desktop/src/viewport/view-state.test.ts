@@ -17,6 +17,9 @@ import {
   orbit,
   pan,
   pixelToNdc,
+  ORTHO_STANDOFF,
+  refocus,
+  standoffOf,
   planView,
   sameView,
   standardView,
@@ -29,6 +32,8 @@ import {
   type ViewState,
 } from './view-state';
 
+const add = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+const scale = (a: Vec3, k: number): Vec3 => ({ x: a.x * k, y: a.y * k, z: a.z * k });
 const close = (a: Vec3, b: Vec3, eps = 1e-6) =>
   expect(length3(sub3(a, b)), `${JSON.stringify(a)} vs ${JSON.stringify(b)}`).toBeLessThan(eps);
 const DEG = Math.PI / 180;
@@ -398,5 +403,68 @@ describe('zooming right in', () => {
     for (let i = 0; i < 40; i++) s = zoomAt(s, 0.7, { x: 0.2, y: -0.1 }, 1.5);
     expect(s.distance).toBe(MIN_DISTANCE);
     expect(MIN_DISTANCE).toBeLessThanOrEqual(25);
+  });
+});
+
+describe('zooming all the way in', () => {
+  it('an orthographic camera stands back, so zooming in does not clip what is in front of the target', () => {
+    const near = view({ projection: 'orthographic', distance: MIN_DISTANCE });
+    expect(standoffOf(near)).toBe(ORTHO_STANDOFF);
+    const { near: n, far: f } = clipPlanes(near);
+    // a point 5 m toward the camera from the target is still inside the drawn range
+    expect(standoffOf(near) - 5000).toBeGreaterThan(n);
+    expect(f).toBeGreaterThan(standoffOf(near) + 5000);
+    // far out, the camera is as far as the zoom says
+    expect(standoffOf(view({ projection: 'orthographic', distance: 500_000 }))).toBe(500_000);
+    // perspective is unchanged
+    expect(standoffOf(view({ distance: 4000 }))).toBe(4000);
+  });
+
+  it('refocus aims at a surface without moving the camera, so the closest approach is to that surface', () => {
+    const s = view({ distance: 8000, yaw: 0.4, pitch: 0.5 });
+    const p = cameraPose(s);
+    const surface = add(p.position, scale(p.forward, 3000));
+    const r = refocus(s, surface);
+    expect(r.distance).toBeCloseTo(3000);
+    close(cameraPose(r).position, p.position, 1e-6);
+    close(r.target, surface, 1e-6);
+    // and zooming in at the cursor can now reach 10 mm from it
+    let z = r;
+    for (let i = 0; i < 80; i++) z = zoomAt(z, 0.8, { x: 0, y: 0 }, 1.5);
+    expect(z.distance).toBe(MIN_DISTANCE);
+    expect(length3(sub3(z.target, surface))).toBeLessThan(MIN_DISTANCE + 1e-6);
+  });
+
+  it('ignores a point behind the camera, and orthographic views', () => {
+    const s = view({ distance: 8000 });
+    const p = cameraPose(s);
+    expect(refocus(s, sub3(p.position, p.forward))).toBe(s);
+    const o = view({ projection: 'orthographic' });
+    expect(refocus(o, { x: 1, y: 2, z: 3 })).toBe(o);
+  });
+
+  it('zooming in and out at changing places never loses the way back (distance stays in range, anchor stays put)', () => {
+    fc.assert(
+      fc.property(
+        arbView,
+        fc.array(fc.tuple(fc.double({ min: 0.3, max: 3, noNaN: true }), arbNdc), { maxLength: 30 }),
+        (v0, steps) => {
+          let s: ViewState = v0;
+          for (const [f, ndc] of steps) {
+            const anchor = worldPointUnderCursor(s, ndc, 1.5);
+            s = zoomAt(s, f, ndc, 1.5);
+            expect(s.distance).toBeGreaterThanOrEqual(MIN_DISTANCE);
+            expect(s.distance).toBeLessThanOrEqual(MAX_DISTANCE);
+            if (s.distance > MIN_DISTANCE && s.distance < MAX_DISTANCE)
+              close(
+                anchor,
+                worldPointUnderCursor(s, ndc, 1.5),
+                1e-3 * Math.max(1, s.distance / 1000),
+              );
+          }
+        },
+      ),
+      { numRuns: 100 },
+    );
   });
 });
