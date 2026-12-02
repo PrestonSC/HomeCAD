@@ -121,28 +121,21 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
         holeY(k, ((i % 2) - 0.5) * (w * 0.4), 8 + i * ((h - 16) / 5), -t / 2, t / 2, 3.5);
       return;
     }
-    // the lower leg on the joist or rafter side, and the upper leg across the plate, joined by a bend
+    if (style === 'hurricane') {
+      // a Z-strap: an upper leg nailed to the rafter, a flat step over the plate's top, and a lower leg down the plate's face
+      k.box('upper', 'metal', steel, -w / 2, -d / 2, h * 0.5, w / 2, -d / 2 + t, h);
+      k.box('step', 'metal', steel, -w / 2, -d / 2, h * 0.5 - t, w / 2, d / 2, h * 0.5);
+      k.box('lower', 'metal', steel, -w / 2, d / 2 - t, 0, w / 2, d / 2, h * 0.5);
+      for (const z of [h * 0.62, h * 0.78, h * 0.92]) holeY(k, 0, z, -d / 2, -d / 2 + t, 3.5);
+      for (const z of [h * 0.12, h * 0.28, h * 0.42]) holeY(k, 0, z, d / 2 - t, d / 2, 3.5);
+      holeZ(k, 0, 0, h * 0.5 - t, h * 0.5, 3.5);
+      return;
+    }
+    // an L: a leg up the rafter and a foot lying flat across the plate
     k.box('leg', 'metal', steel, -w / 2, -d / 2, 0, w / 2, -d / 2 + t, h);
     for (const z of [h * 0.2, h * 0.4, h * 0.6, h * 0.8]) holeY(k, 0, z, -d / 2, -d / 2 + t, 3.5);
-    if (style === 'hurricane') {
-      // the tail wraps over the plate on the other side, a diagonal across
-      k.bar(
-        'bend',
-        'metal',
-        steel,
-        { x: 0, y: -d / 2 + t, z: h * 0.55 },
-        { x: 0, y: d / 2 - t, z: h * 0.3 },
-        w,
-        t,
-        { x: 1, y: 0, z: 0 },
-      );
-      k.box('tail', 'metal', steel, -w / 2, d / 2 - t, 0, w / 2, d / 2, h * 0.3);
-      for (const z of [h * 0.1, h * 0.22]) holeY(k, 0, z, d / 2 - t, d / 2, 3.5);
-    } else {
-      // an L: a foot lying flat across the plate
-      k.box('foot', 'metal', steel, -w / 2, -d / 2, 0, w / 2, d / 2, t);
-      holeZ(k, 0, 0, 0, t, 4);
-    }
+    k.box('foot', 'metal', steel, -w / 2, -d / 2, 0, w / 2, d / 2, t);
+    holeZ(k, 0, 0, 0, t, 4);
     return;
   }
   if (kind === 'strap') {

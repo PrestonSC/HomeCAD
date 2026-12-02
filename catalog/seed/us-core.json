@@ -9526,7 +9526,7 @@
         "size": {
           "x": 88.9,
           "y": 88.9,
-          "z": 38.1
+          "z": 79.4
         },
         "insertion": "bottomCenter",
         "model": "connector:kind=postbase,style=adjustable"
@@ -9565,7 +9565,7 @@
         "size": {
           "x": 139.7,
           "y": 139.7,
-          "z": 38.1
+          "z": 79.4
         },
         "insertion": "bottomCenter",
         "model": "connector:kind=postbase,style=adjustable"
@@ -9617,7 +9617,7 @@
         "size": {
           "x": 139.7,
           "y": 139.7,
-          "z": 38.1
+          "z": 100.0
         },
         "insertion": "bottomCenter",
         "model": "connector:kind=postbase,style=fixed"
