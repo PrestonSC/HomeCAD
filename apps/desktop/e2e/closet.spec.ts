@@ -87,3 +87,20 @@ test('an open doorway and a closet fitted behind it', async ({ page }) => {
     )
     .toEqual(['closet.rod-72', 'closet.wire-shelf-72']);
 });
+
+test('the Problems tab ticks off build stages as a house comes together', async ({ page }) => {
+  const type = async (text: string) => {
+    await page.getByTestId('command-line').fill(text);
+    await page.keyboard.press('Enter');
+  };
+  await open(page, '/?testhooks');
+  await pickTool(page, 'build-wall');
+  for (const pt of ['0,0', "16',0", "16',12'", "0,12'"]) await type(pt);
+  await page.keyboard.press('Enter');
+  await page.getByRole('tab', { name: /^Problems/ }).click();
+  const stages = page.getByTestId('build-stages');
+  await expect(stages).toBeVisible({ timeout: 15_000 });
+  await expect(stages.locator('[data-stage="foundation"]')).toHaveAttribute('data-done', 'no');
+  await expect(stages.locator('[data-stage="roof"]')).toHaveAttribute('data-done', 'no');
+  await expect(stages).toContainText(/Build stages: \d+ of 10 done/);
+});

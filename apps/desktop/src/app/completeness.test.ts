@@ -5,7 +5,7 @@ import {
   type Assembly,
 } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { missingProblems } from './completeness';
+import { missingProblems, stagesOf } from './completeness';
 
 const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.7 });
 const base = createEmptyProject({ name: 'T', ids, now: '2026-12-01T00:00:00Z' });
@@ -133,5 +133,29 @@ describe('what a house is still missing', () => {
     expect(done).not.toContain('MISSING_WATER_HEATER');
     expect(done).not.toContain('MISSING_PIPES');
     expect(done).not.toContain('MISSING_STAIRS');
+  });
+});
+
+describe('build stages', () => {
+  it('lists the stages in order and marks the ones with something to do', () => {
+    const w = () => wall(layer('sheathing', 'exterior'));
+    const s = stagesOf(docOf(w(), w(), w()));
+    expect(s.map((x) => x.id)).toEqual([
+      'site',
+      'foundation',
+      'shell',
+      'roof',
+      'openings',
+      'siding',
+      'systems',
+      'insulation',
+      'drywall',
+      'finish',
+    ]);
+    const todo = (id: string) => s.find((x) => x.id === id)!.todo.length;
+    expect(todo('foundation')).toBe(1);
+    expect(todo('roof')).toBe(1);
+    expect(todo('shell')).toBe(1); // house wrap
+    expect(todo('systems')).toBe(0);
   });
 });

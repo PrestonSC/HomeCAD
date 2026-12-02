@@ -186,3 +186,50 @@ export function missingProblems(doc: ProjectDocument): MissingProblem[] {
     );
   return out;
 }
+
+/** The stages of a build, in order, and which "missing" codes belong to each. */
+export const STAGES: ReadonlyArray<{
+  readonly id: string;
+  readonly label: string;
+  readonly codes: readonly string[];
+}> = [
+  { id: 'site', label: 'Site', codes: ['MISSING_EROSION_CONTROL'] },
+  { id: 'foundation', label: 'Foundation', codes: ['MISSING_FOUNDATION'] },
+  { id: 'shell', label: 'Walls and sheathing', codes: ['MISSING_SHEATHING', 'MISSING_HOUSEWRAP'] },
+  { id: 'roof', label: 'Roof', codes: ['MISSING_ROOF', 'ROOF_NO_UNDERLAYMENT', 'MISSING_GUTTERS'] },
+  {
+    id: 'openings',
+    label: 'Doors and windows',
+    codes: ['MISSING_EXTERIOR_DOOR', 'MISSING_WINDOWS'],
+  },
+  { id: 'siding', label: 'Siding', codes: ['MISSING_SIDING'] },
+  {
+    id: 'systems',
+    label: 'Plumbing and electrical',
+    codes: ['MISSING_WATER_HEATER', 'MISSING_PIPES', 'MISSING_PANEL'],
+  },
+  { id: 'insulation', label: 'Insulation', codes: ['MISSING_WALL_INSULATION'] },
+  { id: 'drywall', label: 'Drywall', codes: ['MISSING_DRYWALL'] },
+  {
+    id: 'finish',
+    label: 'Paint, floors and stairs',
+    codes: ['MISSING_PAINT', 'MISSING_FLOORING', 'MISSING_STAIRS'],
+  },
+];
+
+export interface StageStatus {
+  readonly id: string;
+  readonly label: string;
+  /** What is still to do in this stage (the messages from the missing list). */
+  readonly todo: readonly MissingProblem[];
+}
+
+/** The build stages with what each still needs: a stage with nothing to do is finished (as far as the checks can tell). */
+export function stagesOf(doc: ProjectDocument): StageStatus[] {
+  const missing = missingProblems(doc);
+  return STAGES.map((s) => ({
+    id: s.id,
+    label: s.label,
+    todo: missing.filter((m) => s.codes.includes(m.code)),
+  }));
+}

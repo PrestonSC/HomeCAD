@@ -99,10 +99,46 @@ describe('the small materials a job needs', () => {
         '#fixture',
       );
     };
-    expect(make([{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }])).toEqual([
-      { catalogItemId: 'building.weatherstrip.door-kit', pattern: 'count', value: 1 },
-    ]);
+    const outside = make([{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }]);
+    expect(outside).toContainEqual({
+      catalogItemId: 'building.weatherstrip.door-kit',
+      pattern: 'count',
+      value: 1,
+    });
+    // flashing tape round the rough opening: about 2 x (38 + 82) in, a quarter more, of a 75 ft roll
+    const tape = outside.find((r) => r.catalogItemId === 'hardware.flashing.tape-4in')!;
+    expect(tape.value).toBeCloseTo((2 * (38 + 82) * 1.25) / (75 * 12), 2);
     expect(make([{ kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' }])).toEqual([]);
+  });
+
+  it('an outside window gets flashing tape and a drip cap over its head; an inside one does not', () => {
+    const make2 = (layers: unknown[]) => {
+      const p = project([wallDefinition as never, openingDefinition as never]);
+      const wall = p.addAssembly('wall', { length: 12 * FT, height: 8 * FT, layers });
+      const id = p.addAssembly(
+        'opening',
+        {
+          kind: 'window',
+          offset: 6 * FT,
+          sillHeight: 36 * IN,
+          roughWidth: 36 * IN,
+          roughHeight: 48 * IN,
+        },
+        { host: { kind: 'assembly', assemblyId: wall } },
+      );
+      const r = p.resolve();
+      const mine = r.parts.filter((x) => x.id.startsWith(`${id}#`));
+      return {
+        rules: rulesOf(mine, '#fixture'),
+        cap: mine.find((x) => x.id.endsWith('#trim/exterior/drip-cap')),
+      };
+    };
+    const out = make2([{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }]);
+    expect(out.rules.some((r) => r.catalogItemId === 'hardware.flashing.tape-4in')).toBe(true);
+    expect(out.cap!.catalogItemId).toBe('trim.drip-cap-2');
+    const inside = make2([{ kind: 'drywall', item: 'drywall.regular.1_2', side: 'interior' }]);
+    expect(inside.rules).toEqual([]);
+    expect(inside.cap).toBeUndefined();
   });
 });
 
