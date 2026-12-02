@@ -26,6 +26,7 @@ import {
   type WorldConnection,
 } from '../app/plumbing';
 import { crossingsOf, RUN_OD } from '../app/penetrations';
+import { travellersIn } from '../app/utilities';
 import type { Entry, Expected } from './numeric-entry';
 import {
   err,
@@ -496,10 +497,19 @@ export class RunTool implements Tool {
         );
         // devices with no load of their own (a switch) take the lightest circuit
         const need = kinds.every((k) => k && !FIXTURES[k].load) ? 15 : amps || 20;
-        const cable =
+        const baseCable =
           !touchesPanel && feeder
             ? String((feeder.params as { cable?: string }).cable)
             : bySize(need);
+        // a cable between two 3-way or 4-way switches carries the travellers: three conductors. Out to the light or in from the source two
+        const travelling = (fid: string | null): boolean =>
+          travellersIn(fid ? env.doc.assemblies[fid] : undefined).length > 0;
+        const wanted = baseCable.replace(
+          /-[23]$/,
+          travelling(from) && travelling(to) ? '-3' : '-2',
+        );
+        const cable =
+          (travelling(from) || travelling(to)) && env.resolver.get(wanted) ? wanted : baseCable;
         // the service: cable from the pole or meter is service-entrance cable, not NM
         const service =
           kinds.some(

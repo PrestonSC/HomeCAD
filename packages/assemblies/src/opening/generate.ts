@@ -79,6 +79,21 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
       transform: { position: { x: p.offset, y: 0, z: zb }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
       dims: { kind: 'unit' },
       layer: 'fixture',
+      // an outside door (its wall has sheathing) needs weatherstripping and a sweep
+      ...(p.kind === 'door' &&
+      (
+        (Object.values(ctx.deps)[0]?.params as { layers?: Array<{ kind?: string }> } | undefined)
+          ?.layers ?? []
+      ).some((l) => l.kind === 'sheathing') &&
+      ctx.catalog.get('building.weatherstrip.door-kit')
+        ? {
+            fastening: {
+              rules: [
+                { catalogItemId: 'building.weatherstrip.door-kit', pattern: 'count', value: 1 },
+              ],
+            } as never,
+          }
+        : {}),
     });
   // a model draws it in detail (frame, sashes, glass, grilles, hardware, panels); the counted unit is then not drawn
   const item = ctx.catalog.get(fixture);

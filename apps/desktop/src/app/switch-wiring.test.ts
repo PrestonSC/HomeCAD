@@ -5,7 +5,7 @@ import {
   type Assembly,
 } from '@homecad/core';
 import { describe, expect, it } from 'vitest';
-import { controlsOf, switchProblems } from './utilities';
+import { controlsOf, nmCable, switchProblems, travellerChainProblem } from './utilities';
 
 const ids = createIdGenerator({ now: () => 1_764_000_000_000, random: () => 0.6 });
 const base = createEmptyProject({ name: 'T', ids, now: '2026-11-30T00:00:00Z' });
@@ -203,5 +203,58 @@ describe('a smoke alarm in the ceiling', () => {
     const a = asm('ceilingFixture', { kind: 'smoke', x: 0, y: 0 }, 'Alarm');
     const d = docOf(p, a, cable(p, a, { breakerAmps: 15 }));
     expect(codes(d)).toEqual([]);
+  });
+});
+
+describe('3-way and 4-way chains', () => {
+  const three = 'electrical.wire.nm-b-14-3';
+  const chain = (kinds: string[]) => {
+    const p = panel();
+    const boxes = kinds.map((k, i) => sw(k, `S${i}`));
+    const l = light();
+    const cables = [
+      cable(p, boxes[0]!, { breakerAmps: 15 }, three),
+      ...boxes.slice(1).map((b, i) => cable(boxes[i]!, b, {}, three)),
+      cable(boxes.at(-1)!, l),
+    ];
+    return { d: docOf(p, ...boxes, l, ...cables), boxes, l };
+  };
+  it('3-way, 4-way, 4-way, 3-way is a good run', () => {
+    expect(codes(chain(['switch3way', 'switch4way', 'switch4way', 'switch3way']).d)).toEqual([]);
+  });
+  it('a 4-way at either end is an error', () => {
+    expect(codes(chain(['switch4way', 'switch3way', 'switch3way']).d)).toContain(
+      'SWITCH_4WAY_AT_END',
+    );
+    expect(codes(chain(['switch3way', 'switch3way', 'switch4way']).d)).toContain(
+      'SWITCH_4WAY_AT_END',
+    );
+  });
+  it('three 3-way switches is an error', () => {
+    expect(codes(chain(['switch3way', 'switch3way', 'switch3way']).d)).toContain(
+      'SWITCH_TOO_MANY_3WAY',
+    );
+  });
+  it('a plain switch between the 3-ways breaks the travellers', () => {
+    expect(codes(chain(['switch3way', 'switch', 'switch3way']).d)).toContain(
+      'SWITCH_IN_TRAVELLERS',
+    );
+  });
+  it('checks a chain before wiring it', () => {
+    const { d, boxes } = chain(['switch3way', 'switch4way', 'switch3way']);
+    expect(
+      travellerChainProblem(
+        d,
+        boxes.map((b) => b.id),
+      ),
+    ).toBeNull();
+    expect(travellerChainProblem(d, [boxes[1]!.id, boxes[0]!.id])).toMatch(/never at an end/);
+    expect(travellerChainProblem(d, [boxes[0]!.id])).toMatch(/two 3-way/);
+    expect(travellerChainProblem(d, [boxes[0]!.id, 'nope'])).toMatch(/Every switch/);
+  });
+  it('picks the cable for the breaker with the conductors the leg needs', () => {
+    expect(nmCable(15, 3)).toBe('electrical.wire.nm-b-14-3');
+    expect(nmCable(20, 2)).toBe('electrical.wire.nm-b-12-2');
+    expect(nmCable(30, 3)).toBe('electrical.wire.nm-b-10-3');
   });
 });

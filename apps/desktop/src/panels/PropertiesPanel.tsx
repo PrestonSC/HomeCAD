@@ -767,6 +767,21 @@ function MultiActions({
           Wire this switch to {lights.length > 1 ? `these ${lights.length} lights` : 'the light'}
         </button>
       )}
+      {switchBox.length >= 2 && (
+        <button
+          type="button"
+          data-testid="wire-travellers"
+          title="Select the switches in order from the feed to the light (Ctrl-click). The first and last are 3-way; 4-way switches go between."
+          onClick={() =>
+            app.wireTravellers(
+              switchBox.map((s) => s.id),
+              lights[0]?.id,
+            )
+          }
+        >
+          Wire these as a 3-way set{lights.length > 0 ? ' to the light' : ''}
+        </button>
+      )}
       <button type="button" data-testid="multi-group" onClick={() => app.groupSelection()}>
         Group them
       </button>

@@ -136,6 +136,20 @@ export function generateCeilingFixture(p: CeilingFixtureParams, ctx: GenContext)
     transform: { position: { x: at.x, y: at.y, z: face }, rotation: rot0 },
     dims: { kind: 'unit' },
     layer: 'electrical',
+    // three connectors: hot, neutral and ground to the fixture's leads
+    ...(ctx.catalog.get('electrical.connector.wire-nut-pack')
+      ? {
+          fastening: {
+            rules: [
+              {
+                catalogItemId: 'electrical.connector.wire-nut-pack',
+                pattern: 'count',
+                value: 3 / 100,
+              },
+            ],
+          } as never,
+        }
+      : {}),
   });
   // the light itself, hung from the face of the ceiling
   const size = lightItem.unit.size;

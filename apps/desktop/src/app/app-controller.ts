@@ -14,7 +14,7 @@ import {
   snapRecessedOffJoists,
 } from '../tools/stud-snap';
 import { connectionsOf } from './plumbing';
-import { circuitsOf } from './utilities';
+import { circuitsOf, nmCable, travellerChainProblem } from './utilities';
 import { upgradeLegacyParts } from './legacy-upgrade';
 import { analyseFraming, withHoles } from './penetrations';
 import { plumbingProblems, ventSizeProblems } from './plumbing';
@@ -977,6 +977,85 @@ export class AppController {
     }
     this.say('info', `${spots.length} recessed lights, ${Math.round(spacing / 304.8)} ft apart`);
     return spots.length;
+  }
+
+  /**
+   * Wires 3-way (and 4-way) switches as one set, in the order given from the source to the light: a 3-conductor cable between each pair (the
+   * two travellers and the neutral), and a 2-conductor cable from the last switch to the light when one is given. The cable is the size
+   * the circuit's breaker needs.
+   */
+  wireTravellers(chain: readonly string[], lightId?: string): boolean {
+    const doc = this.store.getDoc();
+    const problem = travellerChainProblem(doc, chain);
+    if (problem) {
+      this.say('info', problem);
+      return false;
+    }
+    const at = new Map(
+      connectionsOf(doc)
+        .filter((c) => c.system === 'power')
+        .map((c) => [c.fixtureId, c.pos] as const),
+    );
+    const breaker =
+      circuitsOf(doc).find((c) => chain.some((id) => c.devices.includes(id)))?.breaker ?? 15;
+    const legs: Array<{ from: string; to: string; cable: string; name: string }> = [];
+    for (let i = 0; i + 1 < chain.length; i++)
+      legs.push({
+        from: chain[i]!,
+        to: chain[i + 1]!,
+        cable: nmCable(breaker, 3),
+        name: `Travellers ${i + 1}`,
+      });
+    if (lightId)
+      legs.push({
+        from: chain.at(-1)!,
+        to: lightId,
+        cable: nmCable(breaker, 2),
+        name: 'Switch leg',
+      });
+    const created: string[] = [];
+    const r = this.bus.transaction('Wire 3-way switches', (tx) => {
+      for (const leg of legs) {
+        const a = at.get(leg.from);
+        const b = at.get(leg.to);
+        if (!a || !b) continue;
+        const id = appIds();
+        created.push(id);
+        tx.dispatch({
+          type: 'assembly.create',
+          payload: {
+            assembly: {
+              id,
+              type: 'cableRun',
+              name: leg.name,
+              typeVersion: 1,
+              phaseCreatedId: doc.settings.currentPhaseId,
+              host: { kind: 'site' },
+              placement: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0, w: 1 } },
+              params: {
+                system: 'power',
+                cable: leg.cable,
+                from: leg.from,
+                to: leg.to,
+                breakerAmps: 0,
+                points: [a, { x: a.x, y: a.y, z: b.z }, b],
+              },
+              relations: [],
+              overrides: {},
+            } as never,
+          },
+        });
+      }
+    });
+    if (!r.ok) {
+      this.say('error', r.error.message);
+      return false;
+    }
+    this.say(
+      'info',
+      `Wired ${created.length} cable${created.length > 1 ? 's' : ''}: 3-conductor between the switches${lightId ? ', 2-conductor to the light' : ''}. Bring the feed in to the first switch.`,
+    );
+    return true;
   }
 
   wireSwitchToLights(switchId: string, lightIds: readonly string[]): boolean {

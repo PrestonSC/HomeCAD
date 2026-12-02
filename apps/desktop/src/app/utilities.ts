@@ -562,6 +562,39 @@ export function poeProblems(doc: ProjectDocument): UtilityProblem[] {
   return out;
 }
 
+/** The NM-B cable for a breaker size with this many conductors besides the ground (2: hot and neutral; 3: also a red traveller). */
+export function nmCable(breaker: number, conductors: 2 | 3): string {
+  const gauge = breaker >= 30 ? '10' : breaker >= 20 ? '12' : '14';
+  return `electrical.wire.nm-b-${gauge}-${conductors}`;
+}
+
+/** The travelling switches (3-way and 4-way) a box has. */
+export function travellersIn(a: Assembly | undefined): Array<'switch3way' | 'switch4way'> {
+  return nodeOf(a).switches.filter(
+    (s): s is 'switch3way' | 'switch4way' => s === 'switch3way' || s === 'switch4way',
+  );
+}
+
+/**
+ * A 3-way circuit is wired source, 3-way, any number of 4-ways, 3-way, light: the cable between neighbouring switches carries the two
+ * travellers (3 conductors), the cable in from the source and out to the light has two. Checks a chain of switch boxes, in that order, and
+ * says what is wrong with it, or `null`.
+ */
+export function travellerChainProblem(
+  doc: ProjectDocument,
+  chain: readonly string[],
+): string | null {
+  const kinds = chain.map((id) => travellersIn(doc.assemblies[id])[0]);
+  if (kinds.some((k) => !k))
+    return 'Every switch in the set must have a 3-way or 4-way switch in it.';
+  if (chain.length < 2) return 'A 3-way circuit needs two 3-way switches.';
+  if (kinds[0] !== 'switch3way' || kinds.at(-1) !== 'switch3way')
+    return 'A 4-way switch goes between the two 3-way switches, never at an end.';
+  if (kinds.filter((k) => k === 'switch3way').length !== 2)
+    return 'There must be exactly two 3-way switches, with any 4-way switches between them.';
+  return null;
+}
+
 /** What a switch controls and what controls a light, from how they are wired. */
 export interface Control {
   /** Switch box id → the lights wired on from it (what it turns on and off). */
@@ -619,6 +652,37 @@ export function switchProblems(doc: ProjectDocument): UtilityProblem[] {
         nodeOf(doc.assemblies[sw]).switches.includes('switch3way'),
       );
       const fourWay = by.filter((sw) => nodeOf(doc.assemblies[sw]).switches.includes('switch4way'));
+      // by is nearest the light first: the travellers must run 3-way, 4-ways, 3-way with nothing else between
+      const trav = by.filter((sw) => travellersIn(doc.assemblies[sw]).length > 0);
+      if (trav.length >= 2) {
+        const first = by.indexOf(trav[0]!);
+        const last = by.indexOf(trav.at(-1)!);
+        const between = by
+          .slice(first, last + 1)
+          .filter((sw) => travellersIn(doc.assemblies[sw]).length === 0);
+        if (between.length > 0)
+          out.push({
+            severity: 'error',
+            code: 'SWITCH_IN_TRAVELLERS',
+            message: `${name(between[0]!)} is a plain switch wired between the 3-way switches of ${name(light)}: it breaks the travellers. Take it out of the run or wire it on its own`,
+            entityId: between[0]!,
+          });
+        const ends = [trav[0]!, trav.at(-1)!];
+        if (ends.some((sw) => !travellersIn(doc.assemblies[sw]).includes('switch3way')))
+          out.push({
+            severity: 'error',
+            code: 'SWITCH_4WAY_AT_END',
+            message: `${name(light)}: a 4-way switch is at the end of the run. The two ends are 3-way switches and the 4-ways go between them`,
+            entityId: ends.find((sw) => !travellersIn(doc.assemblies[sw]).includes('switch3way'))!,
+          });
+        if (trav.filter((sw) => travellersIn(doc.assemblies[sw]).includes('switch3way')).length > 2)
+          out.push({
+            severity: 'error',
+            code: 'SWITCH_TOO_MANY_3WAY',
+            message: `${name(light)} has more than two 3-way switches: use 3-way at each end and 4-way switches for the rest`,
+            entityId: light,
+          });
+      }
       if (fourWay.length > 0 && threeWay.length < 2)
         out.push({
           severity: 'warning',

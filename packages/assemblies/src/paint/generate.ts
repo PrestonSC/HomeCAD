@@ -29,6 +29,18 @@ export const PaintParams = z.object({
 });
 export type PaintParams = z.infer<typeof PaintParams>;
 
+/** The jobsite supplies painting uses, and how many square metres of surface one of each covers (rule-of-thumb figures). */
+export const SUPPLIES: ReadonlyArray<readonly [string, number]> = [
+  ['paint.supply.painters-tape-1_88x60', 40],
+  ['paint.supply.drop-cloth-canvas-9x12', 50],
+  ['paint.supply.plastic-sheeting-10x100', 400],
+  ['paint.supply.sandpaper-assorted', 80],
+  ['paint.supply.sanding-sponge-3', 150],
+  ['paint.supply.roller-cover-9in-pack', 60],
+  ['paint.supply.roller-frame-tray', 150],
+  ['paint.supply.brush-angled-2_5', 150],
+];
+
 /** Role keys: `primer`, `paint` (both coverage). */
 export function generatePaint(p: PaintParams, ctx: GenContext): GenResult {
   const parts: GeneratedPart[] = [];
@@ -53,12 +65,20 @@ export function generatePaint(p: PaintParams, ctx: GenContext): GenResult {
       dims: { kind: 'coverage', area: coverage(p.primer.item, p.primer.coats) },
       layer: 'finish',
     });
+  // what it takes to put the paint on: tape, cloths, sanding, brushes and rollers, in proportion to the area (so many square metres each)
+  const m2 = area / 1_000_000;
+  const supplies = SUPPLIES.flatMap(([item, perM2]) =>
+    ctx.catalog.get(item)
+      ? [{ catalogItemId: item, pattern: 'count' as const, value: m2 / perM2 }]
+      : [],
+  );
   parts.push({
     roleKey: 'paint',
     catalogItemId: p.product.item,
     transform: TRANSFORM_IDENTITY,
     dims: { kind: 'coverage', area: coverage(p.product.item, p.product.coats) },
     layer: 'finish',
+    ...(supplies.length > 0 ? { fastening: { rules: supplies } as never } : {}),
     ...(p.color
       ? {
           finish: [

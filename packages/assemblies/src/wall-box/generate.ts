@@ -5,6 +5,7 @@ import {
   DEVICE_KINDS,
   deviceItems,
   encodeDevice,
+  isLowVoltage,
   plateItem,
   type DeviceSpec,
 } from '../furnishing/devices';
@@ -106,6 +107,7 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
   // so on that side the box needs no turn at all; on the outside it is turned half way round. Its front is flush with the finished face.
   const yaw = p.side === 'interior' ? 0 : Math.PI;
   const at = { x: p.offset, y: sign * (face - size.y / 2), z: p.height - size.z / 2 };
+  const isLow = p.devices.length > 0 && p.devices.every((d) => isLowVoltage(d.kind));
   parts.push({
     roleKey: 'box',
     catalogItemId: p.item,
@@ -115,6 +117,20 @@ export function generateWallBox(p: WallBoxParams, ctx: GenContext): GenResult {
     },
     dims: { kind: 'unit' },
     layer: 'electrical',
+    // the connectors that join the conductors in the box: hot, neutral and ground for each cable, and a pigtail for each device
+    ...(ctx.catalog.get('electrical.connector.wire-nut-pack') && !isLow
+      ? {
+          fastening: {
+            rules: [
+              {
+                catalogItemId: 'electrical.connector.wire-nut-pack',
+                pattern: 'count' as const,
+                value: (4 + 2 * p.devices.length) / 100,
+              },
+            ],
+          } as never,
+        }
+      : {}),
   });
   // the item is counted and not drawn when a model draws it
   const model = item?.unit?.model;

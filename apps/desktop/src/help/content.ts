@@ -1307,7 +1307,7 @@ export const TOPICS: readonly Topic[] = [
           'A ceiling under a sloped roof: select it and set the pitch (rise in 12) and the direction it rises in Properties. Its drywall, lights and the recessed grid tilt with it, and a roof’s rafters are read as the framing to keep lights off.',
           'On a cable from the panel, Properties has "Breaker protection": standard, arc-fault or ground-fault. Problems suggests arc-fault on ordinary circuits (information), and a ground-fault breaker covers wet receptacles on its circuit.',
           'A switch wired from its light (a switch loop) needs 3-conductor cable so the box has a neutral; a box with two switches wants a cable leaving for each.',
-          'A 4-way switch goes between two 3-way switches and needs 3-conductor cable on both sides. A weatherproof box outside gets an in-use cover with a clear bubble. A ceiling fan must be fixed to a joist or a brace.',
+          'To wire a 3-way (or 4-way) set, Ctrl-click the switch boxes in order from the feed to the light, add the light, and press "Wire these as a 3-way set": 3-conductor cable goes between the switches and 2-conductor to the light. A 4-way switch goes between the two 3-way switches, never at an end. A weatherproof box outside gets an in-use cover with a clear bubble. A ceiling fan must be fixed to a joist or a brace.',
         ],
       },
     ],

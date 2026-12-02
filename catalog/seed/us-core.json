@@ -66440,6 +66440,2002 @@
         "department": "Electrical"
       },
       "source": "seed"
+    },
+    {
+      "id": "electrical.surge.whole-house-type2",
+      "name": "Whole-house surge protector, Type 2, panel mount",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "surge",
+        "panel"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 110,
+          "y": 80,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b3a4a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.emt-3_4in",
+      "name": "EMT conduit 3/4\" x 10'",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "conduit"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 23.4,
+        "wall": 1.07
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.pvc-3_4in",
+      "name": "PVC conduit schedule 40, 3/4\" x 10'",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "conduit",
+        "pvc"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 26.7,
+        "wall": 2.9
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.pvc-1in",
+      "name": "PVC conduit schedule 40, 1\" x 10'",
+      "category": "electrical",
+      "kind": "linear",
+      "tags": [
+        "conduit",
+        "pvc"
+      ],
+      "profile": {
+        "type": "round",
+        "diameter": 33.4,
+        "wall": 3.4
+      },
+      "variants": [
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d4",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.connector-emt-1_2",
+      "name": "EMT set-screw connector 1/2 in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 30,
+          "y": 30,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.6,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.coupling-emt-1_2",
+      "name": "EMT set-screw coupling 1/2 in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25,
+          "y": 25,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.6,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.strap-emt-1_2",
+      "name": "EMT one-hole strap 1/2 in (pack of 25)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "fitting",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 80,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "pack of 25",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.6,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.body-ll-3_4",
+      "name": "Conduit body LL, 3/4 in, with cover",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 110,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a0a4a8",
+        "roughness": 0.6,
+        "metalness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.elbow-pvc-3_4",
+      "name": "PVC elbow 90 degree 3/4 in",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "fitting"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.conduit.cement-pvc",
+      "name": "PVC cement and primer kit, 8 oz",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "conduit",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 120
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d94f2a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.backflow.vacuum-breaker-3_4",
+      "name": "Hose bib vacuum breaker (backflow preventer) 3/4 in",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "backflow"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 40,
+          "y": 40,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.6,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.backflow.rpz-3_4",
+      "name": "Reduced-pressure backflow preventer 3/4 in (irrigation or fire line)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "backflow"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 120,
+          "z": 150
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 280,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a05a28",
+        "roughness": 0.6,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.valve.main-shutoff-1in",
+      "name": "Main water shutoff, full-port ball valve 1 in",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "valve",
+        "supply"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a951",
+        "roughness": 0.6,
+        "metalness": 0.9
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.jack-post-adjustable-7ft",
+      "name": "Adjustable steel jack post (column), 6'8\" to 7'4\"",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "column",
+        "structural"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 89,
+          "y": 89,
+          "z": 2100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.6,
+        "metalness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.column-porch-fiberglass-8ft",
+      "name": "Round porch column, fiberglass, 8\" x 8'",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "column",
+        "porch"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203,
+          "y": 203,
+          "z": 2438
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.column-post-wrap-4x4-8ft",
+      "name": "Post wrap, PVC, 4x4 post to 6\" square x 8'",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "column",
+        "porch"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152,
+          "y": 152,
+          "z": 2438
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.erosion.silt-fence-100ft",
+      "name": "Silt fence with stakes, 3' x 100'",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "erosion",
+        "site"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 200,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll of 100 ft",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2d30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.erosion.straw-wattle-25ft",
+      "name": "Straw wattle, 9\" x 25'",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "erosion",
+        "site"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 230,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9b27a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.erosion.stakes-pack",
+      "name": "Wattle and fence stakes, 2 ft (pack of 10)",
+      "category": "landscape",
+      "kind": "unit",
+      "tags": [
+        "erosion",
+        "site",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 60,
+          "z": 610
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "pack of 10",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 10
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "glazing.polycarbonate-clear-4x8",
+      "name": "Clear polycarbonate sheet, 1/4 in x 4 x 8 ft",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "glazing",
+        "sheet"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219,
+          "y": 2438,
+          "z": 6
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 138,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6e8f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "glazing.acrylic-clear-4x8",
+      "name": "Clear acrylic sheet, 1/8 in x 4 x 8 ft",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "glazing",
+        "sheet"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219,
+          "y": 2438,
+          "z": 3
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6e8f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.radon.mitigation-kit",
+      "name": "Radon sub-slab mitigation kit, 4 in PVC with fan",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "radon",
+        "safety"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 300,
+          "z": 500
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d8d8d4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.weatherstrip.door-kit",
+      "name": "Door weatherstripping kit, 36\" door (jamb seal and sweep)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "weatherstrip",
+        "door"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 900,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4a4d52",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.door-sweep.36",
+      "name": "Door sweep, aluminum and vinyl, 36 in",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "weatherstrip",
+        "door"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 30,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "building.window-weatherstrip.foam-roll",
+      "name": "Foam window weatherstrip tape, 3/8 in x 17 ft",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "weatherstrip",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2d30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.door.smart-deadbolt-wifi",
+      "name": "Smart deadbolt, keypad and Wi-Fi, satin nickel",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "lock",
+        "smart"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 60,
+          "z": 130
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 180,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b8b4",
+        "roughness": 0.6,
+        "metalness": 0.5
+      },
+      "store": {
+        "department": "Hardware - Doors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.sandpaper-assorted",
+      "name": "Sandpaper, assorted grits 80-220 (pack of 24 sheets)",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "abrasive",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 280,
+          "z": 20
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "pack of 24",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 24
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.sanding-sponge-3",
+      "name": "Sanding sponge, medium/fine (pack of 3)",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "abrasive",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 70,
+          "z": 25
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.drop-cloth-canvas-9x12",
+      "name": "Canvas drop cloth 9 x 12 ft",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 200,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 26,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cdbf9e",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.plastic-sheeting-10x100",
+      "name": "Plastic sheeting 6 mil, 10 x 100 ft roll",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8f0f4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.painters-tape-1_88x60",
+      "name": "Painter's tape, 1.88 in x 60 yd",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50,
+          "y": 50,
+          "z": 48
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a6fd8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.roller-cover-9in-pack",
+      "name": "Roller covers 9 in, 3/8 in nap (pack of 3)",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 60,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.roller-frame-tray",
+      "name": "Roller frame and tray set 9 in",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "tool"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 260,
+          "z": 60
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "paint.supply.brush-angled-2_5",
+      "name": "Angled sash brush 2-1/2 in",
+      "category": "paint",
+      "kind": "unit",
+      "tags": [
+        "paint",
+        "tool"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 60,
+          "y": 40,
+          "z": 200
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a45",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Paint"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.ppe.dust-masks-n95-20",
+      "name": "N95 dust masks (pack of 20)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "safety",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 150,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "pack of 20",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 20
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#e8e8e4",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.ppe.glasses-clear",
+      "name": "Safety glasses, clear",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "safety"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 50,
+          "z": 50
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6e8f0",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.ppe.gloves-work-pair",
+      "name": "Work gloves (pair)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "safety"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 250,
+          "y": 120,
+          "z": 40
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a07a38",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.jobsite.contractor-bags-42gal",
+      "name": "Contractor trash bags 42 gal, 3 mil (box of 32)",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "jobsite",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 300,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "box of 32",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 32
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2d30",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.jobsite.ladder-fiberglass-8ft",
+      "name": "Fiberglass step ladder 8'",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "jobsite",
+        "ladder"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 600,
+          "y": 150,
+          "z": 2440
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 160,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0a82a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "safety.jobsite.scaffold-frame-set",
+      "name": "Rolling scaffold tower, 5 ft x 7 ft x 6 ft working height",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "jobsite",
+        "scaffold"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2130,
+          "y": 1370,
+          "z": 1830
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 520,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.6,
+        "metalness": 0.5
+      },
+      "store": {
+        "department": "Safety and Jobsite"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "ceiling.tile.acoustic-2x4",
+      "name": "Acoustic ceiling tile 2 x 4 ft, drop ceiling (carton of 8)",
+      "category": "drywall",
+      "kind": "unit",
+      "tags": [
+        "ceiling",
+        "tile"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 1220,
+          "z": 16
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "carton of 8",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 8
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "ceiling.grid.main-tee-12ft",
+      "name": "Suspended ceiling main tee, white, 12'",
+      "category": "drywall",
+      "kind": "unit",
+      "tags": [
+        "ceiling",
+        "grid"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38,
+          "y": 3658,
+          "z": 38
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "ceiling.grid.cross-tee-4ft",
+      "name": "Suspended ceiling cross tee, white, 4'",
+      "category": "drywall",
+      "kind": "unit",
+      "tags": [
+        "ceiling",
+        "grid"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38,
+          "y": 1219,
+          "z": 38
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "ceiling.grid.wall-angle-12ft",
+      "name": "Suspended ceiling wall angle, white, 12'",
+      "category": "drywall",
+      "kind": "unit",
+      "tags": [
+        "ceiling",
+        "grid"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 24,
+          "y": 3658,
+          "z": 24
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.6,
+        "metalness": 0.3
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.garage.epoxy-kit-2car",
+      "name": "Garage floor epoxy coating kit, 2-car (500 sq ft)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "floor",
+        "coating"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 300,
+          "z": 250
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.garage.tile-interlocking-12",
+      "name": "Garage floor tile, interlocking PVC 12 x 12 in (carton of 6)",
+      "category": "flooring",
+      "kind": "unit",
+      "tags": [
+        "garage",
+        "floor",
+        "tile"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 305,
+          "z": 12
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "box",
+          "label": "carton of 6",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 55,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 6
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#4a4d52",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "door.attic-ladder-folding-25x54",
+      "name": "Attic ladder, folding, 25 x 54 in opening, 10 ft ceiling",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "attic",
+        "stairs"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762,
+          "y": 1372,
+          "z": 100
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 245,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8ccd0",
+        "roughness": 0.6,
+        "metalness": 0.4
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.fixture.disposal-3_4hp",
+      "name": "Garbage disposal 3/4 hp, continuous feed",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "kitchen",
+        "disposal"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 170,
+          "y": 170,
+          "z": 330
+        },
+        "insertion": "bottomCenter"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 110,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.6,
+        "metalness": 0.4
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
     }
   ]
 }
