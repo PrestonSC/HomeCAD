@@ -145,17 +145,23 @@ describe('the holes are where the real connectors have them', () => {
     build(spec, w, d, h).map((p) => p.roleKey);
   const count = (list: string[], r: string) =>
     list.filter((x) => x.startsWith(`display/${r}-`)).length;
-  it('a standoff post base stands one inch up on four legs, has an oval anchor slot and four nail holes in each strap', () => {
-    const r = roles('connector:kind=postbase,style=adjustable', 139.7, 139.7, 102);
-    expect(count(r, 'standoff')).toBe(4);
+  it('an ABU66 base: a one inch riser under the saddle, an oval slot in the saddle and the base, 12 nails and 3 bolt holes in each strap', () => {
+    const spec = 'connector:kind=postbase,nails=12';
+    const parts = build(spec, 139.7, 127, 154);
+    const r = parts.map((p) => p.roleKey);
+    expect(count(r, 'riser')).toBe(2);
     expect(count(r, 'slot')).toBe(1);
+    expect(count(r, 'base-slot')).toBe(1);
     expect(count(r, 'strap')).toBe(2);
-    expect(count(r, 'hole')).toBe(8);
-    const parts = build('connector:kind=postbase,style=adjustable', 139.7, 139.7, 102);
+    // 3 large holes a strap, and the 12 nails (6 a strap)
+    const holes = parts.filter((p) => p.roleKey.startsWith('display/hole-'));
+    expect(holes).toHaveLength(2 * 3 + 12);
     const plate = parts.find((p) => p.roleKey.startsWith('display/plate-'))!;
     expect(plate.transform.position.z).toBeCloseTo(25.4, 1);
-    for (const l of parts.filter((p) => p.roleKey.startsWith('display/standoff-')))
-      expect((l.dims as { thicknessOverride?: number }).thicknessOverride).toBeCloseTo(25.4, 1);
+    for (const l of parts.filter((p) => p.roleKey.startsWith('display/riser-')))
+      expect(
+        l.transform.position.z + (l.dims as { thicknessOverride: number }).thicknessOverride,
+      ).toBeCloseTo(25.4, 1);
     // the slot is longer across the plate than along it, and sits on top of the plate
     const slot = parts.find((p) => p.roleKey.startsWith('display/slot-'))!;
     const o = (slot.dims as { outline: { outer: Array<{ x: number; y: number }> } }).outline.outer;
@@ -164,9 +170,26 @@ describe('the holes are where the real connectors have them', () => {
     );
     expect(slot.transform.position.z).toBeGreaterThan(25.4);
   });
-  it('a face-mount hanger has two columns of two joist nails in each wall and four rows of header nails in each flange', () => {
-    const r = roles('connector:kind=hanger,style=face', 39.6, 76.2, 198);
-    expect(count(r, 'hole')).toBe(2 * 4 + 2 * 8);
+  it("a BC6 post cap has 12 nails in the beam flanges and 12 in the post flanges, and its size is the maker's", () => {
+    const r = roles(
+      'connector:kind=postcap,w1=139.7,w2=139.7,l1=111.1,l2=111.1,h1=85.7,h2=85.7,nb=12,np=12',
+      139.7,
+      139.7,
+      171.4,
+    );
+    expect(count(r, 'beam-flange')).toBe(2);
+    expect(count(r, 'post-flange')).toBe(2);
+    expect(count(r, 'hole')).toBe(24);
+  });
+  it('an LUS210 has 8 header nails through its flanges and 4 joist nails through its walls', () => {
+    const r = roles('connector:kind=hanger,style=face,hdr=8,jst=4', 39.7, 44.45, 198.4);
+    expect(count(r, 'hole')).toBe(12);
+    expect(
+      count(roles('connector:kind=hanger,style=face,hdr=4,jst=2', 39.7, 44.45, 79.4), 'hole'),
+    ).toBe(6);
+  });
+  it('an H2.5A hurricane tie has five nails into the rafter and five into the plate', () => {
+    expect(count(roles('connector:kind=tie,style=hurricane', 42.9, 40, 132), 'hole')).toBe(11);
   });
   it('every hole sits on the plate it goes through', () => {
     for (const spec of [
