@@ -231,6 +231,7 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
     ? `hardware.hanger.${size}`
     : undefined;
   const joistMax = longestStock(joistItem);
+  const hangerSize = hangerItem ? item(hangerItem)?.unit?.size : undefined;
   let tapeLength = 0;
   joistPos.forEach((pos, i) => {
     const v = v0 + jt / 2 + pos;
@@ -266,7 +267,19 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
         parts.push({
           roleKey: `hangers/${gridIndex(pos, p.joists.spacing)}${key === 'joists/end' ? 'e' : ''}`,
           catalogItemId: hangerItem,
-          transform: at(...xyz(frame.P(a, v, zJoistC))),
+          // the hanger's seat is under the joist, its back flange on the ledger's face (its -y side) and its walls round the joist, so it is
+          // turned to the joist: its +y runs out along the joist (the frame's u) and its x across it
+          transform: {
+            position: {
+              ...frame.P(a + (hangerSize?.y ?? 44.45) / 2, v, zJoistC - jw / 2 - 1.3),
+            },
+            rotation: {
+              x: 0,
+              y: 0,
+              z: Math.sin((theta - Math.PI / 2) / 2),
+              w: Math.cos((theta - Math.PI / 2) / 2),
+            },
+          },
           dims: { kind: 'unit' },
           ...withNails([HANGER_NAIL, NAILS_PER_HANGER]),
           layer: 'hardware',
@@ -290,12 +303,33 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
       parts.push({
         roleKey: `rim/${end}/${i}`,
         catalogItemId: p.joists.item,
+        // turned so its face (where the screws are driven) is the outer one, away from the joists
         transform: placeLinear(frame.P(ru, v0 + s, zJoistC), frame.P(ru, v0 + e, zJoistC), {
-          roll: Math.PI / 2,
+          roll: end === 'far' ? -Math.PI / 2 : Math.PI / 2,
         }).transform,
         dims: { kind: 'linear', length: e - s },
         // three 3" structural screws through the rim into the end of every joist it holds
-        ...(i === 0 ? withNails(['fastener.screw.structural-3in', 3 * joistVs.length]) : {}),
+        // (drawn over the joists it holds, three to each, high, middle and low)
+        ...(i === 0
+          ? {
+              fastening: {
+                rules: [
+                  {
+                    catalogItemId: 'fastener.screw.structural-3in',
+                    pattern: 'count',
+                    value: 3 * joistVs.length,
+                  },
+                ],
+                supports: {
+                  x: joistVs
+                    .map((jv) => jv - (v0 + s))
+                    .filter((t) => t > 0 && t < e - s)
+                    .map((at) => ({ at, from: -1, to: 1 })),
+                  y: [-jw / 4, 0, jw / 4].map((at) => ({ at, from: -1, to: 1 })),
+                },
+              } as FasteningSpec,
+            }
+          : {}),
         layer: 'framing',
       });
     });
@@ -318,7 +352,11 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           ).transform,
           dims: { kind: 'linear', length: len },
           // two 16d nails through each joist into the end of the block
-          ...withNails(['fastener.nail.galv-16d', 4]),
+          // (driven from the face of each joist into the block's end: two at each end, drawn there)
+          fastening: {
+            rules: [{ catalogItemId: 'fastener.nail.galv-16d', pattern: 'count', value: 4 }],
+            drive: 'ends',
+          } as FasteningSpec,
           layer: 'framing',
         });
       }

@@ -11,6 +11,8 @@ import { resolvePart, type ItemLookup, type ResolvedPart } from './resolved-part
 
 const MM_PER_IN = 25.4;
 const MM2_PER_SQFT = 92_903.04;
+/** How thick the framing a nail is driven through at the end of a board is: a 2x joist. */
+const FRAMING_T = 38.1;
 
 /** The suffix that marks a drawn fastener: `<part id>~f<rule>.<n>`. Picking one picks the part it holds. */
 export const FASTENER_MARK = '~f';
@@ -181,13 +183,51 @@ export function fastenerInstances(
       spots = drywallScrewSpots(w, h, rule.value >= 1.6 ? 12 : 16)
         .slice(0, limit)
         .map(([a, b]) => [cx + a, cy + b]);
+    } else if (part.dims.kind === 'linear' && part.fastening?.drive === 'ends') {
+      // driven through the framing at each end into the end of the board: drawn lying along the board, heads out
+      const rows = Math.max(1, Math.round(n / 2));
+      const ends: Array<[number, number]> = [
+        [min.x, -1],
+        [max.x, 1],
+      ];
+      for (const [ex, sign] of ends)
+        for (let j = 0; j < rows; j++) {
+          const ly = rows === 1 ? 0 : (-h / 4) * (1 - (2 * j) / (rows - 1));
+          const base = ex + sign * (FRAMING_T + 2 - size.z);
+          const zz = norm(mat4TransformDirection(m, { x: sign, y: 0, z: 0 }));
+          const yy = sign > 0 ? z : { x: -z.x, y: -z.y, z: -z.z };
+          const pos = mat4TransformPoint(m, { x: base, y: ly, z: (min.z + max.z) / 2 });
+          const f = resolvePart(
+            {
+              id: `${part.id}${FASTENER_MARK}${r}.e${ends.findIndex((e) => e[0] === ex)}${j}`,
+              phaseCreatedId: part.phaseCreatedId,
+              phaseDemolishedId: part.phaseDemolishedId,
+              catalogItemId: item.id,
+              transform: { position: pos, rotation: quatFromBasis(y, yy, zz) },
+              dims: { kind: 'unit' },
+              ops: [],
+            } as Part,
+            item,
+          );
+          out.push({
+            ...f,
+            source: 'generated',
+            ...(part.assemblyId ? { assemblyId: part.assemblyId } : {}),
+            optionId: part.optionId,
+          });
+        }
+      return;
     } else if (part.dims.kind === 'linear' && supports && supports.x.length > 0) {
-      // over the joists the board crosses: one screw or clip on the middle, or two near the edges, at each
+      // over the joists the board crosses: the rows across its width the framing asks for, or one on the middle (a clip), or two near
+      // the edges, at each
+      const rowsAt = supports.y.length > 0 ? supports.y.map((q) => q.at) : null;
       const per = Math.max(1, Math.round(n / supports.x.length));
       const edge = Math.max(0, h / 2 - 22);
       for (const sx of supports.x)
-        for (let j = 0; j < Math.min(per, 2); j++)
-          spots.push([min.x + sx.at, per === 1 ? 0 : j === 0 ? -edge : edge]);
+        if (rowsAt) for (const ry of rowsAt) spots.push([min.x + sx.at, ry]);
+        else
+          for (let j = 0; j < Math.min(per, 2); j++)
+            spots.push([min.x + sx.at, per === 1 ? 0 : j === 0 ? -edge : edge]);
     } else if (part.dims.kind === 'linear') {
       const cols = Math.ceil(n / 2);
       for (let i = 0; i < n; i++) {
