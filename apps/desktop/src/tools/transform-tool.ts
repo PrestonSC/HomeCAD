@@ -357,6 +357,13 @@ export class TransformTool implements Tool {
     return Math.atan2(q.y - c.y, q.x - c.x);
   }
 
+  /** Moves everything selected by `delta` (what the move handles in the view do), as one undo step. */
+  moveBy(delta: Vec3): ToolStep {
+    if (this.mode !== 'move') return err('Not a move');
+    if (this.count === 0) return err('Select something to move first');
+    return { ...this.moveOrCopy(delta), done: false };
+  }
+
   private moveOrCopy(delta: Vec3): ToolStep {
     if (length3(delta) < 1e-6) return err('That is where it already is');
     const moving = this.mode === 'move';

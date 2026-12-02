@@ -212,6 +212,11 @@ export class ViewportBridge {
     sel.select([clickItem(partId, this.app.store.getDoc())], toggle ? 'toggle' : 'replace');
   };
 
+  /** The move handles were dragged: move the selection (a click-free way to nudge a part along an axis). */
+  readonly onGizmoMove = (delta: { x: number; y: number; z: number }): void => {
+    this.tools?.moveSelectionBy(delta);
+  };
+
   /** A right click in the view: select what is under the pointer (unless it is already part of the selection) and open the quick actions for the selection. */
   readonly onContextMenu = (partId: string | null, x: number, y: number): void => {
     const sel = this.app.selection;
@@ -302,6 +307,7 @@ export function ViewportPanel({
       onHover: mode === 'render' ? () => undefined : bridge.onHover,
       onDrill: bridge.onDrill,
       onSnap: setTip,
+      ...(mode === 'render' ? {} : { onGizmoMove: bridge.onGizmoMove }),
       ...(initial ? { initial } : {}),
     });
     if (!initial) v.home(false);

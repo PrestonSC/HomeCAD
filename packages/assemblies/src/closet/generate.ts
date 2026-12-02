@@ -62,6 +62,19 @@ export const ClosetParams = z.object({
     .number()
     .positive()
     .default(36 * IN),
+  /** Towers at the right end of a built-in: full-depth shelf stacks beside the hanging space, each with its own divider and top. */
+  towers: z.number().int().min(0).max(3).default(0),
+  towerWidth: z
+    .number()
+    .positive()
+    .default(14 * IN),
+  /** How tall the towers are (they can be lower or higher than the hanging space's top shelf). */
+  towerHeight: z
+    .number()
+    .positive()
+    .default(84 * IN),
+  /** Fixed shelves in each tower, spread over its height. */
+  towerShelves: z.number().int().min(0).max(10).default(5),
   /** The pull on each drawer and door (a bar pull in the catalog). */
   pullItem: z.string().default('cabinet.hardware.pull-5-nickel'),
   /** The panel material of a built-in (sides, back and fixed shelves). */
@@ -108,7 +121,10 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
   const sheet = builtin ? ctx.catalog.get(p.builtinItem) : undefined;
   const bt = sheet?.sheet?.thickness ?? 18.2562;
   const innerL = builtin ? xl + bt : xl;
-  const innerR = builtin ? xr - bt : xr;
+  // towers take the right end; the hanging space is what is left
+  const towers = builtin ? p.towers : 0;
+  const towerSpan = towers * (p.towerWidth + bt);
+  const innerR = builtin ? xr - bt - towerSpan : xr;
   const innerW = innerR - innerL;
   const innerMid = (innerL + innerR) / 2;
   if (builtin && !sheet?.sheet)
@@ -388,6 +404,54 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
         yb - ya,
       );
     }
+  }
+  if (builtin && towers > 0) {
+    const [ya, yb] = y0 < back ? [y0, back - bt] : [back + bt, y0];
+    const q = { x: 0.5, y: 0.5, z: 0.5, w: 0.5 };
+    const ident = { x: 0, y: 0, z: 0, w: 1 };
+    let edge = xr - bt;
+    for (let k = 0; k < towers; k++) {
+      const xa = edge - p.towerWidth;
+      // the divider on the left of the tower, then its fixed shelves and top, between the dividers
+      panel(`tower/${k}/divider`, { x: xa - bt, y: ymin, z: 0 }, q, p.depth, p.towerHeight);
+      const rise = p.towerHeight - p.toeKick - bt;
+      for (let i = 0; i < p.towerShelves; i++)
+        panel(
+          `tower/${k}/shelf/${i}`,
+          { x: xa, y: ya, z: p.toeKick + ((i + 1) * rise) / (p.towerShelves + 1) - bt },
+          ident,
+          p.towerWidth,
+          yb - ya,
+        );
+      if (p.toeKick > 0)
+        panel(
+          `tower/${k}/shelf/bottom`,
+          { x: xa, y: ya, z: p.toeKick - bt },
+          ident,
+          p.towerWidth,
+          yb - ya,
+        );
+      panel(
+        `tower/${k}/top`,
+        { x: xa, y: ya, z: p.towerHeight - bt },
+        ident,
+        p.towerWidth,
+        yb - ya,
+      );
+      edge = xa - bt;
+    }
+    if (p.towerHeight < 24 * IN)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'CLOSET_TOWER_LOW',
+        message: 'A tower under 2 ft tall is a low cabinet: raise it or use fewer shelves',
+      });
+    if (innerW < 24 * IN)
+      diagnostics.push({
+        severity: 'warning',
+        code: 'CLOSET_TOWERS_TOO_WIDE',
+        message: 'The towers leave less than 2 ft for hanging: use fewer or narrower towers',
+      });
   }
   if (builtin) {
     const top = Math.max(p.shelfHeight, ...levels);

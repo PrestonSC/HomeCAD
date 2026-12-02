@@ -130,6 +130,8 @@ export interface ViewportOptions {
   readonly onContextMenu?: (partId: string | null, x: number, y: number) => void;
   /** The part under the cursor changed. */
   readonly onHover?: (partId: string | null) => void;
+  /** The move handles were dragged and let go: the selection moves by this much (mm, in the project's frame). */
+  readonly onGizmoMove?: (delta: { x: number; y: number; z: number }) => void;
   /** Tab (`in`) or Shift+Tab (`out`), with the part under the cursor if there is one. */
   readonly onDrill?: (direction: 'in' | 'out', partId: string | null) => void;
 }
@@ -192,8 +194,10 @@ export class Viewport3D {
   private shownHover: ReadonlySet<string> = new Set();
   private readonly callbacks: Pick<
     ViewportOptions,
-    'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onContextMenu'
+    'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onContextMenu' | 'onGizmoMove'
   >;
+  /** A move handle being dragged: its axis, and how far along it the pointer has taken it. */
+  private gizmoDrag: { axis: 0 | 1 | 2; id: number; along: number; grab: number } | null = null;
   private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
 
@@ -307,6 +311,7 @@ export class Viewport3D {
     this.selectedIds = selected;
     this.shownHover = hover;
     this.refreshHighlights();
+    this.refreshPreview();
   }
 
   private refreshHighlights(): void {
@@ -354,13 +359,124 @@ export class Viewport3D {
   refreshPreview(): void {
     const t = this.tools;
     const marker = Math.max(this.view.distance * 0.008, 5);
-    const preview = t?.active() ? t.preview() : null;
+    const preview = t?.active() ? t.preview() : this.gizmoPreview();
     this.previewLayer.update(preview, t?.active() ? this.lastSnap : null, marker);
     this.container.dataset['tool'] = t?.active() ? 'on' : '';
     // for tests and the status line: how many ghosts are showing, and what they say
     this.container.dataset['ghosts'] = String(preview?.boxes.length ?? 0);
     this.container.dataset['ghostLabel'] = preview?.label ?? '';
     this.invalidate();
+  }
+
+  // ───────────────────────────── move handles ─────────────────────────────
+
+  /** Where the selection is: the middle of its parts' bounds, or `null` when nothing drawn is selected. */
+  private selectionCentre(): Vec3 | null {
+    if (this.selectedIds.size === 0) return null;
+    const picked = this.parts.filter((p) => this.selectedIds.has(p.id));
+    const b = picked.length > 0 ? unionBounds(picked) : null;
+    return b
+      ? { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 }
+      : null;
+  }
+
+  private readonly AXES: ReadonlyArray<Vec3> = [
+    { x: 1, y: 0, z: 0 },
+    { x: 0, y: 1, z: 0 },
+    { x: 0, y: 0, z: 1 },
+  ];
+
+  /** The arrows of the move handles are about a tenth of the way to the camera long, so they keep their size on screen. */
+  private gizmoLength(): number {
+    return Math.max(this.view.distance * 0.12, 100);
+  }
+
+  private gizmoActive(): boolean {
+    return Boolean(
+      this.callbacks.onGizmoMove &&
+      this.mode === '3d' &&
+      !this.tools?.active() &&
+      this.selectedIds.size > 0,
+    );
+  }
+
+  /** The handles as a ghost: three arrows from the middle of the selection, and while one is dragged, the step it makes. */
+  private gizmoPreview(): Preview | null {
+    if (!this.gizmoActive()) return null;
+    const c = this.selectionCentre();
+    if (!c) return null;
+    const len = this.gizmoLength();
+    const lines: Array<[Vec3, Vec3]> = [];
+    const markers: Vec3[] = [];
+    this.AXES.forEach((d, i) => {
+      if (this.gizmoDrag && this.gizmoDrag.axis !== i) return;
+      const along = this.gizmoDrag?.axis === i ? this.gizmoDrag.along : 0;
+      const o = { x: c.x + d.x * along, y: c.y + d.y * along, z: c.z + d.z * along };
+      const tip = { x: o.x + d.x * len, y: o.y + d.y * len, z: o.z + d.z * len };
+      lines.push([o, tip]);
+      markers.push(tip);
+      // an arrow head: two short lines back from the tip
+      const side = this.AXES[(i + 1) % 3]!;
+      for (const sg of [-1, 1])
+        lines.push([
+          tip,
+          {
+            x: tip.x - d.x * len * 0.14 + side.x * sg * len * 0.05,
+            y: tip.y - d.y * len * 0.14 + side.y * sg * len * 0.05,
+            z: tip.z - d.z * len * 0.14 + side.z * sg * len * 0.05,
+          },
+        ]);
+    });
+    const drag = this.gizmoDrag;
+    return {
+      boxes: [],
+      lines,
+      markers,
+      ...(drag ? { label: `${'XYZ'[drag.axis]} ${Math.round(drag.along)} mm` } : {}),
+    };
+  }
+
+  /** The handle under a pixel, if any: the tip of an arrow, or a point along its shaft. */
+  private gizmoAt(x: number, y: number): 0 | 1 | 2 | null {
+    const c = this.selectionCentre();
+    if (!c || !this.gizmoActive()) return null;
+    const len = this.gizmoLength();
+    const cam = this.activeCamera();
+    const px = (p: Vec3): { x: number; y: number } | null => {
+      const v = new Vector3(p.x, p.y, p.z).project(cam);
+      return v.z < -1 || v.z > 1
+        ? null
+        : { x: ((v.x + 1) / 2) * this.size.width, y: ((1 - v.y) / 2) * this.size.height };
+    };
+    let best: { axis: 0 | 1 | 2; d: number } | null = null;
+    this.AXES.forEach((d, i) => {
+      // sample the arrow: nearer the tip counts as a hit more than the root, which lies under the part
+      for (const f of [0.35, 0.55, 0.75, 1]) {
+        const q = px({ x: c.x + d.x * len * f, y: c.y + d.y * len * f, z: c.z + d.z * len * f });
+        if (!q) continue;
+        const dist = Math.hypot(q.x - x, q.y - y);
+        if (dist < 10 && (!best || dist < best.d)) best = { axis: i as 0 | 1 | 2, d: dist };
+      }
+    });
+    return (best as { axis: 0 | 1 | 2 } | null)?.axis ?? null;
+  }
+
+  /** How far along an axis the pointer has taken a handle: the nearest point of the axis to the ray through the pixel. */
+  private gizmoAlong(axis: 0 | 1 | 2, x: number, y: number): number | null {
+    const c = this.selectionCentre();
+    if (!c) return null;
+    const d = this.AXES[axis]!;
+    const r = this.rayAt(x, y);
+    const w = { x: c.x - r.origin.x, y: c.y - r.origin.y, z: c.z - r.origin.z };
+    const dd = 1;
+    const b = d.x * r.direction.x + d.y * r.direction.y + d.z * r.direction.z;
+    const dw = d.x * w.x + d.y * w.y + d.z * w.z;
+    const ew = r.direction.x * w.x + r.direction.y * w.y + r.direction.z * w.z;
+    const denom = dd - b * b;
+    if (Math.abs(denom) < 1e-6) return null;
+    const t = (b * ew - dw) / denom;
+    // to the nearest half inch
+    return Math.round(t / 12.7) * 12.7;
   }
 
   /** A ray through a pixel of the canvas. */
@@ -807,6 +923,8 @@ export class Viewport3D {
 
   private apply(next: ViewState, notify = true): void {
     this.view = this.constrain(next);
+    // the move handles keep their size on screen as the camera moves
+    if (this.callbacks && this.selectedIds.size > 0 && this.gizmoActive()) this.refreshPreview();
     this.invalidate();
     if (notify) this.publish();
     else this.publishAttributes();
@@ -943,6 +1061,35 @@ export class Viewport3D {
     const el = this.container;
 
     this.on(el, 'pointerdown', (e) => {
+      // a move handle takes the press before the scene can pan
+      // (Shift and Ctrl are for picking several, so the handles leave those clicks alone)
+      if (
+        e.button === 0 &&
+        !e.altKey &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        this.gizmoActive()
+      ) {
+        const p = this.local(e);
+        const axis = this.gizmoAt(p.x, p.y);
+        if (axis !== null) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          el.focus({ preventScroll: true });
+          el.setPointerCapture(e.pointerId);
+          this.gizmoDrag = {
+            axis,
+            id: e.pointerId,
+            along: 0,
+            grab: this.gizmoAlong(axis, p.x, p.y) ?? 0,
+          };
+          this.dragged = true;
+          this.container.dataset['gizmo'] = 'dragging';
+          this.refreshPreview();
+          return;
+        }
+      }
       let mode = dragMode(e);
       // selecting (no tool): dragging on the scene pans it, like a map; a click without movement still selects
       const soft = !mode && e.button === 0 && !e.altKey && !this.tools?.active();
@@ -976,6 +1123,19 @@ export class Viewport3D {
     });
 
     this.on(el, 'pointermove', (e) => {
+      const g = this.gizmoDrag;
+      if (g && e.pointerId === g.id) {
+        const p = this.local(e);
+        const along = this.gizmoAlong(g.axis, p.x, p.y);
+        // how far from where it was picked up
+        if (along !== null) g.along = along - g.grab;
+        this.refreshPreview();
+        return;
+      }
+      if (!this.drag && !this.tools?.active() && this.gizmoActive()) {
+        const p = this.local(e);
+        el.style.cursor = this.gizmoAt(p.x, p.y) !== null ? 'move' : '';
+      }
       const d = this.drag;
       if (d && e.pointerId === d.id) {
         if (d.soft) {
@@ -1015,6 +1175,17 @@ export class Viewport3D {
     });
 
     const end = (e: PointerEvent): void => {
+      const g = this.gizmoDrag;
+      if (g && e.pointerId === g.id) {
+        this.gizmoDrag = null;
+        delete this.container.dataset['gizmo'];
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        const d = this.AXES[g.axis]!;
+        if (Math.abs(g.along) >= 1 && e.type === 'pointerup')
+          this.callbacks.onGizmoMove?.({ x: d.x * g.along, y: d.y * g.along, z: d.z * g.along });
+        this.refreshPreview();
+        return;
+      }
       if (this.drag && e.pointerId === this.drag.id) {
         this.drag = null;
         delete el.dataset['dragging'];

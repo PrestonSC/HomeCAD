@@ -285,6 +285,13 @@ export class ToolManager {
     this.publish();
   }
 
+  /** The selection is moved by `delta` (mm): what dragging the move handles in the view does. Does nothing while a tool is active. */
+  moveSelectionBy(delta: { x: number; y: number; z: number }): void {
+    if (this.toolId) return;
+    const tool = new TransformTool(this.env(), 'move');
+    this.finish(tool.moveBy(delta));
+  }
+
   private make(id: ToolId): Tool {
     const env = this.env();
     switch (id) {
