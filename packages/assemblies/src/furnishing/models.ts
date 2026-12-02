@@ -27,6 +27,19 @@ import { inUseCover, outletBox } from './electrical';
 import { enclosure } from './enclosures';
 import { connector, siteHardware } from './hardware';
 import { drainPart, fitting, pipeSupport, valve } from './pipework';
+import { ductFitting, hvacPart } from './ductwork';
+import { gutterPart, roofPart } from './exterior';
+import {
+  buildingPart,
+  paintSupply,
+  plumbingUnit,
+  safetyGear,
+  siteItem,
+  smallPart,
+  trimStrip,
+} from './jobsite';
+import { masonryUnit, plank, tilePiece } from './surfaces';
+import { breaker, conduitPart, coverPlate, jbox, serviceBit, supply } from './supplies';
 import { accessPoint, rackUnit } from './network';
 import {
   bathFan,
@@ -313,6 +326,26 @@ export const MODELS: Readonly<Record<string, Model>> = {
   valve,
   drainpart: drainPart,
   pipesupport: pipeSupport,
+  breaker,
+  jbox,
+  conduitpart: conduitPart,
+  supply,
+  servicebit: serviceBit,
+  coverplate: coverPlate,
+  ductfitting: ductFitting,
+  hvacpart: hvacPart,
+  gutterpart: gutterPart,
+  roofpart: roofPart,
+  masonryunit: masonryUnit,
+  plank,
+  tilepiece: tilePiece,
+  smallpart: smallPart,
+  paintsupply: paintSupply,
+  safetygear: safetyGear,
+  buildingpart: buildingPart,
+  siteitem: siteItem,
+  plumbingunit: plumbingUnit,
+  trimstrip: trimStrip,
   accesspoint: accessPoint,
   devicegroup: deviceGroup,
   pooldrain: poolDrain,

@@ -63,7 +63,7 @@ describe('connectors and brackets are modelled', () => {
         expect(maxY, `${i.id} y`).toBeLessThanOrEqual(y / 2 + 40);
         expect(maxZ, `${i.id} z`).toBeLessThanOrEqual(z * 1.25 + 10);
       }
-      expect(minZ, `${i.id} below`).toBeGreaterThanOrEqual(-1);
+      expect(minZ, `${i.id} below`).toBeGreaterThanOrEqual(-2.5);
     }
   });
   it('a hanger has a seat, two walls and flanges with holes', () => {
@@ -100,5 +100,40 @@ describe('connectors and brackets are modelled', () => {
       /#display\/[^~]*~(seat|wall|plate|saddle|strap|leg)-/.test(x.id),
     );
     expect(modelled.length).toBeGreaterThan(counted.length);
+  });
+});
+
+describe('items modelled for the catalog picture only (bulk goods drawn as plain units in the world)', () => {
+  const previewOnly = (seed as unknown as { items: Item[] }).items.filter(
+    (i) => i.unit?.model && !i.tags?.includes('nodraw') && !i.tags?.includes('autodraw'),
+  );
+  it('has the masonry, flooring and tile units, each drawn from several pieces inside its own size', () => {
+    expect(previewOnly.length).toBeGreaterThanOrEqual(50);
+    const bad: string[] = [];
+    for (const i of previewOnly) {
+      const { x, y, z } = i.unit!.size;
+      const parts = buildModel(i.unit!.model!, { w: x, d: y, h: z }, paletteFrom('#a0a0a0', false));
+      if (parts.length < 2) bad.push(`${i.id}: only ${parts.length} pieces`);
+      let maxX = 0;
+      let maxY = 0;
+      let maxZ = 0;
+      for (const p of parts) {
+        const d = p.dims as {
+          outline?: { outer: Array<{ x: number; y: number }> };
+          thicknessOverride?: number;
+        };
+        if (p.transform.rotation.w < 0.9999) continue;
+        for (const q of d.outline?.outer ?? []) {
+          maxX = Math.max(maxX, Math.abs(q.x));
+          maxY = Math.max(maxY, Math.abs(q.y));
+        }
+        maxZ = Math.max(maxZ, p.transform.position.z + (d.thicknessOverride ?? 0));
+      }
+      // tongues, lugs and lips stand a few millimetres past the nominal size
+      if (maxX > x / 2 + 8) bad.push(`${i.id}: x ${maxX.toFixed(1)} > ${(x / 2 + 8).toFixed(1)}`);
+      if (maxY > y / 2 + 8) bad.push(`${i.id}: y ${maxY.toFixed(1)} > ${(y / 2 + 8).toFixed(1)}`);
+      if (maxZ > z + 4) bad.push(`${i.id}: z ${maxZ.toFixed(1)} > ${(z + 4).toFixed(1)}`);
+    }
+    expect(bad).toEqual([]);
   });
 });

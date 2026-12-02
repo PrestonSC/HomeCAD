@@ -272,7 +272,8 @@ describe('furniture and appliances take a second click for the way they face', (
   });
   it('other units still place with one click', () => {
     const { h, tool } = setup(
-      (i) => i.kind === 'unit' && i.category === 'hardware' && /^hardware\.(?!door\.)/.test(i.id),
+      // a plain box with no model and no front: a rack frame is one
+      (i) => i.kind === 'unit' && i.id === 'network.rack.9u-wall',
     );
     h.run(tool.click(h.point(100, 100)));
     expect(Object.values(h.doc().parts)).toHaveLength(1);

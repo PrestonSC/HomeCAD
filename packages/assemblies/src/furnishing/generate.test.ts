@@ -7,7 +7,9 @@ const modelled = () => {
   const p = project([furnishingDefinition as never]);
   return {
     p,
-    items: p.catalog.items().filter((i) => i.unit?.model && !i.tags?.includes('autodraw')),
+    items: p.catalog
+      .items()
+      .filter((i) => i.unit?.model && i.tags?.includes('nodraw') && !i.tags?.includes('autodraw')),
   };
 };
 
