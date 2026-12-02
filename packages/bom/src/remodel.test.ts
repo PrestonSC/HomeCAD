@@ -126,7 +126,7 @@ describe('a new window in an existing wall', () => {
 
   it('the new-phase list buys the new framing and a drywall and sheathing patch, not the old studs', () => {
     const line = (k: string) => r.built.list.lines.find((l) => l.lineKey.startsWith(k));
-    expect(line('lumber.spf.2x8')).toBeDefined(); // the header
+    expect(line('lumber.spf.2x6')).toBeDefined(); // the header
     // the patch is cut from sheets: a ring 12" wide round the opening, (60" × 60") less (36" × 36") = 16 sq ft each
     const sheets = (id: string) => r.built.sheets.find((x) => x.catalogItemId === id);
     expect(sheets('drywall.regular.1_2')).toBeDefined();

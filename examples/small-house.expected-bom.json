@@ -409,19 +409,19 @@
       "lineKey": "lumber.spf.2x4|10ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "10 ft",
-      "quantity": 3,
+      "quantity": 2,
       "net": 2,
       "unit": "piece",
-      "extPrice": 18.3
+      "extPrice": 12.2
     },
     {
       "lineKey": "lumber.spf.2x4|12ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "12 ft",
-      "quantity": 4,
-      "net": 4,
+      "quantity": 3,
+      "net": 3,
       "unit": "piece",
-      "extPrice": 29.6
+      "extPrice": 22.2
     },
     {
       "lineKey": "lumber.spf.2x4|14ft",
@@ -454,55 +454,46 @@
       "lineKey": "lumber.spf.2x4|stud-92_625in",
       "name": "2x4 SPF #2 & Btr",
       "variant": "92-5/8\" stud",
-      "quantity": 118,
-      "net": 113,
+      "quantity": 122,
+      "net": 117,
       "unit": "piece",
-      "extPrice": 466.1
+      "extPrice": 481.9
     },
     {
       "lineKey": "lumber.spf.2x6|10ft",
       "name": "2x6 SPF #2 & Btr",
       "variant": "10 ft",
-      "quantity": 26,
-      "net": 24,
+      "quantity": 24,
+      "net": 22,
       "unit": "piece",
-      "extPrice": 231.4
+      "extPrice": 213.6
     },
     {
       "lineKey": "lumber.spf.2x6|16ft",
       "name": "2x6 SPF #2 & Btr",
       "variant": "16 ft",
-      "quantity": 26,
-      "net": 24,
+      "quantity": 28,
+      "net": 26,
       "unit": "piece",
-      "extPrice": 395.2
+      "extPrice": 425.6
+    },
+    {
+      "lineKey": "lumber.spf.2x6|stud-92_625in",
+      "name": "2x6 SPF #2 & Btr",
+      "variant": "92-5/8\" stud",
+      "quantity": 5,
+      "net": 5,
+      "unit": "piece",
+      "extPrice": 32
     },
     {
       "lineKey": "lumber.spf.2x8|16ft",
       "name": "2x8 SPF #2 & Btr",
       "variant": "16 ft",
-      "quantity": 36,
-      "net": 36,
+      "quantity": 48,
+      "net": 48,
       "unit": "piece",
-      "extPrice": 573.48
-    },
-    {
-      "lineKey": "lumber.spf.2x8|18ft",
-      "name": "2x8 SPF #2 & Btr",
-      "variant": "18 ft",
-      "quantity": 11,
-      "net": 10,
-      "unit": "piece",
-      "extPrice": 197.12
-    },
-    {
-      "lineKey": "lumber.spf.2x8|20ft",
-      "name": "2x8 SPF #2 & Btr",
-      "variant": "20 ft",
-      "quantity": 3,
-      "net": 2,
-      "unit": "piece",
-      "extPrice": 59.73
+      "extPrice": 764.64
     },
     {
       "lineKey": "building.weatherstrip.door-kit|each",
@@ -739,12 +730,12 @@
       "extPrice": 390
     }
   ],
-  "total": 19048.21,
+  "total": 19029.42,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
     "Floor": 88,
-    "South wall": 210,
+    "South wall": 212,
     "East wall": 162,
     "North wall": 208,
     "West wall": 154,

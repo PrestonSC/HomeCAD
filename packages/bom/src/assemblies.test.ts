@@ -168,7 +168,7 @@ describe('a room of walls', () => {
     const items = new Set(b.list.lines.map((l) => l.catalogItemId));
     for (const id of [
       'lumber.spf.2x4',
-      'lumber.spf.2x8',
+      'lumber.spf.2x6',
       'sheet.osb.7_16',
       'drywall.regular.1_2',
       'insulation.batt.r13',

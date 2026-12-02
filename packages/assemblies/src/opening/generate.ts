@@ -12,6 +12,25 @@ const IN = 25.4;
 
 export const HEADER_TABLE = headers;
 
+const HEADER_SIZES = ['2x6', '2x8', '2x10', '2x12'] as const;
+
+/**
+ * The header's lumber: the one chosen, or with `auto` the smallest of 2x6 to 2x12 that the span table (unverified) rates for this opening
+ * with this many plies (the table is for two plies; more plies carry proportionally more). A span past 2x12 still gets a 2x12 and the
+ * undersized warning.
+ */
+export function headerItemFor(p: {
+  roughWidth: number;
+  header: OpeningParamsIn['header'];
+}): string {
+  if (!p.header.auto) return p.header.item;
+  const span = headers.twoPly as Record<string, number>;
+  const k = Math.max(1, p.header.plies / 2);
+  const size = HEADER_SIZES.find((n) => p.roughWidth <= (span[n] ?? 0) * k) ?? '2x12';
+  return `lumber.spf.${size}`;
+}
+type OpeningParamsIn = { header: { item: string; plies: number; auto: boolean } };
+
 /**
  * A door or window in a wall. It is built on the wall (`host`), in the wall's frame: x along the wall, y across it (interior +y),
  * z up from the wall's base. The wall frames round it; the opening itself is the fixture and its trim.
@@ -34,8 +53,10 @@ export const OpeningParams = z.object({
     .object({
       item: z.string().default('lumber.spf.2x8'),
       plies: z.number().int().min(1).max(4).default(2),
+      /** Size the header from the opening's width (the smallest 2x6 to 2x12 the span table rates for it); off keeps `item`. */
+      auto: z.boolean().default(true),
     })
-    .default({ item: 'lumber.spf.2x8', plies: 2 }),
+    .default({ item: 'lumber.spf.2x8', plies: 2, auto: true }),
   fixtureItemId: z.string().optional(),
   /** Which side a door is hinged (seen from the room). */
   hinge: z.enum(['left', 'right']).default('right'),
@@ -136,7 +157,7 @@ export function generateOpening(p: OpeningParams, ctx: GenContext): GenResult {
       });
   }
   const span = HEADER_TABLE.twoPly as Record<string, number>;
-  const size = nominalOf(p.header.item);
+  const size = nominalOf(headerItemFor(p));
   const allowed = size ? span[size] : undefined;
   if (allowed !== undefined && p.roughWidth > allowed * Math.max(1, p.header.plies / 2))
     diagnostics.push({
