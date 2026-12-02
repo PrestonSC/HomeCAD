@@ -9426,6 +9426,234 @@
       "source": "seed"
     },
     {
+      "id": "hardware.joist-tie.1ply",
+      "name": "Joist-to-beam tie for a 1-ply 2x beam (H2.5A type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 41.9,
+          "y": 80.0,
+          "z": 120.0
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=joist,bw=38.1,jt=38.1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-25",
+          "label": "25 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.joist-tie.2ply",
+      "name": "Joist-to-beam tie for a 2-ply 2x beam (H2.5A type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 80.0,
+          "y": 80.0,
+          "z": 120.0
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=joist,bw=76.2,jt=38.1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-25",
+          "label": "25 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.joist-tie.3ply",
+      "name": "Joist-to-beam tie for a 3-ply 2x beam (H2.5A type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 118.1,
+          "y": 80.0,
+          "z": 120.0
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=joist,bw=114.3,jt=38.1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-25",
+          "label": "25 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.joist-tie.4ply",
+      "name": "Joist-to-beam tie for a 4-ply 2x beam (H2.5A type)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 156.20000000000002,
+          "y": 80.0,
+          "z": 120.0
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=joist,bw=152.4,jt=38.1"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "box-25",
+          "label": "25 ct",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 21.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 25
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw"
+      ],
+      "source": "seed"
+    },
+    {
       "id": "hardware.joist-tape",
       "name": "Joist protection tape 1-5/8\" x 75' (roll)",
       "category": "hardware",

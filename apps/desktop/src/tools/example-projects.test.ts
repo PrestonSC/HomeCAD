@@ -83,7 +83,7 @@ describe('the deck example has every connector and fastener on its material list
       'fastener.nut.hex-1_2',
       'fastener.washer.flat-1_2',
       'hardware.postcap.6x6-2ply', // a cap under the beam,
-      'hardware.hurricane-tie', // a tie where each joist sits on a beam,
+      'hardware.joist-tie.2ply', // a tie where each joist sits on a beam,
       'fastener.nail.hanger-10d', // nails for all of those,
       'fastener.clip.hidden-deck', // hidden clips in the grooves,
       'fastener.clip.hidden-deck-start', // start clips at the edges,
