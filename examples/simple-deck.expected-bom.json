@@ -228,7 +228,7 @@
     },
     {
       "lineKey": "hardware.postbase.6x6|each",
-      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "name": "Adjustable post base 6x6 (ABU66Z)",
       "variant": "each",
       "quantity": 3,
       "net": 3,
@@ -464,10 +464,10 @@
   "total": 3741.46,
   "unpricedLines": 0,
   "assemblies": {
-    "Back deck": 113,
-    "Stair landing pad": 148,
-    "Deck stairs": 17,
-    "Deck railing": 64,
+    "Back deck": 677,
+    "Stair landing pad": 196,
+    "Deck stairs": 45,
+    "Deck railing": 109,
     "Bed along deck": 3
   }
 }

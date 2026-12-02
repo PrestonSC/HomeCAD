@@ -8,7 +8,8 @@ const items = new Map<string, CatalogItem>(
 );
 const lookup = (id: string): CatalogItem | undefined => items.get(id);
 const first = (kind: CatalogItem['kind']): CatalogItem =>
-  [...items.values()].find((i) => i.kind === kind)!;
+  // the first of its kind that is drawn (some units are modelled by their assembly and tagged not to be drawn as blocks)
+  [...items.values()].find((i) => i.kind === kind && !i.tags?.includes('nodraw'))!;
 
 const ids = createIdGenerator({ now: () => 1, random: () => 0.5 });
 const doc = createEmptyProject({ name: 't', ids, now: '2026-11-29T00:00:00Z' });
