@@ -68436,6 +68436,1588 @@
         "department": "Plumbing"
       },
       "source": "seed"
+    },
+    {
+      "id": "sheet.osb.3_8",
+      "name": "3/8\" OSB sheathing",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 9.525,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.osb.19_32-tg",
+      "name": "19/32\" OSB T&G subfloor",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "19/32\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.0812,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 27.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, T&G"
+      }
+    },
+    {
+      "id": "sheet.osb.1_1_8-tg",
+      "name": "1-1/8\" OSB T&G subfloor (2-4-1)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1-1/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 28.575,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, T&G, 48 in span"
+      }
+    },
+    {
+      "id": "sheet.osb.zip-7_16",
+      "name": "7/16\" ZIP System sheathing (OSB with built-in weather barrier)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "7/16\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.1125,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 34.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "wrb"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated WRB"
+      }
+    },
+    {
+      "id": "sheet.osb.zip-1_2",
+      "name": "1/2\" ZIP System roof sheathing",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5d8a6a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "roof"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1, integrated underlayment"
+      }
+    },
+    {
+      "id": "sheet.osb.7_16-4x9",
+      "name": "7/16\" OSB sheathing, 4 x 9 ft",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "7/16\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2743.2,
+        "thickness": 11.1125,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x9'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 18.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.osb.7_16-4x10",
+      "name": "7/16\" OSB sheathing, 4 x 10 ft",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "7/16\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 3048.0,
+        "thickness": 11.1125,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x10'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 21.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "rating": "Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.plywood.cdx.1_4",
+      "name": "1/4\" CDX plywood",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 5.08,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 17.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "CDX"
+      }
+    },
+    {
+      "id": "sheet.plywood.cdx.19_32-tg",
+      "name": "19/32\" CDX plywood T&G subfloor",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "19/32\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.0812,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "CDX, T&G"
+      }
+    },
+    {
+      "id": "sheet.plywood.cdx.3_4-tg",
+      "name": "23/32\" CDX plywood T&G subfloor",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "CDX, T&G"
+      }
+    },
+    {
+      "id": "sheet.plywood.sturdifloor.23_32",
+      "name": "23/32\" Sturd-I-Floor plywood T&G (Exposure 1)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "23/32\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 55.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "subfloor"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Underlayment grade, T&G"
+      }
+    },
+    {
+      "id": "sheet.plywood.structural1.15_32",
+      "name": "15/32\" Structural I rated sheathing plywood",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "15/32\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 34.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "roof"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Structural I, Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.plywood.bcx.1_2",
+      "name": "1/2\" BCX plywood (sanded face)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 40.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BCX"
+      }
+    },
+    {
+      "id": "sheet.plywood.bcx.5_8",
+      "name": "5/8\" BCX plywood (sanded face)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.0812,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 48.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BCX"
+      }
+    },
+    {
+      "id": "sheet.plywood.bcx.3_4",
+      "name": "3/4\" BCX plywood (sanded face)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BCX"
+      }
+    },
+    {
+      "id": "sheet.plywood.acx.1_2",
+      "name": "1/2\" ACX exterior plywood (smooth A face)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 55.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0be86",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "exterior"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "ACX"
+      }
+    },
+    {
+      "id": "sheet.plywood.acx.3_4",
+      "name": "3/4\" ACX exterior plywood (smooth A face)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 72.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e0be86",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "exterior"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "ACX"
+      }
+    },
+    {
+      "id": "sheet.plywood.abx.1_2-marine",
+      "name": "1/2\" marine plywood (ABX, void-free, BS 1088)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 78.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a55",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "marine",
+        "exterior"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Marine A/B"
+      }
+    },
+    {
+      "id": "sheet.plywood.abx.3_4-marine",
+      "name": "3/4\" marine plywood (ABX, void-free, BS 1088)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 118.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b98a55",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "marine",
+        "exterior"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Marine A/B"
+      }
+    },
+    {
+      "id": "sheet.plywood.mdo.3_4",
+      "name": "3/4\" MDO plywood (medium density overlay, paint grade)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 95.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#cbb28a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "exterior",
+        "paint"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "MDO"
+      }
+    },
+    {
+      "id": "sheet.plywood.pt.1_2",
+      "name": "1/2\" pressure-treated plywood",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 42.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa86a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "deck",
+        "skirting"
+      ],
+      "source": "seed",
+      "spec": {
+        "treatment": "ground contact"
+      }
+    },
+    {
+      "id": "sheet.plywood.pt.5_8",
+      "name": "5/8\" pressure-treated plywood",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.0812,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9aa86a",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "deck",
+        "skirting"
+      ],
+      "source": "seed",
+      "spec": {
+        "treatment": "ground contact"
+      }
+    },
+    {
+      "id": "sheet.plywood.frt.1_2",
+      "name": "1/2\" fire-retardant treated plywood (FRT)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 72.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6a067",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "fire"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "FRT, Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.plywood.frt.5_8",
+      "name": "5/8\" fire-retardant treated plywood (FRT)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.0812,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 85.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d6a067",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "sheathing",
+        "fire"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "FRT, Exposure 1"
+      }
+    },
+    {
+      "id": "sheet.plywood.sanded.pine.1_4",
+      "name": "1/4\" sanded plywood (pine, A/C)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 5.08,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 24.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "underlayment"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A/C",
+        "species": "Pine"
+      }
+    },
+    {
+      "id": "sheet.plywood.sanded.pine.1_2",
+      "name": "1/2\" sanded plywood (pine, A/C)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 11.9062,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A/C",
+        "species": "Pine"
+      }
+    },
+    {
+      "id": "sheet.plywood.sanded.pine.3_4",
+      "name": "3/4\" sanded plywood (pine, A/C)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9b87c",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "shelving"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A/C",
+        "species": "Pine"
+      }
+    },
+    {
+      "id": "sheet.plywood.baltic.1_4",
+      "name": "1/4\" Baltic birch plywood, 5 x 5 ft (BB/BB, void-free)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/4\"",
+      "sheet": {
+        "width": 1524.0,
+        "length": 1524.0,
+        "thickness": 5.08,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "5'x5'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 22.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e3c99b",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "furniture"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BB/BB",
+        "species": "Birch"
+      }
+    },
+    {
+      "id": "sheet.plywood.baltic.1_2",
+      "name": "1/2\" Baltic birch plywood, 5 x 5 ft (BB/BB, void-free)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/2\"",
+      "sheet": {
+        "width": 1524.0,
+        "length": 1524.0,
+        "thickness": 12.0,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "5'x5'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e3c99b",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "furniture"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BB/BB",
+        "species": "Birch"
+      }
+    },
+    {
+      "id": "sheet.plywood.baltic.3_4",
+      "name": "3/4\" Baltic birch plywood, 5 x 5 ft (BB/BB, void-free)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1524.0,
+        "length": 1524.0,
+        "thickness": 18.0,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "5'x5'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 68.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e3c99b",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "furniture"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "BB/BB",
+        "species": "Birch"
+      }
+    },
+    {
+      "id": "sheet.plywood.oak.1_4",
+      "name": "1/4\" red oak veneer plywood (A-1)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 5.08,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 48.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c79a62",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "finish"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A-1",
+        "species": "Red oak"
+      }
+    },
+    {
+      "id": "sheet.plywood.oak.3_4",
+      "name": "3/4\" red oak veneer plywood (A-1)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 98.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c79a62",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "finish"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A-1",
+        "species": "Red oak"
+      }
+    },
+    {
+      "id": "sheet.plywood.maple.3_4",
+      "name": "3/4\" maple veneer plywood (A-1)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 18.2562,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 105.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#ecd6a8",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "finish"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "A-1",
+        "species": "Maple"
+      }
+    },
+    {
+      "id": "sheet.melamine.white.3_4",
+      "name": "3/4\" white melamine panel (particleboard core)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 19.05,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "shelving"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Melamine, 2 sides"
+      }
+    },
+    {
+      "id": "sheet.melamine.white.5_8",
+      "name": "5/8\" white melamine panel (particleboard core)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.875,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 48.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "shelving"
+      ],
+      "source": "seed",
+      "spec": {
+        "grade": "Melamine, 2 sides"
+      }
+    },
+    {
+      "id": "sheet.particleboard.3_4",
+      "name": "3/4\" particleboard (industrial grade)",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "3/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 19.05,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 27.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a878",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "underlayment",
+        "shelving"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.mdf.1_4",
+      "name": "1/4\" MDF",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "1/4\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 6.35,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 16.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b99a74",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "sheet.mdf.5_8",
+      "name": "5/8\" MDF",
+      "category": "sheet",
+      "kind": "sheet",
+      "nominal": "5/8\"",
+      "sheet": {
+        "width": 1219.2,
+        "length": 2438.4,
+        "thickness": 15.875,
+        "grain": "none"
+      },
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "4'x8'",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 32.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b99a74",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Lumber - Panels"
+      },
+      "tags": [
+        "cabinet",
+        "shelving"
+      ],
+      "source": "seed"
     }
   ]
 }
