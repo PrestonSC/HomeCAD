@@ -353,6 +353,19 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     );
     expect(minY(foam, 'sheet.osb.7_16')).toBeCloseTo(minY(base, 'sheet.osb.7_16'), 1);
   });
+  it('unfaced batts have no paper, and R-23 fills a 2x6 bay', () => {
+    const un = make({
+      layers: [{ kind: 'insulation', item: 'insulation.batt-unfaced.r13', side: 'interior' }],
+    });
+    expect(un.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+    expect(un.r.parts.some((x) => /\/batt\/\d+$/.test(x.id))).toBe(true);
+    const r23 = make({
+      layers: [{ kind: 'insulation', item: 'insulation.batt.r23', side: 'interior' }],
+      studItem: 'lumber.spf.2x6',
+    });
+    const b = r23.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    expect(b.bbox.max.y - b.bbox.min.y).toBeGreaterThan(100);
+  });
   it('spray foam fills the bays like a batt, with no paper', () => {
     const sp = make({
       layers: [

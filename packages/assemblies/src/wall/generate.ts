@@ -667,7 +667,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       // an item that names its thickness (`-3_5in-`) is that thick; otherwise it follows the R-value
       const inch = /-(\d+)(?:_(\d+))?in-/.exec(l.item);
       const named = inch ? Number(`${inch[1]}.${inch[2] ?? 0}`) * 25.4 : null;
-      const want = named ?? (rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 21 ? 139.7 : 241.3);
+      const want = named ?? (rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 23 ? 139.7 : 241.3);
       const th = Math.min(want, depth - 2);
       // fiberglass batts come faced with kraft paper (or foil) on the room side, the R-value printed on it; rock wool comes bare
       const facing = l.facing ?? (/^insulation\.batt\./.test(l.item) ? 'kraft' : 'none');

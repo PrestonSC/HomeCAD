@@ -78150,6 +78150,565 @@
         "department": "Insulation"
       },
       "source": "seed"
+    },
+    {
+      "id": "insulation.batt.r11",
+      "name": "Fiberglass batt R-11 (3-1/2\") (kraft faced)",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~40 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3716121.5999999996
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.batt.r23",
+      "name": "Fiberglass batt R-23 (5-1/2\") (kraft faced)",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~32 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2972897.28
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.batt-unfaced.r13",
+      "name": "Fiberglass batt R-13 (3-1/2\"), unfaced",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "unfaced"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~106 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9847722.24
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2b5c8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.batt-unfaced.r15",
+      "name": "Fiberglass batt R-15 (3-1/2\"), unfaced",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "unfaced"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~106 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 44,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 9847722.24
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2b5c8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.batt-unfaced.r19",
+      "name": "Fiberglass batt R-19 (6-1/4\"), unfaced",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "unfaced"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~78 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 7246437.119999999
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2b5c8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.batt-unfaced.r21",
+      "name": "Fiberglass batt R-21 (5-1/2\"), unfaced",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "unfaced"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle (~88 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 8175467.52
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2b5c8",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.vapor-retarder.poly-6mil",
+      "name": "Polyethylene vapor retarder, 6 mil, 10' × 100' roll",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "vapor-retarder"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (1,000 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903040.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9e4e8",
+        "roughness": 0.3
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.vapor-retarder.poly-10mil-crawl",
+      "name": "Polyethylene crawl space liner, 10 mil, 12' × 100' roll",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "vapor-retarder",
+        "crawlspace"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (1,200 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 111483647.99999999
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2e",
+        "roughness": 0.3
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.vapor-retarder.smart-membrane",
+      "name": "Smart vapor retarder membrane, 4' × 125' roll",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "vapor-retarder"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (500 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 46451520.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9e7de",
+        "roughness": 0.4
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.sill-sealer.foam-5_5",
+      "name": "Sill sealer foam 5-1/2\" × 50' roll",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "air-seal"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (50 ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "length": 15240.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e6e2d0",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.gasket.foam-window-3_5",
+      "name": "Foam gasket tape for windows and doors, 3/8\" × 3-1/2\" × 50' roll",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "air-seal"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (50 ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "length": 15240.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c5b3",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "roofing.felt.30lb",
+      "name": "30 lb felt underlayment (2 sq roll)",
+      "category": "roofing",
+      "kind": "coverage",
+      "tags": [
+        "roof",
+        "underlayment"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (200 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 18580608.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3a3a",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "flooring.self-leveling-underlayment-50lb",
+      "name": "Self-leveling underlayment, 50 lb bag (about 50 sq ft at 1/4\")",
+      "category": "flooring",
+      "kind": "coverage",
+      "tags": [
+        "flooring",
+        "underlayment",
+        "leveling"
+      ],
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag (~50 sq ft at 1/4\")",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 32,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 4645152.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8b4aa",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Flooring"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "tile.waterproof-membrane.sheet-3x16",
+      "name": "Waterproof shower membrane, 3' × 16' 5\" roll",
+      "category": "tile",
+      "kind": "coverage",
+      "tags": [
+        "tile",
+        "waterproofing"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "roll (~54 sq ft)",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 5016764.159999999
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d2763a",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.stucco.lath-paper-backed",
+      "name": "Paper-backed stucco lath, 2.5 lb (27\" × 96\" sheet, 18 sq ft)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "stucco",
+        "lath"
+      ],
+      "variants": [
+        {
+          "id": "sheet",
+          "label": "sheet (18 sq ft)",
+          "purchaseUnit": "sheet",
+          "price": {
+            "amount": 11,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 1672254.72
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8c8a85",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.stucco.basecoat-80lb",
+      "name": "Stucco base coat, 80 lb bag (about 20 sq ft at 3/8\")",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "stucco"
+      ],
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag (~20 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 1858060.7999999998
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b5b0a2",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
     }
   ]
 }
