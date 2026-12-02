@@ -20,6 +20,10 @@ export interface ToolEnv {
   readonly activeLevelId: string | null;
   /** The joists and studs a pipe, cable or duct would pass through, for a route to count the holes it would bore. */
   readonly framing?: readonly Member[];
+  /** Moving keeps things on the floor: the lowest point of what is moved goes to `floorZ`. */
+  readonly floorSnap?: boolean;
+  /** Where the floor is: the elevation of the level being drawn on, or 0. */
+  readonly floorZ?: number;
 }
 
 export interface PointerInput {

@@ -2,6 +2,7 @@ import { WALL_PRESETS } from '@homecad/assemblies';
 import { resolverForProject } from '@homecad/catalog';
 import type { Assembly, CatalogItem, ProjectDocument } from '@homecad/core';
 import { useMemo } from 'react';
+import { useAppState } from '../app/app-context';
 import type { AppController } from '../app/app-controller';
 import { readLength, showLength } from './fields';
 import { TextField } from './TextField';
@@ -11,7 +12,7 @@ type Layer = {
   item: string;
   side: 'exterior' | 'interior';
   orientation: 'vertical' | 'horizontal';
-  stagger: boolean;
+  stagger?: boolean;
   color?: string;
   exposure?: number;
 };
@@ -76,6 +77,13 @@ export function WallLayers({
   readonly app: AppController;
 }) {
   const layers = ((assembly.params as { layers?: Layer[] }).layers ?? []) as Layer[];
+  const { hiddenDetail } = useAppState();
+  const hiddenHere = hiddenDetail.get(assembly.id) ?? new Set<string>();
+  /** Hides or shows a layer in the view (its tape, compound and screws with it). It stays in the wall and in the material list. */
+  const setShown = (i: number, shown: boolean): void => {
+    for (const id of [`layer:${i}`, `tape:${i}`, `mud:${i}`])
+      app.setDetailHidden(assembly.id, id, !shown);
+  };
   const items = useMemo(() => resolverForProject(doc).items(), [doc]);
   const units = doc.settings;
   const set = (next: readonly Layer[]): void => {
@@ -107,7 +115,6 @@ export function WallLayers({
           (kind === 'drywall' ? 'drywall.regular.1_2' : 'sheet.osb.7_16'),
         side,
         orientation: 'vertical',
-        stagger: false,
       },
     ]);
   };
@@ -180,6 +187,18 @@ export function WallLayers({
               />
             </label>
           )}
+          {l.kind === 'sheathing' || l.kind === 'drywall' ? (
+            <label title="Offset the joints from one row of sheets to the next, so they do not line up">
+              <input
+                type="checkbox"
+                aria-label="Stagger the joints"
+                data-testid={`wall-layer-stagger-${i}`}
+                checked={l.stagger ?? l.orientation === 'horizontal'}
+                onChange={(e) => change(i, { stagger: e.target.checked })}
+              />{' '}
+              Stagger joints
+            </label>
+          ) : null}
           {l.kind === 'siding' ? (
             <TextField
               label="Shows"
@@ -211,6 +230,16 @@ export function WallLayers({
             disabled={last}
           >
             ↓
+          </button>
+          <button
+            type="button"
+            aria-label={hiddenHere.has(`layer:${i}`) ? 'Show layer' : 'Hide layer'}
+            aria-pressed={hiddenHere.has(`layer:${i}`)}
+            title="Hide it in the view without taking it out of the wall or the material list"
+            data-testid={`wall-layer-hide-${i}`}
+            onClick={() => setShown(i, hiddenHere.has(`layer:${i}`))}
+          >
+            {hiddenHere.has(`layer:${i}`) ? 'Show' : 'Hide'}
           </button>
           <button
             type="button"
@@ -251,6 +280,25 @@ export function WallLayers({
           ))}
         </select>
       </div>
+      {layers.some((l) => l.kind === 'sheathing') ? (
+        <label title="ZIP System tape over every seam of the outside sheathing, drawn on the seams and counted on the material list">
+          <input
+            type="checkbox"
+            data-testid="wall-sheathing-tape"
+            checked={Boolean((assembly.params as { sheathingTape?: string | null }).sheathingTape)}
+            onChange={(e) =>
+              app.bus.dispatch({
+                type: 'assembly.updateParams',
+                payload: {
+                  id: assembly.id,
+                  patch: { sheathingTape: e.target.checked ? 'sheathing.zip-tape.3_75x90' : null },
+                },
+              })
+            }
+          />{' '}
+          Tape the sheathing seams (ZIP tape)
+        </label>
+      ) : null}
       {layers.length === 0 ? <p className="muted">Bare framing: nothing on either face.</p> : null}
       {faces.map((f) => {
         const idx = layers.flatMap((l, i) => (l.side === f.side ? [i] : []));

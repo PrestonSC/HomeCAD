@@ -1,3 +1,4 @@
+import { parseModel } from '../furnishing/models';
 import {
   TRANSFORM_IDENTITY,
   transformPoint,
@@ -440,17 +441,39 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
               layer: 'hardware',
             });
         }
-        // a cap ties the beam to the top of the post (a 6x6 takes a cap sized for the plies of the beam)
-        if (!massing && p.posts.item.includes('6x6') && p.beams.plies <= 3)
+        // a cap ties the beam to the top of the post: its plate lies on the post's top, its flanges fold up the beam's sides (the beam runs
+        // along the frame's v) and down the post's faces. It is turned to the beam, and set so its plate is on the post and not below it.
+        const postSize = /(\dx\d+)$/.exec(p.posts.item)?.[1];
+        const capId =
+          postSize === '6x6'
+            ? p.beams.plies === 3
+              ? 'hardware.postcap.6x6-3ply'
+              : p.beams.plies === 2
+                ? 'hardware.postcap.6x6-2ply'
+                : null
+            : postSize === '4x4'
+              ? p.beams.plies === 2
+                ? 'hardware.postcap.4x4-2ply'
+                : null
+              : null;
+        if (!massing && capId) {
+          const h2 = Number(
+            parseModel(ctx.catalog.get(capId)?.unit?.model ?? '').args['h2'] ?? 85.7,
+          );
+          const ey = frame.P(0, 1, 0);
+          const yaw = Math.atan2(ey.y, ey.x) - Math.PI / 2;
           parts.push({
             roleKey: `postCaps/${key}`,
-            catalogItemId:
-              p.beams.plies === 3 ? 'hardware.postcap.6x6-3ply' : 'hardware.postcap.6x6',
-            transform: at(loc.x, loc.y, zBeamBottom - 64),
+            catalogItemId: capId,
+            transform: {
+              position: { x: loc.x, y: loc.y, z: zBeamBottom - 1.3 - h2 },
+              rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+            },
             dims: { kind: 'unit' },
             ...withNails([HANGER_NAIL, NAILS_PER_CAP]),
             layer: 'hardware',
           });
+        }
         if (!massing) {
           const foot = generateFooting(
             {
@@ -639,6 +662,23 @@ function generateDecking(
               rules.push({ catalogItemId: startClip, pattern: 'count', value: n });
             return rules;
           })(),
+          // where the fasteners go, along the board: over each joist it crosses (or every joist spacing, for a board that runs along them),
+          // so the drawn screws and clips sit over framing and not between
+          supports: {
+            x: (Math.abs(dv) < 1e-9
+              ? (() => {
+                  const count = Math.max(2, Math.ceil((e - s) / p.joists.spacing) + 1);
+                  return Array.from(
+                    { length: count },
+                    (_, i) => 25 + (i * (e - s - 50)) / Math.max(1, count - 1),
+                  );
+                })()
+              : supports
+                  .filter((t) => t >= s - 1 && t <= e + 1)
+                  .map((t) => Math.min(Math.max(t - s, 12), e - s - 12))
+            ).map((at) => ({ at, from: -1, to: 1 })),
+            y: [],
+          },
         } as FasteningSpec,
         layer: 'finish',
       });

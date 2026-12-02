@@ -362,6 +362,25 @@ export const pipeRunDefinition: AssemblyDefinition<PipeRunParams> = {
 
 // ── cable run (electrical and low voltage) ──
 
+/** The makers of breakers the catalog has, as the panel's breakers are chosen. */
+export const BREAKER_BRANDS = [
+  'generic',
+  'sqd-qo',
+  'sqd-hom',
+  'siemens',
+  'eaton-br',
+  'ge',
+] as const;
+export type BreakerBrand = (typeof BREAKER_BRANDS)[number];
+export const BREAKER_BRAND_NAMES: Readonly<Record<BreakerBrand, string>> = {
+  generic: 'Generic',
+  'sqd-qo': 'Square D QO',
+  'sqd-hom': 'Square D Homeline',
+  siemens: 'Siemens',
+  'eaton-br': 'Eaton BR',
+  ge: 'GE',
+};
+
 export const CableRunParams = z.object({
   system: z.enum(CABLE_SYSTEMS).default('power'),
   /** The cable: NM-B for power, Cat 6, coax or thermostat wire for low voltage. */
@@ -377,6 +396,8 @@ export const CableRunParams = z.object({
   breakerAmps: z.number().min(0).default(0),
   /** The breaker in the panel for the circuit this run starts: a plain one, arc-fault (bedrooms, living areas) or ground-fault (wet places). */
   breaker: z.enum(['standard', 'afci', 'gfci']).default('standard'),
+  /** The maker of the breaker in the panel (Square D QO or Homeline, Siemens, Eaton BR, GE): the catalog item that is counted for it. `generic` is the plain stock item. */
+  breakerBrand: z.enum(BREAKER_BRANDS).default('generic'),
   /** What the circuit is expected to draw, A, for the voltage-drop check. */
   loadAmps: z.number().min(0).default(0),
   volts: z.union([z.literal(120), z.literal(240)]).default(120),
@@ -519,8 +540,15 @@ export function generateCableRun(p: CableRunParams, ctx: GenContext): GenResult 
           : p.breaker === 'gfci' && p.breakerAmps === 20
             ? 'gfci-'
             : '';
+      const branded = `electrical.breaker.${p.breakerBrand}.${kind}${p.breakerAmps}a`;
       const id = `electrical.breaker.${kind}${p.breakerAmps}a`;
-      const known = ctx.catalog.get(id) ? id : `electrical.breaker.${p.breakerAmps}a`;
+      // the chosen maker's breaker when the catalog has it, else the plain one
+      const known =
+        p.breakerBrand !== 'generic' && ctx.catalog.get(branded)
+          ? branded
+          : ctx.catalog.get(id)
+            ? id
+            : `electrical.breaker.${p.breakerAmps}a`;
       rules.push({ catalogItemId: known, pattern: 'count', value: 1 });
     }
     parts[0] = { ...parts[0]!, fastening: { rules } as never };

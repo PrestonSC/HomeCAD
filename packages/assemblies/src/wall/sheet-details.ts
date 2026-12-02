@@ -1,5 +1,11 @@
 import type { PartDims } from '@homecad/core';
-import { drywallScrewSpots, pointInPolygon, type Polygon } from '@homecad/geometry';
+import {
+  drywallScrewSpots,
+  intersect,
+  pointInPolygon,
+  supportedSpots,
+  type Polygon,
+} from '@homecad/geometry';
 import type { GeneratedPart } from '../types';
 
 /** A rectangle in the wall's plane: x along the wall, y up. */
@@ -43,6 +49,68 @@ export function seamsOf(cells: readonly Rect[]): Seam[] {
       if (Math.abs(d.y0 - c.y1) < TOUCH) {
         const o = overlap(c.x0, c.x1, d.x0, d.x1);
         if (o) out.push({ vertical: false, at: c.y1, from: o[0], to: o[1] });
+      }
+    });
+  });
+  return out;
+}
+
+/**
+ * The joints between sheets that really are joints: where the material of two pieces meets edge to edge. A piece cut round a window
+ * has a bounding box that reaches across the opening, so the box edges alone would put seams over the glass; here each stretch is kept
+ * only where there is sheet on both sides of it.
+ */
+export function seamsOfCells(cells: ReadonlyArray<{ rect: Rect; outline: Polygon }>): Seam[] {
+  const out: Seam[] = [];
+  const box = (x0: number, y0: number, x1: number, y1: number): Polygon => ({
+    outer: [
+      { x: x0, y: y0 },
+      { x: x1, y: y0 },
+      { x: x1, y: y1 },
+      { x: x0, y: y1 },
+    ],
+  });
+  /** The stretches along an edge where the piece has material in a one-millimetre band beside it. */
+  const spans = (band: Polygon, outline: Polygon, vertical: boolean): Array<[number, number]> =>
+    intersect([band], [outline]).map((q) => {
+      const v = q.outer.map((pt) => (vertical ? pt.y : pt.x));
+      return [Math.min(...v), Math.max(...v)] as [number, number];
+    });
+  const both = (
+    a: Array<[number, number]>,
+    b: Array<[number, number]>,
+  ): Array<[number, number]> => {
+    const r: Array<[number, number]> = [];
+    for (const [a0, a1] of a)
+      for (const [b0, b1] of b) {
+        const lo = Math.max(a0, b0);
+        const hi = Math.min(a1, b1);
+        if (hi - lo > TOUCH) r.push([lo, hi]);
+      }
+    return r;
+  };
+  cells.forEach((c, i) => {
+    cells.forEach((d, j) => {
+      if (i === j) return;
+      if (Math.abs(d.rect.x0 - c.rect.x1) < TOUCH) {
+        const lo = Math.max(c.rect.y0, d.rect.y0);
+        const hi = Math.min(c.rect.y1, d.rect.y1);
+        if (hi - lo > TOUCH) {
+          const at = c.rect.x1;
+          const mine = spans(box(at - 1, lo, at, hi), c.outline, true);
+          const theirs = spans(box(at, lo, at + 1, hi), d.outline, true);
+          for (const [from, to] of both(mine, theirs)) out.push({ vertical: true, at, from, to });
+        }
+      }
+      if (Math.abs(d.rect.y0 - c.rect.y1) < TOUCH) {
+        const lo = Math.max(c.rect.x0, d.rect.x0);
+        const hi = Math.min(c.rect.x1, d.rect.x1);
+        if (hi - lo > TOUCH) {
+          const at = c.rect.y1;
+          const mine = spans(box(lo, at - 1, hi, at), c.outline, false);
+          const theirs = spans(box(lo, at, hi, at + 1), d.outline, false);
+          for (const [from, to] of both(mine, theirs)) out.push({ vertical: false, at, from, to });
+        }
       }
     });
   });
@@ -94,6 +162,12 @@ export interface DetailOptions {
   readonly look: SheetLook;
   /** Drywall only: tape, joint compound and the dimples over the screw heads. */
   readonly finish?: { readonly tape: boolean; readonly compound: boolean };
+  /** Sheathing: tape over each seam (ZIP System tape), this wide, in this colour. */
+  readonly seamTape?: { readonly width: number; readonly color: string };
+  /** The layer's real material (openings cut out): strips are kept inside it, so tape never lies across a window. */
+  readonly region?: readonly Polygon[];
+  /** The framing behind the sheets: spots over the screw heads are over studs and plates, not over nothing. */
+  readonly supports?: Parameters<typeof supportedSpots>[1];
   readonly cells: ReadonlyArray<{ rect: Rect; outline: Polygon }>;
 }
 
@@ -110,7 +184,7 @@ const MUD_COLOR = '#dcd8c8'; // dried compound, a little darker than the paper f
  */
 export function sheetDetailParts(o: DetailOptions): GeneratedPart[] {
   const parts: GeneratedPart[] = [];
-  const seams = seamsOf(o.cells.map((c) => c.rect));
+  const seams = seamsOfCells(o.cells);
   // a strip lies on the outer face of the layer; its own thickness stacks outward
   const strip = (
     key: string,
@@ -140,29 +214,42 @@ export function sheetDetailParts(o: DetailOptions): GeneratedPart[] {
     layer: 'finish',
     finish: [{ catalogItemId: 'display.mat.matte', color }],
   });
-  seams.forEach((s, n) =>
-    parts.push(
-      strip(`${o.roleBase}/seam/${n}`, seamStrip(s, o.look.seamWidth), 0, 0.3, o.look.seamColor),
-    ),
-  );
+  /** A strip along a seam, kept inside the material: one part, or several where an opening cuts across it. */
+  const along = (
+    key: string,
+    n: number,
+    s: Seam,
+    width: number,
+    lift: number,
+    th: number,
+    color: string,
+  ): void => {
+    const pieces = o.region
+      ? intersect([seamStrip(s, width)], [...o.region])
+      : [seamStrip(s, width)];
+    pieces.forEach((poly, k) =>
+      parts.push(strip(`${o.roleBase}/${key}/${n}${k > 0 ? `.${k}` : ''}`, poly, lift, th, color)),
+    );
+  };
+  seams.forEach((s, n) => along('seam', n, s, o.look.seamWidth, 0, 0.3, o.look.seamColor));
+  if (o.seamTape)
+    seams.forEach((s, n) => along('tape', n, s, o.seamTape!.width, 0.3, 0.4, o.seamTape!.color));
   if (o.finish) {
     if (o.finish.tape)
-      seams.forEach((s, n) =>
-        parts.push(
-          strip(`${o.roleBase}/tape/${n}`, seamStrip(s, TAPE_WIDTH), 0.3, 0.3, TAPE_COLOR),
-        ),
-      );
+      seams.forEach((s, n) => along('tape', n, s, TAPE_WIDTH, 0.3, 0.3, TAPE_COLOR));
     if (o.finish.compound) {
-      seams.forEach((s, n) =>
-        parts.push(strip(`${o.roleBase}/mud/${n}`, seamStrip(s, MUD_WIDTH), 0.6, 0.8, MUD_COLOR)),
-      );
+      seams.forEach((s, n) => along('mud', n, s, MUD_WIDTH, 0.6, 0.8, MUD_COLOR));
       let k = 0;
       for (const c of o.cells) {
         const w = c.rect.x1 - c.rect.x0;
         const h = c.rect.y1 - c.rect.y0;
-        for (const [sx, sy] of drywallScrewSpots(w, h, 16)) {
-          const cx = c.rect.x0 + w / 2 + sx;
-          const cy = c.rect.y0 + h / 2 + sy;
+        const spots: Array<[number, number]> = o.supports
+          ? supportedSpots(c.outline, o.supports, 8, 16)
+          : drywallScrewSpots(w, h, 16).map(([sx, sy]) => [
+              c.rect.x0 + w / 2 + sx,
+              c.rect.y0 + h / 2 + sy,
+            ]);
+        for (const [cx, cy] of spots) {
           if (!pointInPolygon({ x: cx, y: cy }, c.outline)) continue;
           parts.push(
             strip(`${o.roleBase}/mud/dimple/${k++}`, disc(cx, cy, DIMPLE_R), 0.6, 0.6, MUD_COLOR),

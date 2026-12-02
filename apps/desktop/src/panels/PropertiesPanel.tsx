@@ -13,6 +13,7 @@ import {
   type FinishKind,
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
+import { PanelBreakers } from './PanelBreakers';
 import { ParamsForm } from './ParamsForm';
 import { CableRunEditor } from './CableRunEditor';
 import { CeilingFixtureEditor } from './CeilingFixtureEditor';
@@ -441,6 +442,10 @@ function AssemblyEditor({
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'masonryWall' && <MasonryEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'cableRun' && <CableRunEditor assembly={assembly} app={app} />}
+      {assembly.type === 'fixture' &&
+        ['panel', 'subpanel'].includes(String((assembly.params as { kind?: string }).kind)) && (
+          <PanelBreakers assembly={assembly} doc={doc} app={app} />
+        )}
       {assembly.type === 'ceilingFixture' && (
         <CeilingFixtureEditor assembly={assembly} doc={doc} app={app} />
       )}

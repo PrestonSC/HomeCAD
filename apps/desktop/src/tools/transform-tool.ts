@@ -357,14 +357,31 @@ export class TransformTool implements Tool {
     return Math.atan2(q.y - c.y, q.x - c.x);
   }
 
+  /**
+   * With "keep on floor" on, a move comes down (or up) so the lowest point of what moves lies on the floor. A wall's box or opening only
+   * slides along its wall, so a selection with one of those is left as it is.
+   */
+  private floorAdjusted(delta: Vec3): Vec3 {
+    if (!this.env.floorSnap || !this.moving) return delta;
+    if (this.assemblies.some((a) => a.host.kind === 'assembly')) return delta;
+    let low = Infinity;
+    for (const t of this.targets) low = Math.min(low, t.resolved.bbox.min.z);
+    for (const a of this.assemblies) {
+      const b = assemblyBounds(this.env.parts, a.id);
+      if (b) low = Math.min(low, b.min.z);
+    }
+    return Number.isFinite(low) ? { ...delta, z: (this.env.floorZ ?? 0) - low } : delta;
+  }
+
   /** Moves everything selected by `delta` (what the move handles in the view do), as one undo step. */
   moveBy(delta: Vec3): ToolStep {
     if (this.mode !== 'move') return err('Not a move');
     if (this.count === 0) return err('Select something to move first');
-    return { ...this.moveOrCopy(delta), done: false };
+    return { ...this.moveOrCopy(this.floorAdjusted(delta)), done: false };
   }
 
-  private moveOrCopy(delta: Vec3): ToolStep {
+  private moveOrCopy(delta0: Vec3): ToolStep {
+    const delta = this.floorAdjusted(delta0);
     if (length3(delta) < 1e-6) return err('That is where it already is');
     const moving = this.mode === 'move';
     const parts = moving
@@ -564,7 +581,7 @@ export class TransformTool implements Tool {
     switch (this.mode) {
       case 'move':
       case 'copy': {
-        const delta = sub3(cur, this.first);
+        const delta = this.floorAdjusted(sub3(cur, this.first));
         const f = planeFrame(this.env.plane);
         const boxes = ghosts([(t) => translate(t, delta)]);
         // an assembly is shown as the box round what it makes, carried by the same step

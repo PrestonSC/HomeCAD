@@ -11,10 +11,20 @@ const DARK = '#26272a';
  * rating strip, the clip that holds it to the bus and the wire lug; `type` std, afci (a TEST button and a coloured band) or gfci (a TEST
  * button and a coiled pigtail).
  */
+/** What tells one maker's breaker from another at a glance: the colour of the case and of the stripe by the handle (approximate). */
+const BRANDS: Readonly<Record<string, { body: string; stripe: string; handle: string }>> = {
+  'sqd-qo': { body: '#33353a', stripe: '#d9d9d6', handle: '#1d1e20' },
+  'sqd-hom': { body: '#8d9196', stripe: '#c0392b', handle: '#2a2b2e' },
+  siemens: { body: '#232528', stripe: '#2e9d4a', handle: '#e4e4e0' },
+  'eaton-br': { body: '#2a2a2a', stripe: '#c9a24a', handle: '#2a2a2a' },
+  ge: { body: '#2b2e33', stripe: '#2f6fd6', handle: '#2b2e33' },
+};
+
 export const breaker: Model = (k, { w, d, h }, c, a) => {
   const pole = Number(a['pole'] ?? 1);
   const type = a['type'] ?? 'std';
-  const body = '#2a2b2e';
+  const brand = BRANDS[a['brand'] ?? ''];
+  const body = brand?.body ?? '#2a2b2e';
   k.box('case', 'gloss', body, -w / 2, -d / 2, 0, w / 2, d / 2, h);
   // the clip at the back and the lug at the front
   k.box('clip', 'metal', STEEL, -w * 0.3, -d / 2 - 3, h * 0.2, w * 0.3, -d / 2, h * 0.6);
@@ -24,7 +34,7 @@ export const breaker: Model = (k, { w, d, h }, c, a) => {
   k.box(
     'handle',
     'gloss',
-    '#3a3d41',
+    brand?.handle ?? '#3a3d41',
     -hw / 2,
     d / 2 - 22,
     h * 0.55,
@@ -54,6 +64,18 @@ export const breaker: Model = (k, { w, d, h }, c, a) => {
     d / 2 + 0.5,
     h * 0.4,
   );
+  if (brand)
+    k.box(
+      'maker',
+      'gloss',
+      brand.stripe,
+      -w / 2,
+      d / 2 - 0.2,
+      h * 0.08,
+      w / 2,
+      d / 2 + 0.5,
+      h * 0.16,
+    );
   if (type === 'afci' || type === 'gfci') {
     k.box(
       'band',

@@ -274,11 +274,21 @@ describe('furniture and appliances take a second click for the way they face', (
   });
   it('other units still place with one click', () => {
     const { h, tool } = setup(
-      // a plain box with no model and no front: a rack frame is one
-      (i) => i.kind === 'unit' && i.id === 'network.rack.9u-wall',
+      // a plain box with no model and no front
+      (i) => i.kind === 'unit' && i.id === 'tile.mesh-tape',
     );
     h.run(tool.click(h.point(100, 100)));
     expect(Object.values(h.doc().parts)).toHaveLength(1);
+  });
+});
+
+describe('what cannot be placed by hand', () => {
+  it('says what builds it instead', () => {
+    const h = harness();
+    h.state.activeItemId = 'landscape.planted.shrub-3gal';
+    const t = new PlaceTool(h.env());
+    expect(t.prompt()).toMatch(/Tree tool/);
+    expect(t.click(h.point(0, 0))?.error).toMatch(/nothing to place by hand/);
   });
 });
 
@@ -399,5 +409,47 @@ describe('fitting a batt into a bay', () => {
     const t = quatRotate(part.transform.rotation, { x: 0, y: 0, z: 1 });
     expect(Math.abs(t.z)).toBeLessThan(0.01);
     expect(Math.hypot(t.x, t.y)).toBeCloseTo(1, 5);
+  });
+});
+
+describe('electrical boxes', () => {
+  it('cannot be put on top of another box on the same face', () => {
+    const h = harness({ generated: true });
+    const w = new AssemblyTool(h.env(), 'wall');
+    w.click(h.point(1000, 1000));
+    w.click(h.point(7000, 1000));
+    h.run(w.confirm());
+    const id = Object.values(h.doc().assemblies)[0]!.id;
+    const at = (x: number, z: number) => ({
+      ...h.point(x, 1000),
+      hit: {
+        part: { id: `${id}#studs/field/1` } as never,
+        point: { x, y: 1000, z },
+        normal: { x: 0, y: 1, z: 0 },
+        face: 'front' as never,
+      },
+    });
+    h.run(new AssemblyTool(h.env(), 'wallBox').click(at(3000, 400)));
+    expect(Object.values(h.doc().assemblies).filter((a) => a.type === 'wallBox')).toHaveLength(1);
+    const again = new AssemblyTool(h.env(), 'wallBox').click(at(3000, 400));
+    expect(again?.error).toMatch(/already a box/);
+    // beside it is fine
+    h.run(new AssemblyTool(h.env(), 'wallBox').click(at(4500, 400)));
+    expect(Object.values(h.doc().assemblies).filter((a) => a.type === 'wallBox')).toHaveLength(2);
+  });
+});
+
+describe('shadows before the first click', () => {
+  it('a fixture and a rack show their size where the cursor is', () => {
+    const h = harness();
+    for (const kind of ['toilet', 'rack'] as const) {
+      const t = new AssemblyTool(h.env(), kind as never);
+      t.pointerMove(h.point(2000, 3000));
+      const pv = t.preview();
+      expect(pv.boxes, kind).toHaveLength(1);
+      const b = pv.boxes[0]!;
+      expect(b.max.x - b.min.x, kind).toBeGreaterThan(100);
+      expect(b.max.z, kind).toBeGreaterThan(100);
+    }
   });
 });

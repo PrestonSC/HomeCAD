@@ -43,6 +43,7 @@ const HINTS: Readonly<Record<string, string>> = {
   CABINET_NO_COUNTERTOP: 'Add a countertop to the run in Properties.',
   OPENING_OVERLAP: 'Move one of the openings: they cannot overlap.',
   OPENING_OUTSIDE_WALL: 'Move the opening back onto the wall.',
+  BOX_OVERLAP: 'Select one of the boxes and move it, or delete it.',
   BOX_OUTSIDE_WALL: 'Move the box back onto the wall.',
   CLOSET_TOO_SHALLOW: 'Make the closet at least 24 in deep.',
   CLOSET_SHELF_TOO_LOW: 'Raise the top shelf, or lower the rod.',

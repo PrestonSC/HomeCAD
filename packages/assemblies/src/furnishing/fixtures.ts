@@ -65,48 +65,159 @@ export const toilet: Model = (k, { w, d, h }) => {
   );
 };
 
+/**
+ * An alcove bathtub, 60 x 30 in: a finished apron along the front, a flat rim all round, walls that slope in toward a flat floor, a sloped
+ * backrest at the foot end, and at the head end (the left) the drain, the overflow plate and, on the back wall, the spout and the two
+ * handles on their escutcheons. Front along +y, the back wall at -y.
+ */
 export const tub: Model = (k, { w, d, h }) => {
   const white = '#f4f4f2';
-  const wall = 70;
-  k.box('apron', 'gloss', white, -w / 2, -d / 2, 0, w / 2, d / 2, h * 0.9);
-  // the well: the rim is the walls; the floor is lower and a bluish white
-  k.box('rim', 'gloss', white, -w / 2, -d / 2, h * 0.9, w / 2, -d / 2 + wall, h);
-  k.box('rim', 'gloss', white, -w / 2, d / 2 - wall, h * 0.9, w / 2, d / 2, h);
-  k.box('rim', 'gloss', white, -w / 2, -d / 2, h * 0.9, -w / 2 + wall, d / 2, h);
-  k.box('rim', 'gloss', white, w / 2 - wall, -d / 2, h * 0.9, w / 2, d / 2, h);
+  const well = '#e9eef1';
+  const chrome = '#d8d8d8';
+  const x0 = -w / 2;
+  const x1 = w / 2;
+  const y0 = -d / 2;
+  const y1 = d / 2;
+  const rim = 60; // the flat ledge round the top
+  const top = h;
+  const floorZ = h * 0.2;
+  // the apron: the finished front, over a small recessed toe
+  k.box('toe', 'matte', shade(white, 0.86), x0 + 24, y1 - 40, 0, x1 - 24, y1 - 6, 70);
+  k.box('apron', 'gloss', white, x0, y0, 70, x1, y1, top - 12);
+  // the rim: a ledge all round, a little proud of the apron, with a soft edge
+  const ledge = (role: string, a: number, b: number, c: number, e: number): void => {
+    k.box(role, 'gloss', white, a, b, top - 12, c, e, top);
+  };
+  ledge('rim-back', x0, y0, x1, y0 + rim);
+  ledge('rim-front', x0, y1 - rim, x1, y1);
+  ledge('rim-left', x0, y0, x0 + rim, y1);
+  ledge('rim-right', x1 - rim, y0, x1, y1);
+  k.box('rim-lip', 'gloss', shade(white, 0.96), x0 + 6, y1 - 4, top - 16, x1 - 6, y1 + 6, top - 4);
+  // the well: walls that slope in, in steps, down to the floor (the foot end slopes more, for a back rest)
+  const steps = 5;
+  const drop = top - 12 - floorZ;
+  for (let n = 0; n < steps; n++) {
+    const zTop = top - 12 - (n * drop) / steps;
+    const zBot = top - 12 - ((n + 1) * drop) / steps;
+    const slope = rim + 18 * (n + 1);
+    const foot = rim + 18 * (n + 1) + 36 * (n + 1);
+    k.box('well-back', 'gloss', well, x0 + rim, y0 + rim - 2, zBot, x1 - rim, y0 + slope, zTop);
+    k.box('well-front', 'gloss', well, x0 + rim, y1 - slope, zBot, x1 - rim, y1 - rim + 2, zTop);
+    k.box('well-head', 'gloss', well, x0 + rim - 2, y0 + rim, zBot, x0 + slope, y1 - rim, zTop);
+    k.box('well-foot', 'gloss', well, x1 - foot, y0 + rim, zBot, x1 - rim + 2, y1 - rim, zTop);
+  }
   k.box(
     'floor',
     'gloss',
-    '#dfe6eb',
-    -w / 2 + wall,
-    -d / 2 + wall,
-    h * 0.9,
-    w / 2 - wall,
-    d / 2 - wall,
-    h * 0.9 + 4,
+    shade(well, 0.97),
+    x0 + rim + 90,
+    y0 + rim + 90,
+    floorZ - 6,
+    x1 - rim - 190,
+    y1 - rim - 90,
+    floorZ,
   );
-  k.disc('drain', 'chrome', '#d0d0d0', -w / 2 + 200, 0, 28, h * 0.9 + 4, h * 0.9 + 8, 12);
-  k.box(
-    'spout',
+  // the drain at the head end, and the overflow plate above it on the head wall
+  k.disc('drain-ring', 'chrome', chrome, x0 + rim + 170, 0, 34, floorZ, floorZ + 4, 20);
+  k.disc('drain-grid', 'chrome', '#9a9a9a', x0 + rim + 170, 0, 20, floorZ + 4, floorZ + 6, 16);
+  k.tube(
+    'overflow',
     'chrome',
-    '#d8d8d8',
-    w / 2 - 250,
-    -d / 2 - 10,
-    h * 0.9,
-    w / 2 - 190,
-    -d / 2 + 140,
-    h * 0.9 + 40,
+    chrome,
+    { x: x0 + rim + 78, y: 0, z: top * 0.66 },
+    { x: x0 + rim + 86, y: 0, z: top * 0.66 },
+    34,
+    20,
   );
-  k.box(
-    'valve',
+  k.tube(
+    'overflow-screw',
     'chrome',
-    '#d8d8d8',
-    w / 2 - 280,
-    -d / 2 - 8,
-    h + 150,
-    w / 2 - 180,
-    -d / 2,
-    h + 250,
+    '#b8b8b8',
+    { x: x0 + rim + 86, y: 0, z: top * 0.66 },
+    { x: x0 + rim + 89, y: 0, z: top * 0.66 },
+    7,
+    10,
+  );
+  // on the back wall above the head end: the spout, and the two handles on round escutcheons
+  const sx = x0 + rim + 150;
+  const spoutZ = top + 90;
+  k.tube(
+    'spout-arm',
+    'chrome',
+    chrome,
+    { x: sx, y: y0, z: spoutZ },
+    { x: sx, y: y0 + 150, z: spoutZ },
+    14,
+    14,
+  );
+  k.tube(
+    'spout-tip',
+    'chrome',
+    chrome,
+    { x: sx, y: y0 + 150, z: spoutZ },
+    { x: sx, y: y0 + 150, z: spoutZ - 28 },
+    12,
+    14,
+  );
+  k.tube(
+    'spout-collar',
+    'chrome',
+    chrome,
+    { x: sx, y: y0, z: spoutZ },
+    { x: sx, y: y0 + 8, z: spoutZ },
+    30,
+    18,
+  );
+  for (const dx of [-110, 110]) {
+    const hx = sx + dx;
+    const hz = top + 240;
+    k.tube(
+      'escutcheon',
+      'chrome',
+      chrome,
+      { x: hx, y: y0, z: hz },
+      { x: hx, y: y0 + 8, z: hz },
+      48,
+      20,
+    );
+    k.tube(
+      'stem',
+      'chrome',
+      chrome,
+      { x: hx, y: y0 + 8, z: hz },
+      { x: hx, y: y0 + 40, z: hz },
+      11,
+      12,
+    );
+    k.bar(
+      'lever',
+      'chrome',
+      chrome,
+      { x: hx - 34, y: y0 + 40, z: hz },
+      { x: hx + 34, y: y0 + 40, z: hz },
+      14,
+      12,
+      { x: 0, y: 1, z: 0 },
+    );
+  }
+  // a diverter knob between them, and the shower riser above
+  k.tube(
+    'diverter',
+    'chrome',
+    chrome,
+    { x: sx, y: y0 + 8, z: top + 250 },
+    { x: sx, y: y0 + 34, z: top + 250 },
+    13,
+    12,
+  );
+  k.tube(
+    'riser',
+    'chrome',
+    chrome,
+    { x: sx, y: y0 + 8, z: top + 330 },
+    { x: sx, y: y0 + 8, z: top + 380 },
+    12,
+    12,
   );
 };
 

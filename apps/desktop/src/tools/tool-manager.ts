@@ -1,6 +1,6 @@
 import { quatRotate } from '@homecad/core';
 import { resolverForProject } from '@homecad/catalog';
-import type { Command } from '@homecad/core';
+import type { Command, ProjectDocument } from '@homecad/core';
 import {
   levelPlane,
   planeFromFace,
@@ -118,6 +118,8 @@ export interface ToolState {
   readonly gridAuto: boolean;
   /** Lock every drawn point to the x or y direction from the last one (as holding Shift does). */
   readonly ortho: boolean;
+  /** Moving keeps things on the floor (the lowest point of what is moved goes to the level's floor, or 0). */
+  readonly floorSnap: boolean;
 }
 
 export const DEFAULT_GRID_MM = 100;
@@ -163,6 +165,7 @@ export class ToolManager {
   private snaps: ReadonlySet<SnapKind> = ALL_SNAPS;
   private gridSize: number | null = DEFAULT_GRID_MM;
   private ortho = false;
+  private floorSnap = false;
   private gridAuto = true;
   private last: PointerInput | null = null;
   /** What a tool was started for: the component to insert. */
@@ -184,6 +187,18 @@ export class ToolManager {
       const chosen = app.getSnapshot().activeCatalogItemId;
       if (chosen !== item) {
         item = chosen;
+        // choosing something in the Catalog starts placing it, when nothing else is under way
+        const chosenItem = chosen ? resolverForProject(app.store.getDoc()).get(chosen) : undefined;
+        if (
+          chosenItem &&
+          this.toolId === null &&
+          (chosenItem.kind === 'unit' ||
+            chosenItem.kind === 'linear' ||
+            chosenItem.kind === 'sheet')
+        ) {
+          this.activate('place');
+          return;
+        }
         if (this.toolId === 'place') {
           this.tool = this.make('place');
           this.error = null;
@@ -221,6 +236,7 @@ export class ToolManager {
       gridSize: this.gridSize,
       gridAuto: this.gridAuto,
       ortho: this.ortho,
+      floorSnap: this.floorSnap,
     };
   }
 
@@ -258,6 +274,12 @@ export class ToolManager {
     return this.framingMemo.members;
   }
 
+  /** The floor of the level being drawn on, or 0. */
+  private floorZ(doc: ProjectDocument): number {
+    const id = this.app.getSnapshot().activeLevelId;
+    return (id ? doc.levels[id]?.elevation : undefined) ?? 0;
+  }
+
   private env(): ToolEnv {
     const doc = this.app.store.getDoc();
     return {
@@ -271,6 +293,8 @@ export class ToolManager {
       activeItemId: this.app.getSnapshot().activeCatalogItemId,
       activeLevelId: this.app.getSnapshot().activeLevelId,
       framing: this.framing(doc),
+      floorSnap: this.floorSnap,
+      floorZ: this.floorZ(doc),
     };
   }
 
@@ -351,6 +375,18 @@ export class ToolManager {
   setGridAuto(on: boolean): void {
     this.gridAuto = on;
     this.publish();
+  }
+  setFloorSnap(on: boolean): void {
+    this.floorSnap = on;
+    // a tool already under way sees the new setting
+    if (this.toolId) this.rebuild();
+    this.publish();
+  }
+  /** Puts the selection down on the floor now: the lowest point of it goes to the level's floor (or 0). */
+  dropToFloor(): void {
+    if (this.toolId) return;
+    const tool = new TransformTool({ ...this.env(), floorSnap: true }, 'move');
+    this.finish(tool.moveBy({ x: 0, y: 0, z: 0 }));
   }
   setOrtho(on: boolean): void {
     this.ortho = on;

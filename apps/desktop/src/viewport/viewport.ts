@@ -428,8 +428,38 @@ export class Viewport3D {
         ]);
     });
     const drag = this.gizmoDrag;
+    // while an arrow is dragged, a shadow of the whole selection shows where it would land
+    const boxes: Array<Preview['boxes'][number]> = [];
+    if (drag) {
+      const picked = this.parts.filter((p) => this.selectedIds.has(p.id));
+      const b = picked.length > 0 ? unionBounds(picked) : null;
+      const d = this.AXES[drag.axis]!;
+      if (b)
+        boxes.push({
+          matrix: [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            d.x * drag.along,
+            d.y * drag.along,
+            d.z * drag.along,
+            1,
+          ],
+          min: b.min,
+          max: b.max,
+        });
+    }
     return {
-      boxes: [],
+      boxes,
       lines,
       markers,
       ...(drag ? { label: `${'XYZ'[drag.axis]} ${Math.round(drag.along)} mm` } : {}),

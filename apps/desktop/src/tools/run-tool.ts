@@ -171,6 +171,23 @@ export class RunTool implements Tool {
   private connections(): WorldConnection[] {
     return connectionsOf(this.env.doc).filter((c) => c.system === this.connectsTo);
   }
+  /** The line of sight under the cursor, so a connection can be grabbed where it is on screen, whatever height it is at. */
+  private hoverRay: { origin: Vec3; direction: Vec3 } | null = null;
+  /** How far a connection is from the cursor: across the line of sight when there is one (nearer the camera, a wider reach), else in plan. */
+  private reach(c: Vec3, p: Vec3): { d: number; limit: number } {
+    const ray = this.hoverRay;
+    if (!ray) return { d: Math.hypot(c.x - p.x, c.y - p.y), limit: SNAP };
+    const w = { x: c.x - ray.origin.x, y: c.y - ray.origin.y, z: c.z - ray.origin.z };
+    const t = w.x * ray.direction.x + w.y * ray.direction.y + w.z * ray.direction.z;
+    if (t <= 0) return { d: Infinity, limit: 0 };
+    const q = {
+      x: ray.origin.x + ray.direction.x * t,
+      y: ray.origin.y + ray.direction.y * t,
+      z: ray.origin.z + ray.direction.z * t,
+    };
+    // about 28 px of the screen, at the connection's distance
+    return { d: Math.hypot(c.x - q.x, c.y - q.y, c.z - q.z), limit: Math.max(120, t * 0.035) };
+  }
   private nearTarget(p: Vec3): Target | null {
     let best: { t: Target; d: number } | null = null;
     for (const c of this.connections()) {
@@ -180,8 +197,9 @@ export class RunTool implements Tool {
         c.name === this.start.conn.name
       )
         continue;
-      const d = Math.hypot(c.pos.x - p.x, c.pos.y - p.y);
-      if (d < SNAP && (!best || d < best.d))
+      const { d, limit } = this.reach(c.pos, p);
+      // the closest one wins, measured against how far each may reach
+      if (d < limit && (!best || d < best.d))
         best = { t: { pos: c.pos, fixtureId: c.fixtureId, conn: c, tee: null }, d };
     }
     if (best) return best.t;
@@ -246,10 +264,12 @@ export class RunTool implements Tool {
 
   pointerMove(input: PointerInput): void {
     this.cursor = input.point;
+    this.hoverRay = input.ray ?? null;
   }
 
   click(input: PointerInput): ToolStep | undefined {
     const p = input.point;
+    this.hoverRay = input.ray ?? this.hoverRay;
     const target = this.nearTarget(p);
     if (this.path.length === 0) {
       const t = target?.conn ? target : null;
@@ -298,11 +318,19 @@ export class RunTool implements Tool {
 
   preview(): Preview {
     if (this.path.length === 0) {
-      // before the first click, mark where pipes of this kind can start
+      // before the first click, mark where pipes of this kind can start, and say which one is under the cursor
+      const under = this.cursor ? this.nearTarget(this.cursor) : null;
+      const owner = under?.fixtureId ? this.env.doc.assemblies[under.fixtureId]?.name : undefined;
       return {
         boxes: [],
         lines: [],
-        markers: this.connections().map((c) => c.pos),
+        markers: [
+          ...this.connections().map((c) => c.pos),
+          ...(under ? [under.pos, under.pos] : []),
+        ],
+        ...(under?.conn
+          ? { label: `${owner ? `${owner} · ` : ''}${under.conn.name} · click to start here` }
+          : {}),
       };
     }
     const cursor = this.cursor;
@@ -315,7 +343,7 @@ export class RunTool implements Tool {
       const len = pts
         .slice(1)
         .reduce((s, q, i) => s + Math.hypot(q.x - pts[i]!.x, q.y - pts[i]!.y, q.z - pts[i]!.z), 0);
-      label = `${(len / 304.8).toFixed(1)} ft${target ? ' · click to join' : ''}${r.crossings ? ` · through ${r.crossings} wall${r.crossings === 1 ? '' : 's'}` : ''}${r.reachable ? '' : ' · the drain cannot fall that far'}`;
+      label = `${(len / 304.8).toFixed(1)} ft${target ? ` · click to join${target.conn ? ` ${target.conn.name}` : ''}` : ''}${r.crossings ? ` · through ${r.crossings} wall${r.crossings === 1 ? '' : 's'}` : ''}${r.reachable ? '' : ' · the drain cannot fall that far'}`;
     }
     const size = this.sizeNow();
     const radius = this.family === 'cable' ? 8 : (OD[size] ?? 20) / 2 + 6;
@@ -551,8 +579,18 @@ export class RunTool implements Tool {
           (fid) => (env.doc.assemblies[fid ?? '']?.params as { wet?: boolean } | undefined)?.wet,
         );
         const va = loads.reduce((s, l) => s + l.va, 0);
+        // a new circuit from a panel gets the maker the panel's other breakers are
+        const sibling = Object.values(env.doc.assemblies).find(
+          (a) =>
+            a.type === 'cableRun' &&
+            (a.params as { from?: string | null }).from === from &&
+            (a.params as { breakerAmps?: number }).breakerAmps,
+        );
+        const breakerBrand = (sibling?.params as { breakerBrand?: string } | undefined)
+          ?.breakerBrand;
         params = {
           system: 'power',
+          ...(breakerBrand ? { breakerBrand } : {}),
           cable: service ? 'electrical.wire.se-4-0' : cable,
           points: local,
           breakerAmps: touchesPanel && !service ? need : 0,

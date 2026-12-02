@@ -66130,7 +66130,8 @@
           "y": 110,
           "z": 273
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "dreammachine"
       },
       "variants": [
         {
@@ -66172,7 +66173,8 @@
           "y": 1000,
           "z": 2010
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=cabinet,sides=1"
       },
       "variants": [
         {
@@ -66215,7 +66217,8 @@
           "y": 500,
           "z": 1330
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=open"
       },
       "variants": [
         {
@@ -66258,7 +66261,8 @@
           "y": 450,
           "z": 640
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=wall"
       },
       "variants": [
         {
@@ -66301,7 +66305,8 @@
           "y": 450,
           "z": 500
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "rackframe:kind=wall"
       },
       "variants": [
         {
@@ -69109,7 +69114,8 @@
           "y": 1372,
           "z": 100
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "atticladder"
       },
       "variants": [
         {
@@ -74315,7 +74321,8 @@
           "y": 203.2,
           "z": 1.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "termiteshield"
       },
       "variants": [
         {
@@ -74356,7 +74363,8 @@
           "y": 4.0,
           "z": 4.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "supportwire"
       },
       "variants": [
         {
@@ -74379,6 +74387,2127 @@
       },
       "store": {
         "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "sheathing.zip-tape.3_75x90",
+      "name": "ZIP System flashing tape 3.75\" × 90 ft (for sheathing seams)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "sheathing",
+        "tape",
+        "zip"
+      ],
+      "variants": [
+        {
+          "id": "roll",
+          "label": "90 ft roll",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 32.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2612898.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b3322a",
+        "roughness": 0.5
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.15a",
+      "name": "Square D QO 1-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.20a",
+      "name": "Square D QO 1-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.88,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.30a",
+      "name": "Square D QO 2-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18.05,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.40a",
+      "name": "Square D QO 2-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 19.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.50a",
+      "name": "Square D QO 2-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 21.85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.60a",
+      "name": "Square D QO 2-pole breaker 60 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 23.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.afci-15a",
+      "name": "Square D QO 1-pole breaker 15 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 85.12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.afci-20a",
+      "name": "Square D QO 1-pole breaker 20 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 85.88,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-qo.gfci-20a",
+      "name": "Square D QO 1-pole breaker 20 A (ground-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-qo",
+        "breaker",
+        "gfci",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=gfci,brand=sqd-qo"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 82.08,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.15a",
+      "name": "Square D Homeline 1-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.20a",
+      "name": "Square D Homeline 1-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.30a",
+      "name": "Square D Homeline 2-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.40a",
+      "name": "Square D Homeline 2-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.50a",
+      "name": "Square D Homeline 2-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.60a",
+      "name": "Square D Homeline 2-pole breaker 60 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.afci-15a",
+      "name": "Square D Homeline 1-pole breaker 15 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 44.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.afci-20a",
+      "name": "Square D Homeline 1-pole breaker 20 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 45.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.sqd-hom.gfci-20a",
+      "name": "Square D Homeline 1-pole breaker 20 A (ground-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-sqd-hom",
+        "breaker",
+        "gfci",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=gfci,brand=sqd-hom"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 43.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#3a3d41",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.15a",
+      "name": "Siemens QP 1-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.20a",
+      "name": "Siemens QP 1-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.30a",
+      "name": "Siemens QP 2-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.92,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.40a",
+      "name": "Siemens QP 2-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.07,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.50a",
+      "name": "Siemens QP 2-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 13.22,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.60a",
+      "name": "Siemens QP 2-pole breaker 60 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14.37,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.afci-15a",
+      "name": "Siemens QP 1-pole breaker 15 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 51.52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.afci-20a",
+      "name": "Siemens QP 1-pole breaker 20 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 51.98,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.siemens.gfci-20a",
+      "name": "Siemens QP 1-pole breaker 20 A (ground-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-siemens",
+        "breaker",
+        "gfci",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=gfci,brand=siemens"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 49.68,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#1f2124",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.15a",
+      "name": "Eaton BR 1-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.04,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.20a",
+      "name": "Eaton BR 1-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.30a",
+      "name": "Eaton BR 2-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.97,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.40a",
+      "name": "Eaton BR 2-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.03,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.50a",
+      "name": "Eaton BR 2-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.08,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.60a",
+      "name": "Eaton BR 2-pole breaker 60 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 13.12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.afci-15a",
+      "name": "Eaton BR 1-pole breaker 15 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 47.04,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.afci-20a",
+      "name": "Eaton BR 1-pole breaker 20 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 47.46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.eaton-br.gfci-20a",
+      "name": "Eaton BR 1-pole breaker 20 A (ground-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-eaton-br",
+        "breaker",
+        "gfci",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=gfci,brand=eaton-br"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 45.36,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2a2a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.15a",
+      "name": "GE THQL 1-pole breaker 15 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.20a",
+      "name": "GE THQL 1-pole breaker 20 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.72,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.30a",
+      "name": "GE THQL 2-pole breaker 30 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.40a",
+      "name": "GE THQL 2-pole breaker 40 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.55,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.50a",
+      "name": "GE THQL 2-pole breaker 50 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.65,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.60a",
+      "name": "GE THQL 2-pole breaker 60 A",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=2,type=std,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 13.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.afci-15a",
+      "name": "GE THQL 1-pole breaker 15 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 49.28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.afci-20a",
+      "name": "GE THQL 1-pole breaker 20 A (arc-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "afci",
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=afci,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 49.72,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.breaker.ge.gfci-20a",
+      "name": "GE THQL 1-pole breaker 20 A (ground-fault)",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "brand-ge",
+        "breaker",
+        "gfci",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 25.4,
+          "y": 75,
+          "z": 80
+        },
+        "insertion": "bottomCenter",
+        "model": "breaker:pole=1,type=gfci,brand=ge"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 47.52,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26282b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Electrical"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postcap.6x6-2ply",
+      "name": "Post cap for a 2-ply 2x beam on a 6x6 post (BCS2-2/6 type)",
+      "category": "hardware",
+      "kind": "unit",
+      "nominal": "6x6",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "post"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 77.8,
+          "y": 139.7,
+          "z": 161.9
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,w1=77.8,w2=139.7,l1=111.1,l2=111.1,h1=76.2,h2=85.7,nb=10,np=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postcap.4x4-2ply",
+      "name": "Post cap for a 2-ply 2x beam on a 4x4 post (BCS2-2/4 type)",
+      "category": "hardware",
+      "kind": "unit",
+      "nominal": "4x4",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "post"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 77.8,
+          "y": 90.5,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,w1=77.8,w2=90.5,l1=101.6,l2=101.6,h1=76.2,h2=76.2,nb=8,np=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
       },
       "source": "seed"
     }

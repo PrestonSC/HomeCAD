@@ -66,8 +66,28 @@ export class PlaceTool implements Tool {
     return k === 'linear' || k === 'sheet' || k === 'unit' ? k : null;
   }
 
+  /** Things that are bought and counted by something you build, not placed by hand: a truss, a rack frame, a pool liner, a nursery plant. */
+  private builtElsewhere(): string | null {
+    const it = this.item;
+    if (!it || !it.tags?.includes('nodraw') || hasModel(it.unit?.model)) return null;
+    const tool = it.tags.includes('truss')
+      ? 'the Roof or Floor tool (it picks the trusses)'
+      : it.tags.includes('rack-frame')
+        ? 'the Rack tool'
+        : it.tags.includes('liner') || it.tags.includes('pool')
+          ? 'the Pool tool'
+          : it.tags.includes('plant')
+            ? 'the Tree tool'
+            : null;
+    return tool
+      ? `${it.name} is counted by what you build with ${tool}: there is nothing to place by hand`
+      : null;
+  }
+
   prompt(): string {
-    if (!this.item) return 'Choose something to place in the Catalog (double-click an item)';
+    const own = this.builtElsewhere();
+    if (own) return own;
+    if (!this.item) return 'Choose something to place in the Catalog (click an item)';
     if (!this.kind)
       return `${this.item.name} cannot be placed with a click: it is measured, not drawn`;
     const name = this.item.name;
@@ -146,6 +166,8 @@ export class PlaceTool implements Tool {
   click(input: PointerInput): ToolStep | undefined {
     if (!this.item) return err('Choose an item in the Catalog first');
     if (!this.kind) return err(`${this.item.name} cannot be placed with a click`);
+    const own = this.builtElsewhere();
+    if (own) return err(own);
     const snapped = this.fitFor(input);
     if (snapped) {
       if ('error' in snapped) return err(snapped.error);

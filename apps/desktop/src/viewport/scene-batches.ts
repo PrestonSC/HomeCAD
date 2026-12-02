@@ -27,6 +27,18 @@ interface Entry {
  * The three.js side of the batch table: one `InstancedMesh` per batch, sharing the table's matrix buffers directly, so a
  * change to a few parts uploads a few matrices. Geometry and materials are cached and shared between batches.
  */
+/** How much of the scene shows through a pane of glass in the realistic look. */
+export const GLASS_OPACITY = 0.3;
+
+/** Items that are glass: panes (`display.mat.glass`), glazing and glass units. */
+export function isGlass(catalogItemId: string): boolean {
+  return (
+    catalogItemId === 'display.mat.glass' ||
+    catalogItemId.startsWith('glazing.') ||
+    /(^|\.)glass(\.|-|$)/.test(catalogItemId)
+  );
+}
+
 export class SceneBatches {
   readonly group = new Group();
   readonly table = new BatchTable();
@@ -225,7 +237,9 @@ export class SceneBatches {
 
   private acquireMaterial(batch: Batch): MeshStandardMaterial {
     const kind = this.realistic ? textureKind(batch.sample.catalogItemId) : null;
-    const key = `${batch.color}/${batch.roughness}/${batch.metalness}/${kind ?? ''}`;
+    // glass lets you see through it in the realistic look (the render view): a pane, a screen door, a skylight
+    const glass = this.realistic && isGlass(batch.sample.catalogItemId);
+    const key = `${batch.color}/${batch.roughness}/${batch.metalness}/${kind ?? ''}${glass ? '/glass' : ''}`;
     const hit = this.materials.get(key);
     if (hit) {
       hit.users++;
@@ -235,6 +249,9 @@ export class SceneBatches {
       color: batch.color,
       roughness: batch.roughness,
       metalness: batch.metalness,
+      ...(glass
+        ? { transparent: true, opacity: GLASS_OPACITY, depthWrite: false, roughness: 0.05 }
+        : {}),
     });
     if (kind) {
       material.userData['texture'] = kind;

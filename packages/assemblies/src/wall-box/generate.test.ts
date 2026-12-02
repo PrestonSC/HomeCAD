@@ -317,3 +317,36 @@ describe('a weatherproof box', () => {
     ).toBe(false);
   });
 });
+
+describe('device choices survive being read back', () => {
+  it('every kind of device gives the same choice id after it is saved and read again', async () => {
+    const { DEVICE_KINDS, decodeDevice, deviceIdAt, encodeDevice } =
+      await import('../furnishing/devices');
+    for (const kind of DEVICE_KINDS)
+      for (const amps of [15, 20] as const) {
+        const id = encodeDevice({ kind, amps });
+        const spec = decodeDevice(id);
+        // what the editor saves for a slot, and what it shows for it afterwards
+        expect(deviceIdAt([{ kind: spec.kind, amps: spec.amps }], 0), `${kind}${amps}`).toBe(
+          encodeDevice(spec),
+        );
+        expect(decodeDevice(deviceIdAt([{ kind: spec.kind, amps: spec.amps }], 0)).kind).toBe(kind);
+      }
+  });
+  it('setting one gang leaves the others as they were, whatever they are', async () => {
+    const { decodeDevice, deviceIdAt } = await import('../furnishing/devices');
+    const saved = [
+      { kind: 'rj45x2', amps: 15 },
+      { kind: 'switch3way', amps: 15 },
+      { kind: 'coax', amps: 15 },
+      { kind: 'gfci', amps: 20 },
+    ];
+    const shown = saved.map((_, g) => deviceIdAt(saved, g));
+    expect(shown).toEqual(['rj45x2', 'switch3way', 'coax', 'gfci20']);
+    // the editor's setDevice: decode what is shown, replace one, save
+    const next = shown.map((d) => decodeDevice(d));
+    next[0] = decodeDevice('dimmer');
+    expect(next.map((d) => d.kind)).toEqual(['dimmer', 'switch3way', 'coax', 'gfci']);
+    expect(next[3]!.amps).toBe(20);
+  });
+});
