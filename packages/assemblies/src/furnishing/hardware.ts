@@ -4,6 +4,7 @@ import { shade, type Kit } from './kit';
 /** Sheet steel for connectors: 18 to 12 gauge, about this thick (mm). */
 const T = 1.9;
 const HOLE = '#26272a';
+const v3 = (x: number, y: number, z: number) => ({ x, y, z });
 
 /** A nail hole in a flat face looking along y: a small dark square a little proud of the plate. */
 const holeY = (k: Kit, x: number, z: number, y0: number, y1: number, s = 4): void => {
@@ -44,8 +45,9 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
     for (const s of [-1, 1]) {
       const x0 = s < 0 ? -w / 2 : w / 2 - tt;
       k.box('wall', 'metal', steel, x0, -d / 2, 0, x0 + tt, d / 2, hw);
-      for (const z of [hw * 0.3, hw * 0.55, hw * 0.8])
-        holeX(k, -d / 2 + d * 0.5, z, s < 0 ? -w / 2 : w / 2 - tt, s < 0 ? -w / 2 + tt : w / 2);
+      // the joist nails: two columns of two holes through each wall
+      for (const z of [hw * 0.35, hw * 0.7])
+        for (const y of [-d * 0.18, d * 0.18]) holeX(k, y, z, x0, x0 + tt);
       if (style === 'top') {
         // top flanges lap over the top of the header
         const x1 = s < 0 ? -w / 2 - fl : w / 2;
@@ -53,13 +55,17 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
         holeZ(k, s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2, -d / 2 + 17, h - tt, h);
         // the face flange below, to the header's face
         k.box('face', 'metal', steel, x1, -d / 2, h * 0.45, x1 + fl, -d / 2 + tt, h);
-        holeY(k, s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2, h * 0.7, -d / 2, -d / 2 + tt);
+        for (const z of [h * 0.6, h * 0.8])
+          holeY(k, s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2, z, -d / 2, -d / 2 + tt);
+        holeZ(k, (s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2) + 0, -d / 2 + 25, h - tt, h);
       } else {
         // face flanges nailed to the header's face
         const x1 = s < 0 ? -w / 2 - fl : w / 2;
         k.box('face', 'metal', steel, x1, -d / 2, 0, x1 + fl, -d / 2 + tt, hw);
-        for (const z of [hw * 0.25, hw * 0.5, hw * 0.75])
-          holeY(k, s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2, z, -d / 2, -d / 2 + tt);
+        // the header nails: two columns across the flange, four rows up it
+        for (const z of [hw * 0.2, hw * 0.4, hw * 0.6, hw * 0.8])
+          for (const dx of [-fl * 0.22, fl * 0.22])
+            holeY(k, (s < 0 ? -w / 2 - fl / 2 : w / 2 + fl / 2) + dx, z, -d / 2, -d / 2 + tt);
       }
     }
     // a dimple at the seat for the joist's end, and the stamped maker's tab
@@ -67,31 +73,55 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
     return;
   }
   if (kind === 'postbase') {
+    // a standoff post base (Simpson ABU/CB type): the saddle's plate stands one inch off the concrete on four formed corner legs, with an
+    // oval slot at its middle for the anchor bolt (so the base can be shifted), a nut and washer on the bolt, and two straps up the sides of
+    // the post with four nail holes in each
     const fixed = (a['style'] ?? 'adjustable') === 'fixed';
-    const plateT = 4.8;
-    k.box('plate', 'metal', steel, -w / 2, -d / 2, 0, w / 2, d / 2, plateT);
+    const plateT = fixed ? 4.8 : 3.4;
+    const step = 25.4;
+    const sw = w;
+    const sd = d;
+    const leg = 12;
     for (const [sx, sy] of [
       [-1, -1],
       [1, -1],
       [-1, 1],
       [1, 1],
     ] as const)
-      holeZ(k, sx * (w / 2 - 10), sy * (d / 2 - 10), 0, plateT, 5);
-    const standoff = fixed ? 6 : 16;
-    // the anchor bolt through the plate: head and washer on top of the standoff
-    k.disc('standoff', 'metal', shade(steel, 0.9), 0, 0, 15, plateT, plateT + standoff, 12);
-    const sz = plateT + standoff;
-    const sw = w * 0.82;
-    const sd = d * 0.82;
-    k.box('saddle-seat', 'metal', steel, -sw / 2, -sd / 2, sz, sw / 2, sd / 2, sz + t);
-    k.disc('bolt-head', 'metal', '#8e9196', 0, 0, 9, sz + t, sz + t + 6, 6);
-    // two straps up the sides, with nail holes
+      k.box(
+        'standoff',
+        'metal',
+        shade(steel, 0.9),
+        sx < 0 ? -sw / 2 : sw / 2 - leg,
+        sy < 0 ? -sd / 2 : sd / 2 - leg,
+        0,
+        sx < 0 ? -sw / 2 + leg : sw / 2,
+        sy < 0 ? -sd / 2 + leg : sd / 2,
+        step,
+      );
+    k.box('plate', 'metal', steel, -sw / 2, -sd / 2, step, sw / 2, sd / 2, step + plateT);
+    // the oval anchor slot, longer across the plate than along it
+    k.oval('slot', 'matte', HOLE, 0, 0, 17, 8.5, step + plateT - 0.1, step + plateT + 0.35, 20);
+    // the anchor bolt rising through it, a washer and a nut
+    k.tube(
+      'bolt',
+      'metal',
+      '#8e9196',
+      v3(0, 0, step + plateT),
+      v3(0, 0, step + plateT + 20),
+      6,
+      10,
+    );
+    k.disc('washer', 'metal', '#c8ccd0', 0, 0, 14, step + plateT, step + plateT + 2.4, 18);
+    k.disc('nut', 'metal', '#8e9196', 0, 0, 10, step + plateT + 2.4, step + plateT + 12, 6);
+    // the two straps up the sides of the post, four holes each (two columns of two)
+    const top = h;
+    const lo = step + plateT;
     for (const s of [-1, 1]) {
       const x0 = s < 0 ? -sw / 2 : sw / 2 - t;
-      k.box('strap', 'metal', steel, x0, -sd / 2, sz, x0 + t, sd / 2, h);
-      for (const z of [sz + (h - sz) * 0.35, sz + (h - sz) * 0.7])
-        for (const y of [-sd * 0.25, sd * 0.25])
-          holeX(k, y, z, s < 0 ? -sw / 2 : sw / 2 - t, s < 0 ? -sw / 2 + t : sw / 2);
+      k.box('strap', 'metal', steel, x0, -sd / 2, lo, x0 + t, sd / 2, top);
+      for (const z of [lo + (top - lo) * 0.35, lo + (top - lo) * 0.7])
+        for (const y of [-sd * 0.2, sd * 0.2]) holeX(k, y, z, x0, x0 + t, 5);
     }
     return;
   }

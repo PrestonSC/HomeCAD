@@ -137,3 +137,129 @@ describe('items modelled for the catalog picture only (bulk goods drawn as plain
     expect(bad).toEqual([]);
   });
 });
+
+describe('the holes are where the real connectors have them', () => {
+  const build = (spec: string, w: number, d: number, h: number) =>
+    buildModel(spec, { w, d, h }, paletteFrom('#b0b4b8', false));
+  const roles = (spec: string, w: number, d: number, h: number) =>
+    build(spec, w, d, h).map((p) => p.roleKey);
+  const count = (list: string[], r: string) =>
+    list.filter((x) => x.startsWith(`display/${r}-`)).length;
+  it('a standoff post base stands one inch up on four legs, has an oval anchor slot and four nail holes in each strap', () => {
+    const r = roles('connector:kind=postbase,style=adjustable', 139.7, 139.7, 102);
+    expect(count(r, 'standoff')).toBe(4);
+    expect(count(r, 'slot')).toBe(1);
+    expect(count(r, 'strap')).toBe(2);
+    expect(count(r, 'hole')).toBe(8);
+    const parts = build('connector:kind=postbase,style=adjustable', 139.7, 139.7, 102);
+    const plate = parts.find((p) => p.roleKey.startsWith('display/plate-'))!;
+    expect(plate.transform.position.z).toBeCloseTo(25.4, 1);
+    for (const l of parts.filter((p) => p.roleKey.startsWith('display/standoff-')))
+      expect((l.dims as { thicknessOverride?: number }).thicknessOverride).toBeCloseTo(25.4, 1);
+    // the slot is longer across the plate than along it, and sits on top of the plate
+    const slot = parts.find((p) => p.roleKey.startsWith('display/slot-'))!;
+    const o = (slot.dims as { outline: { outer: Array<{ x: number; y: number }> } }).outline.outer;
+    expect(Math.max(...o.map((q) => Math.abs(q.x)))).toBeGreaterThan(
+      Math.max(...o.map((q) => Math.abs(q.y))) * 1.5,
+    );
+    expect(slot.transform.position.z).toBeGreaterThan(25.4);
+  });
+  it('a face-mount hanger has two columns of two joist nails in each wall and four rows of header nails in each flange', () => {
+    const r = roles('connector:kind=hanger,style=face', 39.6, 76.2, 198);
+    expect(count(r, 'hole')).toBe(2 * 4 + 2 * 8);
+  });
+  it('every hole sits on the plate it goes through', () => {
+    for (const spec of [
+      'connector:kind=hanger,style=face',
+      'connector:kind=hanger,style=top',
+      'connector:kind=postbase,style=adjustable',
+      'connector:kind=postcap,beam=76.2',
+      'connector:kind=holdown',
+      'connector:kind=angle',
+      'connector:kind=tie,style=hurricane',
+    ]) {
+      const parts = build(spec, 100, 80, 160);
+      const holes = parts.filter((p) => p.roleKey.startsWith('display/hole-'));
+      expect(holes.length, spec).toBeGreaterThan(0);
+      const upright = (p: (typeof parts)[number]) => p.transform.rotation.w > 0.9999;
+      const box = (p: (typeof parts)[number]) => {
+        const d = p.dims as {
+          outline: { outer: Array<{ x: number; y: number }> };
+          thicknessOverride: number;
+        };
+        return {
+          x0: Math.min(...d.outline.outer.map((q) => q.x)),
+          x1: Math.max(...d.outline.outer.map((q) => q.x)),
+          y0: Math.min(...d.outline.outer.map((q) => q.y)),
+          y1: Math.max(...d.outline.outer.map((q) => q.y)),
+          z0: p.transform.position.z,
+          z1: p.transform.position.z + d.thicknessOverride,
+        };
+      };
+      const plates = parts
+        .filter((p) => !/display\/(hole|slot)-/.test(p.roleKey) && upright(p))
+        .map(box);
+      for (const hole of holes) {
+        const hb = box(hole);
+        const c = {
+          x: (hb.x0 + hb.x1) / 2,
+          y: (hb.y0 + hb.y1) / 2,
+          z: (hb.z0 + hb.z1) / 2,
+        };
+        const on = plates.some(
+          (b) =>
+            c.x >= b.x0 - 0.5 &&
+            c.x <= b.x1 + 0.5 &&
+            c.y >= b.y0 - 0.5 &&
+            c.y <= b.y1 + 0.5 &&
+            c.z >= b.z0 - 0.5 &&
+            c.z <= b.z1 + 0.5,
+        );
+        expect(on, `${spec}: hole at ${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}`).toBe(
+          true,
+        );
+      }
+    }
+  });
+  it('and so do the holes of every connector and bracket in the catalog, at their own sizes', () => {
+    const bad: string[] = [];
+    for (const i of hardware.filter((x) => /^(connector|sitehardware)/.test(x.unit!.model!))) {
+      const { x, y, z } = i.unit!.size;
+      const parts = build(i.unit!.model!, x, y, z);
+      const upright = (p: (typeof parts)[number]) => p.transform.rotation.w > 0.9999;
+      const box = (p: (typeof parts)[number]) => {
+        const d = p.dims as {
+          outline: { outer: Array<{ x: number; y: number }> };
+          thicknessOverride: number;
+        };
+        return {
+          x0: Math.min(...d.outline.outer.map((q) => q.x)),
+          x1: Math.max(...d.outline.outer.map((q) => q.x)),
+          y0: Math.min(...d.outline.outer.map((q) => q.y)),
+          y1: Math.max(...d.outline.outer.map((q) => q.y)),
+          z0: p.transform.position.z,
+          z1: p.transform.position.z + d.thicknessOverride,
+        };
+      };
+      const plates = parts
+        .filter((p) => !/display\/(hole|slot)-/.test(p.roleKey) && upright(p))
+        .map(box);
+      for (const hole of parts.filter((p) => /display\/hole-/.test(p.roleKey))) {
+        const hb = box(hole);
+        const c = { x: (hb.x0 + hb.x1) / 2, y: (hb.y0 + hb.y1) / 2, z: (hb.z0 + hb.z1) / 2 };
+        const on = plates.some(
+          (b) =>
+            c.x >= b.x0 - 0.5 &&
+            c.x <= b.x1 + 0.5 &&
+            c.y >= b.y0 - 0.5 &&
+            c.y <= b.y1 + 0.5 &&
+            c.z >= b.z0 - 0.5 &&
+            c.z <= b.z1 + 0.5,
+        );
+        if (!on)
+          bad.push(`${i.id}: hole at ${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});
