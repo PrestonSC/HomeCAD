@@ -1,4 +1,4 @@
-import { BOX_HEIGHTS, decodeDevice, encodeDevice, parseModel } from '@homecad/assemblies';
+import { BOX_HEIGHTS, decodeDevice, deviceIdAt, parseModel } from '@homecad/assemblies';
 import type { Assembly, ProjectDocument } from '@homecad/core';
 import { invertTransform } from '@homecad/core';
 import { worldTransformOf } from '@homecad/assemblies';
@@ -73,9 +73,7 @@ export function WallBoxEditor({
       ),
     ),
   );
-  const devices = Array.from({ length: gangs }, (_, g) =>
-    encodeDevice(decodeDevice(`${p.devices?.[g]?.kind ?? 'blank'}${p.devices?.[g]?.amps ?? ''}`)),
-  );
+  const devices = Array.from({ length: gangs }, (_, g) => deviceIdAt(p.devices, g));
   const setDevice = (g: number, id: string): void => {
     const next = devices.map((d) => decodeDevice(d));
     next[g] = decodeDevice(id);

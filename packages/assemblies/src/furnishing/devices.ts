@@ -78,6 +78,22 @@ export function decodeDevice(s: string): DeviceSpec {
   return { kind: k, amps: 15 };
 }
 
+/**
+ * The choice id of gang `g` of a box, from the devices saved on it (`duplex15`, `rj45x2`, `switch3way`, `blank`). Reading it back must
+ * not lose anything: a jack or a 3-way has no amps in its id, so the id is made from the spec and not by gluing the amps on.
+ */
+export function deviceIdAt(
+  devices: ReadonlyArray<{ kind: string; amps?: number | undefined }> | undefined,
+  g: number,
+): string {
+  const d = devices?.[g];
+  if (!d) return 'blank';
+  const kind = (DEVICE_KINDS as readonly string[]).includes(d.kind)
+    ? (d.kind as DeviceKind)
+    : 'blank';
+  return encodeDevice({ kind, amps: d.amps === 20 ? 20 : 15 });
+}
+
 const GANG_PITCH = 46.5;
 const BRASS = '#c9a24a';
 const SILVER = '#c8ccd0';
