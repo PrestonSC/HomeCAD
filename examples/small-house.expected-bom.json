@@ -298,8 +298,8 @@
       "extPrice": 16.6
     },
     {
-      "lineKey": "hardware.postcap.6x6|each",
-      "name": "Post cap/tie 6x6",
+      "lineKey": "hardware.postcap.6x6-2ply|each",
+      "name": "Post cap for a 2-ply 2x beam on a 6x6 post (BCS2-2/6 type)",
       "variant": "each",
       "quantity": 3,
       "net": 3,
@@ -756,7 +756,7 @@
     "West window": 27,
     "Ceiling": 26,
     "Roof": 723,
-    "Back deck": 673,
+    "Back deck": 667,
     "Deck railing": 183
   }
 }

@@ -201,3 +201,69 @@ describe('deck: options and checks', () => {
     for (const l of lengths) expect(l).toBeGreaterThan(300);
   });
 });
+
+describe('deck: the post cap and the screws', () => {
+  const d = make({ beams: { item: 'pt-lumber.gc.2x10', plies: 2, count: 'auto' } });
+  it('a post cap lies on top of the post, turned to the beam', () => {
+    // the cap is drawn from its model: its pieces are the parts under its key
+    const pieces = d.r.parts.filter((x) => x.id.includes('postCaps/0/0') && x.drawn);
+    expect(pieces.length).toBeGreaterThan(5);
+    const cap = {
+      bbox: {
+        min: {
+          x: Math.min(...pieces.map((x) => x.bbox.min.x)),
+          y: Math.min(...pieces.map((x) => x.bbox.min.y)),
+          z: Math.min(...pieces.map((x) => x.bbox.min.z)),
+        },
+        max: {
+          x: Math.max(...pieces.map((x) => x.bbox.max.x)),
+          y: Math.max(...pieces.map((x) => x.bbox.max.y)),
+          z: Math.max(...pieces.map((x) => x.bbox.max.z)),
+        },
+      },
+    };
+    const post = d.find('posts/0/0');
+    const beam = d.find('beams/0/ply/0/0');
+    // its plate (1.3 mm) is on the post's top, so its post flanges reach down the post and its beam flanges up the beam
+    expect(cap.bbox.min.z).toBeLessThan(post.bbox.max.z - 60);
+    expect(cap.bbox.max.z).toBeGreaterThan(post.bbox.max.z + 60);
+    // the beam's long way is the cap's long way (it is 139.7 across the post and 111 along the flanges)
+    const span = (b: {
+      bbox: { min: { x: number; y: number }; max: { x: number; y: number } };
+    }) => ({
+      x: b.bbox.max.x - b.bbox.min.x,
+      y: b.bbox.max.y - b.bbox.min.y,
+    });
+    const beamAlongX = span(beam).x > span(beam).y;
+    const c = span(cap);
+    expect(beamAlongX ? c.x > c.y : c.y > c.x).toBe(true);
+    // centred on the post
+    expect((cap.bbox.min.x + cap.bbox.max.x) / 2).toBeCloseTo(
+      (post.bbox.min.x + post.bbox.max.x) / 2,
+      0,
+    );
+    expect((cap.bbox.min.y + cap.bbox.max.y) / 2).toBeCloseTo(
+      (post.bbox.min.y + post.bbox.max.y) / 2,
+      0,
+    );
+  });
+  it('the drawn screws on a deck board are over the joists it crosses', async () => {
+    const { fastenerInstances } = await import('@homecad/geometry');
+    const board = d.find('decking/2/0');
+    const joists = d.r.parts.filter((x) => new RegExp(`^${d.id}#joists/(\\d+|end)$`).test(x.id));
+    const screws = fastenerInstances(board, ((id: string) => d.p.catalog.get(id)) as never, 400);
+    expect(screws.length).toBeGreaterThan(10);
+    // a joist runs along one axis: the board runs across it, so a screw's position along the board is at a joist
+    const joistAlongX =
+      joists[0]!.bbox.max.x - joists[0]!.bbox.min.x > joists[0]!.bbox.max.y - joists[0]!.bbox.min.y;
+    for (const s of screws) {
+      const at = joistAlongX ? s.worldTransform[13]! : s.worldTransform[12]!;
+      const over = joists.some((j) =>
+        joistAlongX
+          ? at >= j.bbox.min.y - 1 && at <= j.bbox.max.y + 1
+          : at >= j.bbox.min.x - 1 && at <= j.bbox.max.x + 1,
+      );
+      expect(over, `screw at ${Math.round(at)}`).toBe(true);
+    }
+  });
+});

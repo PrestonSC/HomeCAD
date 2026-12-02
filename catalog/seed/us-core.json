@@ -76420,6 +76420,96 @@
         "department": "Electrical"
       },
       "source": "seed"
+    },
+    {
+      "id": "hardware.postcap.6x6-2ply",
+      "name": "Post cap for a 2-ply 2x beam on a 6x6 post (BCS2-2/6 type)",
+      "category": "hardware",
+      "kind": "unit",
+      "nominal": "6x6",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "post"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 77.8,
+          "y": 139.7,
+          "z": 161.9
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,w1=77.8,w2=139.7,l1=111.1,l2=111.1,h1=76.2,h2=85.7,nb=10,np=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postcap.4x4-2ply",
+      "name": "Post cap for a 2-ply 2x beam on a 4x4 post (BCS2-2/4 type)",
+      "category": "hardware",
+      "kind": "unit",
+      "nominal": "4x4",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "post"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 77.8,
+          "y": 90.5,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,w1=77.8,w2=90.5,l1=101.6,l2=101.6,h1=76.2,h2=76.2,nb=8,np=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 8.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
     }
   ]
 }

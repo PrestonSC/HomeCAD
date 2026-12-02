@@ -181,6 +181,13 @@ export function fastenerInstances(
       spots = drywallScrewSpots(w, h, rule.value >= 1.6 ? 12 : 16)
         .slice(0, limit)
         .map(([a, b]) => [cx + a, cy + b]);
+    } else if (part.dims.kind === 'linear' && supports && supports.x.length > 0) {
+      // over the joists the board crosses: one screw or clip on the middle, or two near the edges, at each
+      const per = Math.max(1, Math.round(n / supports.x.length));
+      const edge = Math.max(0, h / 2 - 22);
+      for (const sx of supports.x)
+        for (let j = 0; j < Math.min(per, 2); j++)
+          spots.push([min.x + sx.at, per === 1 ? 0 : j === 0 ? -edge : edge]);
     } else if (part.dims.kind === 'linear') {
       const cols = Math.ceil(n / 2);
       for (let i = 0; i < n; i++) {
