@@ -439,6 +439,9 @@ export function ToolBar({
               }}
             />
           ) : null}
+          <span className="tool-keys muted" data-testid="tool-keys">
+            Esc cancels · hold Ctrl to switch snapping off
+          </span>
           {s.error ? (
             <span className="tool-error" role="alert" data-testid="tool-error">
               {s.error}
@@ -447,7 +450,10 @@ export function ToolBar({
         </div>
       ) : (
         <div className="toolbar-prompt" data-testid="tool-message">
-          <span className="muted">{s.message ?? 'Select something, or choose a tool.'}</span>
+          <span className="muted">
+            {s.message ??
+              'Click something to select it, or choose a tool above. Ctrl+K searches everything.'}
+          </span>
         </div>
       )}
     </div>

@@ -468,6 +468,7 @@ export function Shell() {
                       onCatalog={() => update((s) => setPanelTab(s, 'left', 'catalog'))}
                       onExamples={() => setDialog('help:examples')}
                       onHelp={() => setDialog('help')}
+                      onTemplate={openExample}
                     />
                   ) : null}
                 </>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { PhaseFilter, SelectionItem } from '@homecad/core';
 import { useApp, useAppState, useSelectionState } from '../app/app-context';
 import { appIds } from '../app/project-session';
@@ -38,6 +39,8 @@ export function PhasesPanel() {
   const { selection } = useSelectionState();
   const phases = [...doc.phases].sort((a, b) => a.order - b.order);
   const targets = demolishTargets(selection.items);
+  // a project with one phase has nothing to choose: the section stays folded until there is more than one
+  const [open, setOpen] = useState(doc.phases.length > 1);
 
   const send = (c: unknown, label?: string): string | null => {
     const r = app.bus.dispatch(c as never);
@@ -73,7 +76,12 @@ export function PhasesPanel() {
   };
 
   return (
-    <details className="phases" data-testid="panel-phases" open>
+    <details
+      className="phases"
+      data-testid="panel-phases"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary>Phases</summary>
       <label className="field">
         <span>Working in</span>

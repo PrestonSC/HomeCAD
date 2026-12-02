@@ -106,6 +106,9 @@ export const TOPICS: readonly Topic[] = [
         ],
       },
       {
+        p: 'A new, empty project shows a Start card over the 3D view with the first things to try: draw walls, draw a deck, browse the Catalog, open an example, or start from a ready-made house, deck, pool or room. Press "Do not show this again" to hide it for good. The Catalog can be narrowed by job (framing, plumbing, electrical…) as well as by category, and Ctrl+K searches commands, tools and items together.',
+      },
+      {
         tip: 'Made a mistake? Ctrl+Z undoes it. The History tab in the bottom drawer lists every step and you can click one to go back to it.',
       },
       { tryTool: 'build-deck', label: 'Try it: draw a deck' },

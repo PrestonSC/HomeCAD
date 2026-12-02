@@ -1,5 +1,13 @@
 import { useState } from 'react';
 
+/** Ready-made projects to start from (these are the example files). */
+const TEMPLATES = [
+  { label: 'a two-story house', file: 'house-with-roof.hcad' },
+  { label: 'a deck with stairs', file: 'deck-stairs-railing.hcad' },
+  { label: 'a pool and patio', file: 'pool-and-patio.hcad' },
+  { label: 'a finished room', file: 'room-with-finishes.hcad' },
+] as const;
+
 const KEY = 'homecad.startCard.dismissed';
 const read = (): boolean => {
   // the automated tests click all over an empty scene: they only see the card when they ask for it
@@ -22,12 +30,15 @@ export function StartCard({
   onCatalog,
   onExamples,
   onHelp,
+  onTemplate,
 }: {
   readonly onWalls: () => void;
   readonly onDeck: () => void;
   readonly onCatalog: () => void;
   readonly onExamples: () => void;
   readonly onHelp: () => void;
+  /** Opens one of the example projects, by file name. */
+  readonly onTemplate: (file: string) => void;
 }) {
   const [hidden, setHidden] = useState(read);
   if (hidden) return null;
@@ -64,6 +75,19 @@ export function StartCard({
           Open an example
           <small>A small house or deck to look around</small>
         </button>
+      </div>
+      <div className="start-card-templates" data-testid="start-templates">
+        <span>Or start from</span>
+        {TEMPLATES.map((t) => (
+          <button
+            key={t.file}
+            type="button"
+            className="chip"
+            onClick={go(() => onTemplate(t.file))}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
       <div className="start-card-foot">
         <button type="button" className="link" onClick={go(onHelp)}>
