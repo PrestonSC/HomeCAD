@@ -33,6 +33,13 @@ export function CutListPanel() {
         </p>
       ) : (
         <>
+          <p className="bom-headline" data-testid="cut-headline">
+            <strong>{built.cuts.reduce((n, c) => n + c.plan.stock.length, 0)} boards to cut</strong>{' '}
+            from {built.cuts.length} {built.cuts.length === 1 ? 'kind' : 'kinds'} of stock
+            {built.sheets.length > 0
+              ? `, and ${built.sheets.length} ${built.sheets.length === 1 ? 'sheet item' : 'sheet items'} to lay out`
+              : ''}
+          </p>
           {built.cuts.map((c) => {
             const patterns = stockPatterns(c.plan.stock);
             return (

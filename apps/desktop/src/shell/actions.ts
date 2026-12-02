@@ -332,6 +332,7 @@ export const ACTIONS: readonly ActionDef[] = [
   ...TOOL_ACTIONS,
   { id: 'help.guide', title: t('Help and Guides'), menu: 'Help', group: 0, shortcuts: ['F1'] },
   { id: 'help.examples', title: t('Example Projects…'), menu: 'Help', group: 0, shortcuts: [] },
+  { id: 'help.tour', title: t('Take a One-Minute Tour'), menu: 'Help', group: 0, shortcuts: [] },
   { id: 'help.shortcuts', title: t('Keyboard Shortcuts'), menu: 'Help', group: 0, shortcuts: [] },
   {
     id: 'help.checkUpdates',
@@ -381,6 +382,7 @@ export interface ActionDeps {
       | 'help'
       | 'help:examples'
       | 'help:shortcuts'
+      | 'tour'
       | 'recovery',
   ) => void;
   /** Puts the project name field into edit mode. */
@@ -401,6 +403,8 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.showDialog('help:examples'), true);
     case 'help.examples':
       return (deps.showDialog('help:examples'), true);
+    case 'help.tour':
+      return (deps.showDialog('tour'), true);
     case 'help.shortcuts':
       return (deps.showDialog('help:shortcuts'), true);
     case 'help.checkUpdates':

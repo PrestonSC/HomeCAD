@@ -32,6 +32,7 @@ import { Splitter } from './Splitter';
 import { TabStrip } from './TabStrip';
 import { useElementSize } from './use-element-size';
 import { NewProjectDialog } from '../dialogs/NewProjectDialog';
+import { TourDialog } from '../dialogs/TourDialog';
 import { StartCard } from './StartCard';
 import { HelpDialog, type ExampleEntry, type ShortcutRow } from '../dialogs/HelpDialog';
 import { UpdateDialog } from '../dialogs/UpdateDialog';
@@ -106,6 +107,7 @@ export function Shell() {
     | 'help'
     | 'help:examples'
     | 'help:shortcuts'
+    | 'tour'
     | 'recovery'
     | null
   >(null);
@@ -469,6 +471,7 @@ export function Shell() {
                       onExamples={() => setDialog('help:examples')}
                       onHelp={() => setDialog('help')}
                       onTemplate={openExample}
+                      onTour={() => setDialog('tour')}
                     />
                   ) : null}
                 </>
@@ -607,6 +610,7 @@ export function Shell() {
         )}
         <span data-testid="file-name">{app.file ? app.file.name : 'Not saved yet'}</span>
       </footer>
+      {dialog === 'tour' ? <TourDialog onClose={() => setDialog(null)} /> : null}
       {dialog === 'new' ? (
         <NewProjectDialog
           onClose={() => setDialog(null)}

@@ -31,6 +31,7 @@ export function StartCard({
   onExamples,
   onHelp,
   onTemplate,
+  onTour,
 }: {
   readonly onWalls: () => void;
   readonly onDeck: () => void;
@@ -39,6 +40,7 @@ export function StartCard({
   readonly onHelp: () => void;
   /** Opens one of the example projects, by file name. */
   readonly onTemplate: (file: string) => void;
+  readonly onTour: () => void;
 }) {
   const [hidden, setHidden] = useState(read);
   if (hidden) return null;
@@ -90,6 +92,9 @@ export function StartCard({
         ))}
       </div>
       <div className="start-card-foot">
+        <button type="button" className="link" onClick={go(onTour)}>
+          Take a one-minute tour
+        </button>
         <button type="button" className="link" onClick={go(onHelp)}>
           Read the help
         </button>

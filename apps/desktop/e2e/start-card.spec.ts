@@ -19,6 +19,20 @@ test.describe('the start card in an empty project', () => {
       .toBeGreaterThan(5);
   });
 
+  test('the tour steps through five stops and closes', async ({ page }) => {
+    await open(page, '/?testhooks&startcard');
+    await page
+      .getByTestId('start-card')
+      .getByRole('button', { name: /one-minute tour/ })
+      .click();
+    const tour = page.getByTestId('dialog-tour');
+    await expect(tour).toBeVisible();
+    for (let i = 0; i < 4; i++) await page.getByTestId('tour-next').click();
+    await expect(page.getByTestId('tour-text')).toContainText('Material List');
+    await tour.getByRole('button', { name: 'Close' }).click();
+    await expect(tour).toHaveCount(0);
+  });
+
   test('offers first steps, starts a tool, and stays away once dismissed', async ({ page }) => {
     await open(page, '/?testhooks&startcard');
     const card = page.getByTestId('start-card');
