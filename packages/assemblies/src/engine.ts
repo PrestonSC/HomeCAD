@@ -1,4 +1,5 @@
 import { groundOffset, liftResult } from './lib/ground';
+import { withHardwareModels } from './hardware-draw';
 import {
   composeTransforms,
   DependencyGraph,
@@ -349,7 +350,11 @@ export class AssemblyEngine {
               assembly.host.kind === 'site',
             ),
           );
-          generated = { ...result, footprint: def.footprint?.(parsed.data) } as GenResult;
+          generated = {
+            ...result,
+            parts: withHardwareModels(result.parts, catalog, lod),
+            footprint: def.footprint?.(parsed.data),
+          } as GenResult;
         }
       } catch (e) {
         problems.push({

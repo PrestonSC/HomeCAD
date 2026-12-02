@@ -8293,7 +8293,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "foundation"
+        "autodraw",
+        "foundation",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8302,7 +8304,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=roll"
       },
       "variants": [
         {
@@ -8333,7 +8336,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "bracket"
+        "autodraw",
+        "bracket",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8342,7 +8347,8 @@
           "y": 50.8,
           "z": 50.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=angle"
       },
       "variants": [
         {
@@ -8374,7 +8380,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "drain",
+        "nodraw",
         "patio"
       ],
       "unit": {
@@ -8384,7 +8392,8 @@
           "y": 1000.76,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=channel"
       },
       "variants": [
         {
@@ -8493,7 +8502,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "flashing",
+        "nodraw",
         "roof"
       ],
       "unit": {
@@ -8503,7 +8514,8 @@
           "y": 203.2,
           "z": 1.27
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=stepflash"
       },
       "variants": [
         {
@@ -8538,7 +8550,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "flashing"
+        "autodraw",
+        "flashing",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8547,7 +8561,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=roll"
       },
       "variants": [
         {
@@ -8578,7 +8593,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "flashing",
+        "nodraw",
         "roof"
       ],
       "unit": {
@@ -8588,7 +8605,8 @@
           "y": 3048.0,
           "z": 1.27
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=valley"
       },
       "variants": [
         {
@@ -8620,7 +8638,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "gate"
+        "autodraw",
+        "gate",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8629,7 +8649,8 @@
           "y": 50.8,
           "z": 10.16
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=gatehinge"
       },
       "variants": [
         {
@@ -8661,7 +8682,9 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "gate"
+        "autodraw",
+        "gate",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8670,7 +8693,8 @@
           "y": 50.8,
           "z": 50.8
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=gatelatch"
       },
       "variants": [
         {
@@ -8708,7 +8732,8 @@
           "y": 76.2,
           "z": 198.374
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8732,8 +8757,10 @@
         "department": "Hardware - Connectors"
       },
       "tags": [
+        "autodraw",
         "deck",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "nominal": "2x10",
       "source": "seed"
@@ -8745,7 +8772,9 @@
       "kind": "unit",
       "nominal": "2x10",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8754,7 +8783,8 @@
           "y": 76.2,
           "z": 198.12
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8787,7 +8817,9 @@
       "kind": "unit",
       "nominal": "2x12",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8796,7 +8828,8 @@
           "y": 76.2,
           "z": 266.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8829,7 +8862,9 @@
       "kind": "unit",
       "nominal": "2x12",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8838,7 +8873,8 @@
           "y": 76.2,
           "z": 236.22
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8871,7 +8907,9 @@
       "kind": "unit",
       "nominal": "2x4",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8880,7 +8918,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8913,7 +8952,9 @@
       "kind": "unit",
       "nominal": "2x6",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -8922,7 +8963,8 @@
           "y": 76.2,
           "z": 114.3
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8960,7 +9002,8 @@
           "y": 76.2,
           "z": 158.75
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -8984,8 +9027,10 @@
         "department": "Hardware - Connectors"
       },
       "tags": [
+        "autodraw",
         "deck",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "nominal": "2x8",
       "source": "seed"
@@ -8997,7 +9042,9 @@
       "kind": "unit",
       "nominal": "2x8",
       "tags": [
-        "joist"
+        "autodraw",
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9006,7 +9053,8 @@
           "y": 76.2,
           "z": 158.75
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face"
       },
       "variants": [
         {
@@ -9039,7 +9087,9 @@
       "kind": "unit",
       "nominal": "4x10",
       "tags": [
-        "beam"
+        "autodraw",
+        "beam",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9048,7 +9098,8 @@
           "y": 101.6,
           "z": 203.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=face,heavy=1"
       },
       "variants": [
         {
@@ -9081,8 +9132,10 @@
       "kind": "unit",
       "nominal": "2x10",
       "tags": [
+        "autodraw",
         "beam",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9091,7 +9144,8 @@
           "y": 76.2,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=top"
       },
       "variants": [
         {
@@ -9124,8 +9178,10 @@
       "kind": "unit",
       "nominal": "2x12",
       "tags": [
+        "autodraw",
         "beam",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9134,7 +9190,8 @@
           "y": 76.2,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=top"
       },
       "variants": [
         {
@@ -9167,8 +9224,10 @@
       "kind": "unit",
       "nominal": "2x6",
       "tags": [
+        "autodraw",
         "beam",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9177,7 +9236,8 @@
           "y": 76.2,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=top"
       },
       "variants": [
         {
@@ -9210,8 +9270,10 @@
       "kind": "unit",
       "nominal": "2x8",
       "tags": [
+        "autodraw",
         "beam",
-        "joist"
+        "joist",
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -9220,7 +9282,8 @@
           "y": 76.2,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=hanger,style=top"
       },
       "variants": [
         {
@@ -9252,8 +9315,10 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
-        "shear",
-        "foundation"
+        "autodraw",
+        "foundation",
+        "nodraw",
+        "shear"
       ],
       "unit": {
         "shape": "box",
@@ -9262,7 +9327,8 @@
           "y": 76.2,
           "z": 330.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=holdown"
       },
       "variants": [
         {
@@ -9300,7 +9366,8 @@
           "y": 63.5,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=hurricane"
       },
       "variants": [
         {
@@ -9338,8 +9405,10 @@
         "department": "Hardware - Connectors"
       },
       "tags": [
-        "roof",
-        "deck"
+        "autodraw",
+        "deck",
+        "nodraw",
+        "roof"
       ],
       "source": "seed"
     },
@@ -9386,6 +9455,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "patio"
       ],
       "unit": {
@@ -9395,7 +9466,8 @@
           "y": 10.16,
           "z": 254.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=spike"
       },
       "variants": [
         {
@@ -9431,7 +9503,9 @@
       "kind": "unit",
       "nominal": "4x4",
       "tags": [
+        "autodraw",
         "deck",
+        "nodraw",
         "post"
       ],
       "unit": {
@@ -9441,7 +9515,8 @@
           "y": 88.9,
           "z": 38.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=adjustable"
       },
       "variants": [
         {
@@ -9479,7 +9554,8 @@
           "y": 139.7,
           "z": 38.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=adjustable"
       },
       "variants": [
         {
@@ -9503,7 +9579,9 @@
         "department": "Hardware - Connectors"
       },
       "tags": [
+        "autodraw",
         "deck",
+        "nodraw",
         "post"
       ],
       "nominal": "6x6",
@@ -9516,7 +9594,9 @@
       "kind": "unit",
       "nominal": "6x6",
       "tags": [
+        "autodraw",
         "deck",
+        "nodraw",
         "post"
       ],
       "unit": {
@@ -9526,7 +9606,8 @@
           "y": 139.7,
           "z": 38.1
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=fixed"
       },
       "variants": [
         {
@@ -9559,6 +9640,8 @@
       "kind": "unit",
       "nominal": "4x4",
       "tags": [
+        "autodraw",
+        "nodraw",
         "post"
       ],
       "unit": {
@@ -9568,7 +9651,8 @@
           "y": 88.9,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,beam=76.2"
       },
       "variants": [
         {
@@ -9601,6 +9685,8 @@
       "kind": "unit",
       "nominal": "4x6",
       "tags": [
+        "autodraw",
+        "nodraw",
         "post"
       ],
       "unit": {
@@ -9610,7 +9696,8 @@
           "y": 88.9,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,beam=76.2"
       },
       "variants": [
         {
@@ -9643,6 +9730,8 @@
       "kind": "unit",
       "nominal": "6x6",
       "tags": [
+        "autodraw",
+        "nodraw",
         "post"
       ],
       "unit": {
@@ -9652,7 +9741,8 @@
           "y": 139.7,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,beam=76.2"
       },
       "variants": [
         {
@@ -9690,7 +9780,8 @@
           "y": 139.7,
           "z": 152.4
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postcap,beam=114.3"
       },
       "variants": [
         {
@@ -9714,8 +9805,10 @@
         "department": "Hardware - Connectors"
       },
       "tags": [
+        "autodraw",
+        "beam",
         "deck",
-        "beam"
+        "nodraw"
       ],
       "nominal": "6x6",
       "source": "seed"
@@ -9726,6 +9819,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "roof"
       ],
       "unit": {
@@ -9735,7 +9830,8 @@
           "y": 76.2,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=l"
       },
       "variants": [
         {
@@ -9767,6 +9863,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "roof"
       ],
       "unit": {
@@ -9776,7 +9874,8 @@
           "y": 76.2,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=hurricane"
       },
       "variants": [
         {
@@ -9808,6 +9907,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "roof"
       ],
       "unit": {
@@ -9817,7 +9918,8 @@
           "y": 76.2,
           "z": 101.6
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=flat"
       },
       "variants": [
         {
@@ -9849,6 +9951,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "railing"
       ],
       "unit": {
@@ -9858,7 +9962,8 @@
           "y": 38.1,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=railconn"
       },
       "variants": [
         {
@@ -9890,6 +9995,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "railing"
       ],
       "unit": {
@@ -9899,7 +10006,8 @@
           "y": 101.6,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=postbracket"
       },
       "variants": [
         {
@@ -9931,6 +10039,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "strap"
       ],
       "unit": {
@@ -9940,7 +10050,8 @@
           "y": 304.8,
           "z": 2.54
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=strap"
       },
       "variants": [
         {
@@ -9972,6 +10083,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "strap"
       ],
       "unit": {
@@ -9981,7 +10094,8 @@
           "y": 609.6,
           "z": 2.54
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=strap"
       },
       "variants": [
         {
@@ -10013,6 +10127,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "strap"
       ],
       "unit": {
@@ -10022,7 +10138,8 @@
           "y": 228.6,
           "z": 2.54
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=strap"
       },
       "variants": [
         {
@@ -10054,6 +10171,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "stair"
       ],
       "unit": {
@@ -10063,7 +10182,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=angle"
       },
       "variants": [
         {
@@ -17174,7 +17294,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "fitting"
+        "autodraw",
+        "fitting",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -17183,7 +17305,8 @@
           "y": 76.2,
           "z": 76.2
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=pvc,od=60.3"
       },
       "variants": [
         {
@@ -17214,7 +17337,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "fitting"
+        "autodraw",
+        "fitting",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -17223,7 +17348,8 @@
           "y": 76.2,
           "z": 88.9
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=pvc,od=60.3"
       },
       "variants": [
         {
@@ -17562,6 +17688,8 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "valve"
       ],
       "unit": {
@@ -17571,7 +17699,8 @@
           "y": 38.1,
           "z": 63.5
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=ball"
       },
       "variants": [
         {
@@ -24062,6 +24191,8 @@
       "category": "hardware",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "stair"
       ],
       "unit": {
@@ -24071,7 +24202,8 @@
           "y": 38.1,
           "z": 127.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "connector:kind=angle"
       },
       "variants": [
         {
@@ -25050,8 +25182,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25060,7 +25194,8 @@
           "y": 62.400000000000006,
           "z": 62.400000000000006
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=dwv,od=48.3"
       },
       "variants": [
         {
@@ -25091,8 +25226,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25101,7 +25238,8 @@
           "y": 62.400000000000006,
           "z": 62.400000000000006
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow45,mat=dwv,od=48.3"
       },
       "variants": [
         {
@@ -25132,8 +25270,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25142,7 +25282,8 @@
           "y": 62.400000000000006,
           "z": 62.400000000000006
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=dwv,od=48.3"
       },
       "variants": [
         {
@@ -25173,8 +25314,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25183,7 +25326,8 @@
           "y": 62.400000000000006,
           "z": 62.400000000000006
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=wye,mat=dwv,od=48.3"
       },
       "variants": [
         {
@@ -25214,8 +25358,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25224,7 +25370,8 @@
           "y": 62.400000000000006,
           "z": 62.400000000000006
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=dwv,od=48.3"
       },
       "variants": [
         {
@@ -25255,8 +25402,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25265,7 +25414,8 @@
           "y": 78.0,
           "z": 78.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=dwv,od=60.3"
       },
       "variants": [
         {
@@ -25296,8 +25446,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25306,7 +25458,8 @@
           "y": 78.0,
           "z": 78.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow45,mat=dwv,od=60.3"
       },
       "variants": [
         {
@@ -25337,8 +25490,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25347,7 +25502,8 @@
           "y": 78.0,
           "z": 78.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=dwv,od=60.3"
       },
       "variants": [
         {
@@ -25378,8 +25534,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25388,7 +25546,8 @@
           "y": 78.0,
           "z": 78.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=wye,mat=dwv,od=60.3"
       },
       "variants": [
         {
@@ -25419,8 +25578,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25429,7 +25590,8 @@
           "y": 78.0,
           "z": 78.0
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=dwv,od=60.3"
       },
       "variants": [
         {
@@ -25460,8 +25622,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25470,7 +25634,8 @@
           "y": 115.7,
           "z": 115.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=dwv,od=88.9"
       },
       "variants": [
         {
@@ -25501,8 +25666,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25511,7 +25678,8 @@
           "y": 115.7,
           "z": 115.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow45,mat=dwv,od=88.9"
       },
       "variants": [
         {
@@ -25542,8 +25710,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25552,7 +25722,8 @@
           "y": 115.7,
           "z": 115.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=dwv,od=88.9"
       },
       "variants": [
         {
@@ -25583,8 +25754,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25593,7 +25766,8 @@
           "y": 115.7,
           "z": 115.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=wye,mat=dwv,od=88.9"
       },
       "variants": [
         {
@@ -25624,8 +25798,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25634,7 +25810,8 @@
           "y": 115.7,
           "z": 115.7
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=dwv,od=88.9"
       },
       "variants": [
         {
@@ -25665,8 +25842,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25675,7 +25854,8 @@
           "y": 148.20000000000002,
           "z": 148.20000000000002
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=dwv,od=114.3"
       },
       "variants": [
         {
@@ -25706,8 +25886,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25716,7 +25898,8 @@
           "y": 148.20000000000002,
           "z": 148.20000000000002
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow45,mat=dwv,od=114.3"
       },
       "variants": [
         {
@@ -25747,8 +25930,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25757,7 +25942,8 @@
           "y": 148.20000000000002,
           "z": 148.20000000000002
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=dwv,od=114.3"
       },
       "variants": [
         {
@@ -25788,8 +25974,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25798,7 +25986,8 @@
           "y": 148.20000000000002,
           "z": 148.20000000000002
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=wye,mat=dwv,od=114.3"
       },
       "variants": [
         {
@@ -25829,8 +26018,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -25839,7 +26030,8 @@
           "y": 148.20000000000002,
           "z": 148.20000000000002
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=dwv,od=114.3"
       },
       "variants": [
         {
@@ -25870,7 +26062,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -25880,7 +26074,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=pex,od=15.9"
       },
       "variants": [
         {
@@ -25912,7 +26107,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -25922,7 +26119,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=pex,od=15.9"
       },
       "variants": [
         {
@@ -25954,7 +26152,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -25964,7 +26164,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=pex,od=15.9"
       },
       "variants": [
         {
@@ -25996,7 +26197,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26006,7 +26209,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=stub,mat=pex,od=15.9"
       },
       "variants": [
         {
@@ -26038,7 +26242,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26048,7 +26254,8 @@
           "y": 20,
           "z": 10
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=clamp,mat=pex,od=15.9"
       },
       "variants": [
         {
@@ -26080,7 +26287,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26090,7 +26299,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=pex,od=22.2"
       },
       "variants": [
         {
@@ -26122,7 +26332,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26132,7 +26344,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=pex,od=22.2"
       },
       "variants": [
         {
@@ -26164,7 +26377,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26174,7 +26389,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=pex,od=22.2"
       },
       "variants": [
         {
@@ -26206,7 +26422,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26216,7 +26434,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=stub,mat=pex,od=22.2"
       },
       "variants": [
         {
@@ -26248,7 +26467,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26258,7 +26479,8 @@
           "y": 20,
           "z": 10
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=clamp,mat=pex,od=22.2"
       },
       "variants": [
         {
@@ -26290,7 +26512,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26300,7 +26524,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=pex,od=28.6"
       },
       "variants": [
         {
@@ -26332,7 +26557,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26342,7 +26569,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=pex,od=28.6"
       },
       "variants": [
         {
@@ -26374,7 +26602,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26384,7 +26614,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=pex,od=28.6"
       },
       "variants": [
         {
@@ -26416,7 +26647,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26426,7 +26659,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=stub,mat=pex,od=28.6"
       },
       "variants": [
         {
@@ -26458,7 +26692,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26468,7 +26704,8 @@
           "y": 20,
           "z": 10
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=clamp,mat=pex,od=28.6"
       },
       "variants": [
         {
@@ -26500,8 +26737,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "trap",
-        "drain"
+        "autodraw",
+        "drain",
+        "nodraw",
+        "trap"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26510,7 +26749,8 @@
           "y": 110,
           "z": 150
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "drainpart:kind=ptrap"
       },
       "variants": [
         {
@@ -26541,8 +26781,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "trap",
-        "drain"
+        "autodraw",
+        "drain",
+        "nodraw",
+        "trap"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26551,7 +26793,8 @@
           "y": 130,
           "z": 170
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "drainpart:kind=ptrap"
       },
       "variants": [
         {
@@ -26582,8 +26825,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26592,7 +26837,8 @@
           "y": 150,
           "z": 50
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "drainpart:kind=flange"
       },
       "variants": [
         {
@@ -26623,7 +26869,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "fitting"
+        "autodraw",
+        "fitting",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26632,7 +26880,8 @@
           "y": 110,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "drainpart:kind=wax"
       },
       "variants": [
         {
@@ -26663,6 +26912,8 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -26672,7 +26923,8 @@
           "y": 15,
           "z": 500
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pipesupport:kind=braided"
       },
       "variants": [
         {
@@ -26704,8 +26956,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "supply"
+        "autodraw",
+        "nodraw",
+        "supply",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -26714,7 +26968,8 @@
           "y": 40,
           "z": 50
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=stop"
       },
       "variants": [
         {
@@ -26746,8 +27001,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "supply"
+        "autodraw",
+        "nodraw",
+        "supply",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -26756,7 +27013,8 @@
           "y": 25,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=ball"
       },
       "variants": [
         {
@@ -26788,8 +27046,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "supply"
+        "autodraw",
+        "nodraw",
+        "supply",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -26798,7 +27058,8 @@
           "y": 35,
           "z": 35
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=ball"
       },
       "variants": [
         {
@@ -26830,8 +27091,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "vent",
-        "drain"
+        "autodraw",
+        "drain",
+        "nodraw",
+        "vent"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26840,7 +27103,8 @@
           "y": 70,
           "z": 110
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=aav"
       },
       "variants": [
         {
@@ -26912,8 +27176,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "fitting",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -26922,7 +27188,8 @@
           "y": 110,
           "z": 90
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "drainpart:kind=cleanout"
       },
       "variants": [
         {
@@ -27033,7 +27300,9 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "hanger",
+        "nodraw",
         "supply"
       ],
       "unit": {
@@ -27043,7 +27312,8 @@
           "y": 15,
           "z": 25
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pipesupport:kind=clip"
       },
       "variants": [
         {
@@ -27074,8 +27344,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "hanger",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27084,7 +27356,8 @@
           "y": 15,
           "z": 60
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pipesupport:kind=strap"
       },
       "variants": [
         {
@@ -27116,8 +27389,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "drain",
         "hanger",
-        "drain"
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -27126,7 +27401,8 @@
           "y": 40,
           "z": 60
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pipesupport:kind=riser"
       },
       "variants": [
         {
@@ -31837,8 +32113,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -31847,7 +32125,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=gas,od=21.3"
       },
       "variants": [
         {
@@ -31879,8 +32158,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -31889,7 +32170,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=gas,od=21.3"
       },
       "variants": [
         {
@@ -31921,8 +32203,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -31931,7 +32215,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=gas,od=21.3"
       },
       "variants": [
         {
@@ -31963,8 +32248,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -31973,7 +32260,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=gas,od=26.7"
       },
       "variants": [
         {
@@ -32005,8 +32293,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32015,7 +32305,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=gas,od=26.7"
       },
       "variants": [
         {
@@ -32047,8 +32338,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32057,7 +32350,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=gas,od=26.7"
       },
       "variants": [
         {
@@ -32089,8 +32383,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32099,7 +32395,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=gas,od=33.4"
       },
       "variants": [
         {
@@ -32131,8 +32428,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32141,7 +32440,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=gas,od=33.4"
       },
       "variants": [
         {
@@ -32173,8 +32473,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32183,7 +32485,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=gas,od=33.4"
       },
       "variants": [
         {
@@ -32215,8 +32518,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32225,7 +32530,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=elbow,mat=gas,od=42.2"
       },
       "variants": [
         {
@@ -32257,8 +32563,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32267,7 +32575,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=tee,mat=gas,od=42.2"
       },
       "variants": [
         {
@@ -32299,8 +32608,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
         "fitting",
-        "gas"
+        "gas",
+        "nodraw"
       ],
       "unit": {
         "shape": "cylinder",
@@ -32309,7 +32620,8 @@
           "y": 40,
           "z": 40
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "fitting:kind=coupling,mat=gas,od=42.2"
       },
       "variants": [
         {
@@ -32341,8 +32653,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "gas"
+        "autodraw",
+        "gas",
+        "nodraw",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -32351,7 +32665,8 @@
           "y": 30,
           "z": 30
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=gas"
       },
       "variants": [
         {
@@ -32383,8 +32698,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "gas"
+        "autodraw",
+        "gas",
+        "nodraw",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -32393,7 +32710,8 @@
           "y": 35,
           "z": 35
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=gas"
       },
       "variants": [
         {
@@ -32593,8 +32911,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "gas",
         "hanger",
-        "gas"
+        "nodraw"
       ],
       "unit": {
         "shape": "box",
@@ -32603,7 +32923,8 @@
           "y": 15,
           "z": 60
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "pipesupport:kind=strap"
       },
       "variants": [
         {
@@ -47028,6 +47349,8 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
+        "autodraw",
+        "nodraw",
         "sump",
         "valve"
       ],
@@ -47038,7 +47361,8 @@
           "y": 70,
           "z": 120
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=check"
       },
       "variants": [
         {
@@ -47968,8 +48292,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "water",
-        "valve"
+        "autodraw",
+        "nodraw",
+        "valve",
+        "water"
       ],
       "unit": {
         "shape": "box",
@@ -47978,7 +48304,8 @@
           "y": 60,
           "z": 120
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=bypass"
       },
       "variants": [
         {
@@ -66855,8 +67182,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "backflow"
+        "autodraw",
+        "backflow",
+        "nodraw",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -66865,7 +67194,8 @@
           "y": 40,
           "z": 50
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=vacuum"
       },
       "variants": [
         {
@@ -66897,8 +67227,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "backflow"
+        "autodraw",
+        "backflow",
+        "nodraw",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -66907,7 +67239,8 @@
           "y": 120,
           "z": 150
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=rpz"
       },
       "variants": [
         {
@@ -66939,8 +67272,10 @@
       "category": "plumbing",
       "kind": "unit",
       "tags": [
-        "valve",
-        "supply"
+        "autodraw",
+        "nodraw",
+        "supply",
+        "valve"
       ],
       "unit": {
         "shape": "box",
@@ -66949,7 +67284,8 @@
           "y": 60,
           "z": 60
         },
-        "insertion": "bottomCenter"
+        "insertion": "bottomCenter",
+        "model": "valve:kind=ball"
       },
       "variants": [
         {

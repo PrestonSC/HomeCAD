@@ -25,6 +25,8 @@ import { cabinet, countertop } from './cabinets';
 import { deviceGroup } from './devices';
 import { inUseCover, outletBox } from './electrical';
 import { enclosure } from './enclosures';
+import { connector, siteHardware } from './hardware';
+import { drainPart, fitting, pipeSupport, valve } from './pipework';
 import { accessPoint, rackUnit } from './network';
 import {
   bathFan,
@@ -305,6 +307,12 @@ export const MODELS: Readonly<Record<string, Model>> = {
   inusecover: inUseCover,
   rackunit: rackUnit,
   enclosure,
+  connector,
+  sitehardware: siteHardware,
+  fitting,
+  valve,
+  drainpart: drainPart,
+  pipesupport: pipeSupport,
   accesspoint: accessPoint,
   devicegroup: deviceGroup,
   pooldrain: poolDrain,

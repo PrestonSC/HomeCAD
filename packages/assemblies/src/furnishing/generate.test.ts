@@ -5,7 +5,10 @@ import { parseModel, MODELS } from './models';
 
 const modelled = () => {
   const p = project([furnishingDefinition as never]);
-  return { p, items: p.catalog.items().filter((i) => i.unit?.model) };
+  return {
+    p,
+    items: p.catalog.items().filter((i) => i.unit?.model && !i.tags?.includes('autodraw')),
+  };
 };
 
 describe('furnishing models', () => {
