@@ -53,3 +53,14 @@ describe('enclosures', () => {
     expect(parts.filter((p) => p.roleKey.startsWith('display/vent-')).length).toBeGreaterThan(6);
   });
 });
+
+describe('a reptile enclosure’s lighting', () => {
+  it('has a heat lamp with a dome, a basking shelf and a UVB tube', () => {
+    const parts = build(pets.find((i) => i.id === 'pet.reptile-48x24x24')!);
+    for (const role of ['lamp-dome', 'lamp-bulb', 'basking-shelf', 'light-bar'])
+      expect(
+        parts.some((p) => p.roleKey.startsWith(`display/${role}-`)),
+        role,
+      ).toBe(true);
+  });
+});

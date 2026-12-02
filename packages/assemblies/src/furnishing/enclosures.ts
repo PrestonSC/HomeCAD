@@ -200,12 +200,28 @@ export const enclosure: Model = (k, { w, d, h }, c, a) => {
     y1 + 4,
     gz0 + (gz1 - gz0) * 0.4 + 60,
   );
-  // a light bar inside the top, and a screen vent in the lid
+  // a dome heat lamp hung inside the lid at one end, with its guard, and a basking shelf under it
+  const lampX = x0 + w * 0.2;
+  const lampY = (y0 + y1) / 2 - 20;
+  k.disc('lamp-dome', 'metal', '#c9c9c9', lampX, lampY, 55, h - WALL - 90, h - WALL, 18);
+  k.disc('lamp-bulb', 'gloss', '#ffdca8', lampX, lampY, 28, h - WALL - 120, h - WALL - 90, 12);
+  k.box(
+    'basking-shelf',
+    'matte',
+    shade(body, 1.15),
+    lampX - 130,
+    y0 + WALL,
+    h * 0.45,
+    lampX + 130,
+    y0 + WALL + 220,
+    h * 0.45 + 14,
+  );
+  // a light bar inside the top (the UVB tube), and a screen vent in the lid
   k.box(
     'light-bar',
     'gloss',
     '#f2f2ee',
-    x0 + WALL + 40,
+    lampX + 90,
     y0 + WALL + 60,
     h - WALL - 16,
     x1 - WALL - 40,
