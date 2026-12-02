@@ -21,6 +21,7 @@ import { plumbingProblems, ventSizeProblems } from './plumbing';
 import { LIBRARY_FILE, mergeLibrary, parseLibrary, serializeLibrary } from './user-library';
 import { pricesCsv, pricesFromCsv } from './price-csv';
 import { utilityProblems } from './utilities';
+import { missingProblems } from './completeness';
 import { createTerrain, setbackViolations, type TerrainQuery } from '@homecad/site';
 import { resolverForProject, type CatalogResolver } from '@homecad/catalog';
 import {
@@ -147,6 +148,7 @@ export function withPlumbing(
     ...plumbingProblems(doc),
     ...ventSizeProblems(doc),
     ...utilityProblems(doc),
+    ...missingProblems(doc),
     ...framing.problems,
   ];
   // the holes the runs make are cut in the joists and studs they pass through

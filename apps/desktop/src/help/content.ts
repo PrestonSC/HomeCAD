@@ -44,6 +44,7 @@ const tool = (
 export const GROUPS: readonly string[] = [
   'Getting started',
   'Basic tools',
+  'Selecting and changing',
   'Outdoor builds',
   'Building a house',
   'Furniture and appliances',
@@ -52,6 +53,7 @@ export const GROUPS: readonly string[] = [
   'Heating, cooling and gas',
   'The site',
   'Looks and finishes',
+  'Checking the design',
   'Lists and prices',
   'Drawings',
   'Remodels',
@@ -1308,6 +1310,20 @@ export const TOPICS: readonly Topic[] = [
           'On a cable from the panel, Properties has "Breaker protection": standard, arc-fault or ground-fault. Problems suggests arc-fault on ordinary circuits (information), and a ground-fault breaker covers wet receptacles on its circuit.',
           'A switch wired from its light (a switch loop) needs 3-conductor cable so the box has a neutral; a box with two switches wants a cable leaving for each.',
           'To wire a 3-way (or 4-way) set, Ctrl-click the switch boxes in order from the feed to the light, add the light, and press "Wire these as a 3-way set": 3-conductor cable goes between the switches and 2-conductor to the light. A 4-way switch goes between the two 3-way switches, never at an end. A weatherproof box outside gets an in-use cover with a clear bubble. A ceiling fan must be fixed to a joist or a brace.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'whats-missing',
+    group: 'Checking the design',
+    title: 'What is still missing',
+    summary: 'Problems lists the steps a house still needs, not only what is wrong.',
+    blocks: [
+      {
+        steps: [
+          'Open the Problems tab. Besides errors and warnings, items in blue say what is not there yet: a foundation, house wrap, siding, insulation, drywall, a roof, gutters, a door, windows, a main panel, paint, floor finishes.',
+          'Each says how many walls it applies to, once for the whole project, and what to add. Click it to select the first one. Nothing is wrong with a house that is half drawn: use the list as the next steps.',
         ],
       },
     ],
