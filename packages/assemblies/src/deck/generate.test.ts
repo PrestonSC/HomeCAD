@@ -379,6 +379,24 @@ describe('deck: hangers, rim screws and blocking nails', () => {
   });
 });
 
+describe('deck: skirting gate', () => {
+  it.each(['vertical', 'horizontal'] as const)(
+    '%s skirting gets a gate: boards on cleats with hinges and a latch, and the boards stop around it',
+    (kind) => {
+      const d = make({ skirting: { kind, gateWidth: 30 * IN } });
+      const ids = d.r.parts.map((x) => x.id.slice(d.id.length + 1));
+      expect(ids.some((k) => /\/gate\/cleat\//.test(k))).toBe(true);
+      expect(ids.filter((k) => /\/gate\/hinge\/\d$/.test(k))).toHaveLength(2);
+      expect(ids.some((k) => /\/gate\/latch/.test(k))).toBe(true);
+      expect(ids.some((k) => /skirting\/\d+\/gate\/\d/.test(k))).toBe(true);
+      // no skirting board stands in the gate's window
+      const plain = make({ skirting: { kind } });
+      expect(d.r.diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+      expect(plain.r.parts.some((x) => x.id.includes('/gate/'))).toBe(false);
+    },
+  );
+});
+
 describe('deck: skirting', () => {
   it.each(['vertical', 'horizontal'] as const)(
     '%s skirting runs round the open sides from the decking down to near the ground',

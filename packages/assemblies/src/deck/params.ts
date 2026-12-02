@@ -117,6 +117,12 @@ export const DeckParams = z.object({
       groundClearance: z.number().min(0).default(38.1),
       /** The rails and furring strips behind the boards. */
       backer: z.string().default('lumber.spf.2x4'),
+      /** An access gate in the skirting, mm wide (0 for none): boards on cleats with two hinges and a latch, so the space under the deck can be reached. */
+      gateWidth: z.number().min(0).default(0),
+      /** Which side the gate is on (the outline's edge number); -1 is the longest open side. */
+      gateEdge: z.number().int().min(-1).default(-1),
+      /** How far along that side its middle is, 0 to 1. */
+      gateAt: z.number().min(0).max(1).default(0.5),
     })
     .default({
       kind: 'none',
@@ -124,6 +130,9 @@ export const DeckParams = z.object({
       gap: 6.35,
       groundClearance: 38.1,
       backer: 'lumber.spf.2x4',
+      gateWidth: 0,
+      gateEdge: -1,
+      gateAt: 0.5,
     }),
 });
 export type DeckParams = z.infer<typeof DeckParams>;

@@ -78,6 +78,9 @@ export class PlaceTool implements Tool {
   /** Things that are bought and counted by something you build, not placed by hand: a truss, a rack frame, a pool liner, a nursery plant. */
   private builtElsewhere(): string | null {
     const it = this.item;
+    // a breaker is in the panel because a cable leaves the panel on it: one lying about in the room is never right
+    if (it?.id.startsWith('electrical.breaker'))
+      return `${it.name} is counted from the cables that leave a panel: draw a cable from the panel and set its breaker in the cable's Properties (the panel's own Properties choose the maker)`;
     if (!it || !it.tags?.includes('nodraw') || hasModel(it.unit?.model)) return null;
     const tool = it.tags.includes('truss')
       ? 'the Roof or Floor tool (it picks the trusses)'

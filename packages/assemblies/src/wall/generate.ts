@@ -278,8 +278,41 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     });
     const [hw] = profileSize(headerItem(o));
     const span = o.xr - o.xl + 2 * o.jacks * STUD_T;
+    // in a wall deeper than the plies, a two-ply header sits against the two faces with a spacer of sheathing between, so the header is as thick as the studs
+    const gap = depth - o.p.header.plies * STUD_T;
+    const spaced = o.p.header.plies === 2 && gap >= 12;
+    if (spaced && !massing) {
+      // the spacer is cut from sheathing in pieces no longer than the sheet is wide
+      const x0 = o.xl - o.jacks * STUD_T;
+      const x1 = o.xr + o.jacks * STUD_T;
+      const pieces = Math.max(1, Math.ceil((x1 - x0) / 1200));
+      for (let n = 0; n < pieces; n++) {
+        const a = x0 + ((x1 - x0) * n) / pieces;
+        const b = x0 + ((x1 - x0) * (n + 1)) / pieces;
+        parts.push({
+          roleKey: n === 0 ? `${key}/header/spacer` : `${key}/header/spacer/${n}`,
+          catalogItemId: 'sheet.osb.1_2',
+          transform: { position: { x: 0, y: 0, z: 0 }, rotation: STAND_UP },
+          dims: {
+            kind: 'sheet',
+            outline: {
+              outer: [
+                { x: a, y: o.top },
+                { x: b, y: o.top },
+                { x: b, y: o.top + hw },
+                { x: a, y: o.top + hw },
+              ],
+            },
+            thicknessOverride: gap,
+          } as PartDims,
+          layer: 'framing',
+        });
+      }
+    }
     for (let k = 0; k < o.p.header.plies; k++) {
-      const y = (k - (o.p.header.plies - 1) / 2) * STUD_T;
+      const y = spaced
+        ? (k === 0 ? -1 : 1) * (depth / 2 - STUD_T / 2)
+        : (k - (o.p.header.plies - 1) / 2) * STUD_T;
       parts.push({
         roleKey: `${key}/header/${k}`,
         catalogItemId: headerItemFor(o.p),
@@ -293,16 +326,19 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       });
     }
     if (o.p.kind === 'window')
-      parts.push({
-        roleKey: `${key}/sill`,
-        catalogItemId: p.studItem,
-        transform: placeLinear(
-          { x: o.xl, y: 0, z: o.bottom - half },
-          { x: o.xr, y: 0, z: o.bottom - half },
-        ).transform,
-        dims: { kind: 'linear', length: o.xr - o.xl },
-        layer: 'framing',
-      });
+      // a doubled sill: a second flat 2x under the first, the cripples stand under both
+      [0, 1].forEach((n) =>
+        parts.push({
+          roleKey: n === 0 ? `${key}/sill` : `${key}/sill/1`,
+          catalogItemId: p.studItem,
+          transform: placeLinear(
+            { x: o.xl, y: 0, z: o.bottom - half - n * STUD_T },
+            { x: o.xr, y: 0, z: o.bottom - half - n * STUD_T },
+          ).transform,
+          dims: { kind: 'linear', length: o.xr - o.xl },
+          layer: 'framing',
+        }),
+      );
   }
 
   // field studs on the grid, left out where something else stands
@@ -325,7 +361,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const [hw] = profileSize(headerItem(o));
       stud(`opening:${o.id}/cripple/top/${label}`, x, o.top + hw, zTopBottom);
       if (o.p.kind === 'window')
-        stud(`opening:${o.id}/cripple/bottom/${label}`, x, zPlateTop, o.bottom - STUD_T);
+        stud(`opening:${o.id}/cripple/bottom/${label}`, x, zPlateTop, o.bottom - 2 * STUD_T);
     }
   }
 
@@ -400,7 +436,9 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       from: o.xl - o.jacks * STUD_T,
       to: o.xr + o.jacks * STUD_T,
     });
-    if (o.p.kind === 'window') framingAcross.push({ at: o.bottom - half, from: o.xl, to: o.xr });
+    if (o.p.kind === 'window')
+      for (const n of [0, 1])
+        framingAcross.push({ at: o.bottom - half - n * STUD_T, from: o.xl, to: o.xr });
   }
 
   // ── layers ──
@@ -434,7 +472,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     });
     return [
       box(o.xl - o.jacks * STUD_T, o.top, o.xr + o.jacks * STUD_T, o.top + hw),
-      ...(o.p.kind === 'window' ? [box(o.xl, o.bottom - STUD_T, o.xr, o.bottom)] : []),
+      ...(o.p.kind === 'window' ? [box(o.xl, o.bottom - 2 * STUD_T, o.xr, o.bottom)] : []),
     ];
   });
   const cutBatts = solid.length ? difference(cut, solid) : cut;

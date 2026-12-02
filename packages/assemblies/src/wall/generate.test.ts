@@ -159,6 +159,30 @@ describe('wall: openings', () => {
     );
   });
 
+  it('a window has a doubled sill, and a spacer between the header plies', () => {
+    const win = {
+      kind: 'window',
+      offset: 6 * FT,
+      sillHeight: 36 * IN,
+      roughWidth: 36 * IN,
+      roughHeight: 36 * IN,
+    };
+    const w = make({ studItem: 'lumber.spf.2x6' }, [win]);
+    const id = w.oids[0]!;
+    expect(w.find(`opening:${id}/sill/1`).bbox.max.z).toBeCloseTo(
+      w.find(`opening:${id}/sill`).bbox.min.z,
+      3,
+    );
+    expect(w.roles).toContain(`opening:${id}/header/spacer`);
+    const a = w.find(`opening:${id}/header/0`).bbox;
+    const b = w.find(`opening:${id}/header/1`).bbox;
+    // the plies sit on the two faces of the wall
+    expect(b.max.y - a.min.y).toBeCloseTo(139.7, 1);
+    // a 2x4 wall has the usual half-inch spacer
+    const n = make({}, [win]);
+    expect(n.roles).toContain(`opening:${n.oids[0]!}/header/spacer`);
+  });
+
   it('a wide opening gets a second jack stud at each end, under a header that bears on both', () => {
     const w = make({}, [{ ...door, roughWidth: 60 * IN, offset: 6 * FT }]);
     const id = w.oids[0]!;
