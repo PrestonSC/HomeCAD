@@ -23,10 +23,14 @@ async function twoBoards(page: Page): Promise<string[]> {
   await page.keyboard.press('p');
   await lookDown(page, 600, 300, 5000);
   await noSnaps(page);
-  await click(page, 0, 0);
-  await click(page, 1000, 0);
-  await click(page, 0, 300);
-  await click(page, 1000, 300);
+  // each board is sized by hand: Shift+click for its start
+  for (const y of [0, 300]) {
+    const a = await screenAt(page, 0, y, 0);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(a.x, a.y);
+    await page.keyboard.up('Shift');
+    await click(page, 1000, y);
+  }
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   const ids = (await docParts(page)).parts.map((p) => p.id);

@@ -23,7 +23,12 @@ function setup(
 ) {
   const h = harness();
   h.state.activeItemId = seedItem(h, match as never).id;
-  return { h, tool: new PlaceTool(h.env()) };
+  const tool = new PlaceTool(h.env());
+  // a plain click puts a whole board or sheet down; these tests size theirs by hand, which is Shift+click for the first point
+  const click = tool.click.bind(tool);
+  tool.click = (input) =>
+    click({ ...input, shift: tool.expects() === 'point' ? true : input.shift });
+  return { h, tool };
 }
 const two4 = (i: { kind: string; nominal?: string; id?: string }) =>
   i.kind === 'linear' && i.nominal === '2x4';
@@ -31,7 +36,7 @@ const two4 = (i: { kind: string; nominal?: string; id?: string }) =>
 describe('placing a board', () => {
   it('two clicks make a board along the line, resting on the plane', () => {
     const { h, tool } = setup(two4);
-    expect(tool.prompt()).toContain('click the start point');
+    expect(tool.prompt()).toContain('click to put one down');
     expect(tool.click(h.point(0, 0))).toBeUndefined();
     expect(tool.prompt()).toContain('click the end point');
     const step = h.run(tool.click(h.point(0, 2438.4)))!;
@@ -71,7 +76,7 @@ describe('placing a board', () => {
     const { h, tool } = setup(two4);
     tool.click(h.point(0, 0));
     expect(tool.cancel()).toBe(false);
-    expect(tool.prompt()).toContain('start point');
+    expect(tool.prompt()).toContain('put one down');
     expect(tool.cancel()).toBe(true);
   });
   it('previews the board and its length while drawing', () => {
@@ -88,7 +93,7 @@ describe('placing a board', () => {
     h.state.activeItemId = seedItem(h, two4 as never).id;
     h.state.plane = levelPlane(900);
     const tool = new PlaceTool(h.env());
-    tool.click(h.point(0, 0, 0)); // the click is on the floor; the tool puts it on the plane
+    tool.click({ ...h.point(0, 0, 0), shift: true }); // the click is on the floor; the tool puts it on the plane
     h.run(tool.click(h.point(1000, 0, 0)));
     expect(Object.values(h.doc().parts)[0]!.transform.position.z).toBeCloseTo(
       900 + (1.5 * IN) / 2,
@@ -129,7 +134,7 @@ describe('placing a board', () => {
     const sheet = h.env().parts.values().next().value!;
     h.state.plane = planeFromFace(sheet, 'top');
     const tool = new PlaceTool(h.env());
-    tool.click(h.point(100, 100));
+    tool.click({ ...h.point(100, 100), shift: true });
     h.run(tool.click(h.point(900, 100)));
     const placed = Object.values(h.doc().parts).find((p) => p.catalogItemId.includes('2x4'))!;
     expect(placed.transform.position.z).toBeGreaterThan(sheet.bbox.max.z); // on top of the sheet
@@ -163,7 +168,7 @@ describe('placing a sheet', () => {
     h.run(tool.click(h.point(0, 0)));
     close(Object.values(h.doc().parts)[0]!.transform.position, { x: 0, y: 0, z: 0 });
     const t2 = new PlaceTool(h.env());
-    t2.click(h.point(0, 0));
+    t2.click({ ...h.point(0, 0), shift: true });
     expect(t2.click(h.point(500, 0))?.error).toContain('width and a height');
   });
   it('rejects the wrong kind of entry', () => {
@@ -224,7 +229,8 @@ describe('AC: a 2x4, a 4x8 OSB sheet, a brick and a screw, all undoable', () => 
     const place = (match: (i: never) => boolean, ...clicks: Array<[number, number]>) => {
       h.state.activeItemId = seedItem(h, match as never).id;
       const t = new PlaceTool(h.env());
-      for (const [x, y] of clicks) h.run(t.click(h.point(x, y)));
+      // (the first click of a board or sheet is Shift+click: these are sized by hand)
+      clicks.forEach(([x, y], k) => h.run(t.click({ ...h.point(x, y), shift: k === 0 })));
     };
     place(
       ((i: { kind: string; nominal?: string }) =>
@@ -463,7 +469,7 @@ describe('a shadow for catalog items before the first click', () => {
   ])('%s shows where it will go', (id) => {
     const h = harness();
     h.state.activeItemId = id;
-    const t = new PlaceTool(h.env());
+    const t = new PlaceTool(h.env(), { whole: true });
     t.pointerMove(h.point(1500, 2500));
     const pv = t.preview();
     expect(pv.boxes).toHaveLength(1);
@@ -490,5 +496,57 @@ describe('a railing round a deck', () => {
     const path = (rail.params as { path: Array<{ x: number; y: number }> }).path;
     // a four-sided deck: at least three open sides, so at least four points
     expect(path.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('a click puts a whole piece where you click', () => {
+  it('a sheet goes down at its full size, centred on the click, and R turns it', () => {
+    const h = harness();
+    h.state.activeItemId = 'sheet.plywood.cdx.1_4';
+    const tool = new PlaceTool(h.env(), { whole: true });
+    expect(tool.prompt()).toMatch(/whole sheet/);
+    h.run(tool.click(h.point(5000, 5000)));
+    const first = Object.values(h.doc().parts)[0]!;
+    if (first.dims.kind !== 'sheet') throw new Error('not a sheet');
+    const xs = first.dims.outline.outer.map((q) => q.x);
+    const ys = first.dims.outline.outer.map((q) => q.y);
+    // 4 ft by 8 ft, 4 along x and 8 along y, centred on the click
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1219.2, 0);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(2438.4, 0);
+    expect(first.transform.position.x).toBeCloseTo(5000 - 609.6, 0);
+    expect(first.transform.position.y).toBeCloseTo(5000 - 1219.2, 0);
+    // R turns the next one a quarter
+    expect(tool.key('r')).toBe(true);
+    const turnedTool = new PlaceTool(h.env(), { whole: true });
+    turnedTool.key('r');
+    h.run(turnedTool.click(h.point(0, 0)));
+    const second = Object.values(h.doc().parts).find((p) => p.id !== first.id)!;
+    if (second.dims.kind !== 'sheet') throw new Error('not a sheet');
+    const x2 = second.dims.outline.outer.map((q) => q.x);
+    expect(Math.max(...x2) - Math.min(...x2)).toBeCloseTo(2438.4, 0);
+  });
+  it('a board goes down at its stock length, centred, and Shift+click sizes one by hand', () => {
+    const h = harness();
+    h.state.activeItemId = seedItem(h, two4 as never).id;
+    const tool = new PlaceTool(h.env(), { whole: true });
+    h.run(tool.click(h.point(1000, 1000)));
+    const part = Object.values(h.doc().parts)[0]!;
+    expect(part.dims.kind === 'linear' && part.dims.length > 2000).toBe(true);
+    // the preview before the click is that board
+    const t2 = new PlaceTool(h.env(), { whole: true });
+    t2.pointerMove(h.point(0, 0));
+    expect(t2.preview().boxes).toHaveLength(1);
+    // Shift+click starts a board of the length you choose
+    expect(t2.click({ ...h.point(0, 0), shift: true })).toBeUndefined();
+    expect(t2.prompt()).toContain('click the end point');
+  });
+  it('R turns a unit a quarter', () => {
+    const h = harness();
+    h.state.activeItemId = 'tile.mesh-tape';
+    const tool = new PlaceTool(h.env());
+    tool.key('r');
+    h.run(tool.click(h.point(0, 0)));
+    const part = Object.values(h.doc().parts)[0]!;
+    close(quatRotate(part.transform.rotation, { x: 1, y: 0, z: 0 }), { x: 0, y: 1, z: 0 }, 4);
   });
 });

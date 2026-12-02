@@ -312,6 +312,19 @@ export function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.isComposing) return;
+      // while a piece is being placed, R turns it (wherever the focus is), before it can start the Rotate tool
+      if (
+        (e.key === 'r' || e.key === 'R') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !isTypingTarget(e.target as Element | null) &&
+        tools.getState().toolId === 'place' &&
+        tools.key(e.key)
+      ) {
+        e.preventDefault();
+        return;
+      }
       const hit = keymap.bindingFor(e, IS_MAC);
       if (!hit) return;
       const typing = isTypingTarget(e.target as Element | null);
@@ -328,7 +341,7 @@ export function Shell() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [keymap, runFrom]);
+  }, [keymap, runFrom, tools]);
 
   // ── warn before closing the tab with unsaved work (the desktop app asks in its own dialog, P2-08) ──
   useEffect(() => {
