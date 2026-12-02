@@ -2413,3 +2413,31 @@ body:has(.drag-ghost) {
   margin: 4px 0 8px;
   font-size: 14px;
 }
+.problem-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tour {
+  margin: auto auto 24px;
+}
+.tour::backdrop {
+  background: rgb(0 0 0 / 0.12);
+}
+.tour-target {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 4px;
+  animation: tour-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  50% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-target {
+    animation: none;
+  }
+}

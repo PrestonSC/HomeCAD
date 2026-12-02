@@ -1,3 +1,4 @@
+import { hintFor } from './problem-hints';
 import type { Diagnostic, SelectionItem } from '@homecad/core';
 import { useApp, useAppState } from '../app/app-context';
 import { stagesOf } from '../app/completeness';
@@ -98,10 +99,16 @@ export function ProblemsPanel() {
                 data-severity={p.severity}
                 data-code={p.code}
                 disabled={!item}
+                title={item ? 'Click to select what this is about' : undefined}
                 onClick={() => item && app.selection.select([item], 'replace')}
               >
                 <span aria-label={p.severity}>{ICON[p.severity]}</span>
-                <span>{p.message}</span>
+                <span>
+                  {p.message}
+                  {hintFor(p.code) ? (
+                    <small className="problem-hint">{hintFor(p.code)}</small>
+                  ) : null}
+                </span>
               </button>
             </li>
           );

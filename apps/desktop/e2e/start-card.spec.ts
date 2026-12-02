@@ -27,7 +27,13 @@ test.describe('the start card in an empty project', () => {
       .click();
     const tour = page.getByTestId('dialog-tour');
     await expect(tour).toBeVisible();
-    for (let i = 0; i < 4; i++) await page.getByTestId('tour-next').click();
+    // each stop outlines the part of the screen it is about
+    await expect(page.getByTestId('toolbar')).toHaveClass(/tour-target/);
+    await page.getByTestId('tour-next').click();
+    await expect(page.getByTestId('toolbar')).not.toHaveClass(/tour-target/);
+    await expect(page.getByTestId('viewport-3d')).toHaveClass(/tour-target/);
+    for (let i = 0; i < 3; i++) await page.getByTestId('tour-next').click();
+    await expect(page.getByTestId('drawer')).toHaveClass(/tour-target/);
     await expect(page.getByTestId('tour-text')).toContainText('Material List');
     await tour.getByRole('button', { name: 'Close' }).click();
     await expect(tour).toHaveCount(0);
