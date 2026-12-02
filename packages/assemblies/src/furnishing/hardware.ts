@@ -82,6 +82,110 @@ export const connector: Model = (k, { w, d, h }, c, a) => {
     k.box('tab', 'metal', shade(steel, 0.85), -w * 0.2, d / 2 - 12, tt, w * 0.2, d / 2, tt + 0.8);
     return;
   }
+  if (kind === 'postbase' && (a['style'] ?? 'abu') === 'aba') {
+    // Simpson ABA (adjustable, 1 inch standoff): a base plate on the concrete with a pressed-up pedestal at its middle that holds the post one
+    // inch off it, a round hole in the pedestal for the anchor bolt (the washer is not supplied), and two straps up the sides, each a wide
+    // strap with a narrower tab nested against its front half; the nails are split between the straps
+    const nails = Number(a['nails'] ?? 6);
+    const tp = 1.9;
+    const step = 25.4;
+    k.box('base', 'metal', shade(steel, 0.92), -w / 2, -d / 2, 0, w / 2, d / 2, tp);
+    const px = w * 0.3;
+    const py = d * 0.3;
+    // the pedestal: a raised platform with sloped sides, hollow below
+    for (const s of [-1, 1]) {
+      k.box(
+        'pedestal-wall',
+        'metal',
+        shade(steel, 0.9),
+        s < 0 ? -px : px - tp,
+        -py,
+        tp,
+        s < 0 ? -px + tp : px,
+        py,
+        step,
+      );
+      k.box(
+        'pedestal-wall',
+        'metal',
+        shade(steel, 0.9),
+        -px,
+        s < 0 ? -py : py - tp,
+        tp,
+        px,
+        s < 0 ? -py + tp : py,
+        step,
+      );
+    }
+    k.box('pedestal', 'metal', steel, -px, -py, step, px, py, step + tp);
+    k.disc('bolt-hole', 'matte', HOLE, 0, 0, 8.4, step + tp - 0.1, step + tp + 0.35, 18);
+    k.disc('washer', 'metal', '#c8ccd0', 0, 0, 19, step + tp + 0.4, step + tp + 3.4, 20);
+    k.disc('washer-hole', 'matte', HOLE, 0, 0, 8.6, step + tp + 3.3, step + tp + 3.8, 16);
+    const per = Math.ceil(nails / 2);
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? -w / 2 : w / 2 - tp;
+      // the wide strap over the back two thirds, a narrower tab nested over the front third and a little taller at its top corner
+      k.box('strap', 'metal', steel, x0, -d / 2, tp, x0 + tp, d * 0.18, h);
+      k.box(
+        'tab',
+        'metal',
+        shade(steel, 1.04),
+        s < 0 ? x0 - tp : x0 + tp,
+        d * 0.18,
+        tp,
+        s < 0 ? x0 : x0 + 2 * tp,
+        d / 2,
+        h - 6,
+      );
+      const rows = Math.ceil(per / 2);
+      for (let r = 0; r < rows; r++)
+        for (const y of per - r * 2 === 1 ? [-d * 0.15] : [-d * 0.3, d * 0.02])
+          holeX(k, y, tp + (h - tp) * (0.3 + (0.35 * r) / Math.max(1, rows - 1)), x0, x0 + tp, 3.8);
+    }
+    return;
+  }
+  if (kind === 'postbase' && (a['style'] ?? 'abu') === 'abw') {
+    // Simpson ABW (standoff base): a base plate on the concrete under a raised plate, three straps up the sides and the back, and the fourth
+    // side a flat flap that bends up once the post is in; nails through all four
+    const nails = Number(a['nails'] ?? 8);
+    const tp = 2.2;
+    const step = 25.4;
+    k.box('base', 'metal', shade(steel, 0.92), -w / 2, -d / 2, 0, w / 2, d / 2, tp);
+    for (const s of [-1, 1])
+      k.box(
+        'riser',
+        'metal',
+        shade(steel, 0.9),
+        -w / 2,
+        s < 0 ? -d / 2 : d / 2 - tp,
+        tp,
+        w / 2,
+        s < 0 ? -d / 2 + tp : d / 2,
+        step,
+      );
+    k.box('plate', 'metal', steel, -w / 2, -d / 2, step, w / 2, d / 2, step + tp);
+    k.disc('bolt-hole', 'matte', HOLE, 0, 0, 8.4, step + tp - 0.1, step + tp + 0.35, 18);
+    const lo = step + tp;
+    const per = Math.ceil(nails / 3);
+    const wall = (x0: number, y0: number, x1: number, y1: number, along: 'x' | 'y'): void => {
+      k.box('strap', 'metal', steel, x0, y0, lo, x1, y1, h);
+      const len = along === 'y' ? y1 - y0 : x1 - x0;
+      for (let i = 0; i < per; i++) {
+        const u = (i - (per - 1) / 2) * (len / (per + 0.6));
+        const z = lo + (h - lo) * (i % 2 ? 0.7 : 0.4);
+        if (along === 'y') holeX(k, (y0 + y1) / 2 + u, z, x0, x1);
+        else holeY(k, (x0 + x1) / 2 + u, z, y0, y1);
+      }
+    };
+    wall(-w / 2, -d / 2, -w / 2 + tp, d / 2, 'y');
+    wall(w / 2 - tp, -d / 2, w / 2, d / 2, 'y');
+    wall(-w / 2, -d / 2, w / 2, -d / 2 + tp, 'x');
+    // the fourth side: a flat flap lying forward of the plate, with its nails
+    k.box('flap', 'metal', steel, -w / 2, d / 2, lo, w / 2, d / 2 + Math.min(30, h - lo), lo + tp);
+    for (const x of [-w * 0.22, w * 0.22])
+      holeZ(k, x, d / 2 + Math.min(30, h - lo) * 0.5, lo, lo + tp);
+    return;
+  }
   if (kind === 'postbase') {
     // Simpson ABU-type adjustable standoff base (12-gauge base, 10-gauge straps): a base plate on the concrete, a one inch riser at the front and
     // back, and the saddle's plate on top of it with an oval slot over the anchor bolt (so the post can be moved), two straps up the sides, each

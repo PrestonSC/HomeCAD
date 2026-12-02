@@ -9511,7 +9511,7 @@
     },
     {
       "id": "hardware.postbase.4x4",
-      "name": "Post base 4x4 (standoff)",
+      "name": "Adjustable post base 4x4 (ABA44Z)",
       "category": "hardware",
       "kind": "unit",
       "nominal": "4x4",
@@ -9524,12 +9524,12 @@
       "unit": {
         "shape": "box",
         "size": {
-          "x": 90.5,
-          "y": 76.2,
-          "z": 133.4
+          "x": 90.49,
+          "y": 85.72,
+          "z": 77.79
         },
         "insertion": "bottomCenter",
-        "model": "connector:kind=postbase,nails=12"
+        "model": "connector:kind=postbase,style=aba,nails=6"
       },
       "variants": [
         {
@@ -9557,7 +9557,7 @@
     },
     {
       "id": "hardware.postbase.6x6",
-      "name": "Adjustable post base 6x6 (ABU66-type)",
+      "name": "Adjustable post base 6x6 (ABU66Z)",
       "category": "hardware",
       "kind": "unit",
       "unit": {
@@ -9565,10 +9565,10 @@
         "size": {
           "x": 139.7,
           "y": 127.0,
-          "z": 154.0
+          "z": 153.99
         },
         "insertion": "bottomCenter",
-        "model": "connector:kind=postbase,nails=12"
+        "model": "connector:kind=postbase,style=abu,nails=12"
       },
       "variants": [
         {
@@ -9602,7 +9602,7 @@
     },
     {
       "id": "hardware.postbase.6x6-fixed",
-      "name": "Post base 6x6 fixed (standoff)",
+      "name": "Standoff post base 6x6 (ABA66Z)",
       "category": "hardware",
       "kind": "unit",
       "nominal": "6x6",
@@ -9616,11 +9616,11 @@
         "shape": "box",
         "size": {
           "x": 139.7,
-          "y": 136.5,
-          "z": 79.4
+          "y": 136.53,
+          "z": 79.38
         },
         "insertion": "bottomCenter",
-        "model": "connector:kind=postbase,nails=8"
+        "model": "connector:kind=postbase,style=aba,nails=8"
       },
       "variants": [
         {
@@ -70755,6 +70755,1294 @@
         "cabinet",
         "shelving"
       ],
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba44z",
+      "name": "Simpson ABA44Z standoff post base for 4x4 post (anchor 1/2 in, 6 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 85.72,
+          "z": 77.79
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw44z",
+      "name": "Simpson ABW44Z standoff post base for 4x4 post (anchor 1/2 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 90.49,
+          "z": 57.15
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu44z",
+      "name": "Simpson ABU44Z standoff post base for 4x4 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 76.2,
+          "z": 139.7
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 23.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba44rz",
+      "name": "Simpson ABA44RZ standoff post base for Rough 4x4 post (anchor 1/2 in, 6 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 103.19,
+          "y": 79.38,
+          "z": 71.44
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=6"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw44rz",
+      "name": "Simpson ABW44RZ standoff post base for Rough 4x4 post (anchor 1/2 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 103.19,
+          "z": 49.21
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 11.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu44rz",
+      "name": "Simpson ABU44RZ standoff post base for Rough 4x4 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 103.19,
+          "y": 76.2,
+          "z": 133.35
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 23.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x4",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba46z",
+      "name": "Simpson ABA46Z standoff post base for 4x6 post (anchor 5/8 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 131.76,
+          "z": 79.38
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw46z",
+      "name": "Simpson ABW46Z standoff post base for 4x6 post (anchor 1/2 in, 10 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 141.29,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=10"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu46z",
+      "name": "Simpson ABU46Z standoff post base for 4x6 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 90.49,
+          "y": 127.0,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 31,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba46rz",
+      "name": "Simpson ABA46RZ standoff post base for Rough 4x6 post (anchor 5/8 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 103.19,
+          "y": 131.76,
+          "z": 73.02
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw46rz",
+      "name": "Simpson ABW46RZ standoff post base for Rough 4x6 post (anchor 1/2 in, 10 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 101.6,
+          "y": 152.4,
+          "z": 71.44
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=10"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu46rz",
+      "name": "Simpson ABU46RZ standoff post base for Rough 4x6 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 103.19,
+          "y": 127.0,
+          "z": 171.45
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 31,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 4x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu5-5z",
+      "name": "Simpson ABU5-5Z standoff post base for 5-1/8 x 5-1/8 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 133.35,
+          "y": 127.0,
+          "z": 153.99
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "5-1/8 x 5-1/8",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu5-6z",
+      "name": "Simpson ABU5-6Z standoff post base for 5-1/8 x 6 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 155.57,
+          "y": 127.0,
+          "z": 153.99
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "5-1/8 x 6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu65z",
+      "name": "Simpson ABU65Z standoff post base for 5-1/2 x 5 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 127.0,
+          "z": 153.99
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "5-1/2 x 5",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba66z",
+      "name": "Simpson ABA66Z standoff post base for 6x6 post (anchor 5/8 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 136.53,
+          "z": 79.38
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 17,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw66z",
+      "name": "Simpson ABW66Z standoff post base for 6x6 post (anchor 1/2 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 141.29,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu66z",
+      "name": "Simpson ABU66Z standoff post base for 6x6 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 139.7,
+          "y": 127.0,
+          "z": 153.99
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.aba66rz",
+      "name": "Simpson ABA66RZ standoff post base for Rough 6x6 post (anchor 5/8 in, 8 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 131.76,
+          "z": 73.02
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=aba,nails=8"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 17,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw66rz",
+      "name": "Simpson ABW66RZ standoff post base for Rough 6x6 post (anchor 1/2 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152.4,
+          "y": 152.4,
+          "z": 71.44
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu66rz",
+      "name": "Simpson ABU66RZ standoff post base for Rough 6x6 post (anchor 5/8 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 153.99,
+          "y": 127.0,
+          "z": 147.64
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 6x6",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abw7-7z",
+      "name": "Simpson ABW7-7Z standoff post base for 7-1/8 x 7-1/8 post (anchor 1/2 in, 12 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 185.74,
+          "y": 185.74,
+          "z": 76.2
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abw,nails=12"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 40,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "7-1/8 x 7-1/8",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu88z",
+      "name": "Simpson ABU88Z standoff post base for 8x8 post (anchor 5/8 in, 18 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 190.5,
+          "y": 177.8,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=18"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "8x8",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu88rz",
+      "name": "Simpson ABU88RZ standoff post base for Rough 8x8 post (anchor 5/8 in, 18 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 203.2,
+          "y": 177.8,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=18"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 54,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 8x8",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu1010z",
+      "name": "Simpson ABU1010Z standoff post base for 10x10 post (anchor 5/8 in, 22 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 241.3,
+          "y": 228.6,
+          "z": 184.15
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=22"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "10x10",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu1010rz",
+      "name": "Simpson ABU1010RZ standoff post base for Rough 10x10 post (anchor 5/8 in, 22 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254.0,
+          "y": 228.6,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=22"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 10x10",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu1212z",
+      "name": "Simpson ABU1212Z standoff post base for 12x12 post (anchor 5/8 in, 22 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 292.1,
+          "y": 279.4,
+          "z": 184.15
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=22"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "12x12",
+      "source": "seed"
+    },
+    {
+      "id": "hardware.postbase.abu1212rz",
+      "name": "Simpson ABU1212RZ standoff post base for Rough 12x12 post (anchor 5/8 in, 22 nails)",
+      "category": "hardware",
+      "kind": "unit",
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 304.8,
+          "y": 279.4,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=postbase,style=abu,nails=22"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "tags": [
+        "autodraw",
+        "deck",
+        "nodraw",
+        "post",
+        "standoff"
+      ],
+      "nominal": "Rough 12x12",
       "source": "seed"
     }
   ]
