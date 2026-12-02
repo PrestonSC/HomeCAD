@@ -60,6 +60,11 @@ export const FasteningSpec = z.strictObject({
       y: z.array(z.strictObject({ at: z.number(), from: z.number(), to: z.number() })),
     })
     .optional(),
+  /**
+   * How the fasteners are driven into a board: through its face (the default), or `ends`: through the framing at each end into the end
+   * of the board (the nails through a joist into a block), drawn at both ends.
+   */
+  drive: z.enum(['face', 'ends']).optional(),
 });
 
 export const PartFace = z.enum(['top', 'bottom', 'left', 'right', 'start', 'end']);

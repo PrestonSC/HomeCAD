@@ -62,6 +62,29 @@ export function placeLinear(
   return { transform: { position: a, rotation: quatFromBasis(x, y2, z2) }, length };
 }
 
+/**
+ * A member that stands up from `a` to `b` (a skirting board, a baluster, a picket) with its thickness toward `outward` (a horizontal
+ * direction) and its wide face across that, along the wall or the guard: so it faces the same way on every side of a deck, unlike a
+ * plain vertical `placeLinear`, which always turns the wide face along +Y.
+ */
+export function placeUpright(
+  a: Vec3,
+  b: Vec3,
+  outward: { x: number; y: number },
+): { transform: Transform; length: number } {
+  const d = sub(b, a);
+  const length = len(d);
+  if (length < EPS) throw new RangeError('a linear part needs two different points');
+  const x = scale(d, 1 / length);
+  // the outward direction made square to the member
+  const o = { x: outward.x, y: outward.y, z: 0 };
+  const dot = o.x * x.x + o.y * x.y + o.z * x.z;
+  let z = { x: o.x - dot * x.x, y: o.y - dot * x.y, z: o.z - dot * x.z };
+  z = len(z) < 1e-9 ? { x: 1, y: 0, z: 0 } : scale(z, 1 / len(z));
+  const y = cross(z, x);
+  return { transform: { position: a, rotation: quatFromBasis(x, y, z) }, length };
+}
+
 /** Lays a board between two ground-plane points at height `z`. */
 export const placeLinear2 = (
   a: Vec2,

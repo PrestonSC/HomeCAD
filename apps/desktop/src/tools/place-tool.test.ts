@@ -453,3 +453,42 @@ describe('shadows before the first click', () => {
     }
   });
 });
+
+describe('a shadow for catalog items before the first click', () => {
+  it.each([
+    ['lumber.spf.2x4'],
+    ['sheet.osb.7_16'],
+    ['masonry.brick.modular'],
+    ['plumbing.fixture.tub'],
+  ])('%s shows where it will go', (id) => {
+    const h = harness();
+    h.state.activeItemId = id;
+    const t = new PlaceTool(h.env());
+    t.pointerMove(h.point(1500, 2500));
+    const pv = t.preview();
+    expect(pv.boxes).toHaveLength(1);
+    // the shadow is at the cursor
+    const m = pv.boxes[0]!.matrix;
+    expect(Math.abs(m[12]! - 1500)).toBeLessThan(3000);
+    expect(pv.boxes[0]!.max.x - pv.boxes[0]!.min.x).toBeGreaterThan(10);
+  });
+});
+
+describe('a railing round a deck', () => {
+  it('goes along every open side and not the side against the house', () => {
+    const h = harness({ generated: true });
+    const d = new AssemblyTool(h.env(), 'deck');
+    d.click(h.point(0, 0));
+    h.run(d.click(h.point(4000, 3000)));
+    const deck = Object.values(h.doc().assemblies).find((a) => a.type === 'deck')!;
+    const step = new AssemblyTool(h.env(), 'railing').railingRound(deck.id);
+    expect(step.error).toBeUndefined();
+    h.run(step);
+    const rail = Object.values(h.doc().assemblies).find((a) => a.type === 'railing')!;
+    expect(rail).toBeDefined();
+    expect(rail.host).toEqual({ kind: 'assembly', assemblyId: deck.id });
+    const path = (rail.params as { path: Array<{ x: number; y: number }> }).path;
+    // a four-sided deck: at least three open sides, so at least four points
+    expect(path.length).toBeGreaterThanOrEqual(4);
+  });
+});

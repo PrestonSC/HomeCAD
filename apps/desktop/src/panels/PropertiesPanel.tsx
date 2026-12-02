@@ -14,6 +14,7 @@ import {
 } from '../app/finishes';
 import { formatArea } from '@homecad/units';
 import { PanelBreakers } from './PanelBreakers';
+import { RailingEditor } from './RailingEditor';
 import { ParamsForm } from './ParamsForm';
 import { CableRunEditor } from './CableRunEditor';
 import { CeilingFixtureEditor } from './CeilingFixtureEditor';
@@ -438,10 +439,21 @@ function AssemblyEditor({
           Build a floor on top of this wall
         </button>
       )}
+      {assembly.type === 'deck' && (
+        <button
+          type="button"
+          data-testid="deck-rail-round"
+          title="A guard along every open side of the deck, bolted to the outer joists, in the style you choose in its Properties"
+          onClick={() => app.railingRoundDeckHook?.(assembly.id)}
+        >
+          Add a railing round the open sides
+        </button>
+      )}
       {assembly.type === 'wall' && <WallLayers assembly={assembly} doc={doc} app={app} />}
       <SurfacesSection assembly={assembly} doc={doc} app={app} />
       {assembly.type === 'masonryWall' && <MasonryEditor assembly={assembly} doc={doc} app={app} />}
       {assembly.type === 'cableRun' && <CableRunEditor assembly={assembly} app={app} />}
+      {assembly.type === 'railing' && <RailingEditor assembly={assembly} app={app} />}
       {assembly.type === 'fixture' &&
         ['panel', 'subpanel'].includes(String((assembly.params as { kind?: string }).kind)) && (
           <PanelBreakers assembly={assembly} doc={doc} app={app} />

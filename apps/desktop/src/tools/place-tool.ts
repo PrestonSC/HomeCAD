@@ -269,8 +269,48 @@ export class PlaceTool implements Tool {
           }
         : NO_PREVIEW;
     }
-    if (!this.first)
-      return this.cursor ? { boxes: [], lines: [], markers: [this.cursor] } : NO_PREVIEW;
+    if (!this.first) {
+      if (!this.cursor) return NO_PREVIEW;
+      // before the first click: a shadow of what a click would start, where the cursor is (a board's section a little way along the
+      // plane, a sheet's whole face, so you see its size and where it will go)
+      const item = this.item;
+      const frame = planeFrame(env.plane);
+      const rotation = rotationOnPlane(env.plane, frame.x);
+      let ghost: Preview['boxes'][number] | null = null;
+      if (this.kind === 'linear') {
+        const local = localBoundsOf({ kind: 'linear', length: 600 }, item);
+        const t = local ? local.max.z - local.min.z : 38.1;
+        if (local) {
+          const position = add3(this.cursor, scale3(frame.z, t / 2));
+          ghost = { matrix: [...transformToMat4({ position, rotation })], ...local };
+        }
+      } else if (this.kind === 'sheet' && item.sheet) {
+        const w = item.sheet.width;
+        const l = item.sheet.length ?? item.sheet.width;
+        const local = localBoundsOf(
+          {
+            kind: 'sheet',
+            outline: {
+              outer: [
+                { x: 0, y: 0 },
+                { x: w, y: 0 },
+                { x: w, y: l },
+                { x: 0, y: l },
+              ],
+            },
+          },
+          item,
+        );
+        if (local)
+          ghost = { matrix: [...transformToMat4({ position: this.cursor, rotation })], ...local };
+      }
+      return {
+        boxes: ghost ? [ghost] : [],
+        lines: [],
+        markers: [this.cursor],
+        ...(ghost ? { label: 'click to start; click again for the end' } : {}),
+      };
+    }
     if (!this.cursor) return { boxes: [], lines: [], markers: [this.first] };
     if (this.kind === 'linear') {
       const board = this.boardFor(this.first, this.cursor);

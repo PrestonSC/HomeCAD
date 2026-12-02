@@ -267,3 +267,153 @@ describe('deck: the post cap and the screws', () => {
     }
   });
 });
+
+describe('deck: hangers, rim screws and blocking nails', () => {
+  const d = make();
+  const union = (
+    ps: Array<{
+      bbox: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } };
+    }>,
+  ) => ({
+    min: {
+      x: Math.min(...ps.map((x) => x.bbox.min.x)),
+      y: Math.min(...ps.map((x) => x.bbox.min.y)),
+      z: Math.min(...ps.map((x) => x.bbox.min.z)),
+    },
+    max: {
+      x: Math.max(...ps.map((x) => x.bbox.max.x)),
+      y: Math.max(...ps.map((x) => x.bbox.max.y)),
+      z: Math.max(...ps.map((x) => x.bbox.max.z)),
+    },
+  });
+  it('a joist hanger holds the end of its joist: seat under it, back flange on the ledger, walls round it', () => {
+    const joist = d.find('joists/1');
+    const pieces = d.r.parts.filter((x) => x.id.includes('#display/hangers/1') && x.drawn);
+    expect(pieces.length).toBeGreaterThan(4);
+    const h = union(pieces);
+    // the seat is just under the joist
+    expect(h.min.z).toBeCloseTo(joist.bbox.min.z - 1.3, 0);
+    // the joist runs along its longer axis; the hanger starts at the joist's end and reaches the length of its seat along it
+    const alongY = joist.bbox.max.y - joist.bbox.min.y > joist.bbox.max.x - joist.bbox.min.x;
+    const lo = alongY ? 'y' : 'x';
+    const across = alongY ? 'x' : 'y';
+    const start = Math.min(joist.bbox.min[lo], joist.bbox.max[lo]);
+    expect(Math.abs(h.min[lo] - start)).toBeLessThan(40);
+    expect(h.max[lo] - h.min[lo]).toBeLessThan(110);
+    // and it is round the joist across: its walls are either side of it
+    expect(h.min[across]).toBeLessThan(joist.bbox.min[across] + 1);
+    expect(h.max[across]).toBeGreaterThan(joist.bbox.max[across] - 1);
+  });
+  it('rim screws are three at each joist, on the outside face', async () => {
+    const { fastenerInstances } = await import('@homecad/geometry');
+    const rim = d.find('rim/far/0');
+    const screws = fastenerInstances(rim, ((id: string) => d.p.catalog.get(id)) as never, 400);
+    const joists = d.r.parts.filter((x) => new RegExp(`^${d.id}#joists/(\\d+|end)$`).test(x.id));
+    expect(screws.length).toBe(3 * joists.length);
+    // the rim is on the far side of the joists: the heads are beyond the rim's middle, away from the joists
+    const alongY =
+      joists[0]!.bbox.max.y - joists[0]!.bbox.min.y > joists[0]!.bbox.max.x - joists[0]!.bbox.min.x;
+    const mid = alongY
+      ? (rim.bbox.min.y + rim.bbox.max.y) / 2
+      : (rim.bbox.min.x + rim.bbox.max.x) / 2;
+    const joistMid = alongY
+      ? (joists[0]!.bbox.min.y + joists[0]!.bbox.max.y) / 2
+      : (joists[0]!.bbox.min.x + joists[0]!.bbox.max.x) / 2;
+    const outward = Math.sign(mid - joistMid);
+    for (const s of screws) {
+      const at = alongY ? s.worldTransform[13]! : s.worldTransform[12]!;
+      expect(Math.sign(at - mid)).toBe(outward);
+    }
+  });
+  it('blocking is nailed through the joists into its ends, two nails at each end', async () => {
+    const { fastenerInstances } = await import('@homecad/geometry');
+    const block = d.r.parts.find((x) => x.id.includes('#blocking/0/'))!;
+    const nails = fastenerInstances(block, ((id: string) => d.p.catalog.get(id)) as never, 400);
+    expect(nails).toHaveLength(4);
+    const lenAlongX = block.bbox.max.x - block.bbox.min.x > block.bbox.max.y - block.bbox.min.y;
+    const k = lenAlongX ? 0 : 1;
+    const mid = lenAlongX
+      ? (block.bbox.min.x + block.bbox.max.x) / 2
+      : (block.bbox.min.y + block.bbox.max.y) / 2;
+    // each nail lies along the block, heads out: its axis points away from the block's middle, from its own end
+    let left = 0;
+    let right = 0;
+    for (const n of nails) {
+      const pos = n.worldTransform[12 + k]!;
+      const axis = n.worldTransform[8 + k]!;
+      expect(Math.abs(axis)).toBeGreaterThan(0.99);
+      expect(Math.sign(axis)).toBe(Math.sign(pos - mid));
+      if (pos < mid) left++;
+      else right++;
+    }
+    expect([left, right]).toEqual([2, 2]);
+  });
+  it('on a freestanding deck both rims have their screws on the outside', async () => {
+    const { fastenerInstances } = await import('@homecad/geometry');
+    const f = make({ attachment: { kind: 'freestanding', joistAngle: Math.PI / 2 } });
+    const mid = (b: { min: { x: number; y: number }; max: { x: number; y: number } }) => ({
+      x: (b.min.x + b.max.x) / 2,
+      y: (b.min.y + b.max.y) / 2,
+    });
+    const deckMid = mid(f.find('rim/far/0').bbox);
+    const near = f.find('rim/near/0');
+    const far = f.find('rim/far/0');
+    // the deck's centre is between the two rims; a rim's screws are on the side away from it
+    const centre = {
+      x: (mid(near.bbox).x + mid(far.bbox).x) / 2,
+      y: (mid(near.bbox).y + mid(far.bbox).y) / 2,
+    };
+    void deckMid;
+    for (const rim of [near, far]) {
+      const screws = fastenerInstances(rim, ((id: string) => f.p.catalog.get(id)) as never, 400);
+      expect(screws.length).toBeGreaterThan(5);
+      const m = mid(rim.bbox);
+      const outX = Math.sign(m.x - centre.x);
+      const outY = Math.sign(m.y - centre.y);
+      for (const s of screws) {
+        const dx = s.worldTransform[12]! - m.x;
+        const dy = s.worldTransform[13]! - m.y;
+        expect(dx * outX + dy * outY).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('deck: skirting', () => {
+  it.each(['vertical', 'horizontal'] as const)(
+    '%s skirting runs round the open sides from the decking down to near the ground',
+    (kind) => {
+      const d = make({ skirting: { kind } });
+      expect(d.r.diagnostics.filter((x) => x.severity === 'error')).toEqual([]);
+      const sk = d.r.parts.filter((x) => x.id.includes('#skirting/'));
+      expect(sk.length).toBeGreaterThan(20);
+      // none on the side against the house (y = 0)
+      for (const x of sk) expect(x.bbox.max.y).toBeGreaterThan(10);
+      const boards = sk.filter((x) => !/furring|rail/.test(x.id));
+      const top = Math.max(...boards.map((x) => x.bbox.max.z));
+      const bottom = Math.min(...boards.map((x) => x.bbox.min.z));
+      expect(top).toBeCloseTo(36 * IN - 25.4, 0);
+      expect(bottom).toBeCloseTo(38.1, 0);
+      // outside the joists, on the three open sides
+      const joists = d.r.parts.filter((x) => new RegExp(`^${d.id}#joists/`).test(x.id));
+      const jx0 = Math.min(...joists.map((x) => x.bbox.min.x));
+      const jx1 = Math.max(...joists.map((x) => x.bbox.max.x));
+      const jy1 = Math.max(...joists.map((x) => x.bbox.max.y));
+      for (const x of boards) {
+        const outside =
+          x.bbox.min.x >= jx1 - 1 || x.bbox.max.x <= jx0 + 1 || x.bbox.min.y >= jy1 - 1;
+        expect(outside, x.id).toBe(true);
+      }
+      // every board counts its screws
+      expect(boards.every((x) => (x.fastening?.rules ?? []).length > 0)).toBe(true);
+    },
+  );
+  it('vertical boards are spaced by the gap and horizontal ones stack with the gap', () => {
+    const v = make({ skirting: { kind: 'vertical', gap: 10 } });
+    const boards = v.r.parts.filter((x) => /#skirting\/\d+\/\d+$/.test(x.id) && !/rail/.test(x.id));
+    expect(boards.length).toBeGreaterThan(20);
+    const h = make({ skirting: { kind: 'horizontal', gap: 10 } });
+    const rows = h.r.parts.filter((x) => /#skirting\/\d+\/\d+$/.test(x.id));
+    expect(rows.length).toBeGreaterThan(5);
+  });
+});
