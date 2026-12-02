@@ -78889,6 +78889,2418 @@
       "spec": {
         "rating": "Exposure 1, integrated WRB, R-12 polyiso, use long screws or cap nails through the foam"
       }
+    },
+    {
+      "id": "hardware.holdown.hdu4",
+      "name": "Hold-down HDU4 (with anchor)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "foundation",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 76.2,
+          "z": 285.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=holdown"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 55,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.holdown.hdu5",
+      "name": "Hold-down HDU5 (with anchor)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "foundation",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 76.2,
+          "z": 342.9
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=holdown"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 70,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.holdown.hdu8",
+      "name": "Hold-down HDU8 (with anchor)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "foundation",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 76.2,
+          "z": 508
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=holdown"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.holdown.hdu11",
+      "name": "Hold-down HDU11 (with anchor)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "foundation",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 76.2,
+          "z": 711.2
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=holdown"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 130,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.hurricane-tie.h1",
+      "name": "Hurricane tie H1 (rafter to plate, one per rafter)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "roof",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38.1,
+          "y": 63.5,
+          "z": 152.4
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=hurricane"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.hurricane-tie.h10-seismic",
+      "name": "Seismic and hurricane tie H10 (two rafters or trusses to the plate)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "roof",
+        "nodraw",
+        "seismic"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 63.5,
+          "z": 177.8
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=tie,style=hurricane"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.strap.lsta-12",
+      "name": "Strap tie LSTA12 (12\")",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 31.75,
+          "y": 304.8,
+          "z": 2.0
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=strap"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.strap.mst37",
+      "name": "Strap tie MST37 (37\", heavy)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "autodraw",
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 50.8,
+          "y": 939.8,
+          "z": 2.7
+        },
+        "insertion": "bottomCenter",
+        "model": "connector:kind=strap"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.strap.coil-cs16-100ft",
+      "name": "Coil strap CS16, 1-1/4\" x 100 ft (bracing and straps)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "nodraw",
+        "shear"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "supply:kind=roll"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "coil 100 ft",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0b4b8",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.plate.nail-3x6",
+      "name": "Nail plate 3\" x 6\" (16 ga), repairs and protection over notched studs",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "nodraw",
+        "framing"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 76.2,
+          "y": 152.4,
+          "z": 1.5
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=plate"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.plate.stud-guard-1_5x5",
+      "name": "Stud guard (pipe and wire protector) 1-1/2\" x 5\", 16 ga",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "nodraw",
+        "framing",
+        "fire-safety"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 38.1,
+          "y": 127,
+          "z": 1.5
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=plate"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 0.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Connectors"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.shim.cedar-12",
+      "name": "Cedar shims, pack of 12",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "nodraw",
+        "framing",
+        "consumable"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 150,
+          "y": 100,
+          "z": 15
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=shim"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "pack of 12",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 3.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true,
+          "yield": {
+            "count": 12
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "door.pocket.frame-kit-28x80",
+      "name": "Pocket door frame kit 28\" x 80\" (track, split jambs and hardware, door not included)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "pocket",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 711.1999999999999,
+          "y": 140,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=pocket"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 241,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d4c8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/4 x 6/0"
+    },
+    {
+      "id": "door.pocket.frame-kit-30x80",
+      "name": "Pocket door frame kit 30\" x 80\" (track, split jambs and hardware, door not included)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "pocket",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 140,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=pocket"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 245,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d4c8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/0"
+    },
+    {
+      "id": "door.pocket.frame-kit-32x80",
+      "name": "Pocket door frame kit 32\" x 80\" (track, split jambs and hardware, door not included)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "pocket",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 812.8,
+          "y": 140,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=pocket"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d4c8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/8 x 6/0"
+    },
+    {
+      "id": "door.pocket.frame-kit-36x80",
+      "name": "Pocket door frame kit 36\" x 80\" (track, split jambs and hardware, door not included)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "pocket",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 140,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=pocket"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 257,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9d4c8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/0"
+    },
+    {
+      "id": "door.pocket.interior-30x80",
+      "name": "Pocket door 30\" x 80\", six panel (door only)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "interior",
+        "pocket",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 140,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=pocket"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "2/6 x 6/0"
+    },
+    {
+      "id": "door.storm.fullview-36x80",
+      "name": "Storm door 36\" x 80\", full-view glass and screen",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "storm",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 50,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=storm"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2efe8",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/0"
+    },
+    {
+      "id": "door.storm.screen-36x80",
+      "name": "Screen door 36\" x 80\", aluminium",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "exterior",
+        "screen",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 50,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=storm"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 140,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7a5a3a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/0"
+    },
+    {
+      "id": "door.dutch.interior-36x80",
+      "name": "Dutch door 36\" x 80\" (split leaf with shelf)",
+      "category": "door",
+      "kind": "unit",
+      "tags": [
+        "door",
+        "dutch",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 76.2,
+          "z": 2032.0
+        },
+        "insertion": "bottomCenter",
+        "model": "door:style=dutch"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 520,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6b4a35",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Doors"
+      },
+      "source": "seed",
+      "nominal": "3/0 x 6/0"
+    },
+    {
+      "id": "plumbing.drain.floor-round-3in",
+      "name": "Floor drain, round strainer, 3\" outlet",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "fixture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127,
+          "y": 127,
+          "z": 90
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.drain.floor-round-4in",
+      "name": "Floor drain, round strainer, 4\" outlet (garage and basement)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "fixture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 152,
+          "y": 152,
+          "z": 100
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 36,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.drain.floor-square-4in",
+      "name": "Floor drain, square strainer, 4\" outlet",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "fixture",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 127,
+          "y": 127,
+          "z": 90
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=square"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.drain.linear-shower-24",
+      "name": "Linear shower drain 24\" with grate",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "shower",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 70,
+          "z": 50
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=linear"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 236,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.drain.linear-shower-36",
+      "name": "Linear shower drain 36\" with grate",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "shower",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 70,
+          "z": 50
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=linear"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 284,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.drain.linear-shower-48",
+      "name": "Linear shower drain 48\" with grate",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "drain",
+        "shower",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 70,
+          "z": 50
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=linear"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 332,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing - Drainage"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.shower-pan.curbed-36x36",
+      "name": "Shower pan 36\" x 36\" with curb and center drain",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "shower",
+        "nodraw",
+        "pan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 914.4,
+          "z": 100
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=pan"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 220,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.shower-pan.curbed-48x36",
+      "name": "Shower pan 48\" x 36\" with curb and center drain",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "shower",
+        "nodraw",
+        "pan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 914.4,
+          "z": 100
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=pan"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.shower-pan.curbed-60x32",
+      "name": "Shower pan 60\" x 32\" with curb and center drain",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "shower",
+        "nodraw",
+        "pan"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 812.8,
+          "z": 100
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=pan"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 290,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f2f2ee",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.shower-niche.12x24",
+      "name": "Shower niche 12\" x 24\", prefabricated waterproof box",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "shower",
+        "nodraw",
+        "niche"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 89,
+          "z": 610
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=niche"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 48,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e6e1d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "plumbing.shower-niche.16x24",
+      "name": "Shower niche 16\" x 24\", prefabricated waterproof box",
+      "category": "tile",
+      "kind": "unit",
+      "tags": [
+        "shower",
+        "nodraw",
+        "niche"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406,
+          "y": 89,
+          "z": 610
+        },
+        "insertion": "bottomCenter",
+        "model": "drainbody:kind=niche"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e6e1d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Tile"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.window-well.corrugated-36x18",
+      "name": "Window well, corrugated steel, 36\" wide x 18\" out x 36\" deep",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "basement",
+        "drainage",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 457,
+          "z": 914
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=windowwell"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.window-well.egress-48x42",
+      "name": "Egress window well, 48\" x 42\" with ladder",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "basement",
+        "egress",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219,
+          "y": 1067,
+          "z": 1219
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=windowwell"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 260,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a8f94",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.radon.fan-inline-4in",
+      "name": "Radon mitigation fan, in-line 4\" with vent pipe",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "radon",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 180,
+          "z": 600
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=radonfan"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 185,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2a2b2e",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.pressure-tank.20gal",
+      "name": "Well pressure tank 20 gal (bladder)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "well",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 381,
+          "y": 381,
+          "z": 711
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=tank"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 165,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.pressure-tank.44gal",
+      "name": "Well pressure tank 44 gal (bladder)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "well",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 432,
+          "y": 432,
+          "z": 1067
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=tank"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 290,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#2f6fd6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.well-pump.submersible-1_2hp",
+      "name": "Submersible well pump 1/2 hp, 4\" (with cable)",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "well",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 100,
+          "y": 100,
+          "z": 800
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=wellpump"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 340,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.septic.tank-1000gal",
+      "name": "Septic tank 1,000 gal, concrete, two lids",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "septic",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2400,
+          "y": 1400,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=septic"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1450,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.septic.tank-1500gal",
+      "name": "Septic tank 1,500 gal, concrete, two lids",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "septic",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2900,
+          "y": 1500,
+          "z": 1650
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=septic"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 1950,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "site.septic.distribution-box-6",
+      "name": "Septic distribution box, 6 outlets",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "septic",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 700,
+          "y": 600,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=dbox"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 120,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a9a94",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Building Materials"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hardware.flashing.kickout-4x4",
+      "name": "Kick-out flashing 4\" x 4\" (where a roof edge meets a wall)",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "flashing",
+        "roof",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 102,
+          "y": 102,
+          "z": 102
+        },
+        "insertion": "bottomCenter",
+        "model": "sitehardware:kind=stepflash"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9bcc0",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Roofing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.boiler.wallhung-100k",
+      "name": "Wall-hung gas condensing boiler 100,000 BTU",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "boiler",
+        "heating",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 305,
+          "z": 711
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=boiler"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2400,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e9ecef",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.radiant.pex-alpex-1_2in-300ft",
+      "name": "Radiant tubing, 1/2\" PEX-AL-PEX, 300 ft coil",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "radiant",
+        "heating",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 520,
+          "y": 520,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=radiantroll"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "coil 300 ft",
+          "purchaseUnit": "roll",
+          "price": {
+            "amount": 165,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e2d4",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Plumbing"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.zone-valve.3_4in",
+      "name": "Zone valve 3/4\" sweat, 24 V actuator",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "heating",
+        "zone",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 100,
+          "y": 80,
+          "z": 140
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=zonevalve"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c0392b",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.chimney.cap-masonry-24x24",
+      "name": "Chimney crown and flue cap, masonry 24\" x 24\"",
+      "category": "misc",
+      "kind": "unit",
+      "tags": [
+        "chimney",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 610,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=chimneycap"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 180,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a8a49a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.chimney.flue-liner-8x8",
+      "name": "Clay flue liner 8\" x 8\" x 24\"",
+      "category": "masonry",
+      "kind": "unit",
+      "tags": [
+        "chimney",
+        "flue",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 254,
+          "y": 254,
+          "z": 610
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=flueliner"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c4693c",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Masonry"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "hvac.stove-pipe.6in-24in",
+      "name": "Single-wall stove pipe 6\" x 24\" with damper",
+      "category": "hardware",
+      "kind": "unit",
+      "tags": [
+        "chimney",
+        "flue",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "cylinder",
+        "size": {
+          "x": 152,
+          "y": 152,
+          "z": 610
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=stovepipe"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#26272a",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "HVAC"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "appliance.gas-log-set-24in",
+      "name": "Vented gas log set 24\" (ceramic logs and burner)",
+      "category": "appliance",
+      "kind": "unit",
+      "tags": [
+        "fireplace",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 300,
+          "z": 250
+        },
+        "insertion": "bottomCenter",
+        "model": "utilitypart:kind=gaslog"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a5a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Fireplaces"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "trim.cabinet.toe-kick-4_5",
+      "name": "Cabinet toe-kick board 4-1/2\" x 1/2\" x 8' (plywood)",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "trim",
+        "cabinet"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 114.3,
+        "thickness": 12.7
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Millwork"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "trim.cabinet.filler-3",
+      "name": "Cabinet filler strip 3\" x 3/4\" x 30\"",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "trim",
+        "cabinet"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76.2,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "30in",
+          "label": "30 in",
+          "length": 762,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c9a8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Millwork"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "trim.cabinet.light-rail-1_5",
+      "name": "Cabinet light rail 1-1/2\" x 3/4\" x 8'",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "trim",
+        "cabinet"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 38.1,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 16,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c9a8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Millwork"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "trim.cabinet.valance-3",
+      "name": "Cabinet valance board 3\" x 3/4\" x 8'",
+      "category": "trim",
+      "kind": "linear",
+      "tags": [
+        "trim",
+        "cabinet"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 76.2,
+        "thickness": 19.05
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 18,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d9c9a8",
+        "roughness": 0.6
+      },
+      "store": {
+        "department": "Millwork"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "drywall.jbead.metal-10ft",
+      "name": "Metal J-bead 1/2\" x 10 ft (drywall edge trim)",
+      "category": "drywall",
+      "kind": "coverage",
+      "tags": [
+        "finish"
+      ],
+      "variants": [
+        {
+          "id": "piece",
+          "label": "10 ft piece",
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "length": 3048.0
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b8bcc0",
+        "roughness": 0.8
+      },
+      "store": {
+        "department": "Drywall"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.sheathing-3in",
+      "name": "Sheathing screw #10 x 3\" (through foam to the framing)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "structural"
+      ],
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 8.6868,
+          "y": 8.6868,
+          "z": 76.19999999999999
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 76.19999999999999,
+          "diameter": 4.826,
+          "head": "hex"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 35
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 86.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 140
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "fastener.screw.sheathing-4in",
+      "name": "Sheathing screw #10 x 4\" (through foam to the framing)",
+      "category": "fastener",
+      "kind": "unit",
+      "tags": [
+        "structural"
+      ],
+      "unit": {
+        "shape": "fastener",
+        "size": {
+          "x": 8.6868,
+          "y": 8.6868,
+          "z": 101.6
+        },
+        "insertion": "bottomCenter",
+        "fastener": {
+          "type": "screw",
+          "length": 101.6,
+          "diameter": 4.826,
+          "head": "hex"
+        }
+      },
+      "variants": [
+        {
+          "id": "box-1lb",
+          "label": "1 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 30,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 35
+          },
+          "default": true
+        },
+        {
+          "id": "box-5lb",
+          "label": "5 lb box",
+          "purchaseUnit": "box",
+          "price": {
+            "amount": 108.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "count": 140
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#2b2b2b",
+        "roughness": 0.5,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Hardware - Fasteners"
+      },
+      "source": "seed"
     }
   ]
 }

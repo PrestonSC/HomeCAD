@@ -18,6 +18,8 @@ const HINTS: Readonly<Record<string, string>> = {
   EXIT_DOOR_SMALL:
     'Select an outside door and make its rough opening about 38 in wide and 82 in tall.',
   EGRESS_SILL_HIGH: 'Lower the window’s sill height to 44 in or less if it serves a bedroom.',
+  NO_HOLD_DOWNS:
+    'Place hold-downs at the ends of braced walls and straps or hurricane ties at the roof (Catalog → Hardware → Connectors).',
   SMOKE_ALARM_LEVEL: 'Place a smoke alarm in a ceiling on that level (Electrical → Smoke alarm).',
   BATH_NO_FAN: 'Place a bath exhaust fan (Plumbing → HVAC and gas) and run its duct outside.',
   RECEPTACLE_SPACING:

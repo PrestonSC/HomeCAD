@@ -28,6 +28,7 @@ import { enclosure } from './enclosures';
 import { connector, siteHardware } from './hardware';
 import { drainPart, fitting, pipeSupport, valve } from './pipework';
 import { ductFitting, hvacPart } from './ductwork';
+import { drainBody, utilityPart } from './utility';
 import { gutterPart, roofPart } from './exterior';
 import {
   buildingPart,
@@ -349,6 +350,8 @@ export const MODELS: Readonly<Record<string, Model>> = {
   paintsupply: paintSupply,
   safetygear: safetyGear,
   buildingpart: buildingPart,
+  drainbody: drainBody,
+  utilitypart: utilityPart,
   siteitem: siteItem,
   plumbingunit: plumbingUnit,
   trimstrip: trimStrip,

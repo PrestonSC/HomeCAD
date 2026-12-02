@@ -97,6 +97,22 @@ export function houseCodeProblems(doc: ProjectDocument): HouseCodeProblem[] {
       }
   }
 
+  // R301.1 and R602.10.6: wind and earthquake loads need a continuous path from the roof to the foundation: hold-downs or straps at braced
+  // wall ends, ties at the roof. Advice for a house of two stories or more with none placed anywhere.
+  const stories = new Set(walls.filter(isExterior).map((w) => levelOf(doc, w)));
+  const ties = (id: string): boolean => /^hardware\.(holdown|strap|hurricane-tie)/.test(id);
+  const hasTies =
+    Object.values(doc.parts).some((p) => ties(p.catalogItemId)) ||
+    all.some((a) => JSON.stringify(a.params).includes('hardware.holdown'));
+  if (stories.size >= 2 && !hasTies)
+    out.push({
+      severity: 'info',
+      code: 'NO_HOLD_DOWNS',
+      message:
+        'A house of two or more stories has no hold-downs or strap ties: braced walls need them at their ends, and the roof needs ties to the walls (IRC R602.10.6, R802.11); the engineer or the local table says which',
+      entityId: walls.find((w) => isExterior(w))!.id,
+    });
+
   const rooms = detectRooms(doc);
   out.push(...roomProblems(doc, rooms));
 

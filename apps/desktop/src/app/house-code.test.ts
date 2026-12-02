@@ -184,4 +184,21 @@ describe('rooms', () => {
     expect(good).not.toContain('BEDROOM_NO_SMOKE_ALARM');
     expect(good).not.toContain('ROOM_NO_DOOR');
   });
+  it('advises hold-downs and ties for a house of two stories until some are placed', () => {
+    const upper = { kind: 'level', levelId: 'L2' };
+    const w2 = {
+      ...asm('w2', 'wall', {
+        length: 5000,
+        layers: [{ kind: 'sheathing', side: 'exterior', item: 'x' }],
+      }),
+      host: upper,
+    };
+    const lower = { ...(wall('w1') as object), host: { kind: 'level', levelId: 'L1' } };
+    expect(codes(doc([lower, w2]))).toContain('NO_HOLD_DOWNS');
+    expect(codes(doc([wall()]))).not.toContain('NO_HOLD_DOWNS');
+    const tied = doc([lower, w2], {
+      p1: { id: 'p1', catalogItemId: 'hardware.holdown.hdu4' },
+    });
+    expect(codes(tied)).not.toContain('NO_HOLD_DOWNS');
+  });
 });

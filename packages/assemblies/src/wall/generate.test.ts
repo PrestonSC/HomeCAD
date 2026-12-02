@@ -371,6 +371,27 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     expect(reach(thin) - reach(thick)).toBeGreaterThan(35);
     expect(thick.r.parts.some((x) => /tape/i.test(x.id))).toBe(true);
   });
+  it('closed-cell spray foam is a skin against the sheathing, open-cell fills the bay', () => {
+    const skin = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.sprayfoam.closed-cell-2in-r13', side: 'interior' },
+      ],
+    });
+    const b = skin.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    expect(b.bbox.max.y - b.bbox.min.y).toBeCloseTo(50.8, 0);
+    expect(b.bbox.min.y).toBeLessThan(-30); // against the outside of the bay
+    expect(b.bbox.max.y).toBeLessThan(10);
+  });
+  it('sheathing with foam on it gets long screws, plain sheathing keeps nails', () => {
+    const fasteners = (item: string): string[] => {
+      const m = make({ layers: [{ kind: 'sheathing', item, side: 'exterior' }] });
+      const sheet = m.r.parts.find((x) => x.catalogItemId === item)!;
+      return (sheet.fastening?.rules ?? []).map((r: { catalogItemId: string }) => r.catalogItemId);
+    };
+    expect(fasteners('sheet.osb.7_16')).toEqual(['fastener.nail.common-8d']);
+    expect(fasteners('sheet.osb.zip-r6')).toEqual(['fastener.screw.sheathing-3in']);
+    expect(fasteners('sheet.osb.zip-r12')).toEqual(['fastener.screw.sheathing-4in']);
+  });
   it('unfaced batts have no paper, and R-23 fills a 2x6 bay', () => {
     const un = make({
       layers: [{ kind: 'insulation', item: 'insulation.batt-unfaced.r13', side: 'interior' }],

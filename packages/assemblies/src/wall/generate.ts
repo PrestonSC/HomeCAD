@@ -168,6 +168,17 @@ const sheetFasteners: Record<string, FasteningSpec> = {
 };
 
 /**
+ * The fasteners for a sheet of this thickness: 8d nails reach through ordinary sheathing, but panels with foam on them (ZIP R-sheathing,
+ * foam board) need screws long enough to go through the foam and still bite the framing by 1-1/4 in.
+ */
+function fastenersFor(kind: string, thickness: number): FasteningSpec {
+  const base = sheetFasteners[kind]!;
+  if (kind !== 'sheathing' || thickness <= 20) return base;
+  const id = thickness <= 40 ? 'fastener.screw.sheathing-3in' : 'fastener.screw.sheathing-4in';
+  return { rules: [{ catalogItemId: id, pattern: 'perSqFt', value: 2.2 }] } as FasteningSpec;
+}
+
+/**
  * Role keys (ADR-0004): `plates/bottom/<i>`, `plates/top/<n>/<i>`, `studs/field/<n>` (or `e<n>` counted from the end), `studs/end/<start|end>`,
  * `studs/corner/<start|end>/<k>`, `blocking/ladder/<start|end>/<k>`, `studs/tee/<n>/<k>`, `opening:<id>/king/<l|r>`,
  * `opening:<id>/jack/<l|r>`, `opening:<id>/header/<k>`, `opening:<id>/sill`, `opening:<id>/cripple/<top|bottom>/<n>`,
@@ -670,6 +681,8 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       const want = named ?? (rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 23 ? 139.7 : 241.3);
       const th = Math.min(want, depth - 2);
       // fiberglass batts come faced with kraft paper (or foil) on the room side, the R-value printed on it; rock wool comes bare
+      // closed-cell spray foam is a skin sprayed on the sheathing, not a fill of the whole bay
+      const closedCell = /closed-cell/.test(l.item);
       const facing = l.facing ?? (/^insulation\.batt\./.test(l.item) ? 'kraft' : 'none');
       const xs = [...new Set(studXs.map((x) => Math.round(x * 100) / 100))].sort((a, b) => a - b);
       let n = 0;
@@ -679,7 +692,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         if (x1 - x0 < 25) continue;
         intersect([rect(x0, zPlateTop, x1, zTopBottom)], cutBatts).forEach((piece, j) => {
           const key = `layer:${i}/batt/${n}${j > 0 ? `.${j}` : ''}`;
-          strip(key, piece, th / 2, th, 'fabric');
+          strip(key, piece, closedCell ? th - depth / 2 : th / 2, th, 'fabric');
           if (facing === 'none') return;
           // the facing on the room side, a little wider than the bay (its flanges are stapled to the studs), with the R-value printed on it
           const bb = bounds(piece.outer);
@@ -792,7 +805,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
             ...(sheetFasteners[l.kind]
               ? {
                   fastening: {
-                    ...sheetFasteners[l.kind]!,
+                    ...fastenersFor(l.kind, sheet.thickness),
                     supports: { x: framingUp, y: framingAcross },
                   } as FasteningSpec,
                 }
