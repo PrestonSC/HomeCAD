@@ -282,3 +282,26 @@ describe('breakers and the service', () => {
     ).toContain('electrical.breaker.50a');
   });
 });
+
+describe('breakers by maker', () => {
+  it('counts the chosen maker’s breaker, with its arc-fault type, and falls back to the plain one', () => {
+    const line = [
+      { x: 0, y: 0, z: 0 },
+      { x: 3000, y: 0, z: 0 },
+    ];
+    const gen = (extra: Record<string, unknown>) => {
+      const p = project([cableRunDefinition as never]);
+      const id = p.addAssembly('cableRun', { points: line, breakerAmps: 20, ...extra });
+      const r = p.resolve();
+      return rules(r.parts.find((x) => x.assemblyId === id)).map((x) => x.catalogItemId);
+    };
+    expect(gen({})).toContain('electrical.breaker.20a');
+    expect(gen({ breakerBrand: 'sqd-qo' })).toContain('electrical.breaker.sqd-qo.20a');
+    expect(gen({ breakerBrand: 'siemens', breaker: 'afci' })).toContain(
+      'electrical.breaker.siemens.afci-20a',
+    );
+    expect(gen({ breakerBrand: 'ge', breaker: 'gfci' })).toContain(
+      'electrical.breaker.ge.gfci-20a',
+    );
+  });
+});

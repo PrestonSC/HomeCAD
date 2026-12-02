@@ -579,8 +579,18 @@ export class RunTool implements Tool {
           (fid) => (env.doc.assemblies[fid ?? '']?.params as { wet?: boolean } | undefined)?.wet,
         );
         const va = loads.reduce((s, l) => s + l.va, 0);
+        // a new circuit from a panel gets the maker the panel's other breakers are
+        const sibling = Object.values(env.doc.assemblies).find(
+          (a) =>
+            a.type === 'cableRun' &&
+            (a.params as { from?: string | null }).from === from &&
+            (a.params as { breakerAmps?: number }).breakerAmps,
+        );
+        const breakerBrand = (sibling?.params as { breakerBrand?: string } | undefined)
+          ?.breakerBrand;
         params = {
           system: 'power',
+          ...(breakerBrand ? { breakerBrand } : {}),
           cable: service ? 'electrical.wire.se-4-0' : cable,
           points: local,
           breakerAmps: touchesPanel && !service ? need : 0,

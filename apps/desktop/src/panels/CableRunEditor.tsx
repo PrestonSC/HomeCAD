@@ -1,4 +1,10 @@
-import { WIRE, cableFacts, gaugeFor } from '@homecad/assemblies';
+import {
+  BREAKER_BRANDS,
+  BREAKER_BRAND_NAMES,
+  WIRE,
+  cableFacts,
+  gaugeFor,
+} from '@homecad/assemblies';
 import type { Assembly } from '@homecad/core';
 import type { AppController } from '../app/app-controller';
 
@@ -97,18 +103,34 @@ export function CableRunEditor({
         </select>
       </label>
       {breaker > 0 && (
-        <label className="field">
-          <span>Breaker protection</span>
-          <select
-            value={p.breaker ?? 'standard'}
-            data-testid="cable-breaker-type"
-            onChange={(e) => patch({ breaker: e.target.value })}
-          >
-            <option value="standard">Standard</option>
-            <option value="afci">Arc-fault (AFCI): bedrooms and living areas</option>
-            <option value="gfci">Ground-fault (GFCI): wet places</option>
-          </select>
-        </label>
+        <>
+          <label className="field">
+            <span>Breaker protection</span>
+            <select
+              value={p.breaker ?? 'standard'}
+              data-testid="cable-breaker-type"
+              onChange={(e) => patch({ breaker: e.target.value })}
+            >
+              <option value="standard">Standard</option>
+              <option value="afci">Arc-fault (AFCI): bedrooms and living areas</option>
+              <option value="gfci">Ground-fault (GFCI): wet places</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>Breaker maker</span>
+            <select
+              value={(p as { breakerBrand?: string }).breakerBrand ?? 'generic'}
+              data-testid="cable-breaker-brand"
+              onChange={(e) => patch({ breakerBrand: e.target.value })}
+            >
+              {BREAKER_BRANDS.map((b) => (
+                <option key={b} value={b}>
+                  {BREAKER_BRAND_NAMES[b]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
       )}
       {f && breaker > 0 && f.amps < breaker && (
         <p role="alert" className="error" data-testid="cable-error">
