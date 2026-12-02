@@ -72,6 +72,12 @@ export function MaterialListPanel() {
         placeholder estimates, not live store prices: check them before buying. Set your own in the
         Catalog tab (“Where the prices come from”).
       </p>
+      {list && list.lines.length > 0 && (
+        <p className="bom-headline" data-testid="bom-headline">
+          <strong>{money(list.total, list.currency)}</strong> estimated for {list.lines.length}{' '}
+          {list.lines.length === 1 ? 'line' : 'lines'} (before tax)
+        </p>
+      )}
       <div className="bom-bar">
         <input
           type="search"

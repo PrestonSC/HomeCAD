@@ -2390,3 +2390,26 @@ body:has(.drag-ghost) {
   border-radius: 999px;
   font-size: 12px;
 }
+.prop-general {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.prop-general > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.params-advanced {
+  margin-top: 8px;
+}
+.params-advanced > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.bom-headline {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}

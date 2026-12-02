@@ -17,7 +17,12 @@ type Schema = any;
 
 const NOT_A_LENGTH =
   /(^|[a-z])(count|plies|rows|edgeIndex|perJoistCrossing|compaction|percent)$|^(count|plies|rows|compaction)$/i;
-const SKIP = new Set(['outline', 'path', 'gates', 'base', 'border', 'patternOrigin']);
+// `meets` is the id of the wall at the other end of a joint: nothing to type
+const SKIP = new Set(['outline', 'path', 'gates', 'base', 'border', 'patternOrigin', 'meets']);
+
+/** Settings that are about how pieces join, rarely changed by hand: shown under "Advanced", out of the way. */
+export const isAdvanced = (leaf: { readonly path: readonly string[] }): boolean =>
+  ['ends', 'tees', 'joins'].includes(leaf.path[0] ?? '');
 
 const humanize = (key: string): string =>
   key
