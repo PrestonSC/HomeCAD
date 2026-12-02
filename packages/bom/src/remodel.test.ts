@@ -117,7 +117,7 @@ describe('a new window in an existing wall', () => {
     const keys = built.map((p) => p.id.split('#')[1]!);
     expect(keys.filter((k) => /\/king\//.test(k))).toHaveLength(2);
     expect(keys.filter((k) => /\/jack\//.test(k))).toHaveLength(2);
-    expect(keys.filter((k) => /\/header\//.test(k))).toHaveLength(2);
+    expect(keys.filter((k) => /\/header\/\d/.test(k))).toHaveLength(2);
     expect(keys.filter((k) => /\/sill$/.test(k))).toHaveLength(1);
     expect(keys.filter((k) => /cripple/.test(k)).length).toBe(4);
     const old = wallParts.filter((p) => p.phaseCreatedId === existing && !p.phaseDemolishedId);

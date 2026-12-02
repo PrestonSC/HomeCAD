@@ -69,6 +69,25 @@ describe('railing on a deck', () => {
   });
 });
 
+describe('a railing round a deck with stairs', () => {
+  it('leaves the side the stairs arrive on open, over their width', () => {
+    const { h, deck } = deckHarness();
+    const s = new AssemblyTool(h.env(), 'stair');
+    h.run(s.click(h.point(16 * 12 * IN + 120, 6 * 12 * IN)));
+    const stair = Object.values(h.doc().assemblies).find((a) => a.type === 'stair')!;
+    const sp = [...h.env().parts.values()].filter((p) => p.assemblyId === stair.id && p.drawn);
+    const y0 = Math.min(...sp.map((p) => p.bbox.min.y));
+    const y1 = Math.max(...sp.map((p) => p.bbox.max.y));
+    const r = new AssemblyTool(h.env(), 'railing');
+    h.run(r.railingRound(deck.id));
+    const rails = Object.values(h.doc().assemblies).filter((a) => a.type === 'railing');
+    expect(rails.length).toBeGreaterThanOrEqual(2);
+    for (const rail of rails)
+      for (const q of rail.params['path'] as Array<{ x: number; y: number }>)
+        if (q.x > 16 * 12 * IN - 200) expect(q.y <= y0 + 40 || q.y >= y1 - 40).toBe(true);
+  });
+});
+
 describe('railing ghost', () => {
   it('shows a post at the cursor, then posts and railing between points', () => {
     const { h } = deckHarness();

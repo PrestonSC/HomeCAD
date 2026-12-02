@@ -377,6 +377,28 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
     });
     const ccw = area2 > 0;
     const top = zJoistTop;
+    // the gate goes on the chosen side, or the longest open one
+    const openEdge = (e: number): boolean => {
+      const a = ring2[e]!;
+      const b = ring2[(e + 1) % ring2.length]!;
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 50) return false;
+      return !(isLedger && Math.abs(a.x - fb.x0) < 2 && Math.abs(b.x - fb.x0) < 2);
+    };
+    let gateEdge = -1;
+    if (sk.gateWidth > 0) {
+      if (sk.gateEdge >= 0 && sk.gateEdge < ring2.length && openEdge(sk.gateEdge))
+        gateEdge = sk.gateEdge;
+      else
+        ring2.forEach((q, e) => {
+          if (!openEdge(e)) return;
+          const len = (e2: number) =>
+            Math.hypot(
+              ring2[(e2 + 1) % ring2.length]!.x - ring2[e2]!.x,
+              ring2[(e2 + 1) % ring2.length]!.y - ring2[e2]!.y,
+            );
+          if (gateEdge < 0 || len(e) > len(gateEdge)) gateEdge = e;
+        });
+    }
     ring2.forEach((q, e) => {
       const n2 = ring2[(e + 1) % ring2.length]!;
       const len = Math.hypot(n2.x - q.x, n2.y - q.y);
@@ -397,20 +419,65 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
       const wo = frame.P(out.x, out.y, 0);
       const outW = { x: wo.x - w0.x, y: wo.y - w0.y };
       const key = `skirting/${e}`;
+      // the gate's window along this side (with a little clear each side), when this is the gate's side
+      const gate =
+        e === gateEdge && sk.gateWidth < len - 200
+          ? (() => {
+              const c = Math.min(
+                Math.max(len * sk.gateAt, sk.gateWidth / 2 + 50),
+                len - sk.gateWidth / 2 - 50,
+              );
+              return { s0: c - sk.gateWidth / 2, s1: c + sk.gateWidth / 2 };
+            })()
+          : null;
+      const inGate = (s: number): boolean => !!gate && s > gate.s0 && s < gate.s1;
+      if (gate) {
+        // the gate swings on two hinges at one side of the window and latches at the other
+        const hz = [top - 200, minGround + sk.groundClearance + 200];
+        for (const [k, z] of hz.entries())
+          if (ctx.catalog.get('hardware.gate.hinge-heavy'))
+            parts.push({
+              roleKey: `${key}/gate/hinge/${k}`,
+              catalogItemId: 'hardware.gate.hinge-heavy',
+              transform: at(...(Object.values(P(gate.s0, st, z)) as [number, number, number])),
+              dims: { kind: 'unit' },
+              layer: 'hardware',
+            });
+        if (ctx.catalog.get('hardware.gate.latch'))
+          parts.push({
+            roleKey: `${key}/gate/latch`,
+            catalogItemId: 'hardware.gate.latch',
+            transform: at(
+              ...(Object.values(P(gate.s1, st, (top + minGround) / 2)) as [number, number, number]),
+            ),
+            dims: { kind: 'unit' },
+            layer: 'hardware',
+          });
+      }
       if (sk.kind === 'vertical') {
         // two rails (under the rim and near the ground) with a board at every pitch down their faces
         const railZ = [top - bw / 2 - 10, minGround + sk.groundClearance + bw / 2 + 10];
-        railZ.forEach((z, k) =>
-          parts.push({
-            roleKey: `${key}/rail/${k}`,
-            catalogItemId: sk.backer,
-            transform: placeLinear(P(0, -bt / 2, z), P(len, -bt / 2, z), { roll: Math.PI / 2 })
-              .transform,
-            dims: { kind: 'linear', length: len },
-            ...withNails(['fastener.screw.deck-3_0in', Math.ceil(len / 406.4) + 1]),
-            layer: 'framing',
-          }),
-        );
+        railZ.forEach((z, k) => {
+          // the rail stops at the gate; the gate carries its own cleats at the same heights
+          const runs: Array<[number, number, string]> = gate
+            ? [
+                [0, gate.s0 - 3, `${key}/rail/${k}`],
+                [gate.s1 + 3, len, `${key}/rail/${k}/b`],
+                [gate.s0 + 3, gate.s1 - 3, `${key}/gate/cleat/${k}`],
+              ]
+            : [[0, len, `${key}/rail/${k}`]];
+          for (const [r0, r1, rk] of runs)
+            if (r1 - r0 > 30)
+              parts.push({
+                roleKey: rk,
+                catalogItemId: sk.backer,
+                transform: placeLinear(P(r0, -bt / 2, z), P(r1, -bt / 2, z), { roll: Math.PI / 2 })
+                  .transform,
+                dims: { kind: 'linear', length: r1 - r0 },
+                ...withNails(['fastener.screw.deck-3_0in', Math.ceil((r1 - r0) / 406.4) + 1]),
+                layer: 'framing',
+              });
+        });
         const pitch = sw + sk.gap;
         const n = Math.max(1, Math.floor((len + sk.gap) / pitch));
         const margin = (len - (n * sw + (n - 1) * sk.gap)) / 2;
@@ -419,7 +486,7 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           const bottom = groundAtS(s) + sk.groundClearance;
           if (top - bottom < 60) continue;
           parts.push({
-            roleKey: `${key}/${j}`,
+            roleKey: inGate(s) ? `${key}/gate/${j}` : `${key}/${j}`,
             catalogItemId: sk.item,
             transform: placeUpright(P(s, st / 2, bottom), P(s, st / 2, top), outW).transform,
             dims: { kind: 'linear', length: top - bottom },
@@ -436,6 +503,7 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
         const bottom = minGround + sk.groundClearance;
         for (let j = 0; j < stripN; j++) {
           const s = stripS(j);
+          if (inGate(s)) continue;
           const b2 = Math.max(bottom, groundAtS(s) + sk.groundClearance);
           parts.push({
             roleKey: `${key}/furring/${j}`,
@@ -446,6 +514,17 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
             layer: 'framing',
           });
         }
+        if (gate)
+          [gate.s0 + bw / 2 + 3, gate.s1 - bw / 2 - 3].forEach((s, k) =>
+            parts.push({
+              roleKey: `${key}/gate/cleat/${k}`,
+              catalogItemId: sk.backer,
+              transform: placeUpright(P(s, -bt / 2, bottom), P(s, -bt / 2, top), outW).transform,
+              dims: { kind: 'linear', length: top - bottom },
+              ...withNails(['fastener.screw.deck-3_0in', 2]),
+              layer: 'framing',
+            }),
+          );
         const pitch = sw + sk.gap;
         // from the decking down; the last board is ripped to the height that is left above the ground
         const rows = Math.max(1, Math.ceil((top - bottom) / pitch - 1e-9));
@@ -454,18 +533,34 @@ export function generateDeck(p: DeckParams, ctx: GenContext): GenResult {
           const h = Math.min(sw, rowTop - bottom);
           if (h < 20) continue;
           const z = rowTop - h / 2;
-          const pieces = splitRun(len, joistMax, 0);
-          pieces.forEach(([s0, s1], k) =>
-            parts.push({
-              roleKey: `${key}/${j}${pieces.length > 1 ? `/${k}` : ''}`,
-              catalogItemId: sk.item,
-              transform: placeLinear(P(s0, st / 2, z), P(s1, st / 2, z), { roll: Math.PI / 2 })
-                .transform,
-              dims: { kind: 'linear', length: s1 - s0, ...(h < sw - 0.5 ? { ripWidth: h } : {}) },
-              ...withNails(['fastener.screw.deck-2_0in', 2 * stripN]),
-              layer: 'finish',
-            }),
-          );
+          // a row runs in lengths of stock; at the gate it is cut, and the cut piece is the gate's
+          const spans: Array<[number, number, boolean]> = gate
+            ? [
+                [0, gate.s0 - 3, false],
+                [gate.s1 + 3, len, false],
+                [gate.s0 + 3, gate.s1 - 3, true],
+              ]
+            : [[0, len, false]];
+          for (const [a0, a1, isGate] of spans) {
+            if (a1 - a0 < 30) continue;
+            const pieces = splitRun(a1 - a0, joistMax, 0);
+            pieces.forEach(([s0, s1], k) =>
+              parts.push({
+                roleKey: `${key}/${isGate ? 'gate/' : ''}${j}${a0 > 0 && !isGate ? 'b' : ''}${pieces.length > 1 ? `/${k}` : ''}`,
+                catalogItemId: sk.item,
+                transform: placeLinear(P(a0 + s0, st / 2, z), P(a0 + s1, st / 2, z), {
+                  roll: Math.PI / 2,
+                }).transform,
+                dims: {
+                  kind: 'linear',
+                  length: s1 - s0,
+                  ...(h < sw - 0.5 ? { ripWidth: h } : {}),
+                },
+                ...withNails(['fastener.screw.deck-2_0in', 2 * stripN]),
+                layer: 'finish',
+              }),
+            );
+          }
         }
       }
     });

@@ -549,4 +549,13 @@ describe('a click puts a whole piece where you click', () => {
     const part = Object.values(h.doc().parts)[0]!;
     close(quatRotate(part.transform.rotation, { x: 1, y: 0, z: 0 }), { x: 0, y: 1, z: 0 }, 4);
   });
+
+  it('a breaker is not dropped about the room: it comes from the cables that leave a panel', () => {
+    const h = harness();
+    h.state.activeItemId = 'electrical.breaker.20a';
+    const t = new PlaceTool(h.env());
+    expect(t.prompt()).toMatch(/cables that leave a panel/);
+    expect(t.click(h.point(0, 0))?.error).toMatch(/cables that leave a panel/);
+    expect(Object.values(h.doc().parts)).toHaveLength(0);
+  });
 });

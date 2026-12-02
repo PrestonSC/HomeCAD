@@ -947,11 +947,101 @@ export class AssemblyTool implements Tool {
         ? Array.from({ length: n }, (_, k) => (ledger + 1 + k) % n)
         : [...Array.from({ length: n }, (_, k) => k), 0];
     const world = worldTransformOf(this.env.doc, deck);
-    this.points = order.map((i) => {
+    const pts = order.map((i) => {
       const w = transformPoint(world, { x: ring[i]!.x, y: ring[i]!.y, z: 0 });
       return { x: w.x, y: w.y, z: w.z };
     });
-    return this.deckRailing(deck);
+    // the guard stops where stairs arrive: cut every side at the stairs' width (a few inches of clear space at each end)
+    const stairs = this.stairBoxes(deck);
+    const runs: Vec3[][] = [];
+    let cur: Vec3[] = [];
+    const flush = (): void => {
+      if (cur.length >= 2) runs.push(cur);
+      cur = [];
+    };
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[i + 1]!;
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const ux = (b.x - a.x) / len;
+      const uy = (b.y - a.y) / len;
+      // the parts of this side the stairs cover, along it
+      const cuts: Array<[number, number]> = [];
+      for (const bx of stairs) {
+        const near = [
+          [bx.x0, bx.y0],
+          [bx.x1, bx.y0],
+          [bx.x1, bx.y1],
+          [bx.x0, bx.y1],
+        ].map(([x, y]) => ({
+          d: Math.abs((x! - a.x) * -uy + (y! - a.y) * ux),
+          t: (x! - a.x) * ux + (y! - a.y) * uy,
+        }));
+        // the stairs meet this side when some corner of their box is on it
+        if (!near.some((q) => q.d < 400)) continue;
+        const ts = near.filter((q) => q.d < 400).map((q) => q.t);
+        cuts.push([Math.min(...ts), Math.max(...ts)]);
+      }
+      cuts.sort((p, q) => p[0] - q[0]);
+      if (cur.length === 0) cur.push(a);
+      let at = 0;
+      for (const [c0, c1] of cuts) {
+        if (c1 <= 0 || c0 >= len) continue;
+        if (c0 > at + 1) cur.push({ x: a.x + ux * c0, y: a.y + uy * c0, z: a.z });
+        flush();
+        at = Math.max(at, c1);
+        if (at < len - 1) cur.push({ x: a.x + ux * at, y: a.y + uy * at, z: a.z });
+      }
+      if (at < len - 1 || cuts.length === 0) cur.push(b);
+      else flush();
+    }
+    flush();
+    if (runs.length === 0) return err('The stairs take up every open side of the deck');
+    const steps = runs.map((r) => {
+      this.points = r;
+      return this.deckRailing(deck, r.length > 0 && stairs.length === 0);
+    });
+    const bad = steps.find((x) => x.error);
+    if (bad) return bad;
+    return {
+      commands: steps.flatMap((x) => x.commands ?? []),
+      label: 'Add railing',
+      done: true,
+      select: steps.flatMap((x) => x.select ?? []),
+    };
+  }
+
+  /** The footprints (x0, y0, x1, y1, in the world) of the stairs standing against a deck. */
+  private stairBoxes(deck: Assembly): Array<{ x0: number; y0: number; x1: number; y1: number }> {
+    const ring = (deck.params['outline'] as { outer: Array<{ x: number; y: number }> }).outer;
+    const inv = invertTransform(worldTransformOf(this.env.doc, deck));
+    const out: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+    for (const a of Object.values(this.env.doc.assemblies)) {
+      if (a.type !== 'stair') continue;
+      const ps = [...this.env.parts.values()].filter((p) => p.assemblyId === a.id && p.drawn);
+      if (ps.length === 0) continue;
+      const box = {
+        x0: Math.min(...ps.map((p) => p.bbox.min.x)),
+        y0: Math.min(...ps.map((p) => p.bbox.min.y)),
+        x1: Math.max(...ps.map((p) => p.bbox.max.x)),
+        y1: Math.max(...ps.map((p) => p.bbox.max.y)),
+      };
+      // against this deck: some corner of the stairs is within the rim's reach of its outline
+      const corners = [
+        [box.x0, box.y0],
+        [box.x1, box.y0],
+        [box.x1, box.y1],
+        [box.x0, box.y1],
+      ];
+      if (
+        corners.some(([x, y]) => {
+          const l = transformPoint(inv, { x: x!, y: y!, z: 0 });
+          return nearestOnRing(ring, l).d < 400;
+        })
+      )
+        out.push(box);
+    }
+    return out;
   }
 
   private deckForPath(): Assembly | undefined {
@@ -977,7 +1067,7 @@ export class AssemblyTool implements Tool {
    * post, the post reaching down alongside the joist. The path is moved onto that face (the deck's edge, less the decking's
    * overhang and the joist's thickness) and the posts go inside it.
    */
-  private deckRailing(deck: Assembly): ToolStep {
+  private deckRailing(deck: Assembly, corners = true): ToolStep {
     const ring = (deck.params['outline'] as { outer: Array<{ x: number; y: number }> }).outer;
     const inv = invertTransform(worldTransformOf(this.env.doc, deck));
     const joist = this.env.resolver.get(
@@ -998,7 +1088,9 @@ export class AssemblyTool implements Tool {
       const l = transformPoint(inv, q);
       const onInner = nearestOnRing(inner, l);
       // a click near a corner of the deck goes to the corner
-      const corner = inner.find((c) => Math.hypot(c.x - l.x, c.y - l.y) < 500);
+      const corner = corners
+        ? inner.find((c) => Math.hypot(c.x - l.x, c.y - l.y) < 500)
+        : undefined;
       const at = corner ?? onInner.point;
       if (!path.some((p) => Math.hypot(p.x - at.x, p.y - at.y) < 1))
         path.push({ x: at.x, y: at.y, z: height });

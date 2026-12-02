@@ -418,10 +418,10 @@
       "lineKey": "lumber.spf.2x4|12ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "12 ft",
-      "quantity": 3,
-      "net": 3,
+      "quantity": 2,
+      "net": 2,
       "unit": "piece",
-      "extPrice": 22.2
+      "extPrice": 14.8
     },
     {
       "lineKey": "lumber.spf.2x4|14ft",
@@ -436,10 +436,10 @@
       "lineKey": "lumber.spf.2x4|16ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "16 ft",
-      "quantity": 14,
-      "net": 13,
+      "quantity": 15,
+      "net": 14,
       "unit": "piece",
-      "extPrice": 147
+      "extPrice": 157.5
     },
     {
       "lineKey": "lumber.spf.2x4|8ft",
@@ -454,10 +454,10 @@
       "lineKey": "lumber.spf.2x4|stud-92_625in",
       "name": "2x4 SPF #2 & Btr",
       "variant": "92-5/8\" stud",
-      "quantity": 122,
-      "net": 117,
+      "quantity": 123,
+      "net": 118,
       "unit": "piece",
-      "extPrice": 481.9
+      "extPrice": 485.85
     },
     {
       "lineKey": "lumber.spf.2x6|10ft",
@@ -649,6 +649,15 @@
       "extPrice": 34
     },
     {
+      "lineKey": "sheet.osb.1_2|4x8",
+      "name": "1/2\" OSB roof sheathing",
+      "variant": "4' x 8'",
+      "quantity": 1,
+      "net": 1,
+      "unit": "sheet",
+      "extPrice": 14.5
+    },
+    {
       "lineKey": "sheet.osb.23_32-tg|4x8",
       "name": "23/32\" OSB T&G subfloor",
       "variant": "4'x8'",
@@ -730,15 +739,15 @@
       "extPrice": 390
     }
   ],
-  "total": 19029.42,
+  "total": 19050.97,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
     "Floor": 88,
-    "South wall": 212,
-    "East wall": 162,
-    "North wall": 208,
-    "West wall": 154,
+    "South wall": 216,
+    "East wall": 164,
+    "North wall": 211,
+    "West wall": 156,
     "Front door": 23,
     "Front window": 21,
     "East window": 27,
