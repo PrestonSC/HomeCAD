@@ -474,7 +474,10 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       // a batt fills each bay between two studs, as thick as its R-value makes it (never thicker than the wall is deep)
       const r = /r(\d+)/.exec(l.item)?.[1];
       const rv = r ? Number(r) : 13;
-      const want = rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 21 ? 139.7 : 241.3;
+      // an item that names its thickness (`-3_5in-`) is that thick; otherwise it follows the R-value
+      const inch = /-(\d+)(?:_(\d+))?in-/.exec(l.item);
+      const named = inch ? Number(`${inch[1]}.${inch[2] ?? 0}`) * 25.4 : null;
+      const want = named ?? (rv <= 15 ? 88.9 : rv <= 19 ? 158.75 : rv <= 21 ? 139.7 : 241.3);
       const th = Math.min(want, depth - 2);
       const xs = [...new Set(studXs.map((x) => Math.round(x * 100) / 100))].sort((a, b) => a - b);
       let n = 0;

@@ -6,6 +6,9 @@ import {
   slopeOf,
   snapBoxToStud,
   snapHeight,
+  wallBayAt,
+  joistBayAt,
+  type JoistBox,
   type StudExtent,
 } from './stud-snap';
 
@@ -186,5 +189,46 @@ describe('a sloped ceiling', () => {
     expect(s.rise).toBeCloseTo(6, 3);
     expect(s.direction).toBeCloseTo(90, 3);
     expect(slopeOf(slopedPlacement({ x: 0, y: 0, z: 0 }, 0, 0).rotation)).toBeNull();
+  });
+});
+
+describe('finding the bay under the cursor', () => {
+  it('is the clear space between the two studs either side', () => {
+    const b = wallBayAt(studs, { x: 24 * IN, z: 40 * IN })!;
+    expect(b.a0).toBeCloseTo(16 * IN + 19.05, 3);
+    expect(b.a1).toBeCloseTo(32 * IN - 19.05, 3);
+    expect(b.between).toEqual(['s1', 's2']);
+    expect(b.b0).toBeCloseTo(38.1, 3);
+  });
+  it('takes the nearer bay when the cursor is on a stud', () => {
+    expect(wallBayAt(studs, { x: 32 * IN + 10, z: 40 * IN })!.between).toEqual(['s2', 's3']);
+    expect(wallBayAt(studs, { x: 32 * IN - 10, z: 40 * IN })!.between).toEqual(['s1', 's2']);
+  });
+  it('finds nothing past the last stud or across a wide gap', () => {
+    expect(wallBayAt(studs, { x: 400 * IN, z: 40 * IN })).toBeNull();
+    expect(wallBayAt([studs[0]!, studs[5]!], { x: 40 * IN, z: 40 * IN })).toBeNull();
+  });
+});
+
+describe('finding the joist bay under the cursor', () => {
+  const joists: JoistBox[] = Array.from({ length: 6 }, (_, k) => ({
+    id: `j${k}`,
+    run: 'x' as const,
+    across0: k * 16 * IN - 19.05,
+    across1: k * 16 * IN + 19.05,
+    along0: 0,
+    along1: 144 * IN,
+    z0: 0,
+    z1: 184.15,
+  }));
+  it('is the clear space between two joists', () => {
+    const b = joistBayAt(joists, { x: 50 * IN, y: 24 * IN })!;
+    expect(b.run).toBe('x');
+    expect(b.between).toEqual(['j1', 'j2']);
+    expect(b.across1 - b.across0).toBeCloseTo(16 * IN - 38.1, 3);
+    expect(b.z1 - b.z0).toBeCloseTo(184.15, 3);
+  });
+  it('finds nothing off the end of the joists', () => {
+    expect(joistBayAt(joists, { x: 50 * IN, y: 200 * IN })).toBeNull();
   });
 });

@@ -20156,6 +20156,7 @@
         "rating": "R-9"
       },
       "tags": [
+        "bayfit",
         "insulation"
       ],
       "sheet": {
@@ -20197,6 +20198,7 @@
         "rating": "R-5"
       },
       "tags": [
+        "bayfit",
         "insulation"
       ],
       "sheet": {
@@ -20238,6 +20240,7 @@
         "rating": "R-10"
       },
       "tags": [
+        "bayfit",
         "insulation"
       ],
       "sheet": {
@@ -72043,6 +72046,2028 @@
         "standoff"
       ],
       "nominal": "Rough 12x12",
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.comfortbatt-3_5in-r15",
+      "name": "Rockwool Comfortbatt R-15 (3.5\" × 15.25\" × 47\")",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "spec": {
+        "rating": "stone wool, non-combustible, hydrophobic"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 8 batts (~40 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 41.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3699347.4
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-3_5in-r15-15_25",
+      "name": "Rockwool Comfortbatt R-15 batt 15.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 387.35,
+        "length": 1193.8,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.12,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-3_5in-r15-23",
+      "name": "Rockwool Comfortbatt R-15 batt 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 1193.8,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.comfortbatt-5_5in-r23",
+      "name": "Rockwool Comfortbatt R-23 (5.5\" × 15.25\" × 47\")",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "spec": {
+        "rating": "stone wool, non-combustible, hydrophobic"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 6 batts (~30 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 47.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2774510.6
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-5_5in-r23-15_25",
+      "name": "Rockwool Comfortbatt R-23 batt 15.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "5.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 387.35,
+        "length": 1193.8,
+        "thickness": 139.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.83,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-5_5in-r23-23",
+      "name": "Rockwool Comfortbatt R-23 batt 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "5.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 1193.8,
+        "thickness": 139.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 12.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.safensound-3in-r12",
+      "name": "Rockwool Safe'n'Sound R-12 (3.0\" × 15.25\" × 47\")",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "spec": {
+        "rating": "stone wool, non-combustible, hydrophobic"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 8 batts (~40 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3699347.4
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.safensound-3in-r12-15_25",
+      "name": "Rockwool Safe'n'Sound R-12 batt 15.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.0\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 387.35,
+        "length": 1193.8,
+        "thickness": 76.2,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.safensound-3in-r12-23",
+      "name": "Rockwool Safe'n'Sound R-12 batt 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.0\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 1193.8,
+        "thickness": 76.2,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.safensound-2_5in-r10",
+      "name": "Rockwool Safe'n'Sound R-10 (2.5\" × 15.25\" × 47\")",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "spec": {
+        "rating": "stone wool, non-combustible, hydrophobic"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 10 batts (~50 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 36.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 4624184.3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.safensound-2_5in-r10-15_25",
+      "name": "Rockwool Safe'n'Sound R-10 batt 15.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 387.35,
+        "length": 1193.8,
+        "thickness": 63.5,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.safensound-2_5in-r10-23",
+      "name": "Rockwool Safe'n'Sound R-10 batt 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 1193.8,
+        "thickness": 63.5,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.comfortbatt-7_25in-r30",
+      "name": "Rockwool Comfortbatt R-30 (7.25\" × 16.25\" × 47\")",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "spec": {
+        "rating": "stone wool, non-combustible, hydrophobic"
+      },
+      "variants": [
+        {
+          "id": "bag",
+          "label": "bag of 4 batts (~21 sq ft)",
+          "purchaseUnit": "bag",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 1970963.8
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-7_25in-r30-16_25",
+      "name": "Rockwool Comfortbatt R-30 batt 16.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "7.25\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 412.75,
+        "length": 1193.8,
+        "thickness": 184.15,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "16.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 13.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortbatt-7_25in-r30-24_25",
+      "name": "Rockwool Comfortbatt R-30 batt 24.25\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "7.25\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 615.95,
+        "length": 1193.8,
+        "thickness": 184.15,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "24.25\" × 47\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 18.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortboard80-1in-r4",
+      "name": "Rockwool ComfortBoard 80 R-4 (1\" × 24\" × 48\")",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit",
+        "board"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 25.4,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "board",
+          "label": "24\" × 48\" board",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 22.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortboard80-1_5in-r6",
+      "name": "Rockwool ComfortBoard 80 R-6 (1.5\" × 24\" × 48\")",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "1.5\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit",
+        "board"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 38.1,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "board",
+          "label": "24\" × 48\" board",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 30.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortboard80-2in-r8",
+      "name": "Rockwool ComfortBoard 80 R-8 (2\" × 24\" × 48\")",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "2\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit",
+        "board"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 50.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "board",
+          "label": "24\" × 48\" board",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 38.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortboard80-3in-r12",
+      "name": "Rockwool ComfortBoard 80 R-12 (3\" × 24\" × 48\")",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit",
+        "board"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 76.2,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "board",
+          "label": "24\" × 48\" board",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 56.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool-bay.comfortboard80-4in-r17",
+      "name": "Rockwool ComfortBoard 80 R-17 (4\" × 24\" × 48\")",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "4\"",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool",
+        "bayfit",
+        "board"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 101.6,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "board",
+          "label": "24\" × 48\" board",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 72.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.rockwool.comfortboard80-2in-r8",
+      "name": "Rockwool ComfortBoard 80 R-8 (2\" × 24\" × 48\"), by the sq ft",
+      "category": "insulation",
+      "kind": "coverage",
+      "tags": [
+        "insulation",
+        "rockwool",
+        "mineral-wool"
+      ],
+      "variants": [
+        {
+          "id": "bundle",
+          "label": "bundle of 4 boards (32 sq ft)",
+          "purchaseUnit": "bundle",
+          "price": {
+            "amount": 152.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2972897.3
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b9b59a",
+        "roughness": 0.95
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.fire-2x4",
+      "name": "Fire blocking 2x4 (laid flat, cut to a stud bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x4",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "stud-92_625in",
+          "label": "92-5/8\" stud",
+          "length": 2352.675,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "stud-104_625in",
+          "label": "104-5/8\" stud",
+          "length": 2657.475,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "fireblock",
+        "framing",
+        "stud"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.solid-2x6",
+      "name": "Solid blocking / bridging 2x6 (cut to a joist bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x6",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 139.7,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "stud-92_625in",
+          "label": "92-5/8\" stud",
+          "length": 2352.675,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "bridging",
+        "framing"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.solid-2x8",
+      "name": "Solid blocking / bridging 2x8 (cut to a joist bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x8",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "bridging",
+        "framing"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 184.15,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.96,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 13.94,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 15.93,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "18ft",
+          "label": "18 ft",
+          "length": 5486.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.92,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.91,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.solid-2x10",
+      "name": "Solid blocking / bridging 2x10 (cut to a joist bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x10",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "bridging",
+        "framing"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 234.95,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 9.76,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 12.21,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14.65,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.09,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 19.53,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "18ft",
+          "label": "18 ft",
+          "length": 5486.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 21.97,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 24.41,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.solid-2x12",
+      "name": "Solid blocking / bridging 2x12 (cut to a joist bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x12",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "bridging",
+        "framing"
+      ],
+      "profile": {
+        "type": "rect",
+        "width": 285.75,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 11.56,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 14.46,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 17.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 20.24,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 23.13,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "18ft",
+          "label": "18 ft",
+          "length": 5486.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 26.02,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "20ft",
+          "label": "20 ft",
+          "length": 6096.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 28.91,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "lumber.blocking.stud-2x4",
+      "name": "Stud-bay blocking 2x4 (cut to a stud bay)",
+      "category": "lumber",
+      "kind": "linear",
+      "nominal": "2x4",
+      "spec": {
+        "species": "SPF",
+        "grade": "#2 & Btr"
+      },
+      "profile": {
+        "type": "rect",
+        "width": 88.9,
+        "thickness": 38.1
+      },
+      "variants": [
+        {
+          "id": "stud-92_625in",
+          "label": "92-5/8\" stud",
+          "length": 2352.675,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 3.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        },
+        {
+          "id": "stud-104_625in",
+          "label": "104-5/8\" stud",
+          "length": 2657.475,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 5.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "8ft",
+          "label": "8 ft",
+          "length": 2438.4,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 4.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "10ft",
+          "label": "10 ft",
+          "length": 3048.0,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 6.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "12ft",
+          "label": "12 ft",
+          "length": 3657.6,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 7.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "14ft",
+          "label": "14 ft",
+          "length": 4267.2,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 8.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        },
+        {
+          "id": "16ft",
+          "label": "16 ft",
+          "length": 4876.8,
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 10.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          }
+        }
+      ],
+      "appearance": {
+        "color": "#d9b98a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Lumber"
+      },
+      "tags": [
+        "bayfit",
+        "blocking",
+        "framing",
+        "stud"
+      ],
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r13-15",
+      "name": "Fiberglass batt R-13 15\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 381.0,
+        "length": 2362.2,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 2.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r13-23",
+      "name": "Fiberglass batt R-13 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 2362.2,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r15-15",
+      "name": "Fiberglass batt R-15 15\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 381.0,
+        "length": 2362.2,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 3.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r15-23",
+      "name": "Fiberglass batt R-15 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "3.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 2362.2,
+        "thickness": 88.9,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r19-15",
+      "name": "Fiberglass batt R-19 15\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "6.25\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 381.0,
+        "length": 2362.2,
+        "thickness": 158.75,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r19-23",
+      "name": "Fiberglass batt R-19 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "6.25\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 2362.2,
+        "thickness": 158.75,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r21-15",
+      "name": "Fiberglass batt R-21 15\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "5.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 381.0,
+        "length": 2362.2,
+        "thickness": 139.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "15\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 4.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r21-23",
+      "name": "Fiberglass batt R-21 23\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "5.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 584.2,
+        "length": 2362.2,
+        "thickness": 139.7,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "23\" × 93\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r30-16",
+      "name": "Fiberglass batt R-30 16\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "9.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 406.4,
+        "length": 1219.2,
+        "thickness": 241.3,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "16\" × 48\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 5.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r30-24",
+      "name": "Fiberglass batt R-30 24\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "9.5\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 241.3,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "24\" × 48\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 7.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r38-16",
+      "name": "Fiberglass batt R-38 16\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "12\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 406.4,
+        "length": 1219.2,
+        "thickness": 304.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "16\" × 48\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 6.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "insulation.fiberglass-bay.r38-24",
+      "name": "Fiberglass batt R-38 24\" wide, cut to fit a bay",
+      "category": "insulation",
+      "kind": "sheet",
+      "nominal": "12\"",
+      "tags": [
+        "insulation",
+        "fiberglass",
+        "bayfit"
+      ],
+      "sheet": {
+        "width": 609.6,
+        "length": 1219.2,
+        "thickness": 304.8,
+        "grain": "length"
+      },
+      "variants": [
+        {
+          "id": "batt",
+          "label": "24\" × 48\" batt",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 9.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#f4a6c0",
+        "roughness": 0.9
+      },
+      "store": {
+        "department": "Insulation"
+      },
       "source": "seed"
     }
   ]

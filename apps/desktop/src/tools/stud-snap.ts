@@ -9,6 +9,9 @@ export interface StudExtent {
   readonly x1: number;
   readonly z0: number;
   readonly z1: number;
+  /** How deep it is across the wall (the cavity), when known. */
+  readonly y0?: number;
+  readonly y1?: number;
 }
 
 export interface BoxSpot {
@@ -95,6 +98,8 @@ export function studExtentsOf(
     let x1 = -Infinity;
     let z0 = Infinity;
     let z1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
     for (const x of [min.x, max.x])
       for (const y of [min.y, max.y])
         for (const z of [min.z, max.z]) {
@@ -102,10 +107,12 @@ export function studExtentsOf(
           const l = transformPoint(toLocal, w);
           x0 = Math.min(x0, l.x);
           x1 = Math.max(x1, l.x);
+          y0 = Math.min(y0, l.y);
+          y1 = Math.max(y1, l.y);
           z0 = Math.min(z0, l.z);
           z1 = Math.max(z1, l.z);
         }
-    out.push({ id: part.id, x0, x1, z0, z1 });
+    out.push({ id: part.id, x0, x1, z0, z1, y0, y1 });
   }
   return out;
 }
@@ -335,4 +342,163 @@ export function slopeOf(rotation: { x: number; y: number; z: number; w: number }
   const flat = Math.hypot(ax, ay);
   if (Math.abs(az) < 1e-6 || flat < 1e-9) return null;
   return { rise: (az / flat) * 12, direction: (Math.atan2(ay, ax) * 180) / Math.PI };
+}
+
+// ───────────────────────────── bays ─────────────────────────────
+
+/** The space between two framing members that a batt, a block or a board snaps into, in the host's frame. */
+export interface Bay {
+  /** Along the host (a wall's x; across the joists for a floor or ceiling). */
+  readonly a0: number;
+  readonly a1: number;
+  /** Up the wall (z), or along the joists. */
+  readonly b0: number;
+  readonly b1: number;
+  /** The depth of the cavity: across a wall (y), or up a joist (z). */
+  readonly d0: number;
+  readonly d1: number;
+  /** The two members either side. */
+  readonly between: readonly [string, string];
+}
+
+/** Widest gap that still counts as a bay (a 24 inch on-centre bay is 22.5 inches clear). */
+const MAX_BAY = 24 * IN;
+const MIN_BAY = 1 * IN;
+
+/**
+ * The stud bay under the cursor on a wall: the clear space between the stud on its left and the stud on its right, as tall as the shorter of
+ * the two studs. On a stud, the bay it is nearest. `null` when there is none (an opening, or no studs).
+ */
+export function wallBayAt(
+  studs: readonly StudExtent[],
+  at: { readonly x: number; readonly z: number },
+): Bay | null {
+  const here = studs.filter((s) => s.z0 <= at.z && s.z1 >= at.z).sort((a, b) => a.x0 - b.x0);
+  let left: StudExtent | undefined;
+  let right: StudExtent | undefined;
+  for (const s of here) {
+    if (s.x1 <= at.x + 0.01) left = s;
+    else if (s.x0 >= at.x - 0.01 && !right) right = s;
+  }
+  // on a stud: take the nearer bay
+  const on = here.find((s) => s.x0 < at.x && s.x1 > at.x);
+  if (on) {
+    const i = here.indexOf(on);
+    const pickRight = at.x - on.x0 > on.x1 - at.x;
+    left = pickRight ? on : here[i - 1];
+    right = pickRight ? here[i + 1] : on;
+  }
+  if (!left || !right) return null;
+  // studs stacked at the same place (a corner) leave no space
+  const a0 = left.x1;
+  const a1 = right.x0;
+  if (a1 - a0 < MIN_BAY || a1 - a0 > MAX_BAY) return null;
+  const b0 = Math.max(left.z0, right.z0);
+  const b1 = Math.min(left.z1, right.z1);
+  if (b1 - b0 < MIN_BAY) return null;
+  const d0 = Math.max(left.y0 ?? -44.45, right.y0 ?? -44.45);
+  const d1 = Math.min(left.y1 ?? 44.45, right.y1 ?? 44.45);
+  return { a0, a1, b0, b1, d0, d1, between: [left.id, right.id] };
+}
+
+/** A joist, rafter or truss chord with its depth, in its host's frame. */
+export interface JoistBox extends JoistExtent {
+  readonly z0: number;
+  readonly z1: number;
+}
+
+/** The joists of a floor, ceiling or roof as they lie in the host's frame (`toLocal` is the inverse of the host's world frame). */
+export function joistBoxesOf(
+  parts: Iterable<ResolvedPart>,
+  assemblyId: string,
+  toLocal: Transform,
+): JoistBox[] {
+  const out: JoistBox[] = [];
+  const prefix = `${assemblyId}#`;
+  for (const part of parts) {
+    if (!part.id.startsWith(prefix)) continue;
+    if (!/^(joists|rafters|trusses|truss)\//.test(part.id.slice(prefix.length))) continue;
+    const { min, max } = part.localBounds;
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const x of [min.x, max.x])
+      for (const y of [min.y, max.y])
+        for (const z of [min.z, max.z]) {
+          const l = transformPoint(toLocal, mat4TransformPoint(part.worldTransform, { x, y, z }));
+          x0 = Math.min(x0, l.x);
+          x1 = Math.max(x1, l.x);
+          y0 = Math.min(y0, l.y);
+          y1 = Math.max(y1, l.y);
+          z0 = Math.min(z0, l.z);
+          z1 = Math.max(z1, l.z);
+        }
+    const wx = x1 - x0;
+    const wy = y1 - y0;
+    const run = wx >= wy ? 'x' : 'y';
+    const across = run === 'x' ? wy : wx;
+    const along = run === 'x' ? wx : wy;
+    if (across > 160 || along < 400) continue;
+    out.push(
+      run === 'x'
+        ? { id: part.id, run, across0: y0, across1: y1, along0: x0, along1: x1, z0, z1 }
+        : { id: part.id, run, across0: x0, across1: x1, along0: y0, along1: y1, z0, z1 },
+    );
+  }
+  return out;
+}
+
+/** A joist bay: `run` is the way the joists go, `across` is the clear width between them and `along` is how far it goes. */
+export interface JoistBay {
+  readonly run: 'x' | 'y';
+  readonly across0: number;
+  readonly across1: number;
+  readonly along0: number;
+  readonly along1: number;
+  /** The depth of the joists: the bottom and top of the cavity. */
+  readonly z0: number;
+  readonly z1: number;
+  readonly between: readonly [string, string];
+}
+
+/** The bay between two joists under the cursor (`x`, `y` in the host's frame); `null` when there is none. */
+export function joistBayAt(
+  joists: readonly JoistBox[],
+  at: { readonly x: number; readonly y: number },
+): JoistBay | null {
+  // the direction is the one whose joists are nearest the cursor
+  let best: JoistBay | null = null;
+  let bestScore = Infinity;
+  for (const run of ['x', 'y'] as const) {
+    const mine = joists.filter((j) => j.run === run).sort((a, b) => a.across0 - b.across0);
+    const across = run === 'x' ? at.y : at.x;
+    const along = run === 'x' ? at.x : at.y;
+    let left: JoistBox | undefined;
+    let right: JoistBox | undefined;
+    for (const j of mine) {
+      if (along < j.along0 - 1 || along > j.along1 + 1) continue;
+      if (j.across1 <= across + 0.01) left = j;
+      else if (j.across0 >= across - 0.01 && !right) right = j;
+    }
+    if (!left || !right) continue;
+    const w = right.across0 - left.across1;
+    if (w < MIN_BAY || w > MAX_BAY) continue;
+    const score = Math.min(across - left.across1, right.across0 - across);
+    if (score >= bestScore) continue;
+    bestScore = score;
+    best = {
+      run,
+      across0: left.across1,
+      across1: right.across0,
+      along0: Math.max(left.along0, right.along0),
+      along1: Math.min(left.along1, right.along1),
+      z0: Math.max(left.z0, right.z0),
+      z1: Math.min(left.z1, right.z1),
+      between: [left.id, right.id],
+    };
+  }
+  return best;
 }
