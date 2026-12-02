@@ -964,7 +964,7 @@ export const TOPICS: readonly Topic[] = [
     ],
   },
   {
-    id: 'prices',
+    id: 'price-sources',
     group: 'Looks and finishes',
     title: 'Where the prices come from',
     summary:
