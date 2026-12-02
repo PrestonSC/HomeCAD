@@ -1,6 +1,6 @@
 import type { SnapKind } from '@homecad/geometry';
 import { ALL_SNAPS } from '@homecad/geometry';
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { FIXTURE_KINDS, FIXTURES, type FixtureGroup } from '@homecad/assemblies';
 import { useAppState } from '../app/app-context';
 import { ASSEMBLY_KINDS, buildToolId } from './assembly-tool';
@@ -10,6 +10,8 @@ interface ToolItem {
   readonly id: ToolId;
   readonly label: string;
   readonly key?: string;
+  /** A heading this item sits under in a long menu. */
+  readonly section?: string;
 }
 interface ToolGroup {
   readonly id: string;
@@ -19,6 +21,10 @@ interface ToolGroup {
 
 const fixturesIn = (g: FixtureGroup): string[] =>
   FIXTURE_KINDS.filter((k) => FIXTURES[k].group === g);
+
+/** Puts the items of a long menu under a heading. */
+const sectioned = (section: string, items: readonly ToolItem[]): ToolItem[] =>
+  items.map((i) => ({ ...i, section }));
 
 const build = (kinds: readonly string[]): ToolItem[] =>
   ASSEMBLY_KINDS.filter((k) => kinds.includes(k.kind)).map((k) => ({
@@ -122,10 +128,65 @@ const GROUPS: readonly ToolGroup[] = [
     id: 'electrical',
     label: 'Electrical',
     items: [
-      ...build(['wallBox', 'ceilingMount', 'ceilingRecessed', 'rack']),
-      ...build(fixturesIn('Electrical')),
-      { id: 'cable-power', label: 'Electrical cable' },
-      { id: 'cable-conduit', label: 'Conduit' },
+      ...sectioned(
+        'Boxes and ceiling lights',
+        build(['wallBox', 'ceilingMount', 'ceilingRecessed']),
+      ),
+      ...sectioned(
+        'Service and panels',
+        build([
+          'panel',
+          'subpanel',
+          'disconnect',
+          'meter',
+          'utilityPole',
+          'servicePole',
+          'transformer',
+          'rack',
+        ]),
+      ),
+      ...sectioned(
+        'Receptacles and switches',
+        build([
+          'receptacle',
+          'gfciReceptacle',
+          'outdoorReceptacle',
+          'rangeOutlet',
+          'dryerOutlet',
+          'switch',
+          'switch3way',
+          'dimmer',
+        ]),
+      ),
+      ...sectioned(
+        'Lights, fans and alarms',
+        build(
+          fixturesIn('Electrical').filter(
+            (k) =>
+              ![
+                'panel',
+                'subpanel',
+                'disconnect',
+                'meter',
+                'utilityPole',
+                'servicePole',
+                'transformer',
+                'receptacle',
+                'gfciReceptacle',
+                'outdoorReceptacle',
+                'rangeOutlet',
+                'dryerOutlet',
+                'switch',
+                'switch3way',
+                'dimmer',
+              ].includes(k),
+          ),
+        ),
+      ),
+      ...sectioned('Cable', [
+        { id: 'cable-power', label: 'Electrical cable' },
+        { id: 'cable-conduit', label: 'Conduit' },
+      ]),
     ],
   },
   {
@@ -208,23 +269,29 @@ function ToolMenu({
         </span>
       </button>
       <div className="tool-menu" role="menu" aria-label={group.label} hidden={!open}>
-        {group.items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="menuitem"
-            className="tool-menu-item"
-            aria-checked={active === item.id}
-            data-testid={`tool-${item.id}`}
-            title={TOOL_NAMES[item.id]}
-            onClick={() => {
-              setOpen(false);
-              onPick(item.id);
-            }}
-          >
-            <span>{item.label}</span>
-            {item.key ? <kbd>{item.key}</kbd> : null}
-          </button>
+        {group.items.map((item, n) => (
+          <Fragment key={item.id}>
+            {item.section && item.section !== group.items[n - 1]?.section ? (
+              <div className="tool-menu-heading" role="presentation">
+                {item.section}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              role="menuitem"
+              className="tool-menu-item"
+              aria-checked={active === item.id}
+              data-testid={`tool-${item.id}`}
+              title={TOOL_NAMES[item.id]}
+              onClick={() => {
+                setOpen(false);
+                onPick(item.id);
+              }}
+            >
+              <span>{item.label}</span>
+              {item.key ? <kbd>{item.key}</kbd> : null}
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>
@@ -398,6 +465,23 @@ export function ToolBar({
             />{' '}
             Ortho
           </label>
+          <label title="When you move something, its lowest point goes to the floor (the level you are drawing on, or 0), so it never floats or sinks">
+            <input
+              type="checkbox"
+              data-testid="snap-floor"
+              checked={s.floorSnap}
+              onChange={(e) => tools.setFloorSnap(e.target.checked)}
+            />{' '}
+            Keep on floor
+          </label>
+          <button
+            type="button"
+            data-testid="drop-to-floor"
+            title="Put the selection down on the floor now"
+            onClick={() => tools.dropToFloor()}
+          >
+            Drop to floor
+          </button>
         </div>
         <details className="snap-menu">
           <summary>More snaps</summary>

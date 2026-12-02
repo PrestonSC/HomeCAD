@@ -30,6 +30,7 @@ import {
 } from '@homecad/core';
 import {
   joistExtentsOf,
+  wallBayAt,
   snapBoxBesideJoist,
   snapBoxToStud,
   snapHeight,
@@ -148,6 +149,35 @@ function nearestOnRing(
   }
   return best;
 }
+/** Highest the operating handle of a breaker may be: 6 ft 7 in (NEC 240.24(A)). */
+const MAX_BREAKER = 79 * 25.4;
+/** The top breaker sits this far below the top of the can. */
+const PANEL_TOP_MARGIN = 90;
+/** The bottom of a panel so that its top breaker is a comfortable 6 ft up at most: 4 ft for a 30 in can, lower for a taller one. */
+const panelMount = (can: number): number =>
+  Math.min(1200, MAX_BREAKER + PANEL_TOP_MARGIN - can - 120);
+/** The electrical fixtures that are fixed to a wall: they snap to it and to a stud, at the height they are usually mounted. */
+const WALL_FIXTURES = [
+  'panel',
+  'subpanel',
+  'disconnect',
+  'meter',
+  'mediaPanel',
+  'receptacle',
+  'gfciReceptacle',
+  'outdoorReceptacle',
+  'rangeOutlet',
+  'dryerOutlet',
+  'switch',
+  'switch3way',
+  'dimmer',
+  'vanityLight',
+  'exteriorLight',
+  'sconce',
+  'floodLight',
+  'dataJack',
+  'coaxJack',
+] as FixtureKind[];
 const MIN = 300; // mm: smaller than this is a click that did not move
 const IN = 25.4;
 
@@ -174,6 +204,9 @@ const MODE: Record<AssemblyKind, Mode> = {
   pool: 'rect',
   cabinetRun: 'line',
   ...(Object.fromEntries(FIXTURE_KINDS.map((k) => [k, 'line'])) as Record<FixtureKind, Mode>),
+  // a panel goes on a wall, in a stud bay (it can still be put down anywhere else)
+  panel: 'host',
+  subpanel: 'host',
   door: 'host',
   window: 'host',
   wallBox: 'host',
@@ -182,6 +215,8 @@ const MODE: Record<AssemblyKind, Mode> = {
   ceilingMount: 'host',
   ceilingRecessed: 'host',
 };
+// everything that is fixed to a wall goes on one: panels in a stud bay, devices beside a stud, at their usual height (each can still be put down anywhere else)
+for (const k of WALL_FIXTURES) MODE[k] = 'host';
 
 /** Doors and windows are both `opening` assemblies. */
 const typeOf = (k: AssemblyKind): Assembly['type'] =>
@@ -351,7 +386,11 @@ export class AssemblyTool implements Tool {
   pointerMove(input: PointerInput): void {
     this.cursor = onPlane(this.env, input.point);
     this.hoverInput =
-      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+      this.kind === 'wallBox' ||
+      this.isCeilingKind ||
+      this.isOpeningKind ||
+      this.kind === 'closet' ||
+      this.isPanelKind
         ? input
         : null;
   }
@@ -364,7 +403,9 @@ export class AssemblyTool implements Tool {
           ? this.ceilingAt(input)
           : this.kind === 'closet'
             ? this.closetAt(input)
-            : this.openingAt(input);
+            : this.isPanelKind
+              ? this.panelAt(input)
+              : this.openingAt(input);
     return this.add(onPlane(this.env, input.point));
   }
 
@@ -423,6 +464,7 @@ export class AssemblyTool implements Tool {
     if (this.kind === 'wallBox') return this.boxGhost() ?? NO_PREVIEW;
     if (this.isOpeningKind) return this.openingGhost() ?? NO_PREVIEW;
     if (this.kind === 'closet') return this.closetGhost() ?? NO_PREVIEW;
+    if (this.isPanelKind) return this.panelGhost() ?? NO_PREVIEW;
     if (this.isCeilingKind) return this.ceilingGhost() ?? NO_PREVIEW;
     const pts = this.cursor ? [...this.points, this.cursor] : this.points;
     if (this.points.length === 0) {
@@ -1118,8 +1160,21 @@ export class AssemblyTool implements Tool {
   /** The box tool wants to know what is under the cursor as it moves, to show where the box would land. */
   wantsHit(): boolean {
     return (
-      this.kind === 'wallBox' || this.isCeilingKind || this.isOpeningKind || this.kind === 'closet'
+      this.kind === 'wallBox' ||
+      this.isCeilingKind ||
+      this.isOpeningKind ||
+      this.kind === 'closet' ||
+      this.isPanelKind
     );
+  }
+
+  /** A fixture that is fixed to a wall (panels, receptacles, switches, disconnects…). */
+  private get isPanelKind(): boolean {
+    return WALL_FIXTURES.includes(this.kind as FixtureKind);
+  }
+
+  private get isPanelCan(): boolean {
+    return this.kind === 'panel' || this.kind === 'subpanel';
   }
 
   private get isOpeningKind(): boolean {
@@ -1282,6 +1337,143 @@ export class AssemblyTool implements Tool {
       message: spot.stud ? 'Box beside the stud' : 'No stud near: the box is where you clicked',
       done: false,
       select: [{ kind: 'assembly', id }],
+    };
+  }
+
+  /**
+   * Where a panel goes for this pointer position: on the face of the wall, centred in the stud bay under the cursor (a panel is
+   * 14 in wide and 16 in on centre studs leave 14-1/2 in), with its bottom at a height that keeps the top breaker under the code's
+   * 6 ft 7 in (NEC 240.24(A)). Alt: where it was clicked. `free` when the cursor is not over a wall.
+   */
+  private planPanel(input: PointerInput):
+    | {
+        free: true;
+      }
+    | {
+        free: false;
+        wall: Assembly;
+        side: 'interior' | 'exterior';
+        x: number;
+        y: number;
+        size: Vec3;
+        mount: number;
+        topBreaker: number;
+        inBay: boolean;
+        can: boolean;
+      }
+    | { error: string } {
+    const { env } = this;
+    const hit = input.hit;
+    const g = hit ? parseGeneratedPartId(hit.part.id) : null;
+    const wall = g ? env.doc.assemblies[g.assemblyId] : undefined;
+    if (!hit || !wall || wall.type !== 'wall') return { free: true };
+    const spec = FIXTURES[this.kind as 'panel' | 'subpanel'];
+    const size = env.resolver.get(spec.item)?.unit?.size;
+    if (!size) return { error: 'The panel is not in the catalog' };
+    const inv = invertTransform(worldTransformOf(env.doc, wall));
+    const local = transformPoint(inv, hit.point);
+    const n = transformPoint(inv, add3(hit.point, hit.normal));
+    const ny = n.y - local.y;
+    if (Math.abs(ny) < 0.5) return { error: 'Click on the flat face of the wall, not its edge' };
+    const side = ny > 0 ? 'interior' : 'exterior';
+    const mount = spec.mount ?? panelMount(size.z);
+    const host = wall.params as {
+      studItem?: string;
+      layers?: Array<{ kind?: string; item?: string; side?: string }>;
+    };
+    const depthOf = (id: string): number =>
+      id.startsWith('sheet:')
+        ? (env.resolver.get(id.slice(6))?.sheet?.thickness ?? 0)
+        : profileSize(env.resolver.get(id))[0];
+    const face = finishedFace(host, side, depthOf);
+    const length = Number((wall.params as { length?: number }).length ?? 0);
+    const studs = studExtentsOf(env.parts.values(), wall.id, inv);
+    const bay =
+      input.alt || !this.isPanelCan
+        ? null
+        : wallBayAt(studs, { x: local.x, z: mount + size.z / 2 });
+    const fits = this.isPanelCan ? bay !== null && bay.a1 - bay.a0 >= size.x - 1 : true;
+    // a panel is centred in its bay; a device goes against the side of the nearest stud, like a box
+    const x = this.isPanelCan
+      ? fits
+        ? (bay!.a0 + bay!.a1) / 2
+        : Math.min(Math.max(local.x, size.x / 2), Math.max(size.x / 2, length - size.x / 2))
+      : input.alt
+        ? local.x
+        : snapBoxToStud(studs, { x: local.x, z: mount + size.z / 2 }, size.x, length).offset;
+    return {
+      free: false,
+      wall,
+      side,
+      x,
+      y: (side === 'interior' ? 1 : -1) * face,
+      size,
+      mount,
+      topBreaker: mount + size.z - PANEL_TOP_MARGIN,
+      can: this.isPanelCan,
+      inBay: fits,
+    };
+  }
+
+  /** A see-through panel where a click would put it on the wall, with the height of its top breaker. */
+  private panelGhost(): Preview | null {
+    const input = this.hoverInput;
+    if (!input) return null;
+    const plan = this.planPanel(input);
+    if ('error' in plan || plan.free) return null;
+    const { env } = this;
+    const yaw = plan.side === 'interior' ? 0 : Math.PI;
+    const local: Transform = {
+      position: { x: plan.x, y: plan.y, z: plan.mount },
+      rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+    };
+    const world = composeTransforms(worldTransformOf(env.doc, plan.wall), local);
+    const inches = Math.round(plan.topBreaker / IN);
+    return {
+      boxes: [
+        {
+          matrix: [...transformToMat4(world)],
+          min: { x: -plan.size.x / 2, y: 0, z: 0 },
+          max: { x: plan.size.x / 2, y: plan.size.y, z: plan.size.z },
+        },
+      ],
+      lines: [],
+      markers: [],
+      label: plan.can
+        ? `${plan.inBay ? 'In the stud bay' : 'No bay that fits'} · top breaker ${inches} in up${plan.topBreaker > MAX_BREAKER ? ' (over the 79 in limit)' : ' (limit 79 in)'}`
+        : `${Math.round(plan.mount / IN)} in to the middle · beside a stud`,
+    };
+  }
+
+  private panelAt(input: PointerInput): ToolStep {
+    const plan = this.planPanel(input);
+    if ('error' in plan) return err(plan.error);
+    const spec = FIXTURES[this.kind as 'panel' | 'subpanel'];
+    if (plan.free)
+      // not over a wall: down where it was clicked, facing the way the plane's x runs
+      return this.create(
+        onPlane(this.env, input.point),
+        { kind: this.kind, raise: spec.mount ?? 0 },
+        {},
+        {},
+      );
+    const yaw = plan.side === 'interior' ? 0 : Math.PI;
+    const world = composeTransforms(worldTransformOf(this.env.doc, plan.wall), {
+      position: { x: plan.x, y: plan.y, z: 0 },
+      rotation: { x: 0, y: 0, z: Math.sin(yaw / 2), w: Math.cos(yaw / 2) },
+    });
+    const step = this.create(
+      world.position,
+      { kind: this.kind, raise: plan.mount },
+      {},
+      { rotation: world.rotation },
+    );
+    return {
+      ...step,
+      message: plan.can
+        ? `Panel on the wall: top breaker ${Math.round(plan.topBreaker / IN)} in up (limit 79 in)`
+        : `On the wall, ${Math.round(plan.mount / IN)} in up`,
+      done: false,
     };
   }
 

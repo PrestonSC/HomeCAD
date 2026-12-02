@@ -418,7 +418,8 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
   panel: device(
     'Main panel (200 A)',
     'electrical.panel.main-200a',
-    1500,
+    // the bottom of the can: 4 ft, so the top breaker is at about 6 ft 3 in, under the 6 ft 7 in the code allows (NEC 240.24)
+    1200,
     undefined,
     [
       { item: 'electrical.ground-rod-5_8', count: 2 },
@@ -435,7 +436,7 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
   subpanel: device(
     'Sub panel (100 A)',
     'electrical.panel.sub-100a',
-    1500,
+    1200,
     undefined,
     [{ item: 'electrical.arc-fault-label', count: 1 }],
     {
@@ -564,7 +565,8 @@ const UTILITY_FIXTURES: Readonly<Record<UtilityKind, FixtureSpec>> = {
     label: 'Electric meter (200 A socket)',
     item: 'electrical.meter.socket-200a',
     dfu: 0,
-    mount: 1500,
+    // the middle of the socket is between 4 and 6 ft up; its load wire runs a short way down to the panel
+    mount: 1200,
     connections: [
       c('Line (from the utility)', 'power', '', 0, 0, 380),
       c('Load (to the panel)', 'power', '', 0, 0, 40),
