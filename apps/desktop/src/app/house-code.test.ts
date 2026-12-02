@@ -98,3 +98,90 @@ describe('house code check', () => {
     );
   });
 });
+
+describe('rooms', () => {
+  const IN2 = 25.4;
+  const rot = (deg: number) => ({
+    x: 0,
+    y: 0,
+    z: Math.sin((deg * Math.PI) / 360),
+    w: Math.cos((deg * Math.PI) / 360),
+  });
+  const wallAt = (id: string, x: number, y: number, deg: number, length: number) => ({
+    ...asm(id, 'wall', {
+      length,
+      layers: [{ kind: 'sheathing', side: 'exterior', item: 'x' }],
+    }),
+    placement: { position: { x, y, z: 0 }, rotation: rot(deg) },
+  });
+  // a 14 ft by 12 ft box of four walls
+  const W = 14 * 12 * IN2;
+  const H = 12 * 12 * IN2;
+  const box = () => [
+    wallAt('n', 0, 0, 0, W),
+    wallAt('e', W, 0, 90, H),
+    wallAt('s', W, H, 180, W),
+    wallAt('w', 0, H, 270, H),
+  ];
+  const onWallOf = (id: string) => ({ kind: 'assembly', assemblyId: id });
+
+  it('finds the room four walls enclose, and calls it a bathroom when a tub is in it', async () => {
+    const { detectRooms } = await import('./rooms');
+    const empty = detectRooms(doc(box()));
+    expect(empty).toHaveLength(1);
+    expect(empty[0]!.area / 92_903.04).toBeGreaterThan(160);
+    const tub = {
+      ...asm('t', 'fixture', { kind: 'tub' }),
+      placement: { position: { x: 2000, y: 2000, z: 0 }, rotation: rot(0) },
+    };
+    expect(detectRooms(doc([...box(), tub]))[0]!.kind).toBe('bathroom');
+  });
+
+  it('a note drawn in the room names it', async () => {
+    const { detectRooms } = await import('./rooms');
+    const d = doc(box()) as unknown as { annotations: unknown };
+    d.annotations = {
+      a: { id: 'a', kind: 'text', text: 'Bedroom 2', position: { x: 1500, y: 1500, z: 0 } },
+    };
+    expect(detectRooms(d as never)[0]!.kind).toBe('bedroom');
+  });
+
+  it('a bedroom needs a way out and a smoke alarm; an exit window and an alarm clear it', () => {
+    const d = doc(box()) as unknown as { annotations: unknown };
+    d.annotations = {
+      a: { id: 'a', kind: 'text', text: 'Bedroom', position: { x: 1500, y: 1500, z: 0 } },
+    };
+    const bad = houseCodeProblems(d as never).map((p) => p.code);
+    expect(bad).toContain('BEDROOM_NO_EGRESS');
+    expect(bad).toContain('BEDROOM_NO_SMOKE_ALARM');
+    expect(bad).toContain('ROOM_NO_DOOR');
+    const win = asm(
+      'win',
+      'opening',
+      {
+        kind: 'window',
+        offset: 2000,
+        roughWidth: 48 * IN2,
+        roughHeight: 36 * IN2,
+        sillHeight: 30 * IN2,
+      },
+      onWallOf('n'),
+    );
+    const door = asm(
+      'dr',
+      'opening',
+      { kind: 'door', offset: 1000, roughWidth: 33 * IN2, roughHeight: 82 * IN2 },
+      onWallOf('w'),
+    );
+    const alarm = {
+      ...asm('sm', 'ceilingFixture', { kind: 'smoke' }),
+      placement: { position: { x: 2000, y: 2000, z: 2400 }, rotation: rot(0) },
+    };
+    const d2 = doc([...box(), win, door, alarm]) as unknown as { annotations: unknown };
+    d2.annotations = d.annotations;
+    const good = houseCodeProblems(d2 as never).map((p) => p.code);
+    expect(good).not.toContain('BEDROOM_NO_EGRESS');
+    expect(good).not.toContain('BEDROOM_NO_SMOKE_ALARM');
+    expect(good).not.toContain('ROOM_NO_DOOR');
+  });
+});

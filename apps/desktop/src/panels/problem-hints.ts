@@ -22,6 +22,13 @@ const HINTS: Readonly<Record<string, string>> = {
   BATH_NO_FAN: 'Place a bath exhaust fan (Plumbing → HVAC and gas) and run its duct outside.',
   RECEPTACLE_SPACING:
     'Add a receptacle along that wall (Electrical → Receptacle): one every 12 ft, and in every wall space 2 ft or wider.',
+  ROOM_NO_DOOR: 'Add a door or a cased opening in one of the room’s walls.',
+  ROOM_TOO_SMALL: 'Move a wall to make the room at least 70 sq ft and 7 ft across.',
+  BEDROOM_NO_EGRESS:
+    'Add a window of at least 5.7 sq ft with its sill at 44 in or lower, or an outside door, in the bedroom.',
+  BEDROOM_NO_SMOKE_ALARM: 'Place a smoke alarm in the bedroom ceiling (Electrical → Smoke alarm).',
+  BATH_NO_RECEPTACLE:
+    'Place a GFCI receptacle in the bathroom, within 3 ft of the sink (Electrical → Receptacle).',
   WINDOW_EGRESS:
     'A bedroom window needs a clear opening of 5.7 sq ft: make it larger or use a casement.',
   CABLE_UNDERSIZED: 'Use heavier cable (12 AWG for 20 A) or a smaller breaker.',
