@@ -48,7 +48,9 @@ export const ClosetParams = z.object({
   /** Extra shelves under the top one. */
   extraShelves: z.number().int().min(0).max(8).default(0),
   /** The shelf: ventilated wire, or wood boards. */
-  shelfStyle: z.enum(['wire', 'wood']).default('wire'),
+  shelfStyle: z.enum(['wire', 'wood', 'builtin']).default('wire'),
+  /** The panel material of a built-in (sides, back and fixed shelves). */
+  builtinItem: z.string().default('sheet.plywood.sanded.3_4'),
   /** Clothes on hangers in the drawing. */
   hangers: z.boolean().default(true),
 });
@@ -86,6 +88,47 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
   const rods = p.doubleRod ? [82 * IN, 42 * IN] : [p.rodHeight];
   const lod = ctx.lod !== 'massing';
 
+  // a built-in: sides, back and fixed shelves of sheet goods, floor to the top shelf, with the rod fitted between the sides
+  const builtin = p.shelfStyle === 'builtin';
+  const sheet = builtin ? ctx.catalog.get(p.builtinItem) : undefined;
+  const bt = sheet?.sheet?.thickness ?? 18.2562;
+  const innerL = builtin ? xl + bt : xl;
+  const innerR = builtin ? xr - bt : xr;
+  const innerW = innerR - innerL;
+  const innerMid = (innerL + innerR) / 2;
+  if (builtin && !sheet?.sheet)
+    diagnostics.push({
+      severity: 'error',
+      code: 'CLOSET_NO_ITEM',
+      message: `${p.builtinItem} is not a sheet in the catalog`,
+    });
+  const ymin = Math.min(y0, back);
+  const panel = (
+    role: string,
+    pos: { x: number; y: number; z: number },
+    rotation: { x: number; y: number; z: number; w: number },
+    w: number,
+    h: number,
+  ): void => {
+    parts.push({
+      roleKey: role,
+      catalogItemId: p.builtinItem,
+      transform: { position: pos, rotation },
+      dims: {
+        kind: 'sheet',
+        outline: {
+          outer: [
+            { x: 0, y: 0 },
+            { x: w, y: 0 },
+            { x: w, y: h },
+            { x: 0, y: h },
+          ],
+        },
+      },
+      layer: 'furnishing',
+    } as GeneratedPart);
+  };
+
   // rods, about a foot from the back wall (the clothes hang in the middle of the depth, a hanger is 20 in wide)
   const rodY = sign * (face + Math.min(p.depth - 6 * IN, p.depth / 2 + 3 * IN));
   const rodStock = stockFor(p.width);
@@ -105,7 +148,7 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
     parts.push({
       roleKey: `rod/${i}`,
       catalogItemId: item.id,
-      transform: { position: { x: p.offset, y: rodY, z }, rotation: rot(yaw) },
+      transform: { position: { x: builtin ? innerMid : p.offset, y: rodY, z }, rotation: rot(yaw) },
       dims: { kind: 'unit' },
       layer: 'furnishing',
     } as GeneratedPart);
@@ -116,10 +159,10 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
       parts.push(
         ...buildModel(
           item.unit.model,
-          { w: p.width, d: rodSize.y, h: rodSize.z },
+          { w: builtin ? innerW : p.width, d: rodSize.y, h: rodSize.z },
           paletteFrom(item.appearance?.color ?? '#c0c3c6', false),
           { hangers: String(p.hangers ? Math.max(2, Math.round(p.width / 140)) : 0) },
-          { x: p.offset, y: rodY, z, yaw },
+          { x: builtin ? innerMid : p.offset, y: rodY, z, yaw },
         ).map((g) => ({ ...g, roleKey: g.roleKey.replace('display/', `display/rod${i}-`) })),
       );
   });
@@ -130,6 +173,18 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
   for (let i = 1; i <= p.extraShelves; i++)
     levels.push(p.shelfHeight - (i * (p.shelfHeight - rodTop - 80)) / (p.extraShelves + 1) - 0);
   levels.forEach((z, i) => {
+    if (builtin) {
+      // a fixed shelf between the sides, in front of the back panel
+      const [ya, yb] = y0 < back ? [y0, back - bt] : [back + bt, y0];
+      panel(
+        `shelf/${i}`,
+        { x: innerL, y: ya, z: z - bt },
+        { x: 0, y: 0, z: 0, w: 1 },
+        innerW,
+        yb - ya,
+      );
+      return;
+    }
     if (p.shelfStyle === 'wire') {
       const item = ctx.catalog.get(`closet.wire-shelf-${rodStock.id}`);
       if (!item?.unit) return;
@@ -207,6 +262,17 @@ export function generateCloset(p: ClosetParams, ctx: GenContext): GenResult {
     }
   });
 
+  if (builtin) {
+    const top = Math.max(p.shelfHeight, ...levels);
+    const h = top;
+    // the sides stand on the floor and run up to the top shelf: x runs along the wall, so a side's outline runs front to back
+    const q = { x: 0.5, y: 0.5, z: 0.5, w: 0.5 };
+    panel('side/left', { x: xl, y: ymin, z: 0 }, q, p.depth, h);
+    panel('side/right', { x: xr - bt, y: ymin, z: 0 }, q, p.depth, h);
+    // the back stands against the back wall, its thickness toward the room
+    const qx = { x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
+    panel('back', { x: innerL, y: sign > 0 ? back : back + bt, z: 0 }, qx, innerW, h);
+  }
   // checks
   if (p.depth < 22 * IN)
     diagnostics.push({

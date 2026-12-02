@@ -69,6 +69,40 @@ describe('closet', () => {
   });
 });
 
+describe('a built-in closet', () => {
+  const m = make({ width: 72 * IN, depth: 24 * IN, shelfStyle: 'builtin', extraShelves: 1 });
+  const find = (suffix: string) => m.mine.find((x) => x.id.endsWith(`#${suffix}`))!;
+  it('has two sides, a back and fixed shelves of sheet goods, each counted', () => {
+    expect(m.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    for (const r of ['side/left', 'side/right', 'back', 'shelf/0', 'shelf/1'])
+      expect(find(r).catalogItemId).toBe('sheet.plywood.sanded.3_4');
+    expect(m.mine.some((x) => x.catalogItemId.startsWith('closet.wire-shelf'))).toBe(false);
+  });
+  it('the sides stand on the floor at each end and run front to back, up to the top shelf', () => {
+    const l = find('side/left').bbox;
+    const r = find('side/right').bbox;
+    expect(l.min.z).toBeCloseTo(0, 0);
+    expect(l.max.z).toBeCloseTo(84 * IN, 0);
+    expect(l.max.x - l.min.x).toBeCloseTo(18.2562, 1);
+    expect(l.max.y - l.min.y).toBeCloseTo(24 * IN, 0);
+    expect(r.max.x - l.min.x).toBeCloseTo(72 * IN, 0);
+  });
+  it('the back is against the back wall and the shelves are between the sides and in front of it', () => {
+    const b = find('back').bbox;
+    const s = find('shelf/0').bbox;
+    expect(b.max.y - b.min.y).toBeCloseTo(18.2562, 1);
+    expect(b.max.x - b.min.x).toBeCloseTo(72 * IN - 2 * 18.2562, 0);
+    expect(s.max.y).toBeLessThanOrEqual(b.min.y + 0.5);
+    expect(s.max.z).toBeCloseTo(84 * IN, 0);
+    expect(s.max.x - s.min.x).toBeCloseTo(72 * IN - 2 * 18.2562, 0);
+  });
+  it('on the other side of the wall the built-in is mirrored across it', () => {
+    const o = make({ width: 72 * IN, shelfStyle: 'builtin', side: 'exterior' });
+    const b = o.mine.find((x) => x.id.endsWith('#back'))!.bbox;
+    expect(b.max.y).toBeLessThan(0);
+  });
+});
+
 describe('a cased opening', () => {
   const make2 = (kind: string) => {
     const p = project([wallDefinition as never, openingDefinition as never]);
