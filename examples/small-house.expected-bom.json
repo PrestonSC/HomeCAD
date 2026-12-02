@@ -418,19 +418,19 @@
       "lineKey": "lumber.spf.2x4|12ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "12 ft",
-      "quantity": 4,
-      "net": 4,
+      "quantity": 5,
+      "net": 5,
       "unit": "piece",
-      "extPrice": 29.6
+      "extPrice": 37
     },
     {
       "lineKey": "lumber.spf.2x4|14ft",
       "name": "2x4 SPF #2 & Btr",
       "variant": "14 ft",
-      "quantity": 5,
-      "net": 4,
+      "quantity": 4,
+      "net": 3,
       "unit": "piece",
-      "extPrice": 44.5
+      "extPrice": 35.6
     },
     {
       "lineKey": "lumber.spf.2x4|16ft",
@@ -454,10 +454,10 @@
       "lineKey": "lumber.spf.2x4|stud-92_625in",
       "name": "2x4 SPF #2 & Btr",
       "variant": "92-5/8\" stud",
-      "quantity": 118,
-      "net": 113,
+      "quantity": 120,
+      "net": 115,
       "unit": "piece",
-      "extPrice": 466.1
+      "extPrice": 474
     },
     {
       "lineKey": "lumber.spf.2x6|10ft",
@@ -478,13 +478,22 @@
       "extPrice": 395.2
     },
     {
+      "lineKey": "lumber.spf.2x8|12ft",
+      "name": "2x8 SPF #2 & Btr",
+      "variant": "12 ft",
+      "quantity": 1,
+      "net": 1,
+      "unit": "piece",
+      "extPrice": 11.95
+    },
+    {
       "lineKey": "lumber.spf.2x8|16ft",
       "name": "2x8 SPF #2 & Btr",
       "variant": "16 ft",
-      "quantity": 36,
-      "net": 36,
+      "quantity": 38,
+      "net": 38,
       "unit": "piece",
-      "extPrice": 573.48
+      "extPrice": 605.34
     },
     {
       "lineKey": "lumber.spf.2x8|18ft",
@@ -494,15 +503,6 @@
       "net": 10,
       "unit": "piece",
       "extPrice": 197.12
-    },
-    {
-      "lineKey": "lumber.spf.2x8|20ft",
-      "name": "2x8 SPF #2 & Btr",
-      "variant": "20 ft",
-      "quantity": 3,
-      "net": 2,
-      "unit": "piece",
-      "extPrice": 59.73
     },
     {
       "lineKey": "building.weatherstrip.door-kit|each",
@@ -739,12 +739,12 @@
       "extPrice": 390
     }
   ],
-  "total": 19048.21,
+  "total": 19038.69,
   "unpricedLines": 0,
   "assemblies": {
     "Foundation": 70,
     "Floor": 88,
-    "South wall": 210,
+    "South wall": 212,
     "East wall": 162,
     "North wall": 208,
     "West wall": 154,

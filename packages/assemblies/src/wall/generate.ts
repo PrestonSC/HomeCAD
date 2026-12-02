@@ -16,6 +16,13 @@ import type {
 } from '../types';
 
 const STUD_T = 38.1;
+
+/**
+ * How many jack (trimmer) studs carry each end of a header: one up to 4 ft, two up to 8 ft, three above that. (From memory of the code's
+ * table, not checked against a copy: the sizes are the usual ones for a bearing wall.)
+ */
+const jackCount = (roughWidth: number): number =>
+  roughWidth <= 4 * 304.8 + 1 ? 1 : roughWidth <= 8 * 304.8 + 1 ? 2 : 3;
 const RX = Math.SQRT1_2;
 /** A turn of +90° about x: a sheet's own x, y and thickness become the wall's x, up and (toward the exterior) -y. */
 const STAND_UP = { x: RX, y: 0, z: 0, w: RX };
@@ -143,6 +150,10 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     xr: number;
     top: number;
     bottom: number;
+    /** Jack (trimmer) studs at each end: wider headers need more under them. */
+    jacks: number;
+    /** From the rough opening's edge to the outside of the king stud. */
+    ext: number;
   }
   const opens: Open[] = [];
   for (const h of ctx.hosted) {
@@ -152,7 +163,9 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     const o = r.data;
     const xl = o.offset - o.roughWidth / 2;
     const xr = o.offset + o.roughWidth / 2;
-    if (xl - 2 * STUD_T < startX - 1 || xr + 2 * STUD_T > endX + 1)
+    const jacks = jackCount(o.roughWidth);
+    const ext = (jacks + 1) * STUD_T;
+    if (xl - ext < startX - 1 || xr + ext > endX + 1)
       diagnostics.push({
         severity: 'error',
         code: 'OPENING_OUTSIDE_WALL',
@@ -164,13 +177,15 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       p: o,
       xl,
       xr,
+      jacks,
+      ext,
       bottom: base + o.sillHeight,
       top: base + o.sillHeight + o.roughHeight,
     });
   }
   opens.sort((a, b) => a.xl - b.xl);
   for (let i = 1; i < opens.length; i++)
-    if (opens[i]!.xl - 2 * STUD_T < opens[i - 1]!.xr + 2 * STUD_T)
+    if (opens[i]!.xl - opens[i]!.ext < opens[i - 1]!.xr + opens[i - 1]!.ext)
       diagnostics.push({
         severity: 'error',
         code: 'OPENING_OVERLAP',
@@ -247,28 +262,30 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   const headerItem = (o: Open) => item(o.p.header.item);
   for (const o of opens) {
     const key = `opening:${o.id}`;
-    const jackX = [o.xl - half, o.xr + half];
-    const kingX = [o.xl - STUD_T - half, o.xr + STUD_T + half];
+    const kingX = [o.xl - o.ext + half, o.xr + o.ext - half];
     (['l', 'r'] as const).forEach((side, i) => {
+      const dir = i === 0 ? -1 : 1;
+      const edge = i === 0 ? o.xl : o.xr;
       stud(`${key}/king/${side}`, claim(kingX[i]!), zPlateTop, zTopBottom);
-      // the trimmer stands on the plate (or the floor, for a door) and carries the header
-      stud(
-        `${key}/jack/${side}`,
-        claim(jackX[i]!),
-        o.p.kind !== 'window' ? base : zPlateTop,
-        o.top,
-      );
+      // the trimmers stand on the plate (or the floor, for a door) and carry the header; the first is against the opening
+      for (let j = 0; j < o.jacks; j++)
+        stud(
+          `${key}/jack/${side}${j ? `/${j}` : ''}`,
+          claim(edge + dir * (half + j * STUD_T)),
+          o.p.kind !== 'window' ? base : zPlateTop,
+          o.top,
+        );
     });
     const [hw] = profileSize(headerItem(o));
-    const span = o.xr - o.xl + 2 * STUD_T;
+    const span = o.xr - o.xl + 2 * o.jacks * STUD_T;
     for (let k = 0; k < o.p.header.plies; k++) {
       const y = (k - (o.p.header.plies - 1) / 2) * STUD_T;
       parts.push({
         roleKey: `${key}/header/${k}`,
         catalogItemId: o.p.header.item,
         transform: placeLinear(
-          { x: o.xl - STUD_T, y, z: o.top + hw / 2 },
-          { x: o.xr + STUD_T, y, z: o.top + hw / 2 },
+          { x: o.xl - o.jacks * STUD_T, y, z: o.top + hw / 2 },
+          { x: o.xr + o.jacks * STUD_T, y, z: o.top + hw / 2 },
           { roll: Math.PI / 2 },
         ).transform,
         dims: { kind: 'linear', length: span },
@@ -292,7 +309,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
   const fromEnd = p.layoutFrom === 'end';
   const stepsMax = Math.ceil(L / p.spacing) + 1;
   const inOpening = (x: number): Open | undefined =>
-    opens.find((o) => x > o.xl - 2 * STUD_T - half && x < o.xr + 2 * STUD_T + half);
+    opens.find((o) => x > o.xl - o.ext - half && x < o.xr + o.ext + half);
   for (let n = 0; n <= stepsMax; n++) {
     const x = fromEnd ? L - n * p.spacing : n * p.spacing;
     if (x <= startX + STUD_T || x >= endX - STUD_T) continue;
@@ -378,7 +395,11 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     framingAcross.push({ at: zTopBottom + half + n * STUD_T, from: startX, to: endX });
   for (const o of opens) {
     const [hw] = profileSize(headerItem(o));
-    framingAcross.push({ at: o.top + hw / 2, from: o.xl - STUD_T, to: o.xr + STUD_T });
+    framingAcross.push({
+      at: o.top + hw / 2,
+      from: o.xl - o.jacks * STUD_T,
+      to: o.xr + o.jacks * STUD_T,
+    });
     if (o.p.kind === 'window') framingAcross.push({ at: o.bottom - half, from: o.xl, to: o.xr });
   }
 

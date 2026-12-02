@@ -134,6 +134,18 @@ describe('wall: openings', () => {
     expect(xs.every((x) => x < 6 * FT - 19 * IN - 38.1 || x > 6 * FT + 19 * IN + 38.1)).toBe(true);
   });
 
+  it('a wide opening gets a second jack stud at each end, under a header that bears on both', () => {
+    const w = make({}, [{ ...door, roughWidth: 60 * IN, offset: 6 * FT }]);
+    const id = w.oids[0]!;
+    expect(w.r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    for (const k of ['jack/l', 'jack/l/1', 'jack/r', 'jack/r/1'])
+      expect(w.roles).toContain(`opening:${id}/${k}`);
+    const j1 = w.find(`opening:${id}/jack/l/1`).bbox;
+    const king = w.find(`opening:${id}/king/l`).bbox;
+    expect(j1.min.x).toBeCloseTo(king.max.x, 3);
+    expect(w.find(`opening:${id}/header/0`).bbox.min.x).toBeCloseTo(j1.min.x, 3);
+  });
+
   it('a window has a sill, cripples below it, and a header', () => {
     const w = make({}, [window]);
     const id = w.oids[0]!;
