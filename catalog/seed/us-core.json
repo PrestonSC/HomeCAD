@@ -83037,6 +83037,7957 @@
       },
       "source": "seed",
       "nominal": "36\" x 36\""
+    },
+    {
+      "id": "furniture.rug.2x3",
+      "name": "Area rug 2' x 3' (solid, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 914.4,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=solid,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 39,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a7f72",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.3x5",
+      "name": "Area rug 3' x 5' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 1524.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#9a8f80",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.4x6",
+      "name": "Area rug 4' x 6' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 1828.8,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.5x8",
+      "name": "Area rug 5' x 8' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 2438.3999999999996,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a55",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.6x9",
+      "name": "Area rug 6' x 9' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 2743.2,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 279,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6f7d8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.9x12",
+      "name": "Area rug 9' x 12' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2743.2,
+          "y": 3657.6,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 449,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a55",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.10x14",
+      "name": "Area rug 10' x 14' (border, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 3048.0,
+          "y": 4267.2,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 649,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6f7d8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.8x10-stripe",
+      "name": "Area rug 8' x 10' (stripe, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.3999999999996,
+          "y": 3048.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=stripe,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 229,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f6f8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.9x12-stripe",
+      "name": "Area rug 9' x 12' (stripe, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2743.2,
+          "y": 3657.6,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=stripe,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 379,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#4f6f8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.8x10-shag",
+      "name": "Area rug 8' x 10' (shag, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.3999999999996,
+          "y": 3048.0,
+          "z": 30
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=shag,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 289,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e2d4",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.5x8-shag",
+      "name": "Area rug 5' x 8' (shag, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 2438.3999999999996,
+          "z": 30
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=shag,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 169,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#e8e2d4",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.8x10-jute",
+      "name": "Area rug 8' x 10' (jute, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.3999999999996,
+          "y": 3048.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=jute,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 199,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b69b6a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.5x8-jute",
+      "name": "Area rug 5' x 8' (jute, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 2438.3999999999996,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=jute,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b69b6a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.runner-2_5x8",
+      "name": "Area rug 2.5' x 8' (runner, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 2438.3999999999996,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=runner,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 89,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.runner-2_5x10",
+      "name": "Area rug 2.5' x 10' (runner, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 3048.0,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=runner,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 109,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.runner-2_5x12",
+      "name": "Area rug 2.5' x 12' (runner, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 3657.6,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=runner,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.round-4",
+      "name": "Area rug 4' x 4' (border, round)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 1219.1999999999998,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a55",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.round-6",
+      "name": "Area rug 6' x 6' (border, round)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 1828.8,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 179,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#8a6a55",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.round-8",
+      "name": "Area rug 8' x 8' (border, round)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 2438.3999999999996,
+          "y": 2438.3999999999996,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=round"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 299,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#6f7d8a",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.oval-5x8",
+      "name": "Area rug 5' x 8' (border, oval)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 2438.3999999999996,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=oval"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.oval-6x9",
+      "name": "Area rug 6' x 9' (border, oval)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 2743.2,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=border,shape=oval"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 259,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#7d6f62",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "furniture.rug.doormat-2x3",
+      "name": "Area rug 2' x 3' (solid, rect)",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "furniture",
+        "rug",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 914.4,
+          "z": 12.7
+        },
+        "insertion": "bottomCenter",
+        "model": "rug:style=solid,shape=rect"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5a4630",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Furniture"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.board-on-board-cedar",
+      "name": "Board and board vertical siding, cedar (1x8 boards with 1x4 over the gaps, overlapping)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 9.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0764a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.board-on-board-pine",
+      "name": "Board and board vertical siding, rough-sawn pine (1x8 with 1x4 over the gaps)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 5.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#a98a5c",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-shiplap-cedar",
+      "name": "Vertical shiplap cedar siding 1x8 (rabbeted, each board lapping the next)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 8.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0764a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-shiplap-pine",
+      "name": "Vertical shiplap pine siding 1x8 (rabbeted, each board lapping the next)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 4.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-tg-cedar",
+      "name": "Vertical tongue and groove cedar siding 1x6",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 8.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0764a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-tg-pine",
+      "name": "Vertical tongue and groove pine siding 1x6",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "sqft",
+          "label": "per sq ft",
+          "purchaseUnit": "sqft",
+          "price": {
+            "amount": 4.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 92903.04
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8a56a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-t1-11-plywood",
+      "name": "T1-11 grooved plywood siding panel 4' x 8' (grooves 8\" on centre)",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "piece",
+          "label": "panel (32 sq ft)",
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 42,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 2972897.28
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b79a6a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "siding.wood.vertical-t1-11-cedar",
+      "name": "T1-11 cedar grooved siding panel 4' x 9'",
+      "category": "siding",
+      "kind": "coverage",
+      "tags": [
+        "siding",
+        "wood",
+        "vertical"
+      ],
+      "variants": [
+        {
+          "id": "piece",
+          "label": "panel (36 sq ft)",
+          "purchaseUnit": "piece",
+          "price": {
+            "amount": 78,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "yield": {
+            "area": 3344509.44
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#b0764a",
+        "roughness": 0.85
+      },
+      "store": {
+        "department": "Siding"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.head-fixed-chrome",
+      "name": "Shower head, fixed, wall arm, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 260,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=head,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 55.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.head-fixed-nickel",
+      "name": "Shower head, fixed, wall arm, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 260,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=head,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 60.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.head-fixed-black",
+      "name": "Shower head, fixed, wall arm, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 260,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=head,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 57.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.head-fixed-brass",
+      "name": "Shower head, fixed, wall arm, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 200,
+          "y": 260,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=head,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-12-chrome",
+      "name": "Rain shower head 12\", wall arm, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 400,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 140.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-12-nickel",
+      "name": "Rain shower head 12\", wall arm, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 400,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 154.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-12-black",
+      "name": "Rain shower head 12\", wall arm, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 400,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 147.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-12-brass",
+      "name": "Rain shower head 12\", wall arm, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 305,
+          "y": 400,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 175.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-16-chrome",
+      "name": "Rain shower head 16\", wall arm, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406,
+          "y": 500,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 210.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-16-nickel",
+      "name": "Rain shower head 16\", wall arm, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406,
+          "y": 500,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 231.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-16-black",
+      "name": "Rain shower head 16\", wall arm, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406,
+          "y": 500,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 220.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.rain-16-brass",
+      "name": "Rain shower head 16\", wall arm, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 406,
+          "y": 500,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=rain,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 262.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.handheld-bar-chrome",
+      "name": "Handheld shower on a slide bar (24\"), chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 120,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=handheld,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.handheld-bar-nickel",
+      "name": "Handheld shower on a slide bar (24\"), nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 120,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=handheld,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 104.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.handheld-bar-black",
+      "name": "Handheld shower on a slide bar (24\"), black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 120,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=handheld,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.handheld-bar-brass",
+      "name": "Handheld shower on a slide bar (24\"), brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 120,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=handheld,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 118.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.system-chrome",
+      "name": "Shower system: rain head, handheld on a bar and valve trim, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 420,
+          "y": 420,
+          "z": 1900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=system,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.system-nickel",
+      "name": "Shower system: rain head, handheld on a bar and valve trim, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 420,
+          "y": 420,
+          "z": 1900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=system,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 462.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.system-black",
+      "name": "Shower system: rain head, handheld on a bar and valve trim, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 420,
+          "y": 420,
+          "z": 1900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=system,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 441.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.system-brass",
+      "name": "Shower system: rain head, handheld on a bar and valve trim, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 420,
+          "y": 420,
+          "z": 1900
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=system,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 525.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.bodyspray-chrome",
+      "name": "Body spray panel, four jets, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 50,
+          "z": 500
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bodyspray,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 130.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.bodyspray-nickel",
+      "name": "Body spray panel, four jets, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 50,
+          "z": 500
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bodyspray,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 143.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.bodyspray-black",
+      "name": "Body spray panel, four jets, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 50,
+          "z": 500
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bodyspray,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 136.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.bodyspray-brass",
+      "name": "Body spray panel, four jets, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 50,
+          "z": 500
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bodyspray,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 162.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.sprayer-kitchen-chrome",
+      "name": "Kitchen side sprayer with hose, deck mount, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 180
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=sprayer,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 32.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.sprayer-kitchen-nickel",
+      "name": "Kitchen side sprayer with hose, deck mount, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 180
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=sprayer,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 35.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.sprayer-kitchen-black",
+      "name": "Kitchen side sprayer with hose, deck mount, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 180
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=sprayer,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 33.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.sprayer-kitchen-brass",
+      "name": "Kitchen side sprayer with hose, deck mount, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 70,
+          "y": 70,
+          "z": 180
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=sprayer,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 40.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-vessel-chrome",
+      "name": "Vessel bath faucet, single handle (tall), chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 200,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=vessel,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 155.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-vessel-nickel",
+      "name": "Vessel bath faucet, single handle (tall), nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 200,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=vessel,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 170.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-vessel-black",
+      "name": "Vessel bath faucet, single handle (tall), black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 200,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=vessel,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 162.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-vessel-brass",
+      "name": "Vessel bath faucet, single handle (tall), brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 200,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=vessel,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 193.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-bridge-chrome",
+      "name": "Bridge kitchen faucet, two handles, pull-down head, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 250,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bridge,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 340.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-bridge-nickel",
+      "name": "Bridge kitchen faucet, two handles, pull-down head, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 250,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bridge,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 374.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-bridge-black",
+      "name": "Bridge kitchen faucet, two handles, pull-down head, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 250,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bridge,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 357.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-bridge-brass",
+      "name": "Bridge kitchen faucet, two handles, pull-down head, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 250,
+          "z": 420
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=bridge,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 425.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-touchless-chrome",
+      "name": "Touchless kitchen faucet, sensor and battery box, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 380
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=touchless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 310.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-touchless-nickel",
+      "name": "Touchless kitchen faucet, sensor and battery box, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 380
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=touchless,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 341.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-touchless-black",
+      "name": "Touchless kitchen faucet, sensor and battery box, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 380
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=touchless,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 325.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.faucet-touchless-brass",
+      "name": "Touchless kitchen faucet, sensor and battery box, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 380
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=touchless,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 387.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-filler-floor-chrome",
+      "name": "Freestanding tub filler, floor mount with handheld, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 300,
+          "z": 1000
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=tubfiller,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 690.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-filler-floor-nickel",
+      "name": "Freestanding tub filler, floor mount with handheld, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 300,
+          "z": 1000
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=tubfiller,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 759.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-filler-floor-black",
+      "name": "Freestanding tub filler, floor mount with handheld, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 300,
+          "z": 1000
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=tubfiller,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 724.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-filler-floor-brass",
+      "name": "Freestanding tub filler, floor mount with handheld, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 300,
+          "z": 1000
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=tubfiller,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 862.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-filler-floor-bronze",
+      "name": "Freestanding tub filler, floor mount with handheld, bronze",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 300,
+          "z": 1000
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=tubfiller,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 793.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-roman-chrome",
+      "name": "Roman tub faucet, three-hole deck mount, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 200,
+          "z": 250
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=roman,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 240.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-roman-nickel",
+      "name": "Roman tub faucet, three-hole deck mount, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 200,
+          "z": 250
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=roman,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 264.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-roman-black",
+      "name": "Roman tub faucet, three-hole deck mount, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 200,
+          "z": 250
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=roman,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 252.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.tub-roman-brass",
+      "name": "Roman tub faucet, three-hole deck mount, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "faucet",
+        "shower",
+        "bath",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 350,
+          "y": 200,
+          "z": 250
+        },
+        "insertion": "bottomCenter",
+        "model": "showerware:kind=roman,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 300.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-24-chrome",
+      "name": "Towel rack with shelf and bar, 24\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-24-nickel",
+      "name": "Towel rack with shelf and bar, 24\", nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 74.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-24-black",
+      "name": "Towel rack with shelf and bar, 24\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 71.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-24-brass",
+      "name": "Towel rack with shelf and bar, 24\", brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 85.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-30-chrome",
+      "name": "Towel rack with shelf and bar, 30\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 82.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-30-nickel",
+      "name": "Towel rack with shelf and bar, 30\", nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 90.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-30-black",
+      "name": "Towel rack with shelf and bar, 30\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 86.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-rack-30-brass",
+      "name": "Towel rack with shelf and bar, 30\", brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762,
+          "y": 200,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=rack,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 102.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1100-chrome",
+      "name": "Towel ladder, wall mount, 4 rails, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1100
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 95.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1100-nickel",
+      "name": "Towel ladder, wall mount, 4 rails, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1100
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 104.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1100-black",
+      "name": "Towel ladder, wall mount, 4 rails, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1100
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 99.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1100-brass",
+      "name": "Towel ladder, wall mount, 4 rails, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1100
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 118.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1500-chrome",
+      "name": "Towel ladder, wall mount, 6 rails, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 130.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1500-nickel",
+      "name": "Towel ladder, wall mount, 6 rails, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 143.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1500-black",
+      "name": "Towel ladder, wall mount, 6 rails, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 136.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-ladder-1500-brass",
+      "name": "Towel ladder, wall mount, 6 rails, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=ladder,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 162.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-doublebar-24-chrome",
+      "name": "Double towel bar, 24\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=doublebar,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 58.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-doublebar-24-nickel",
+      "name": "Double towel bar, 24\", nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=doublebar,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 63.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-doublebar-24-black",
+      "name": "Double towel bar, 24\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=doublebar,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 60.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-doublebar-24-brass",
+      "name": "Double towel bar, 24\", brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=doublebar,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 72.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-hookrail-24-chrome",
+      "name": "Hook rail, 24\" with 4 hooks, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 80,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=hookrail,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 44.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-hookrail-24-nickel",
+      "name": "Hook rail, 24\" with 4 hooks, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 80,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=hookrail,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 48.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-hookrail-24-black",
+      "name": "Hook rail, 24\" with 4 hooks, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 80,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=hookrail,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 46.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-hookrail-24-brass",
+      "name": "Hook rail, 24\" with 4 hooks, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 80,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=hookrail,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 55.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-stand-3rail-chrome",
+      "name": "Freestanding towel stand, three rails, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 350,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=stand,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 105.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-stand-3rail-nickel",
+      "name": "Freestanding towel stand, three rails, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 350,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=stand,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 115.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-stand-3rail-black",
+      "name": "Freestanding towel stand, three rails, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 350,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=stand,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 110.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-stand-3rail-brass",
+      "name": "Freestanding towel stand, three rails, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 350,
+          "z": 900
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=stand,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 131.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-overdoor-chrome",
+      "name": "Over-the-door towel rack, two bars, chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 60,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=overdoor,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 28.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-overdoor-nickel",
+      "name": "Over-the-door towel rack, two bars, nickel",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 60,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=overdoor,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 30.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-overdoor-black",
+      "name": "Over-the-door towel rack, two bars, black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 60,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=overdoor,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 29.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-overdoor-brass",
+      "name": "Over-the-door towel rack, two bars, brass",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 60,
+          "z": 400
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=overdoor,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 35.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-800-chrome",
+      "name": "Heated towel rail, plug-in, 20\" x 32\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 800
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 220.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-800-black",
+      "name": "Heated towel rail, plug-in, 20\" x 32\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 800
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 231.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-1200-chrome",
+      "name": "Heated towel rail, plug-in, 20\" x 48\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1200
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 290.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-1200-black",
+      "name": "Heated towel rail, plug-in, 20\" x 48\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 508,
+          "y": 100,
+          "z": 1200
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 304.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-hardwired-1500-chrome",
+      "name": "Heated towel rail, hardwired, 24\" x 60\", chrome",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 420.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#d4d6d8",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "bath.towel-warmer-hardwired-1500-black",
+      "name": "Heated towel rail, hardwired, 24\" x 60\", black",
+      "category": "plumbing",
+      "kind": "unit",
+      "tags": [
+        "bath",
+        "accessory",
+        "towel",
+        "heated",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 100,
+          "z": 1500
+        },
+        "insertion": "bottomCenter",
+        "model": "towelware:kind=warmer,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 441.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Bath Accessories"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-24x36",
+      "name": "Frameless bevelled mirror 24\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 25.4,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 52.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-30x40",
+      "name": "Frameless bevelled mirror 30\" x 40\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 25.4,
+          "z": 1016.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 78.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-36x48",
+      "name": "Frameless bevelled mirror 36\" x 48\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 25.4,
+          "z": 1219.1999999999998
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 119.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-48x36",
+      "name": "Frameless vanity mirror 48\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 25.4,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 129.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-60x36",
+      "name": "Frameless vanity mirror 60\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1524.0,
+          "y": 25.4,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 169.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.frameless-72x36",
+      "name": "Frameless double vanity mirror 72\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1828.8,
+          "y": 25.4,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=frameless,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 219.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.led-24x32",
+      "name": "LED backlit mirror 24\" x 32\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 50.8,
+          "z": 812.8
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=led,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 189.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.led-30x36",
+      "name": "LED backlit mirror 30\" x 36\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 50.8,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=led,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 239.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.led-36x30",
+      "name": "LED backlit vanity mirror 36\" x 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914.4,
+          "y": 50.8,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=led,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 249.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.led-48x30",
+      "name": "LED backlit vanity mirror 48\" x 30\"",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 1219.1999999999998,
+          "y": 50.8,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=led,finish=chrome"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 329.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-15x26-black",
+      "name": "Medicine cabinet 15\" x 26\", recessed, mirrored door, black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 114.3,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 124.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-15x26-brass",
+      "name": "Medicine cabinet 15\" x 26\", recessed, mirrored door, brass",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 381.0,
+          "y": 114.3,
+          "z": 660.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-24x30-black",
+      "name": "Medicine cabinet 24\" x 30\", recessed, black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 114.3,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 187.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-24x30-brass",
+      "name": "Medicine cabinet 24\" x 30\", recessed, brass",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 114.3,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 223.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-30x30-black",
+      "name": "Medicine cabinet 30\" x 30\", surface mount, black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 127.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 240.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.medicine-30x30-brass",
+      "name": "Medicine cabinet 30\" x 30\", surface mount, brass",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 127.0,
+          "z": 762.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=medicine,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 286.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.arch-30x60-black",
+      "name": "Arch top mirror 30\" x 60\", metal frame, black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 31.75,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=arch,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 208.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.arch-30x60-brass",
+      "name": "Arch top mirror 30\" x 60\", metal frame, brass",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 762.0,
+          "y": 31.75,
+          "z": 1524.0
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=arch,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 248.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.pivot-24x36-black",
+      "name": "Pivot vanity mirror 24\" x 36\", black",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 38.099999999999994,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=pivot,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 156.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "decor.mirror.pivot-24x36-brass",
+      "name": "Pivot vanity mirror 24\" x 36\", brass",
+      "category": "furniture",
+      "kind": "unit",
+      "tags": [
+        "decor",
+        "mirror",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 609.5999999999999,
+          "y": 38.099999999999994,
+          "z": 914.4
+        },
+        "insertion": "bottomCenter",
+        "model": "mirrorware:kind=pivot,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 186.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c8d0d6",
+        "roughness": 0.7
+      },
+      "store": {
+        "department": "Home Decor"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-2-black",
+      "name": "Vanity bar light, 2 lights, 18\", black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=black,lights=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 93.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-2-brass",
+      "name": "Vanity bar light, 2 lights, 18\", brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=brass,lights=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 111.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-2-nickel",
+      "name": "Vanity bar light, 2 lights, 18\", nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=nickel,lights=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 97.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-2-bronze",
+      "name": "Vanity bar light, 2 lights, 18\", bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 457,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=bronze,lights=2"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 102.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-3-black",
+      "name": "Vanity bar light, 3 lights, 24\", black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=black,lights=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 135.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-3-brass",
+      "name": "Vanity bar light, 3 lights, 24\", brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=brass,lights=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 161.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-3-nickel",
+      "name": "Vanity bar light, 3 lights, 24\", nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=nickel,lights=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 141.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-3-bronze",
+      "name": "Vanity bar light, 3 lights, 24\", bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 610,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=bronze,lights=3"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-4-black",
+      "name": "Vanity bar light, 4 lights, 36\", black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=black,lights=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 187.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-4-brass",
+      "name": "Vanity bar light, 4 lights, 36\", brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=brass,lights=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 223.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-4-nickel",
+      "name": "Vanity bar light, 4 lights, 36\", nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=nickel,lights=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 196.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-bar-4-bronze",
+      "name": "Vanity bar light, 4 lights, 36\", bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 914,
+          "y": 150,
+          "z": 240
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=bar,finish=bronze,lights=4"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 205.85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-candle-black",
+      "name": "Candle sconce with shade, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=candle,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 56.7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-candle-brass",
+      "name": "Candle sconce with shade, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=candle,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 67.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-candle-nickel",
+      "name": "Candle sconce with shade, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=candle,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 59.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-candle-bronze",
+      "name": "Candle sconce with shade, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 130,
+          "y": 190,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=candle,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 62.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-swing-arm-black",
+      "name": "Swing arm sconce with drum shade, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 330,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=swing,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 82.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-swing-arm-brass",
+      "name": "Swing arm sconce with drum shade, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 330,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=swing,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 98.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-swing-arm-nickel",
+      "name": "Swing arm sconce with drum shade, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 330,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=swing,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 86.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-swing-arm-bronze",
+      "name": "Swing arm sconce with drum shade, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 330,
+          "z": 280
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=swing,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 90.85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-industrial-black",
+      "name": "Industrial cage sconce on a gooseneck, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 250,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=industrial,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 72.45,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-industrial-brass",
+      "name": "Industrial cage sconce on a gooseneck, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 250,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=industrial,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 86.25,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-industrial-nickel",
+      "name": "Industrial cage sconce on a gooseneck, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 250,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=industrial,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 75.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-industrial-bronze",
+      "name": "Industrial cage sconce on a gooseneck, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 120,
+          "y": 250,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=industrial,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 79.35,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-picture-light-black",
+      "name": "Picture light, hardwired arm, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 500,
+          "y": 200,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=picture,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 65.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-picture-light-brass",
+      "name": "Picture light, hardwired arm, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 500,
+          "y": 200,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=picture,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 77.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-picture-light-nickel",
+      "name": "Picture light, hardwired arm, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 500,
+          "y": 200,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=picture,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 68.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-picture-light-bronze",
+      "name": "Picture light, hardwired arm, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 500,
+          "y": 200,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=picture,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 71.3,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-black",
+      "name": "Outdoor lantern sconce, medium, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 210,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 77.7,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-brass",
+      "name": "Outdoor lantern sconce, medium, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 210,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 92.5,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-nickel",
+      "name": "Outdoor lantern sconce, medium, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 210,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 81.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-bronze",
+      "name": "Outdoor lantern sconce, medium, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 180,
+          "y": 210,
+          "z": 300
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 85.1,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-large-black",
+      "name": "Outdoor lantern sconce, large, black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 430
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 124.95,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-large-brass",
+      "name": "Outdoor lantern sconce, large, brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 430
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 148.75,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-large-nickel",
+      "name": "Outdoor lantern sconce, large, nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 430
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 130.9,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-lantern-outdoor-large-bronze",
+      "name": "Outdoor lantern sconce, large, bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 230,
+          "y": 260,
+          "z": 430
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=lantern,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 136.85,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-12-black",
+      "name": "Half-moon wall washer uplight 12\", black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 67.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-12-brass",
+      "name": "Half-moon wall washer uplight 12\", brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 80.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-12-nickel",
+      "name": "Half-moon wall washer uplight 12\", nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 70.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-12-bronze",
+      "name": "Half-moon wall washer uplight 12\", bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 300,
+          "y": 100,
+          "z": 150
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 73.6,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-16-black",
+      "name": "Half-moon wall washer uplight 16\", black",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 120,
+          "z": 200
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=black"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 92.4,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#232427",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-16-brass",
+      "name": "Half-moon wall washer uplight 16\", brass",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 120,
+          "z": 200
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=brass"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 110.0,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9a24a",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-16-nickel",
+      "name": "Half-moon wall washer uplight 16\", nickel",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 120,
+          "z": 200
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=nickel"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 96.8,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#c9c7c0",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
+    },
+    {
+      "id": "electrical.light.sconce-uplight-16-bronze",
+      "name": "Half-moon wall washer uplight 16\", bronze",
+      "category": "electrical",
+      "kind": "unit",
+      "tags": [
+        "light",
+        "sconce",
+        "nodraw"
+      ],
+      "unit": {
+        "shape": "box",
+        "size": {
+          "x": 400,
+          "y": 120,
+          "z": 200
+        },
+        "insertion": "bottomCenter",
+        "model": "sconceware:style=uplight,finish=bronze"
+      },
+      "variants": [
+        {
+          "id": "each",
+          "label": "each",
+          "purchaseUnit": "each",
+          "price": {
+            "amount": 101.2,
+            "currency": "USD",
+            "asOf": "2026-11",
+            "source": "placeholder"
+          },
+          "default": true
+        }
+      ],
+      "appearance": {
+        "color": "#5b4636",
+        "roughness": 0.4,
+        "metalness": 0.8
+      },
+      "store": {
+        "department": "Electrical - Lighting"
+      },
+      "source": "seed"
     }
   ]
 }

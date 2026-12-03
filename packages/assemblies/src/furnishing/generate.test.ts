@@ -33,7 +33,7 @@ describe('furnishing models', () => {
       const item = mine.filter((x) => x.catalogItemId === it.id);
       if (item.length !== 1) bad.push(`${it.id}: counted ${item.length} times`);
       const pieces = mine.filter((x) => x.catalogItemId.startsWith('display.mat.'));
-      const min = /plate|register|light|smoke|thermostat|soundbar|countertop|strip/.test(
+      const min = /plate|register|light|smoke|thermostat|soundbar|countertop|strip|rug/.test(
         it.unit!.model!,
       )
         ? 2
@@ -47,7 +47,7 @@ describe('furnishing models', () => {
           x.bbox.min.z < -5 ||
           x.bbox.max.z > s.z * 1.3 + 100;
         const exempt =
-          /umbrella|piano|treadmill|mantel|grill|mirror|sink|tub|garage|barn|skylight|meter-set|fan|disconnect|washer-box|pocket|dutch|storm|window\.|pole|meter|transformer|box\.old-work/.test(
+          /umbrella|piano|treadmill|mantel|grill|mirror|sink|tub|garage|barn|skylight|meter-set|fan|disconnect|washer-box|pocket|dutch|storm|window\.|pole|meter|transformer|box\.old-work|handheld|sprayer|towel-stand/.test(
             it.id,
           ) || /^(plate|ksink|tub|thermostat)/.test(it.unit!.model!);
         if (over && !exempt) bad.push(`${it.id}: ${x.id.split('#')[1]} sticks out`);

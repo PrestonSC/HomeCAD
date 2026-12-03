@@ -168,6 +168,26 @@ const sheetFasteners: Record<string, FasteningSpec> = {
 };
 
 /**
+ * Vertical wood siding, hung with the boards running up the wall. `bob` board and board: wide boards with a gap, and narrow boards over
+ * the gaps, so each overlaps its neighbours; `lap` shiplap, each board's rabbet under the edge of the next; `tg` tongue and groove or a
+ * grooved panel, flush with a thin joint line. Sizes in mm.
+ */
+interface VerticalSiding {
+  readonly kind: 'bob' | 'lap' | 'tg';
+  /** One board's cover along the wall (the under-board plus its gap for board and board). */
+  readonly pitch: number;
+  /** How thick the whole layer is. */
+  readonly th: number;
+}
+function verticalSiding(id: string): VerticalSiding | null {
+  if (/board-on-board/.test(id)) return { kind: 'bob', pitch: 203.2, th: 38.1 };
+  if (/vertical-shiplap/.test(id)) return { kind: 'lap', pitch: 184.15, th: 19.05 };
+  if (/vertical-t1-11/.test(id)) return { kind: 'tg', pitch: 203.2, th: 15 };
+  if (/vertical-tg/.test(id)) return { kind: 'tg', pitch: 139.7, th: 19.05 };
+  return null;
+}
+
+/**
  * The fasteners for a sheet of this thickness: 8d nails reach through ordinary sheathing, but panels with foam on them (ZIP R-sheathing,
  * foam board) need screws long enough to go through the foam and still bite the framing by 1-1/4 in.
  */
@@ -610,6 +630,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     if (l.kind === 'insulation') return isFoamBoard(l) ? (sheet ?? 0) : 0;
     if (sheet !== undefined) return sheet;
     if (l.kind === 'wrb') return 1;
+    if (l.kind === 'siding' && verticalSiding(l.item)) return verticalSiding(l.item)!.th;
     if (l.kind === 'siding')
       return /vinyl/.test(l.item) ? 1.6 : /board-batten/.test(l.item) ? 12 : 11;
     return 0;
@@ -722,6 +743,30 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
       cut.forEach((region, j) =>
         strip(`layer:${i}/wrap${j > 0 ? `.${j}` : ''}`, region, y, 1, 'matte'),
       );
+    } else if (l.kind === 'siding' && verticalSiding(l.item)) {
+      const v = verticalSiding(l.item)!;
+      const top = base + p.height - 1;
+      let c = 0;
+      const board = (key: string, x0: number, x1: number, at: number, th: number): void => {
+        clip(rect(Math.max(x0, startX), base, Math.min(x1, endX), top)).forEach((piece, j) =>
+          strip(`${key}${j > 0 ? `.${j}` : ''}`, piece, at, th, 'matte'),
+        );
+      };
+      for (let x = startX; x < endX - 1; x += v.pitch, c++) {
+        const x1 = Math.min(endX, x + v.pitch);
+        if (v.kind === 'bob') {
+          // an under-board with a gap, and an over-board centred on the next gap, standing proud of it
+          const half = v.th / 2;
+          board(`layer:${i}/under/${c}`, x, x1 - 25.4, y, half);
+          board(`layer:${i}/over/${c}`, x1 - 25.4 - 25.4, x1 + 50.8 - 25.4, y - half, half);
+        } else if (v.kind === 'lap') {
+          // the board's rabbeted edge is half thick; the edge of the board before it lies over that
+          const lapW = 12.7;
+          board(`layer:${i}/board/${c}`, x + lapW, x1, y, v.th);
+          board(`layer:${i}/rabbet/${c}`, x, x + lapW, y, v.th / 2);
+          if (c > 0) board(`layer:${i}/tab/${c}`, x, x + lapW, y - v.th / 2, v.th / 2);
+        } else board(`layer:${i}/board/${c}`, x, x1 - 1.5, y, v.th);
+      }
     } else if (l.kind === 'siding') {
       const exposure =
         l.exposure ??

@@ -29,6 +29,7 @@ import { connector, siteHardware } from './hardware';
 import { drainPart, fitting, pipeSupport, valve } from './pipework';
 import { ductFitting, hvacPart } from './ductwork';
 import { drainBody, utilityPart } from './utility';
+import { mirrorWare, showerWare, sconceWare, towelWare } from './bathware';
 import { gutterPart, roofPart } from './exterior';
 import {
   buildingPart,
@@ -352,6 +353,10 @@ export const MODELS: Readonly<Record<string, Model>> = {
   buildingpart: buildingPart,
   drainbody: drainBody,
   utilitypart: utilityPart,
+  showerware: showerWare,
+  towelware: towelWare,
+  mirrorware: mirrorWare,
+  sconceware: sconceWare,
   siteitem: siteItem,
   plumbingunit: plumbingUnit,
   trimstrip: trimStrip,

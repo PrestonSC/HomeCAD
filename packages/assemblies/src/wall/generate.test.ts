@@ -382,6 +382,25 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     expect(b.bbox.min.y).toBeLessThan(-30); // against the outside of the bay
     expect(b.bbox.max.y).toBeLessThan(10);
   });
+  it('board and board siding is vertical boards with a proud over-board, and pushes layers out', () => {
+    const m = make({
+      layers: [{ kind: 'siding', item: 'siding.wood.board-on-board-cedar', side: 'exterior' }],
+    });
+    const under = m.r.parts.filter((x) => /\/under\//.test(x.id));
+    const over = m.r.parts.filter((x) => /\/over\//.test(x.id));
+    expect(under.length).toBeGreaterThan(5);
+    expect(over.length).toBeGreaterThan(5);
+    const u = under[1]!;
+    expect(u.bbox.max.z - u.bbox.min.z).toBeGreaterThan(2000); // upright
+    expect(u.bbox.max.x - u.bbox.min.x).toBeLessThan(250);
+    expect(Math.min(...over.map((x) => x.bbox.min.y))).toBeLessThan(
+      Math.min(...under.map((x) => x.bbox.min.y)) - 10,
+    );
+    const lap = make({
+      layers: [{ kind: 'siding', item: 'siding.wood.vertical-shiplap-pine', side: 'exterior' }],
+    });
+    expect(lap.r.parts.some((x) => /\/rabbet\//.test(x.id))).toBe(true);
+  });
   it('sheathing with foam on it gets long screws, plain sheathing keeps nails', () => {
     const fasteners = (item: string): string[] => {
       const m = make({ layers: [{ kind: 'sheathing', item, side: 'exterior' }] });
