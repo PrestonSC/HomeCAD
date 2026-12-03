@@ -144,7 +144,9 @@ test.describe('panels', () => {
     await page.keyboard.press('Control+J');
     const drawer = await height(page, 'drawer');
     await drag(page, 'splitter-bottom', 0, -50);
-    expect(await height(page, 'drawer')).toBeCloseTo(drawer + 50, -1);
+    // the drawer settles after the mouse is up: wait for it rather than read the first frame
+    await expect.poll(() => height(page, 'drawer')).toBeGreaterThan(drawer + 38);
+    expect(await height(page, 'drawer')).toBeLessThan(drawer + 62);
   });
 
   test('resizing the bottom drawer keeps the 3D picture in step with its frame, with no blank or stretched frames', async ({

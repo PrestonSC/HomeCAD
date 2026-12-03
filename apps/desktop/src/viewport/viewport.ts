@@ -68,6 +68,7 @@ import {
   toggleProjection,
   wheelFactor,
   zoomAt,
+  dollyAt,
   type Bounds,
   type StandardView,
   type ViewState,
@@ -1345,11 +1346,14 @@ export class Viewport3D {
         const factor = wheelFactor(e.deltaY, e.deltaMode, e.ctrlKey);
         // zooming in goes toward the surface under the cursor, so the camera can come right up to it
         let view = this.view;
+        const aspect = this.size.width / this.size.height;
         if (factor < 1 && view.projection === 'perspective') {
           const surface = this.surfaceUnder(p.x, p.y);
           if (surface) view = refocus(view, surface);
+          // nothing under the cursor: fly on instead of closing in on the plane the view is aimed at
+          else return void this.apply(dollyAt(view, factor, ndc, aspect));
         }
-        this.apply(zoomAt(view, factor, ndc, this.size.width / this.size.height));
+        this.apply(zoomAt(view, factor, ndc, aspect));
       },
       { passive: false },
     );

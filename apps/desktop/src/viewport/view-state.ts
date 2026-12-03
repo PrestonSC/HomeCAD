@@ -185,6 +185,18 @@ export function zoomAt(s: ViewState, factor: number, ndc: Ndc, aspect: number): 
   return { ...s, distance, target };
 }
 
+/**
+ * Zooming in with nothing under the cursor to stop at: the camera flies on along the line through the cursor by the fraction the notch
+ * asks, and the distance to what it looks at stays as it was. (Shrinking the distance instead would converge on the plane the view
+ * is aimed at and never pass it: you would "bottom out" with the model still ahead.)
+ */
+export function dollyAt(s: ViewState, factor: number, ndc: Ndc, aspect: number): ViewState {
+  if (s.projection !== 'perspective' || !(factor < 1)) return zoomAt(s, factor, ndc, aspect);
+  const pose = cameraPose(s);
+  const through = normalize3(sub3(worldPointUnderCursor(s, ndc, aspect), pose.position));
+  return { ...s, target: add3(s.target, scale3(through, s.distance * (1 - factor))) };
+}
+
 /** Wheel notches to a zoom factor: positive `deltaY` (scrolling down) zooms out. `deltaMode` 1 = lines, 2 = pages. */
 export function wheelFactor(deltaY: number, deltaMode = 0, ctrl = false): number {
   const px = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 100 : deltaY;
