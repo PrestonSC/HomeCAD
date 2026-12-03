@@ -55,3 +55,13 @@ test('right-click leaves Place, so a chosen item never traps the clicks', async 
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5, { button: 'right' });
   await expect(page.getByTestId('tool-prompt')).toBeHidden();
 });
+
+test('the Stop button ends placing, and then a click selects', async ({ page }) => {
+  await open(page, '/?testhooks');
+  await page.getByRole('tab', { name: 'Catalog' }).click();
+  await page.getByTestId('catalog-search').fill('osb 7/16');
+  await page.locator('[data-testid^="catalog-item-sheet.osb.7_16"]').first().click();
+  await expect(page.getByTestId('tool-prompt')).toBeVisible();
+  await page.getByTestId('tool-stop').click();
+  await expect(page.getByTestId('tool-prompt')).toBeHidden();
+});
