@@ -757,6 +757,9 @@ export const TOPICS: readonly Topic[] = [
       {
         p: 'The built-in pieces are drawn in detail at real sizes and colours, from flat pieces: a refrigerator has doors, handles and a kick plate, a range has an oven door with a window, burners and knobs, a cabinet has shaker doors, drawers and pulls, a bed has a headboard, rails, mattress and pillows. They are generic, not a particular brand. The range includes: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
       },
+      {
+        p: 'Lights, speakers, TVs on the wall, mirrors, towel racks, screens and alarms fix to what they belong on. Choose one in the Catalog and move over a wall: it snaps to the face at its usual height (a sconce at 5 ft, a vanity bar at 6 ft 2 in, a wall TV centred at eye level, an in-wall speaker at ear height), back to the wall and facing out, with a ghost showing where it lands and the height. Chandeliers, pendants, flush lights, smoke alarms, in-ceiling speakers and ceiling projectors snap up against the underside of a ceiling. Hold Alt to put a wall item at exactly the height you click, or a ceiling item anywhere. Under Place, Speakers 5.1, 7.1, 5.1.2 and 7.1.4 lay out a whole surround system: click where the listener sits, then click toward the screen wall. A speaker for every channel goes where its direction from the listener meets the wall (fronts and the subwoofer on the floor, sides and rears on the walls, height speakers in the ceiling), each turned to face the listener, as one undo step.',
+      },
       { h: 'Making your own' },
       {
         steps: [
