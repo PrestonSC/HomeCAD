@@ -8,13 +8,14 @@ import { readLength, showLength } from './fields';
 import { TextField } from './TextField';
 
 type Layer = {
-  kind: 'sheathing' | 'drywall' | 'insulation' | 'wrb' | 'siding';
+  kind: 'sheathing' | 'drywall' | 'insulation' | 'wrb' | 'siding' | 'finish';
   item: string;
   side: 'exterior' | 'interior';
   orientation: 'vertical' | 'horizontal';
   stagger?: boolean;
   color?: string;
   exposure?: number;
+  facing?: 'none' | 'kraft' | 'foil';
 };
 
 const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
@@ -23,6 +24,7 @@ const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
   { kind: 'insulation', label: 'Insulation (batts)' },
   { kind: 'wrb', label: 'House wrap' },
   { kind: 'siding', label: 'Siding' },
+  { kind: 'finish', label: 'Wall covering (carpet, acoustic panels)' },
 ];
 
 /** " · $15.80 (4'x8')" for the sheet price in the list, so thicknesses and grades can be compared where they are picked. */
@@ -51,6 +53,8 @@ export function layerChoices(kind: Layer['kind'], items: readonly CatalogItem[])
         return i.category === 'insulation';
       case 'wrb':
         return i.category === 'siding' && /housewrap/.test(i.id) && i.kind === 'coverage';
+      case 'finish':
+        return i.id.startsWith('wallcovering.') && i.kind === 'coverage';
       case 'siding':
         return (
           i.category === 'siding' &&
@@ -198,6 +202,26 @@ export function WallLayers({
               />{' '}
               Stagger joints
             </label>
+          ) : null}
+          {l.kind === 'insulation' && /r(\d+)/.exec(l.item) ? (
+            <span className="muted" data-testid={`wall-layer-rvalue-${i}`}>
+              R-{/r(\d+)/.exec(l.item)![1]}
+            </span>
+          ) : null}
+          {l.kind === 'insulation' ? (
+            <select
+              aria-label="Insulation facing"
+              data-testid={`wall-layer-facing-${i}`}
+              value={l.facing ?? (/^insulation\.batt\./.test(l.item) ? 'kraft' : 'none')}
+              title="The paper or foil on the room side of a batt, with its R-value printed on it"
+              onChange={(e) =>
+                change(i, { facing: e.target.value as NonNullable<Layer['facing']> })
+              }
+            >
+              <option value="kraft">Kraft paper facing</option>
+              <option value="foil">Foil facing</option>
+              <option value="none">Unfaced</option>
+            </select>
           ) : null}
           {l.kind === 'siding' ? (
             <TextField

@@ -292,7 +292,7 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
   ];
   const w = make({ layers });
   it('has a batt in every stud bay, between the studs and inside the wall', () => {
-    const batts = w.r.parts.filter((x) => x.id.includes('/batt/'));
+    const batts = w.r.parts.filter((x) => /\/batt\/\d+(\.\d+)?$/.test(x.id));
     expect(batts.length).toBeGreaterThanOrEqual(8);
     for (const b of batts) {
       expect(b.bbox.max.y - b.bbox.min.y).toBeCloseTo(86.9, 0); // R-13 in a 2x4 wall: 3-1/2" less 2 mm, so it does not touch the sheathing
@@ -306,6 +306,148 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
         expect(
           Math.min(b.bbox.max.x, s.bbox.max.x) - Math.max(b.bbox.min.x, s.bbox.min.x),
         ).toBeLessThan(0.5);
+  });
+  it('fiberglass batts are faced with kraft paper on the room side with the R-value printed on it', () => {
+    const facing = w.r.parts.filter((x) => x.id.endsWith('/facing'));
+    expect(facing.length).toBeGreaterThanOrEqual(8);
+    const batt = w.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    // the paper is on the room side (+y) of its batt
+    expect(w.r.parts.find((x) => x.id === `${batt.id}/facing`)!.bbox.min.y).toBeGreaterThanOrEqual(
+      batt.bbox.max.y - 0.5,
+    );
+    // R-13: an R, a dash and two digits, each stroke a thin part
+    expect(w.r.parts.filter((x) => x.id.startsWith(`${batt.id}/print/`)).length).toBeGreaterThan(8);
+    // a bare layer (facing none) and rock wool have no paper
+    const bare = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.batt.r13', side: 'interior', facing: 'none' },
+      ],
+    });
+    expect(bare.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+    const rock = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.rockwool.comfortbatt-3_5in-r15', side: 'interior' },
+      ],
+    });
+    expect(rock.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+  });
+  it('foam board is a continuous layer over the framing and pushes the other layers out', () => {
+    const base = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' }],
+    });
+    const foam = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.foam-board.xps-2in-r10', side: 'exterior' },
+        { kind: 'sheathing', item: 'sheet.osb.7_16', side: 'exterior' },
+      ],
+    });
+    const sheetsOf = (m: typeof foam, item: string): number =>
+      m.r.parts.filter((x) => x.catalogItemId === item && /\/sheet\//.test(x.id)).length;
+    expect(sheetsOf(foam, 'insulation.foam-board.xps-2in-r10')).toBeGreaterThan(0);
+    expect(foam.r.parts.some((x) => /\/batt\//.test(x.id))).toBe(false);
+    const minY = (m: typeof foam, item: string): number =>
+      Math.min(...m.r.parts.filter((x) => x.catalogItemId === item).map((x) => x.bbox.min.y));
+    // the foam goes over the sheathing, further out by the sheathing's thickness
+    expect(minY(foam, 'insulation.foam-board.xps-2in-r10')).toBeLessThan(
+      minY(foam, 'sheet.osb.7_16') - 40,
+    );
+    expect(minY(foam, 'sheet.osb.7_16')).toBeCloseTo(minY(base, 'sheet.osb.7_16'), 1);
+  });
+  it('ZIP R-sheathing is a thick sheathing layer that pushes the siding out and takes seam tape', () => {
+    const thin = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.zip-7_16', side: 'exterior' }],
+      sheathingTape: 'sheathing.zip-tape.3_75x90',
+    });
+    const thick = make({
+      layers: [{ kind: 'sheathing', item: 'sheet.osb.zip-r9', side: 'exterior' }],
+      sheathingTape: 'sheathing.zip-tape.3_75x90',
+    });
+    const reach = (m: typeof thin): number =>
+      Math.min(
+        ...m.r.parts
+          .filter((x) => x.catalogItemId.startsWith('sheet.osb.zip'))
+          .map((x) => x.bbox.min.y),
+      );
+    expect(reach(thin) - reach(thick)).toBeGreaterThan(35);
+    expect(thick.r.parts.some((x) => /tape/i.test(x.id))).toBe(true);
+  });
+  it('closed-cell spray foam is a skin against the sheathing, open-cell fills the bay', () => {
+    const skin = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.sprayfoam.closed-cell-2in-r13', side: 'interior' },
+      ],
+    });
+    const b = skin.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    expect(b.bbox.max.y - b.bbox.min.y).toBeCloseTo(50.8, 0);
+    expect(b.bbox.min.y).toBeLessThan(-30); // against the outside of the bay
+    expect(b.bbox.max.y).toBeLessThan(10);
+  });
+  it('board and board siding is vertical boards with a proud over-board, and pushes layers out', () => {
+    const m = make({
+      layers: [{ kind: 'siding', item: 'siding.wood.board-on-board-cedar', side: 'exterior' }],
+    });
+    const under = m.r.parts.filter((x) => /\/under\//.test(x.id));
+    const over = m.r.parts.filter((x) => /\/over\//.test(x.id));
+    expect(under.length).toBeGreaterThan(5);
+    expect(over.length).toBeGreaterThan(5);
+    const u = under[1]!;
+    expect(u.bbox.max.z - u.bbox.min.z).toBeGreaterThan(2000); // upright
+    expect(u.bbox.max.x - u.bbox.min.x).toBeLessThan(250);
+    expect(Math.min(...over.map((x) => x.bbox.min.y))).toBeLessThan(
+      Math.min(...under.map((x) => x.bbox.min.y)) - 10,
+    );
+    const lap = make({
+      layers: [{ kind: 'siding', item: 'siding.wood.vertical-shiplap-pine', side: 'exterior' }],
+    });
+    expect(lap.r.parts.some((x) => /\/rabbet\//.test(x.id))).toBe(true);
+  });
+  it('wall carpet is a skin over the wall and acoustic panels are tiles, both pushing drywall layers', () => {
+    const base = make({ layers: [{ kind: 'drywall', item: 'drywall.5_8', side: 'interior' }] });
+    const carpet = make({
+      layers: [
+        { kind: 'drywall', item: 'drywall.5_8', side: 'interior' },
+        { kind: 'finish', item: 'wallcovering.carpet.theater-charcoal', side: 'interior' },
+      ],
+    });
+    expect(carpet.r.parts.some((x) => /\/cover/.test(x.id))).toBe(true);
+    const reach = (m: typeof base): number => Math.max(...m.r.parts.map((x) => x.bbox.max.y));
+    expect(reach(carpet)).toBeGreaterThan(reach(base) + 10);
+    const panels = make({
+      layers: [{ kind: 'finish', item: 'wallcovering.acoustic.panel-2in-black', side: 'interior' }],
+    });
+    expect(panels.r.parts.filter((x) => /\/panel\//.test(x.id)).length).toBeGreaterThan(8);
+  });
+  it('sheathing with foam on it gets long screws, plain sheathing keeps nails', () => {
+    const fasteners = (item: string): string[] => {
+      const m = make({ layers: [{ kind: 'sheathing', item, side: 'exterior' }] });
+      const sheet = m.r.parts.find((x) => x.catalogItemId === item)!;
+      return (sheet.fastening?.rules ?? []).map((r: { catalogItemId: string }) => r.catalogItemId);
+    };
+    expect(fasteners('sheet.osb.7_16')).toEqual(['fastener.nail.common-8d']);
+    expect(fasteners('sheet.osb.zip-r6')).toEqual(['fastener.screw.sheathing-3in']);
+    expect(fasteners('sheet.osb.zip-r12')).toEqual(['fastener.screw.sheathing-4in']);
+  });
+  it('unfaced batts have no paper, and R-23 fills a 2x6 bay', () => {
+    const un = make({
+      layers: [{ kind: 'insulation', item: 'insulation.batt-unfaced.r13', side: 'interior' }],
+    });
+    expect(un.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
+    expect(un.r.parts.some((x) => /\/batt\/\d+$/.test(x.id))).toBe(true);
+    const r23 = make({
+      layers: [{ kind: 'insulation', item: 'insulation.batt.r23', side: 'interior' }],
+      studItem: 'lumber.spf.2x6',
+    });
+    const b = r23.r.parts.find((x) => /\/batt\/0$/.test(x.id))!;
+    expect(b.bbox.max.y - b.bbox.min.y).toBeGreaterThan(100);
+  });
+  it('spray foam fills the bays like a batt, with no paper', () => {
+    const sp = make({
+      layers: [
+        { kind: 'insulation', item: 'insulation.sprayfoam.open-cell-3_5in-r13', side: 'interior' },
+      ],
+    });
+    expect(sp.r.parts.filter((x) => /\/batt\/\d+(\.\d+)?$/.test(x.id)).length).toBeGreaterThan(0);
+    expect(sp.r.parts.some((x) => x.id.endsWith('/facing'))).toBe(false);
   });
   it('stops at headers and sills: no batt runs across a header or the sill of a window', () => {
     const win = {

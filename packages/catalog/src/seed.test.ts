@@ -37,8 +37,8 @@ describe('bundled seed catalog (P1-07 acceptance)', () => {
       for (const v of i.variants) {
         if (v.length !== undefined) expect(v.length, i.id).toBeGreaterThan(100);
       }
-      // a panel is thin; a batt cut to fit a joist bay can be a foot thick
-      if (i.sheet) expect(i.sheet.thickness, i.id).toBeLessThan(i.category === 'insulation' ? 320 : 60);
+      // a panel is thin (R-sheathing with foam bonded on is up to about 2-5/8"); a batt cut to fit a joist bay can be a foot thick
+      if (i.sheet) expect(i.sheet.thickness, i.id).toBeLessThan(i.category === 'insulation' ? 320 : i.tags?.includes('r-sheathing') ? 80 : 60);
     }
   });
   it('linear lumber uses actual (not nominal) dimensions', () => {

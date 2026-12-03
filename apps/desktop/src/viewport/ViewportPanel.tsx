@@ -149,6 +149,20 @@ export class ViewportBridge {
       anchor: () => t.anchor,
       pointer: (i) => t.pointer(i),
       click: (i) => t.click(i),
+      grab: (partId, i) => {
+        if (!t.canGrab()) return false;
+        // pressing on something that is not selected picks it (and only it) up
+        const sel = this.app.selection;
+        if (partId !== null) {
+          const item = clickItem(partId, this.app.store.getDoc());
+          if (!sel.selection.items.some((x) => selectionKey(x) === selectionKey(item)))
+            sel.select([item], 'replace');
+        }
+        if (sel.selection.items.length === 0) return false;
+        t.reselect();
+        t.click(i);
+        return true;
+      },
       preview: () => t.preview(),
       cancel: () => t.cancel(),
       confirm: () => t.confirm(),

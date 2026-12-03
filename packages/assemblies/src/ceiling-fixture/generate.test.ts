@@ -164,3 +164,21 @@ describe('a semi-flush light and a bath fan', () => {
     expect(m.holes.length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('a ceiling fan', () => {
+  it('is the standard fan, or the catalog fan that was chosen (never a non-fan item)', () => {
+    const m = make([
+      { kind: 'fan', x: 2000, y: 1800 },
+      { kind: 'fan', x: 3000, y: 1800, item: 'electrical.fan.ceiling-72-paddle-rod24' },
+      { kind: 'fan', x: 4000, y: 1800, item: 'electrical.box.fan-rated' },
+    ]);
+    const light = (i: number) =>
+      m.of(m.ids[i]!).find((x) => x.id.endsWith('#light'))!.catalogItemId;
+    expect(light(0)).toBe('electrical.light.fan-ceiling');
+    expect(light(1)).toBe('electrical.fan.ceiling-72-paddle-rod24');
+    expect(light(2)).toBe('electrical.light.fan-ceiling');
+    // the big one hangs lower on its 24 in rod
+    const low = (i: number) => Math.min(...m.of(m.ids[i]!).map((x) => x.bbox.min.z));
+    expect(low(1)).toBeLessThan(low(0) - 100);
+  });
+});

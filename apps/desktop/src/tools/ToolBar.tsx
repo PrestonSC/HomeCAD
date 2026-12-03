@@ -54,6 +54,10 @@ const GROUPS: readonly ToolGroup[] = [
     items: [
       { id: 'place', label: 'Place part', key: 'P' },
       { id: 'fastener', label: 'Place fastener' },
+      { id: 'speakers-5.1', label: 'Speakers 5.1' },
+      { id: 'speakers-7.1', label: 'Speakers 7.1' },
+      { id: 'speakers-5.1.2', label: 'Speakers 5.1.2' },
+      { id: 'speakers-7.1.4', label: 'Speakers 7.1.4' },
     ],
   },
   {

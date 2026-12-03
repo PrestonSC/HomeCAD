@@ -15,6 +15,22 @@ const HINTS: Readonly<Record<string, string>> = {
   RAILING_LOW: 'Raise the railing to at least 36 in (42 in for commercial work).',
   RAILING_POST_SPACING: 'Add posts so they are no more than 6 ft apart.',
   RAILING_SPHERE_RULE: 'Add balusters or close up the spacing: a 4 in ball must not pass through.',
+  EXIT_DOOR_SMALL:
+    'Select an outside door and make its rough opening about 38 in wide and 82 in tall.',
+  EGRESS_SILL_HIGH: 'Lower the window’s sill height to 44 in or less if it serves a bedroom.',
+  NO_HOLD_DOWNS:
+    'Place hold-downs at the ends of braced walls and straps or hurricane ties at the roof (Catalog → Hardware → Connectors).',
+  SMOKE_ALARM_LEVEL: 'Place a smoke alarm in a ceiling on that level (Electrical → Smoke alarm).',
+  BATH_NO_FAN: 'Place a bath exhaust fan (Plumbing → HVAC and gas) and run its duct outside.',
+  RECEPTACLE_SPACING:
+    'Add a receptacle along that wall (Electrical → Receptacle): one every 12 ft, and in every wall space 2 ft or wider.',
+  ROOM_NO_DOOR: 'Add a door or a cased opening in one of the room’s walls.',
+  ROOM_TOO_SMALL: 'Move a wall to make the room at least 70 sq ft and 7 ft across.',
+  BEDROOM_NO_EGRESS:
+    'Add a window of at least 5.7 sq ft with its sill at 44 in or lower, or an outside door, in the bedroom.',
+  BEDROOM_NO_SMOKE_ALARM: 'Place a smoke alarm in the bedroom ceiling (Electrical → Smoke alarm).',
+  BATH_NO_RECEPTACLE:
+    'Place a GFCI receptacle in the bathroom, within 3 ft of the sink (Electrical → Receptacle).',
   WINDOW_EGRESS:
     'A bedroom window needs a clear opening of 5.7 sq ft: make it larger or use a casement.',
   CABLE_UNDERSIZED: 'Use heavier cable (12 AWG for 20 A) or a smaller breaker.',

@@ -1,3 +1,4 @@
+import { mountOf, planMount, type Mounted } from './mounting';
 import type { Assembly, CatalogItem, Part, PartDims, Transform, Vec3 } from '@homecad/core';
 import { hasModel } from '@homecad/assemblies';
 import { add3, length3, normalize3, scale3, sub3, transformToMat4 } from '@homecad/core';
@@ -115,6 +116,10 @@ export class PlaceTool implements Tool {
           ? `${name}: click the opposite corner, or type width,height`
           : `${name}: click to put a whole sheet down (R turns it, Shift+click to size it yourself)`;
       case 'unit':
+        if (this.mount)
+          return this.mount.mode === 'wall'
+            ? `${name}: click a wall to fix it there at its usual height (Alt: at the height you click)`
+            : `${name}: click a ceiling to fix it there (Alt: place it freely)`;
         if (this.oriented)
           return this.first
             ? `${name}: click the way its front faces (click the same spot to leave it facing up the page)`
@@ -200,13 +205,28 @@ export class PlaceTool implements Tool {
   }
 
   pointerMove(input: PointerInput): void {
+    this.lastInput = input;
     this.cursor = onPlane(this.env, input.point);
     this.fit = this.fitFor(input);
   }
 
   /** Batts, boards and blocks that fit a bay snap into the stud or joist bay under the cursor (Alt places them freely). */
   wantsHit(): boolean {
-    return bayFitKind(this.item) !== null;
+    return bayFitKind(this.item) !== null || this.mount !== null;
+  }
+
+  /** Lights, speakers, screens and the like fix to a wall or a ceiling: they snap to the surface under the cursor. */
+  private get mount(): ReturnType<typeof mountOf> {
+    return this.kind === 'unit' && this.drawnByModel ? mountOf(this.item) : null;
+  }
+
+  private lastInput: PointerInput | null = null;
+
+  /** Where the mounted item would go for this pointer (null when the pointer is not on a wall or ceiling it can take). */
+  private mounted(input: PointerInput | null): Mounted | null {
+    const m = this.mount;
+    if (!m || !input || !this.item) return null;
+    return planMount(this.env.doc, this.item, m, input, this.env.floorZ ?? 0);
   }
 
   private fitFor(input: PointerInput): BayFit | { error: string } | null {
@@ -223,6 +243,16 @@ export class PlaceTool implements Tool {
     if (snapped) {
       if ('error' in snapped) return err(snapped.error);
       return create(newPart(this.env, this.item!, snapped.dims, snapped.transform));
+    }
+    if (this.mount && !(input.alt && this.mount.mode === 'ceiling')) {
+      const m = this.mounted(input);
+      if (!m)
+        return err(
+          this.mount.mode === 'wall'
+            ? 'Click on the face of a wall to fix it there (Alt: place it freely)'
+            : 'Click on a ceiling to fix it there (Alt: place it freely)',
+        );
+      return this.placeUnit(m.position, m.rotation);
     }
     const p = onPlane(this.env, input.point);
     if (this.kind === 'unit' && this.oriented) {
@@ -300,6 +330,27 @@ export class PlaceTool implements Tool {
         markers: [],
         label: this.fit.label,
       };
+    if (
+      this.kind === 'unit' &&
+      this.mount &&
+      !(this.lastInput?.alt && this.mount.mode === 'ceiling')
+    ) {
+      const m = this.mounted(this.lastInput);
+      const sz = this.item.unit?.size;
+      if (!m || !sz) return { ...NO_PREVIEW, label: 'click a wall or ceiling' };
+      return {
+        boxes: [
+          {
+            matrix: [...transformToMat4({ position: m.position, rotation: m.rotation })],
+            min: { x: -sz.x / 2, y: -sz.y / 2, z: 0 },
+            max: { x: sz.x / 2, y: sz.y / 2, z: sz.z },
+          },
+        ],
+        lines: [],
+        markers: [m.position],
+        label: m.label,
+      };
+    }
     if (this.kind === 'unit') {
       if (!this.cursor) return NO_PREVIEW;
       const dims: PartDims = { kind: 'unit' };

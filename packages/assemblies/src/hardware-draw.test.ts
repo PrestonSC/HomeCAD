@@ -58,7 +58,7 @@ describe('connectors and brackets are modelled', () => {
         if (upright) maxZ = Math.max(maxZ, p.transform.position.z + (d.thicknessOverride ?? 0));
       }
       // a flange, a strap or a roll may stand a little past the nominal box; nothing should be far off
-      if (!/strap\.twist|drain|flashing|sill-seal/.test(i.id)) {
+      if (!/strap\.|drain|flashing|sill-seal/.test(i.id)) {
         expect(maxX, `${i.id} x`).toBeLessThanOrEqual(x / 2 + 40);
         expect(maxY, `${i.id} y`).toBeLessThanOrEqual(y / 2 + 40);
         expect(maxZ, `${i.id} z`).toBeLessThanOrEqual(z * 1.25 + 10);

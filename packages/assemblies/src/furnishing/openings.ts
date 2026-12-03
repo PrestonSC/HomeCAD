@@ -464,5 +464,77 @@ export const door: Model = (k, { w, d, h }, c, a) => {
       h + 70,
     );
     slab(x0 + w * 0.15, x1 + w * 0.15, !left);
+  } else if (style === 'pocket') {
+    // the door slid half into the wall, its track on the head and a flush pull on the edge
+    k.box('track', 'metal', '#8e9196', x0, slabY0 - 6, h - 30, x1 + w * 0.55, slabY1 + 6, h - 10);
+    slab(sx0 + w * 0.5, sx1 + w * 0.5, !left);
+    k.box('edge-pull', 'chrome', '#c9c9c9', sx1 - 4, slabY1, 880, sx1, slabY1 + 6, 1010);
+  } else if (style === 'dutch') {
+    // two leaves, the upper one opens alone; a shelf on the lower one
+    k.box('lower', 'satin', c.main, sx0, slabY0, sz0, sx1, slabY1, sz0 + (sz1 - sz0) * 0.5 - 2);
+    k.box('upper', 'satin', c.main, sx0, slabY0, sz0 + (sz1 - sz0) * 0.5 + 2, sx1, slabY1, sz1);
+    k.box(
+      'shelf',
+      'satin',
+      shade(c.main, 0.9),
+      sx0,
+      slabY1,
+      sz0 + (sz1 - sz0) * 0.5 - 2,
+      sx1,
+      slabY1 + 70,
+      sz0 + (sz1 - sz0) * 0.5 + 8,
+    );
+    k.box(
+      'bolt',
+      'chrome',
+      '#c9c9c9',
+      sx1 - 80,
+      slabY1,
+      sz0 + (sz1 - sz0) * 0.5 - 20,
+      sx1 - 20,
+      slabY1 + 12,
+      sz0 + (sz1 - sz0) * 0.5 + 20,
+    );
+    k.box('lever', 'chrome', '#c9c9c9', sx1 - 90, slabY1, 915, sx1 - 20, slabY1 + 36, 940);
+  } else if (style === 'storm') {
+    // an aluminium frame, a glass lite over a screen panel, a closer on the hinge side
+    const t = 38;
+    k.box('stile-l', 'metal', c.main, sx0, slabY0, sz0, sx0 + t, slabY1, sz1);
+    k.box('stile-r', 'metal', c.main, sx1 - t, slabY0, sz0, sx1, slabY1, sz1);
+    k.box('rail-top', 'metal', c.main, sx0, slabY0, sz1 - t, sx1, slabY1, sz1);
+    k.box(
+      'rail-mid',
+      'metal',
+      c.main,
+      sx0,
+      slabY0,
+      sz0 + (sz1 - sz0) * 0.45,
+      sx1,
+      slabY1,
+      sz0 + (sz1 - sz0) * 0.45 + 60,
+    );
+    k.box('rail-bot', 'metal', c.main, sx0, slabY0, sz0, sx1, slabY1, sz0 + 120);
+    k.box('glass', 'glass', GLASS, sx0 + t, -2, sz0 + (sz1 - sz0) * 0.45 + 60, sx1 - t, 2, sz1 - t);
+    k.box(
+      'screen',
+      'glass',
+      '#9aa0a4',
+      sx0 + t,
+      -1,
+      sz0 + 120,
+      sx1 - t,
+      1,
+      sz0 + (sz1 - sz0) * 0.45,
+    );
+    k.tube(
+      'closer',
+      'metal',
+      '#8e9196',
+      { x: sx1 - 200, y: slabY1 + 12, z: sz1 - 260 },
+      { x: sx1 - 40, y: slabY1 + 12, z: sz1 - 260 },
+      14,
+      10,
+    );
+    k.box('handle', 'chrome', '#c9c9c9', sx0 + 60, slabY1, 900, sx0 + 90, slabY1 + 40, 1000);
   } else slab(sx0, sx1, left);
 };

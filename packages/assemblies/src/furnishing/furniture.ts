@@ -889,20 +889,159 @@ export const mirror: Model = (k, { w, d, h }, c) => {
     k.box('foot', 'wood', shade(c.main, 0.8), x, -d / 2 - 60, 0, x + 40, d / 2 + 60, 100);
 };
 
-export const rug: Model = (k, { w, d, h }, c) => {
-  k.box('rug', 'fabric', shade(c.main, 0.85), -w / 2, -d / 2, 0, w / 2, d / 2, h);
-  k.box('field', 'fabric', c.main, -w / 2 + 120, -d / 2 + 120, h, w / 2 - 120, d / 2 - 120, h + 3);
+/**
+ * An area rug (x by y, h thick). `shape` rect, round or oval; `style` border (the default: a field with a medallion), solid, stripe
+ * (stripes along its length), shag (a deep pile of tufts), jute (a woven natural mat with a border), runner (a long narrow rug with a
+ * fringe).
+ */
+export const rug: Model = (k, { w, d, h }, c, a) => {
+  const style = a['style'] ?? 'border';
+  const shape = a['shape'] ?? 'rect';
+  const edge = shade(c.main, 0.82);
+  const inset = Math.min(w, d) * 0.06;
+  if (shape === 'round' || shape === 'oval') {
+    const rx = w / 2;
+    const ry = shape === 'round' ? w / 2 : d / 2;
+    k.oval('rug', 'fabric', edge, 0, 0, rx, ry, 0, h, 40);
+    k.oval('field', 'fabric', c.main, 0, 0, rx - inset, ry - inset, h, h + 3, 40);
+    if (style === 'border' || style === 'jute')
+      k.oval(
+        'medallion',
+        'fabric',
+        shade(c.main, 1.2),
+        0,
+        0,
+        rx * 0.45,
+        ry * 0.45,
+        h + 3,
+        h + 5,
+        32,
+      );
+    if (style === 'stripe')
+      for (let i = -2; i <= 2; i++)
+        k.oval(
+          `ring/${i}`,
+          'fabric',
+          i % 2 ? shade(c.main, 1.2) : edge,
+          0,
+          0,
+          rx * (0.2 + 0.14 * (i + 2)),
+          ry * (0.2 + 0.14 * (i + 2)),
+          h + 3,
+          h + 3.4 + (2 - Math.abs(i)) * 0.1,
+          40,
+        );
+    return;
+  }
+  const pile = style === 'shag' ? Math.max(h, 30) : h;
+  k.box('rug', 'fabric', edge, -w / 2, -d / 2, 0, w / 2, d / 2, pile);
   k.box(
-    'medallion',
+    'field',
     'fabric',
-    shade(c.main, 1.2),
-    -w * 0.2,
-    -d * 0.2,
-    h + 3,
-    w * 0.2,
-    d * 0.2,
-    h + 5,
+    c.main,
+    -w / 2 + inset,
+    -d / 2 + inset,
+    pile,
+    w / 2 - inset,
+    d / 2 - inset,
+    pile + 3,
   );
+  if (style === 'border' || style === 'jute')
+    k.box(
+      'medallion',
+      'fabric',
+      shade(c.main, 1.2),
+      -w * 0.2,
+      -d * 0.2,
+      pile + 3,
+      w * 0.2,
+      d * 0.2,
+      pile + 5,
+    );
+  if (style === 'stripe' || style === 'runner') {
+    const n = Math.max(3, Math.round(Math.min(w, d) / 150));
+    const along = w >= d;
+    for (let i = 0; i < n; i += 2) {
+      const t0 = -0.5 + (i + 0.5) / n;
+      const t1 = -0.5 + (i + 1.5) / n;
+      if (along)
+        k.box(
+          `stripe/${i}`,
+          'fabric',
+          shade(c.main, 1.18),
+          -w / 2 + inset,
+          t0 * d,
+          pile + 3,
+          w / 2 - inset,
+          Math.min(t1 * d, d / 2 - inset),
+          pile + 4,
+        );
+      else
+        k.box(
+          `stripe/${i}`,
+          'fabric',
+          shade(c.main, 1.18),
+          t0 * w,
+          -d / 2 + inset,
+          pile + 3,
+          Math.min(t1 * w, w / 2 - inset),
+          d / 2 - inset,
+          pile + 4,
+        );
+    }
+  }
+  if (style === 'runner') {
+    const along = w >= d;
+    const m = Math.min(w, d);
+    for (let i = 0; i < 14; i++) {
+      const t = -0.5 + (i + 0.5) / 14;
+      if (along) {
+        k.box(
+          `fringe-a/${i}`,
+          'fabric',
+          '#e8e2d4',
+          -w / 2 - 40,
+          t * d - 3,
+          0,
+          -w / 2,
+          t * d + 3,
+          3,
+        );
+        k.box(`fringe-b/${i}`, 'fabric', '#e8e2d4', w / 2, t * d - 3, 0, w / 2 + 40, t * d + 3, 3);
+      } else {
+        k.box(
+          `fringe-a/${i}`,
+          'fabric',
+          '#e8e2d4',
+          t * m - 3,
+          -d / 2 - 40,
+          0,
+          t * m + 3,
+          -d / 2,
+          3,
+        );
+        k.box(`fringe-b/${i}`, 'fabric', '#e8e2d4', t * m - 3, d / 2, 0, t * m + 3, d / 2 + 40, 3);
+      }
+    }
+  }
+  if (style === 'shag') {
+    const nx = Math.max(6, Math.round(w / 120));
+    const ny = Math.max(6, Math.round(d / 120));
+    for (let i = 0; i < nx; i++)
+      for (let j = 0; j < ny; j++)
+        if ((i * 7 + j * 3) % 4 === 0)
+          k.box(
+            `tuft/${i}/${j}`,
+            'fabric',
+            shade(c.main, 1.1),
+            -w / 2 + ((i + 0.5) * w) / nx - 20,
+            -d / 2 + ((j + 0.5) * d) / ny - 20,
+            pile + 3,
+            -w / 2 + ((i + 0.5) * w) / nx + 20,
+            -d / 2 + ((j + 0.5) * d) / ny + 20,
+            pile + 18,
+          );
+  }
 };
 
 /** A bench with a back-less seat, a shoe rack or a toy chest: a box with a lid, or open shelves. */

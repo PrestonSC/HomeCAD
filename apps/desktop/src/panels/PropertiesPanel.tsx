@@ -529,6 +529,29 @@ function SurfacesSection({
           </li>
         ))}
       </ul>
+      {assembly.type === 'wall' && (
+        <p>
+          {(['trimRun', 'crown'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              data-testid={`finish-all-${k}`}
+              title="Put it on the inside face of every wall in the project"
+              onClick={() =>
+                add(
+                  k,
+                  app
+                    .parts()
+                    .surfaces.filter((s) => s.kind === 'wall' && s.id.endsWith('#interior'))
+                    .map((s) => s.id),
+                )
+              }
+            >
+              {FINISH_LABELS[k]} on every inside wall
+            </button>
+          ))}
+        </p>
+      )}
       {on.length > 0 && (
         <p className="muted" data-testid="finishes-on">
           Finishes here:{' '}

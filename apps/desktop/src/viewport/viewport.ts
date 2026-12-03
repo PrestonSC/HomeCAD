@@ -92,6 +92,8 @@ export interface ToolHooks {
   anchor(): { x: number; y: number; z: number } | null;
   pointer(input: PointerInput): void;
   click(input: PointerInput): void;
+  /** A press with the Move (or Copy) tool before anything is picked up: takes what is under the pointer and starts the move from there; `false` when the tool does not work that way. */
+  grab(partId: string | null, input: PointerInput): boolean;
   preview(): Preview;
   cancel(): void;
   confirm(): void;
@@ -197,6 +199,8 @@ export class Viewport3D {
     'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onContextMenu' | 'onGizmoMove'
   >;
   /** A move handle being dragged: its axis, and how far along it the pointer has taken it. */
+  /** Move tool: the press that picked something up, and whether it has been dragged (then letting go drops it). */
+  private toolGrab: { id: number; x: number; y: number; moved: boolean } | null = null;
   private gizmoDrag: { axis: 0 | 1 | 2; id: number; along: number; grab: number } | null = null;
   private partsBounds: Bounds | null = null;
   private readonly observer: ResizeObserver;
@@ -1091,6 +1095,31 @@ export class Viewport3D {
     const el = this.container;
 
     this.on(el, 'pointerdown', (e) => {
+      // Move tool: press on a thing and drag it; letting go puts it down (a plain click still works the two-click way)
+      if (
+        e.button === 0 &&
+        !e.altKey &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        this.tools?.active() &&
+        !(e.target as Element | null)?.closest?.('button, input, select, a, label')
+      ) {
+        const p = this.local(e);
+        if (!this.cubeNdc(p)) {
+          const input = this.toolInput(p.x, p.y, e, true);
+          if (input && this.tools.grab(this.pickAt(p.x, p.y), input)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            el.focus({ preventScroll: true });
+            el.setPointerCapture(e.pointerId);
+            this.toolGrab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+            this.dragged = true; // the click that follows is not a second click
+            this.refreshPreview();
+            return;
+          }
+        }
+      }
       // a move handle takes the press before the scene can pan
       // (Shift and Ctrl are for picking several, so the handles leave those clicks alone)
       if (
@@ -1153,6 +1182,18 @@ export class Viewport3D {
     });
 
     this.on(el, 'pointermove', (e) => {
+      const grab = this.toolGrab;
+      if (grab && e.pointerId === grab.id && this.tools?.active()) {
+        if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 4) grab.moved = true;
+        const p = this.local(e);
+        const input = this.toolInput(p.x, p.y, e, false);
+        if (input) this.tools.pointer(input);
+        this.refreshPreview();
+        this.callbacks.onSnap?.(
+          this.lastSnap ? { label: this.lastSnap.label, x: p.x, y: p.y } : null,
+        );
+        return;
+      }
       const g = this.gizmoDrag;
       if (g && e.pointerId === g.id) {
         const p = this.local(e);
@@ -1205,6 +1246,18 @@ export class Viewport3D {
     });
 
     const end = (e: PointerEvent): void => {
+      const grab = this.toolGrab;
+      if (grab && e.pointerId === grab.id) {
+        this.toolGrab = null;
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (grab.moved && e.type === 'pointerup' && this.tools?.active()) {
+          const p = this.local(e);
+          const input = this.toolInput(p.x, p.y, e, true);
+          if (input) this.tools.click(input);
+        }
+        this.refreshPreview();
+        return;
+      }
       const g = this.gizmoDrag;
       if (g && e.pointerId === g.id) {
         this.gizmoDrag = null;

@@ -431,12 +431,15 @@ export const register: Model = (k, { w, d, h }, c, a) => {
  * kit (`light=0` for none; `light=2` for a pair of uplight shades). The palette's main colour is the blade colour.
  */
 export const ceilingFan: Model = (k, { w, h }, c, a) => {
+  const style = a['style'] ?? 'standard';
   const blades = Math.max(3, Math.min(6, Number(a['blades'] ?? 5)));
   const hugger = a['hugger'] === '1';
   const light = Number(a['light'] ?? 1);
+  // `rod`: the downrod's length in mm (a 9 ft ceiling takes 6 to 12 in; a tall one 24 to 48 in)
+  const rodLen = a['rod'] !== undefined ? Number(a['rod']) : 140;
   const body = '#d8d4cc';
   k.disc('canopy', 'metal', '#c8c4bc', 0, 0, 70, h - (hugger ? 40 : 60), h, 20);
-  const drop = hugger ? 0 : 140;
+  const drop = hugger ? 0 : rodLen;
   if (!hugger) {
     k.disc('rod', 'metal', '#c8c4bc', 0, 0, 12, h - 60 - drop, h - 60, 10);
     k.disc('ball', 'metal', '#c8c4bc', 0, 0, 30, h - 90, h - 60, 12);
@@ -468,10 +471,56 @@ export const ceilingFan: Model = (k, { w, h }, c, a) => {
       i % 2 ? shade(c.main, 0.96) : c.main,
       { x: ux * (r0 + 100), y: uy * (r0 + 100), z: bz + 20 },
       { x: ux * (r0 + bl), y: uy * (r0 + bl), z: bz + 4 },
-      Math.max(110, w * 0.1),
-      12,
+      style === 'paddle' ? Math.max(180, w * 0.14) : Math.max(110, w * 0.1),
+      style === 'paddle' ? 8 : 12,
       { x: 0, y: 0, z: 1 },
     );
+  }
+  if (style === 'dual') {
+    // two swivelling motor heads on a bar, each with its own pair of blades
+    k.bar(
+      'arm',
+      'metal',
+      '#555555',
+      { x: -w * 0.2, y: 0, z: mz1 - 70 },
+      { x: w * 0.2, y: 0, z: mz1 - 70 },
+      40,
+      24,
+      { x: 0, y: 0, z: 1 },
+    );
+    for (const sx of [-1, 1]) {
+      k.disc(`head/${sx}`, 'satin', body, sx * w * 0.2, 0, 70, mz1 - 130, mz1 - 70, 18);
+      for (const sy of [-1, 1])
+        k.bar(
+          `wing/${sx}/${sy}`,
+          'wood',
+          c.main,
+          { x: sx * w * 0.2, y: sy * 80, z: mz1 - 105 },
+          { x: sx * w * 0.2 + sx * w * 0.18, y: sy * (w * 0.28), z: mz1 - 118 },
+          120,
+          12,
+          { x: 0, y: 0, z: 1 },
+        );
+    }
+  }
+  if (style === 'cage' && light > 0) {
+    // an open wire cage round the bulbs
+    for (let i = 0; i < 8; i++) {
+      const t = (i / 8) * Math.PI * 2;
+      k.bar(
+        `cage/${i}`,
+        'metal',
+        '#555555',
+        { x: Math.cos(t) * 70, y: Math.sin(t) * 70, z: mz1 - 140 },
+        { x: Math.cos(t) * 95, y: Math.sin(t) * 95, z: mz1 - 245 },
+        6,
+        6,
+        { x: 0, y: 0, z: 1 },
+      );
+    }
+    k.disc('cage-top', 'metal', '#555555', 0, 0, 70, mz1 - 142, mz1 - 138, 16);
+    k.disc('cage-bottom', 'metal', '#555555', 0, 0, 95, mz1 - 248, mz1 - 244, 16);
+    return;
   }
   if (light > 0) {
     k.disc('light-ring', 'metal', '#c8c4bc', 0, 0, 100, mz1 - 160, mz1 - 140, 24);

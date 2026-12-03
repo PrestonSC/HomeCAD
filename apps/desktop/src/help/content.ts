@@ -244,7 +244,7 @@ export const TOPICS: readonly Topic[] = [
       },
       {
         list: [
-          'Move (M): click a base point, then click where it goes, or type a distance or @x,y.',
+          'Move (M, or right-click and choose Move): press on a thing and drag it, then let go where it goes. Or click a base point, then click where it goes, or type a distance or @x,y. With Snap to floor on, it stays on the floor.',
           'Copy (C): like Move, but leaves the original. Keep clicking to make more copies.',
           'Rotate (R): click the centre, click a reference direction, then click the new direction or type an angle.',
           'Mirror: click the first and second point of the mirror line. Hold Shift to replace the original.',
@@ -756,6 +756,9 @@ export const TOPICS: readonly Topic[] = [
       },
       {
         p: 'The built-in pieces are drawn in detail at real sizes and colours, from flat pieces: a refrigerator has doors, handles and a kick plate, a range has an oven door with a window, burners and knobs, a cabinet has shaker doors, drawers and pulls, a bed has a headboard, rails, mattress and pillows. They are generic, not a particular brand. The range includes: beds in twin, full, queen and king, nightstands, dressers and wardrobes, sofas, chairs and tables, desks and bookshelves, TVs from 32 to 75 inches, a refrigerator, dishwasher, washer, dryer and other appliances, kitchen, bath, pantry and garage cabinets, and outdoor furniture. They show on the Material List with a price you can change.',
+      },
+      {
+        p: 'Lights, speakers, TVs on the wall, mirrors, towel racks, screens and alarms fix to what they belong on. Choose one in the Catalog and move over a wall: it snaps to the face at its usual height (a sconce at 5 ft, a vanity bar at 6 ft 2 in, a wall TV centred at eye level, an in-wall speaker at ear height), back to the wall and facing out, with a ghost showing where it lands and the height. Chandeliers, pendants, flush lights, smoke alarms, in-ceiling speakers and ceiling projectors snap up against the underside of a ceiling. Hold Alt to put a wall item at exactly the height you click, or a ceiling item anywhere. Under Place, Speakers 5.1, 7.1, 5.1.2 and 7.1.4 lay out a whole surround system: click where the listener sits, then click toward the screen wall. A speaker for every channel goes where its direction from the listener meets the wall (fronts and the subwoofer on the floor, sides and rears on the walls, height speakers in the ceiling), each turned to face the listener, as one undo step.',
       },
       { h: 'Making your own' },
       {

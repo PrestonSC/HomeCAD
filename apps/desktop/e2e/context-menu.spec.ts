@@ -60,6 +60,29 @@ test.describe('right-click menus', () => {
     await page.mouse.click(p.x + 1, p.y + 1, { button: 'right' }).catch(() => undefined);
   });
 
+  test('Move from the right-click menu, then drag the part to where it goes', async ({ page }) => {
+    await open(page, '/?testhooks');
+    await loadGrid(page, 1, 1);
+    await lookAt(page, 1, 1);
+    const p = await pointOf(page, 1, 1);
+    const at = () =>
+      page.evaluate(
+        () =>
+          (Object.values((window as any).__homecad.store.getDoc().parts)[0] as any).transform
+            .position,
+      );
+    const before = await at();
+    await page.mouse.click(p.x, p.y, { button: 'right' });
+    await page.getByTestId('context-move').click();
+    // press on the part and drag: it follows, letting go puts it down
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + 60, p.y, { steps: 8 });
+    await page.mouse.up();
+    const after = await at();
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(30);
+  });
+
   test('the Delete key deletes what is selected', async ({ page }) => {
     await open(page, '/?testhooks');
     await loadGrid(page, 4, 2);

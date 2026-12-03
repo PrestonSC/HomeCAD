@@ -75,4 +75,11 @@ export const wallPreset = (id: string): Layers | undefined =>
   WALL_PRESETS.find((p) => p.id === id)?.layers;
 
 /** Which catalog items suit each layer kind (by category and a word in the id or name). */
-export const WALL_LAYER_KINDS = ['sheathing', 'drywall', 'insulation', 'wrb', 'siding'] as const;
+export const WALL_LAYER_KINDS = [
+  'sheathing',
+  'drywall',
+  'insulation',
+  'wrb',
+  'siding',
+  'finish',
+] as const;

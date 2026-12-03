@@ -31,6 +31,7 @@ import { AssemblyTool, isBuildTool, kindOfBuildTool, type BuildToolId } from './
 import { ComponentTool } from './component-tool';
 import { SpotTool } from './spot-tool';
 import { CalibrateTool } from './calibrate-tool';
+import { SPEAKER_LAYOUTS, SpeakerLayoutTool } from './speaker-layout-tool';
 import { DRAFT_NAMES, DraftTool, type DraftMode } from './draft-tool';
 import { sketchSnapPoints } from '../app/sketch';
 import { SKETCH_NAMES, SketchTool, type SketchMode } from './sketch-tool';
@@ -46,6 +47,10 @@ export type ToolId =
   | 'spot'
   | 'calibrate'
   | 'stretch-wall'
+  | 'speakers-5.1'
+  | 'speakers-7.1'
+  | 'speakers-5.1.2'
+  | 'speakers-7.1.4'
   | DraftMode
   | SketchMode
   | RunMode
@@ -100,6 +105,10 @@ export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   ...TRANSFORM_NAMES,
   ...OP_NAMES,
   'stretch-wall': 'Stretch wall end',
+  'speakers-5.1': 'Speaker layout 5.1',
+  'speakers-7.1': 'Speaker layout 7.1',
+  'speakers-5.1.2': 'Speaker layout 5.1.2 (two height speakers)',
+  'speakers-7.1.4': 'Speaker layout 7.1.4 (four height speakers)',
 };
 
 export interface ToolState {
@@ -335,6 +344,11 @@ export class ToolManager {
         return new CalibrateTool(env, this.argument ?? '');
       case 'stretch-wall':
         return new StretchWallTool(env);
+      case 'speakers-5.1':
+      case 'speakers-7.1':
+      case 'speakers-5.1.2':
+      case 'speakers-7.1.4':
+        return new SpeakerLayoutTool(env, SPEAKER_LAYOUTS[id]!);
       case 'draft-line':
       case 'draft-region':
       case 'draft-text':
@@ -547,6 +561,15 @@ export class ToolManager {
       if (step?.commands?.length && !this.error) this.rebuild();
     }
     this.publish();
+  }
+
+  /** Move or Copy is active and nothing is picked up yet: a press on a thing can start the move. */
+  canGrab(): boolean {
+    return (this.toolId === 'move' || this.toolId === 'copy') && !this.tool?.anchor();
+  }
+  /** The selection changed under a tool that has not started: it takes the new one. */
+  reselect(): void {
+    this.rebuild();
   }
 
   private rebuild(): void {
