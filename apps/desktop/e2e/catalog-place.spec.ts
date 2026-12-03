@@ -72,3 +72,22 @@ test('the Stop button ends placing, and then a click selects', async ({ page }) 
   await page.mouse.click(p.x, p.y);
   expect(await selection(page)).toEqual([{ kind: 'part', id: ULID(5) }]);
 });
+
+test('right-drag pans the view while placing, and the tool stays on', async ({ page }) => {
+  await open(page, '/?testhooks');
+  await loadGrid(page, 9, 3);
+  await lookAt(page, 5, 3);
+  const before = await pointOf(page, 5, 3);
+  await page.getByRole('tab', { name: 'Catalog' }).click();
+  await page.getByTestId('catalog-search').fill('osb 7/16');
+  await page.locator('[data-testid^="catalog-item-sheet.osb.7_16"]').first().click();
+  await expect(page.getByTestId('tool-prompt')).toBeVisible();
+  await page.mouse.move(before.x, before.y);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(before.x + 120, before.y + 40, { steps: 6 });
+  await page.mouse.up({ button: 'right' });
+  const after = await pointOf(page, 5, 3);
+  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeGreaterThan(50);
+  // a drag is not a right-click: placing carries on
+  await expect(page.getByTestId('tool-prompt')).toBeVisible();
+});

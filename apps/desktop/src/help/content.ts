@@ -123,7 +123,7 @@ export const TOPICS: readonly Topic[] = [
     blocks: [
       {
         list: [
-          'Pan: with no tool active, drag with the left mouse button (a plain click still selects). Shift and middle-drag pans too.',
+          'Pan: with no tool active, drag with the left mouse button (a plain click still selects). Shift and middle-drag pans too. With a tool on (placing something, say), drag with the right mouse button to pan, or Shift and right-drag to orbit; a right-click that does not move still stops the tool.',
           'Orbit: drag with the middle mouse button, or Alt and left-drag.',
           'Zoom: the mouse wheel, toward the cursor.',
           'Standard views: keys 1 to 6 for top, front, right, back, left and bottom, 0 for the isometric view; click a face of the view cube in the corner for the same.',

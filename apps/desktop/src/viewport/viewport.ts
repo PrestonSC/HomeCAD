@@ -194,6 +194,9 @@ export class Viewport3D {
   private hoverFrame = 0;
   private hoverAt: { x: number; y: number } | null = null;
   private downAt: { x: number; y: number } | null = null;
+  /** The right button is down with a tool on: whether it was a click or a drag is known only on release. */
+  private rightDown = false;
+  private rightPending = false;
   private dragged = false;
   private selectedIds: ReadonlySet<string> = new Set();
   private shownHover: ReadonlySet<string> = new Set();
@@ -616,6 +619,20 @@ export class Viewport3D {
   }
 
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
+  private moveFromDown(e: { clientX: number; clientY: number }): number {
+    return this.downAt ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) : 0;
+  }
+
+  /** A right-click that did not drag: Escape for a tool that is on, else the quick-actions menu. */
+  private rightClickAt(e: { clientX: number; clientY: number }): void {
+    if (this.tools?.active() && !this.tools.rightClick()) {
+      this.refreshPreview();
+      return;
+    }
+    const p = this.local(e);
+    this.callbacks.onContextMenu?.(this.pickAt(p.x, p.y), e.clientX, e.clientY);
+  }
+
   pickAt(x: number, y: number): string | null {
     const cam = this.activeCamera();
     const once = (): string | null =>
@@ -1178,9 +1195,13 @@ export class Viewport3D {
     });
 
     this.on(el, 'pointerdown', (e) => {
-      if (e.button === 0) {
+      if (e.button === 0 || e.button === 2) {
         this.downAt = { x: e.clientX, y: e.clientY };
         this.dragged = false;
+      }
+      if (e.button === 2) {
+        this.rightDown = true;
+        this.rightPending = false;
       }
     });
 
@@ -1249,6 +1270,13 @@ export class Viewport3D {
     });
 
     const end = (e: PointerEvent): void => {
+      if (e.button === 2 && this.rightDown) {
+        this.rightDown = false;
+        if (this.rightPending) {
+          this.rightPending = false;
+          if (!this.dragged && this.moveFromDown(e) <= 4) this.rightClickAt(e);
+        }
+      }
       const grab = this.toolGrab;
       if (grab && e.pointerId === grab.id) {
         this.toolGrab = null;
@@ -1321,12 +1349,12 @@ export class Viewport3D {
         ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
         : 0;
       if (this.dragged || moved > 4) return;
-      if (this.tools?.active() && !this.tools.rightClick()) {
-        this.refreshPreview();
+      // some systems send this when the button goes down, before it is known whether it is a drag: wait for the release
+      if (this.tools?.active() && this.rightDown) {
+        this.rightPending = true;
         return;
       }
-      const p = this.local(e);
-      this.callbacks.onContextMenu?.(this.pickAt(p.x, p.y), e.clientX, e.clientY);
+      this.rightClickAt(e);
     });
 
     this.on(el, 'dblclick', (e) => {
