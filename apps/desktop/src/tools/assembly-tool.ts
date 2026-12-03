@@ -57,6 +57,8 @@ import {
   type Tool,
   type ToolEnv,
   type ToolStep,
+  lengthLabel,
+  lengthText,
 } from './tool';
 
 export type AssemblyKind =
@@ -558,7 +560,7 @@ export class AssemblyTool implements Tool {
         boxes: [],
         lines: corners.map((q, i) => [q, corners[(i + 1) % 4]!] as const),
         markers: [a],
-        label: `${Math.round(Math.abs(p1.x - p0.x))} × ${Math.round(Math.abs(p1.y - p0.y))} mm`,
+        label: `${lengthText(Math.abs(p1.x - p0.x), this.env.units)} × ${lengthText(Math.abs(p1.y - p0.y), this.env.units)}`,
       };
     }
     if (this.mode === 'stair' && this.points.length === 0 && this.cursor && !this.altHeld) {
@@ -586,10 +588,13 @@ export class AssemblyTool implements Tool {
           label: `${lay.calc.risers} risers of ${(lay.calc.riser / IN).toFixed(2)}" · ${(lay.calc.tread / IN).toFixed(0)}" treads · reaches ${(lay.calc.totalRun / IN).toFixed(0)}" out`,
         };
     }
+    const last =
+      pts.length >= 2 ? lengthLabel(pts.at(-2)!, pts.at(-1)!, this.env.units) : undefined;
     return {
       boxes: [],
       lines: pts.slice(1).map((q, i) => [pts[i]!, q] as const),
       markers: this.points,
+      ...(last ? { label: last } : {}),
     };
   }
 

@@ -9,6 +9,7 @@ import {
   type Tool,
   type ToolEnv,
   type ToolStep,
+  lengthLabel,
 } from './tool';
 
 export type SketchMode = 'sketch-line' | 'sketch-rect';
@@ -171,10 +172,14 @@ export class SketchTool implements Tool {
         ];
         p.forEach((q, i) => lines.push([q, p[(i + 1) % 4]!]));
       }
-      return { boxes: [], lines, markers: this.points };
+      const w = c ? lengthLabel(a, { x: c.x, y: a.y, z: a.z }, this.env.units) : '';
+      const h = c ? lengthLabel(a, { x: a.x, y: c.y, z: a.z }, this.env.units) : '';
+      return { boxes: [], lines, markers: this.points, ...(c ? { label: `${w} × ${h}` } : {}) };
     }
     const pts = c ? [...this.points, c] : this.points;
     for (let i = 0; i + 1 < pts.length; i++) lines.push([pts[i]!, pts[i + 1]!]);
-    return { boxes: [], lines, markers: this.points };
+    const last =
+      pts.length >= 2 ? lengthLabel(pts.at(-2)!, pts.at(-1)!, this.env.units) : undefined;
+    return { boxes: [], lines, markers: this.points, ...(last ? { label: last } : {}) };
   }
 }

@@ -961,6 +961,20 @@ button {
   z-index: 5;
 }
 
+.dim-label {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -140%);
+  background: var(--accent, #1d6fd8);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 5;
+}
+
 .fastening-list {
   list-style: none;
   margin: 0 0 6px;

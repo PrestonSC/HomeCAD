@@ -100,6 +100,8 @@ export interface ToolHooks {
   confirm(): void;
   /** A digit or sign was typed with the viewport focused: start the command line with it. */
   typed(key: string): void;
+  /** Tab with a tool on: move to the command line. `false` when the tool is not waiting for a typed value. */
+  focusEntry(): boolean;
   /** A letter key while a tool is active (X, Y, Z hold a move to an axis); `true` when the tool used it. */
   key(key: string): boolean;
   /** The tool wants the part under the cursor on every move (a ghost of what a click would do). */
@@ -129,6 +131,8 @@ export interface ViewportOptions {
   readonly mode?: 'plan' | '3d' | 'render';
   /** The snap under the cursor, for a tooltip (screen position in the canvas), or `null`. */
   readonly onSnap?: (snap: { label: string; x: number; y: number } | null) => void;
+  /** What the tool's ghost says (the length being drawn), and where on the canvas to show it: the middle of its last line. */
+  readonly onGhostLabel?: (label: { text: string; x: number; y: number } | null) => void;
   /** A click on a part (`id`) or on empty space (`null`); `toggle` when Shift was held. */
   readonly onPick?: (partId: string | null, toggle: boolean) => void;
   /** A right click: the part under the pointer (or `null`), and where the pointer is on the page. */
@@ -202,7 +206,7 @@ export class Viewport3D {
   private shownHover: ReadonlySet<string> = new Set();
   private readonly callbacks: Pick<
     ViewportOptions,
-    'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onContextMenu' | 'onGizmoMove'
+    'onPick' | 'onHover' | 'onDrill' | 'onSnap' | 'onGhostLabel' | 'onContextMenu' | 'onGizmoMove'
   >;
   /** A move handle being dragged: its axis, and how far along it the pointer has taken it. */
   /** Move tool: the press that picked something up, and whether it has been dragged (then letting go drops it). */
@@ -375,7 +379,24 @@ export class Viewport3D {
     // for tests and the status line: how many ghosts are showing, and what they say
     this.container.dataset['ghosts'] = String(preview?.boxes.length ?? 0);
     this.container.dataset['ghostLabel'] = preview?.label ?? '';
+    this.showGhostLabel(preview);
     this.invalidate();
+  }
+
+  private showGhostLabel(preview: Preview | null): void {
+    const cb = this.callbacks.onGhostLabel;
+    if (!cb) return;
+    const line = preview?.label && this.tools?.active() ? preview.lines.at(-1) : undefined;
+    if (!preview?.label || !line) return cb(null);
+    const mid = {
+      x: (line[0].x + line[1].x) / 2,
+      y: (line[0].y + line[1].y) / 2,
+      z: (line[0].z + line[1].z) / 2,
+    };
+    const at = this.screenPointOf(mid);
+    if (!at) return cb(null);
+    const r = this.canvas.getBoundingClientRect();
+    cb({ text: preview.label, x: at.x - r.left, y: at.y - r.top });
   }
 
   // ───────────────────────────── move handles ─────────────────────────────
@@ -1390,6 +1411,7 @@ export class Viewport3D {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Tab') {
         e.preventDefault();
+        if (this.tools?.active() && !e.shiftKey && this.tools.focusEntry()) return;
         this.callbacks.onDrill?.(e.shiftKey ? 'out' : 'in', this.hoverId ?? this.lastPicked);
         return;
       }
