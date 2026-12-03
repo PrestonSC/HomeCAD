@@ -15,6 +15,10 @@ describe('pick ids', () => {
       ),
     );
   });
+  it('has room for a big model: thousands of different shapes, each with many copies', () => {
+    expect(MAX_BATCHES).toBeGreaterThan(10_000);
+    expect(MAX_INSTANCES).toBeGreaterThanOrEqual(200_000);
+  });
   it('the background decodes to nothing and no id encodes to it', () => {
     expect(decodePick(0, 0, 0, 0)).toBeNull();
     expect(encodePick(0, 0)).not.toEqual([0, 0, 0, 0]);
