@@ -5,6 +5,7 @@ import {
   DEFAULT_FOV_DEG,
   MAX_DISTANCE,
   MIN_DISTANCE,
+  dollyAt,
   STANDARD_VIEWS,
   cameraPose,
   clipPlanes,
@@ -466,5 +467,18 @@ describe('zooming all the way in', () => {
       ),
       { numRuns: 100 },
     );
+  });
+});
+
+describe('flying on when nothing is in the way', () => {
+  it('keeps going past where the aimed-at plane was, at a steady fraction of the distance', () => {
+    let v = defaultView();
+    const start = cameraPose(v).position;
+    for (let i = 0; i < 60; i++) v = dollyAt(v, 0.8, { x: 0, y: 0 }, 1);
+    const end = cameraPose(v).position;
+    const travelled = Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z);
+    // zooming by shrinking the distance could never travel more than the starting distance; flying can
+    expect(travelled).toBeGreaterThan(defaultView().distance * 3);
+    expect(v.distance).toBe(defaultView().distance);
   });
 });

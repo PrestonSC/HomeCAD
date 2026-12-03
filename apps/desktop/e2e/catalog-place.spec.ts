@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- reaches into the app through the test hook */
 import { expect, test } from '@playwright/test';
 import { open } from './helpers';
+import { loadGrid, lookAt, pointOf, selection, ULID } from './scene-helpers';
 
 test('choosing an item in the Catalog starts placing it, and a click puts it down', async ({
   page,
@@ -58,10 +59,16 @@ test('right-click leaves Place, so a chosen item never traps the clicks', async 
 
 test('the Stop button ends placing, and then a click selects', async ({ page }) => {
   await open(page, '/?testhooks');
+  await loadGrid(page, 9, 3);
+  await lookAt(page, 5, 3);
+  const p = await pointOf(page, 5, 3);
   await page.getByRole('tab', { name: 'Catalog' }).click();
   await page.getByTestId('catalog-search').fill('osb 7/16');
   await page.locator('[data-testid^="catalog-item-sheet.osb.7_16"]').first().click();
   await expect(page.getByTestId('tool-prompt')).toBeVisible();
+  // while placing, a click puts a sheet down and selects nothing of the grid
   await page.getByTestId('tool-stop').click();
   await expect(page.getByTestId('tool-prompt')).toBeHidden();
+  await page.mouse.click(p.x, p.y);
+  expect(await selection(page)).toEqual([{ kind: 'part', id: ULID(5) }]);
 });
