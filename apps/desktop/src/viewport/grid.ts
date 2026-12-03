@@ -3,8 +3,9 @@ export type GridSystem = 'metric' | 'imperial';
 
 /** Candidate spacings in mm, each a round number in its own system. */
 export const GRID_LEVELS: Readonly<Record<GridSystem, readonly number[]>> = {
-  metric: [10, 100, 1_000, 10_000, 100_000, 1_000_000], // 1 cm, 10 cm, 1 m, 10 m, 100 m, 1 km
-  imperial: [25.4, 304.8, 3_048, 30_480, 304_800, 3_048_000], // 1 in, 1 ft, 10 ft, 100 ft, 1000 ft, 10000 ft
+  // each level is ten times the one before, so zooming in keeps finding a finer grid (and so a finer snap)
+  metric: [0.1, 1, 10, 100, 1_000, 10_000, 100_000, 1_000_000], // 0.1 mm, 1 mm, 1 cm, 10 cm, 1 m, 10 m, 100 m, 1 km
+  imperial: [0.254, 2.54, 25.4, 254, 2_540, 25_400, 254_000, 2_540_000], // 0.01 in, 0.1 in, 1 in, 10 in, 100 in, 1000 in, 10000 in, 100000 in
 };
 
 export interface GridSpacing {

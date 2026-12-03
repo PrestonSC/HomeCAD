@@ -190,6 +190,18 @@ describe('inference from an anchor', () => {
     const vertical = findSnap(query(at(130, 900), [], { anchor, axisLock: true }))!;
     expect(vertical.point).toMatchObject({ x: 100, y: 900 });
   });
+  it('a right angle snaps on its own when the line is near square, with no grid and no lock', () => {
+    const anchor = at(100, 100);
+    const near = findSnap(query(at(900, 130), [], { anchor, rightAngle: 4 }))!;
+    expect(near.kind).toBe('axis');
+    expect(near.label).toContain('Right angle');
+    expect(near.point).toMatchObject({ x: 900, y: 100 });
+    // well off square: left alone
+    expect(findSnap(query(at(900, 400), [], { anchor, rightAngle: 4 }))).toBeNull();
+    // with the grid on, the length lands on the grid too
+    const grid = findSnap(query(at(930, 120), [], { anchor, rightAngle: 4, gridSize: 100 }))!;
+    expect(grid.point).toMatchObject({ x: 900, y: 100 });
+  });
   it('axis lock without an anchor does nothing special', () =>
     expect(findSnap(query(at(900, 130), [], { axisLock: true }))).toBeNull());
 });

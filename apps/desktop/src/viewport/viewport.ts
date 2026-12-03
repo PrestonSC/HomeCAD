@@ -600,6 +600,7 @@ export class Viewport3D {
           points: t.snapPoints(),
           anchor: t.anchor() ?? undefined,
           axisLock: e.shiftKey || t.ortho(),
+          rightAngle: 4,
           nameOf: (p) => t.nameOf(p),
         })
       : null;

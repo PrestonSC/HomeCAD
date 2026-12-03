@@ -12,10 +12,16 @@ describe('gridSpacing', () => {
     expect(levels).toEqual([...levels].sort((a, b) => b - a)); // more px per mm => smaller spacing
     expect(new Set(levels).size).toBeGreaterThan(2);
   });
-  it('imperial uses inches, feet and 10-foot steps', () => {
-    expect(gridSpacing(2, 'imperial', 14)).toEqual({ minor: 25.4, major: 304.8 }); // 1 in = 50.8 px
-    expect(gridSpacing(0.1, 'imperial', 14)).toEqual({ minor: 304.8, major: 3_048 }); // 1 ft = 30.5 px
-    expect(gridSpacing(0.02, 'imperial', 14)).toEqual({ minor: 3_048, major: 30_480 });
+  it('imperial steps by tens of inches, and keeps getting finer as you zoom in', () => {
+    expect(gridSpacing(0.1, 'imperial', 14).minor).toBeCloseTo(254, 9); // 10 in = 25.4 px
+    expect(gridSpacing(0.02, 'imperial', 14).minor).toBeCloseTo(2_540, 9); // 100 in = 50.8 px
+    expect(gridSpacing(2, 'imperial', 14).minor).toBeCloseTo(25.4, 9); // 1 in = 50.8 px
+    // far in: tenths and hundredths of an inch, so small numbers can be worked with
+    expect(gridSpacing(20, 'imperial', 14).minor).toBeCloseTo(2.54, 9);
+    expect(gridSpacing(200, 'imperial', 14).minor).toBeCloseTo(0.254, 9);
+  });
+  it('metric reaches fractions of a millimetre', () => {
+    expect(gridSpacing(200, 'metric', 14).minor).toBe(0.1);
   });
   it('the minor spacing is never closer than the minimum, whenever a level can satisfy it', () => {
     for (const system of ['metric', 'imperial'] as const) {
@@ -38,8 +44,8 @@ describe('gridSpacing', () => {
   it('levels are strictly increasing round numbers', () => {
     for (const levels of Object.values(GRID_LEVELS))
       expect([...levels].sort((a, b) => a - b)).toEqual([...levels]);
-    expect(GRID_LEVELS.imperial[0]).toBeCloseTo(25.4, 9);
-    expect(GRID_LEVELS.imperial[1]).toBeCloseTo(304.8, 9);
+    for (const levels of Object.values(GRID_LEVELS))
+      levels.slice(1).forEach((l, i) => expect(l / levels[i]!).toBeCloseTo(10, 9)); // a decade each
   });
   it('pixelsPerMm from the visible height', () => {
     expect(pixelsPerMm(800, 5000)).toBeCloseTo(0.08, 9);

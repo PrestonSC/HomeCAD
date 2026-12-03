@@ -191,6 +191,11 @@ export interface SnapQuery {
   readonly anchor?: Vec3 | undefined;
   /** Lock to the plane's x or y axis from the anchor (hold Shift). */
   readonly axisLock?: boolean;
+  /**
+   * Within this many degrees of the plane's x or y direction from the anchor, the point is pulled onto that direction, so a
+   * right angle is easy to draw without Shift or a grid. Another snap close to the cursor (an endpoint, say) still wins.
+   */
+  readonly rightAngle?: number;
   /** Shown after the kind in the tooltip, e.g. the part's name. */
   readonly nameOf?: (part: ResolvedPart) => string;
 }
@@ -279,6 +284,29 @@ export function findSnap(q: SnapQuery): SnapResult | null {
         point,
         kind: 'axis',
         label: `${NAMES.axis} · ${alongX ? 'X' : 'Y'}`,
+        guide: [q.anchor, { x: q.anchor.x + dir.x, y: q.anchor.y + dir.y, z: q.anchor.z + dir.z }],
+      };
+    }
+  }
+
+  if (q.anchor && q.rightAngle && q.rightAngle > 0 && !best) {
+    const a = toPlane(q.plane, q.anchor);
+    const c = toPlane(q.plane, q.world);
+    const dx = c.x - a.x;
+    const dy = c.y - a.y;
+    const along = Math.max(Math.abs(dx), Math.abs(dy));
+    const across = Math.min(Math.abs(dx), Math.abs(dy));
+    if (along > 1e-6 && Math.atan2(across, along) <= (q.rightAngle * Math.PI) / 180) {
+      const alongX = Math.abs(dx) >= Math.abs(dy);
+      const g = q.gridSize && q.gridSize > 0 ? q.gridSize : null;
+      const snapTo = (v: number): number => (g ? Math.round(v / g) * g : v);
+      const point = fromPlane(q.plane, alongX ? snapTo(c.x) : a.x, alongX ? a.y : snapTo(c.y), 0);
+      const f = planeFrame(q.plane);
+      const dir = alongX ? f.x : f.y;
+      return {
+        point,
+        kind: 'axis',
+        label: `Right angle · ${alongX ? 'X' : 'Y'}`,
         guide: [q.anchor, { x: q.anchor.x + dir.x, y: q.anchor.y + dir.y, z: q.anchor.z + dir.z }],
       };
     }
