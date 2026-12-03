@@ -528,8 +528,16 @@ export function ToolBar({
             />
           ) : null}
           <span className="tool-keys muted" data-testid="tool-keys">
-            Esc cancels · hold Ctrl to switch snapping off
+            Esc or right-click stops · hold Ctrl to switch snapping off · Alt+click selects
           </span>
+          <button
+            type="button"
+            className="tool-stop"
+            data-testid="tool-stop"
+            onClick={() => tools.activate(null)}
+          >
+            Stop
+          </button>
           {s.error ? (
             <span className="tool-error" role="alert" data-testid="tool-error">
               {s.error}

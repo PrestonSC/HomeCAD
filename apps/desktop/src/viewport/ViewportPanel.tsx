@@ -169,6 +169,7 @@ export class ViewportBridge {
       typed: (key) => this.onTyped?.(key),
       key: (key) => t.key(key),
       wantsHit: () => t.wantsHit(),
+      rightClick: () => t.rightClick(),
       nameOf: (p) =>
         this.app.store.getDoc().catalog.items.find((i) => i.id === p.catalogItemId)?.name ??
         p.catalogItemId,
