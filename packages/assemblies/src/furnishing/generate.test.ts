@@ -41,6 +41,16 @@ describe('furnishing models', () => {
       if (pieces.length < min) bad.push(`${it.id}: only ${pieces.length} pieces`);
       const s = it.unit!.size;
       for (const x of pieces) {
+        const finite = [
+          x.bbox.min.x,
+          x.bbox.min.y,
+          x.bbox.min.z,
+          x.bbox.max.x,
+          x.bbox.max.y,
+          x.bbox.max.z,
+        ].every(Number.isFinite);
+        if (!finite)
+          bad.push(`${it.id}: ${x.id.split('#')[1]} has a bounding box that is not a number`);
         const over =
           Math.max(-s.x / 2 - x.bbox.min.x, x.bbox.max.x - s.x / 2) / s.x > 0.25 ||
           Math.max(-s.y / 2 - x.bbox.min.y, x.bbox.max.y - s.y / 2) / s.y > 0.4 ||

@@ -10,20 +10,20 @@ import {
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three';
-import { MAX_BATCHES, nearestHit } from './pick';
+import { INSTANCE_BITS, MAX_BATCHES, nearestHit } from './pick';
 import type { SceneBatches } from './scene-batches';
 
 /** How far from the cursor (in pixels) a thin object can be and still be hit. The block read back is `2 × RADIUS + 1` square. */
 export const PICK_RADIUS = 2;
 const BLOCK = PICK_RADIUS * 2 + 1;
 
-// Must agree with `encodePick` in pick.ts: top 12 bits = batch + 1, low 20 bits = instance.
+// Must agree with `encodePick` in pick.ts: top 14 bits = batch + 1, low 18 bits = instance.
 const VERTEX = /* glsl */ `
 #include <clipping_planes_pars_vertex>
 uniform float uBatch;
 flat varying vec4 vPick;
 void main() {
-  uint id = ((uint(uBatch) + 1u) << 20u) | uint(gl_InstanceID);
+  uint id = ((uint(uBatch) + 1u) << ${INSTANCE_BITS}u) | uint(gl_InstanceID);
   vPick = vec4(float(id & 255u), float((id >> 8u) & 255u), float((id >> 16u) & 255u), float((id >> 24u) & 255u)) / 255.0;
   vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
