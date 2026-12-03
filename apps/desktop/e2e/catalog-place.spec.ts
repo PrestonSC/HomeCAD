@@ -44,3 +44,18 @@ test('a click puts a whole sheet down, and R turns the next one', async ({ page 
   expect(sizes[0]).toEqual([1219, 2438]);
   expect(sizes[1]).toEqual([2438, 1219]);
 });
+
+test('right-click leaves Place, so a chosen item never traps the clicks', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  await page.getByRole('tab', { name: 'Catalog' }).click();
+  await page.getByTestId('catalog-search').fill('osb 7/16');
+  await page.locator('[data-testid^="catalog-item-sheet.osb.7_16"]').first().click();
+  await expect(page.getByTestId('tool-prompt')).toContainText(/whole sheet/i);
+  const box = (await page.getByTestId('viewport-3d').boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5, { button: 'right' });
+  await expect(page.getByTestId('tool-prompt')).toBeHidden();
+});
+  await expect(page.getByTestId('context-menu')).toBeVisible();
+});

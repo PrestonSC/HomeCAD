@@ -502,6 +502,22 @@ export class ToolManager {
     else this.publish();
   }
 
+  /**
+   * A right-click while a tool is on is Escape: it steps back when the tool is part-way through something, and otherwise leaves the
+   * tool (a catalog item chosen for placing keeps Place on, which would swallow every click). Returns `true` when the tool is off, so
+   * the context menu can open over what was clicked.
+   */
+  rightClick(): boolean {
+    if (!this.tool) return true;
+    this.error = this.message = null;
+    if (this.tool.cancel()) {
+      this.activate(null);
+      return true;
+    }
+    this.publish();
+    return false;
+  }
+
   private fail(message: string): string {
     this.error = message;
     this.message = null;

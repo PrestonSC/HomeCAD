@@ -103,6 +103,8 @@ export interface ToolHooks {
   key(key: string): boolean;
   /** The tool wants the part under the cursor on every move (a ghost of what a click would do). */
   wantsHit(): boolean;
+  /** Right-click while a tool is on: steps back when it is part-way, else leaves the tool. `true` when the context menu may open. */
+  rightClick(): boolean;
   nameOf(part: { catalogItemId: string }): string;
 }
 
@@ -1314,11 +1316,14 @@ export class Viewport3D {
     this.on(el, 'contextmenu', (e) => {
       // the browser's own menu is never wanted over the model; a right-drag (orbit or pan) is not a request for one
       e.preventDefault();
-      if (this.tools?.active()) return;
       const moved = this.downAt
         ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y)
         : 0;
       if (this.dragged || moved > 4) return;
+      if (this.tools?.active() && !this.tools.rightClick()) {
+        this.refreshPreview();
+        return;
+      }
       const p = this.local(e);
       this.callbacks.onContextMenu?.(this.pickAt(p.x, p.y), e.clientX, e.clientY);
     });
