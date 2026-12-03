@@ -174,6 +174,9 @@ import {
   windowHardware,
 } from './more';
 import { atticLadder, dreamMachine, rackFrame, supportWire, termiteShield } from './misc';
+import { alarmWare, lightWare, yardLight } from './lightware';
+import { speakerWare, surgeWare, videoWare } from './avware';
+import { gardenStructure, spaWare } from './yardware';
 import { bikeRack, hotTub, ladder, pergola, playset, shed, toolChest } from './outdoor';
 
 /** The models there are, by name. An item's `unit.model` is `name` or `name:key=value,key=value`. */
@@ -357,6 +360,14 @@ export const MODELS: Readonly<Record<string, Model>> = {
   towelware: towelWare,
   mirrorware: mirrorWare,
   sconceware: sconceWare,
+  lightware: lightWare,
+  yardlight: yardLight,
+  alarmware: alarmWare,
+  speakerware: speakerWare,
+  videoware: videoWare,
+  surgeware: surgeWare,
+  spaware: spaWare,
+  gardenware: gardenStructure,
   siteitem: siteItem,
   plumbingunit: plumbingUnit,
   trimstrip: trimStrip,

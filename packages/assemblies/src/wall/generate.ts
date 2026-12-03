@@ -98,7 +98,7 @@ const End = z.object({
 });
 
 const Layer = z.object({
-  kind: z.enum(['sheathing', 'drywall', 'insulation', 'wrb', 'siding']),
+  kind: z.enum(['sheathing', 'drywall', 'insulation', 'wrb', 'siding', 'finish']),
   item: z.string(),
   side: z.enum(['exterior', 'interior']),
   orientation: z.enum(['vertical', 'horizontal']).default('vertical'),
@@ -179,6 +179,15 @@ interface VerticalSiding {
   /** How thick the whole layer is. */
   readonly th: number;
 }
+/** What a wall covering looks like: how thick, and the panel size (mm) when it goes up in panels and not a roll. */
+function finishLook(id: string): { th: number; panel?: [number, number] } {
+  if (/acoustic|panel/.test(id))
+    return { th: /2in|50/.test(id) ? 50.8 : 25.4, panel: [609.6, 1219.2] };
+  if (/carpet/.test(id)) return { th: 12 };
+  if (/cork|felt|fabric/.test(id)) return { th: 8 };
+  return { th: 1.5 };
+}
+
 function verticalSiding(id: string): VerticalSiding | null {
   if (/board-on-board/.test(id)) return { kind: 'bob', pitch: 203.2, th: 38.1 };
   if (/vertical-shiplap/.test(id)) return { kind: 'lap', pitch: 184.15, th: 19.05 };
@@ -630,6 +639,7 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
     if (l.kind === 'insulation') return isFoamBoard(l) ? (sheet ?? 0) : 0;
     if (sheet !== undefined) return sheet;
     if (l.kind === 'wrb') return 1;
+    if (l.kind === 'finish') return finishLook(l.item).th;
     if (l.kind === 'siding' && verticalSiding(l.item)) return verticalSiding(l.item)!.th;
     if (l.kind === 'siding')
       return /vinyl/.test(l.item) ? 1.6 : /board-batten/.test(l.item) ? 12 : 11;
@@ -739,6 +749,28 @@ function buildWall(p: WallParams, ctx: GenContext): GenResult {
         });
         n++;
       }
+    } else if (l.kind === 'finish') {
+      const f = finishLook(l.item);
+      if (f.panel) {
+        // acoustic panels: 2 ft x 4 ft with a seam between them
+        const [pw, ph] = f.panel;
+        let c = 0;
+        for (let x = startX; x < endX - 1; x += pw)
+          for (let z = base; z < base + p.height - 1; z += ph, c++)
+            clip(
+              rect(
+                x + 3,
+                z + 3,
+                Math.min(endX, x + pw) - 3,
+                Math.min(base + p.height - 1, z + ph) - 3,
+              ),
+            ).forEach((piece, j) =>
+              strip(`layer:${i}/panel/${c}${j > 0 ? `.${j}` : ''}`, piece, y, f.th, 'fabric'),
+            );
+      } else
+        cut.forEach((region, j) =>
+          strip(`layer:${i}/cover${j > 0 ? `.${j}` : ''}`, region, y, f.th, 'fabric'),
+        );
     } else if (l.kind === 'wrb') {
       cut.forEach((region, j) =>
         strip(`layer:${i}/wrap${j > 0 ? `.${j}` : ''}`, region, y, 1, 'matte'),

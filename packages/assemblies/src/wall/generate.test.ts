@@ -401,6 +401,22 @@ describe('wall: insulation, house wrap and siding are drawn and counted', () => 
     });
     expect(lap.r.parts.some((x) => /\/rabbet\//.test(x.id))).toBe(true);
   });
+  it('wall carpet is a skin over the wall and acoustic panels are tiles, both pushing drywall layers', () => {
+    const base = make({ layers: [{ kind: 'drywall', item: 'drywall.5_8', side: 'interior' }] });
+    const carpet = make({
+      layers: [
+        { kind: 'drywall', item: 'drywall.5_8', side: 'interior' },
+        { kind: 'finish', item: 'wallcovering.carpet.theater-charcoal', side: 'interior' },
+      ],
+    });
+    expect(carpet.r.parts.some((x) => /\/cover/.test(x.id))).toBe(true);
+    const reach = (m: typeof base): number => Math.max(...m.r.parts.map((x) => x.bbox.max.y));
+    expect(reach(carpet)).toBeGreaterThan(reach(base) + 10);
+    const panels = make({
+      layers: [{ kind: 'finish', item: 'wallcovering.acoustic.panel-2in-black', side: 'interior' }],
+    });
+    expect(panels.r.parts.filter((x) => /\/panel\//.test(x.id)).length).toBeGreaterThan(8);
+  });
   it('sheathing with foam on it gets long screws, plain sheathing keeps nails', () => {
     const fasteners = (item: string): string[] => {
       const m = make({ layers: [{ kind: 'sheathing', item, side: 'exterior' }] });

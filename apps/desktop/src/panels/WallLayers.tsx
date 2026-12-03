@@ -8,7 +8,7 @@ import { readLength, showLength } from './fields';
 import { TextField } from './TextField';
 
 type Layer = {
-  kind: 'sheathing' | 'drywall' | 'insulation' | 'wrb' | 'siding';
+  kind: 'sheathing' | 'drywall' | 'insulation' | 'wrb' | 'siding' | 'finish';
   item: string;
   side: 'exterior' | 'interior';
   orientation: 'vertical' | 'horizontal';
@@ -24,6 +24,7 @@ const KINDS: ReadonlyArray<{ kind: Layer['kind']; label: string }> = [
   { kind: 'insulation', label: 'Insulation (batts)' },
   { kind: 'wrb', label: 'House wrap' },
   { kind: 'siding', label: 'Siding' },
+  { kind: 'finish', label: 'Wall covering (carpet, acoustic panels)' },
 ];
 
 /** " · $15.80 (4'x8')" for the sheet price in the list, so thicknesses and grades can be compared where they are picked. */
@@ -52,6 +53,8 @@ export function layerChoices(kind: Layer['kind'], items: readonly CatalogItem[])
         return i.category === 'insulation';
       case 'wrb':
         return i.category === 'siding' && /housewrap/.test(i.id) && i.kind === 'coverage';
+      case 'finish':
+        return i.id.startsWith('wallcovering.') && i.kind === 'coverage';
       case 'siding':
         return (
           i.category === 'siding' &&
