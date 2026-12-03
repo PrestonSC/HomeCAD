@@ -2,6 +2,7 @@ import type { Member } from '../app/penetrations';
 import type { CatalogResolver } from '@homecad/catalog';
 import type { Command, ProjectDocument, SelectionItem, Vec3 } from '@homecad/core';
 import type { BoxFace, ResolvedPart, SnapResult, WorkingPlane } from '@homecad/geometry';
+import { formatLength } from '@homecad/units';
 import type { Entry, EntryUnits, Expected } from './numeric-entry';
 
 /** Everything a tool may look at. Tools never change the document: they return commands. */
@@ -108,3 +109,12 @@ export interface Tool {
 
 export const ok = (step: ToolStep = {}): ToolStep => step;
 export const err = (error: string): ToolStep => ({ error });
+
+/** The length of the segment being drawn, as the project writes lengths (feet and inches, or metric), for the label beside it. */
+export function lengthText(mm: number, units: EntryUnits): string {
+  return formatLength(mm, { system: units.unitSystem });
+}
+
+export function lengthLabel(a: Vec3, b: Vec3, units: EntryUnits): string {
+  return lengthText(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), units);
+}

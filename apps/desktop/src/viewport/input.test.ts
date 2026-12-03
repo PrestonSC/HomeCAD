@@ -15,8 +15,8 @@ describe('dragMode', () => {
     ['Shift + Alt + left drag pans', p(0, true, true), 'pan'],
     ['plain left drag is left for selection and tools', p(0), null],
     ['Shift + left drag is left for selection', p(0, false, true), null],
-    ['right drag is left for a context menu', p(2), null],
-    ['Alt + right does nothing', p(2, true), null],
+    ['right drag pans, so the view moves while a tool is on', p(2), 'pan'],
+    ['Shift + right drag orbits', p(2, false, true), 'orbit'],
   ])('%s', (_n, ev, expected) => {
     expect(dragMode(ev)).toBe(expected);
   });

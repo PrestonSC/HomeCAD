@@ -79,8 +79,16 @@ export function Shell() {
       el.focus();
       el.value += key;
     };
+    bridge.onFocusEntry = () => {
+      const el = commandLine.current;
+      if (!el) return false;
+      el.focus();
+      el.select();
+      return true;
+    };
     return () => {
       bridge.onTyped = null;
+      bridge.onFocusEntry = null;
     };
   }, [bridge]);
   useEffect(() => {

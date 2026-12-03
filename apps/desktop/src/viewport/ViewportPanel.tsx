@@ -167,6 +167,7 @@ export class ViewportBridge {
       cancel: () => t.cancel(),
       confirm: () => t.confirm(),
       typed: (key) => this.onTyped?.(key),
+      focusEntry: () => this.onFocusEntry?.() ?? false,
       key: (key) => t.key(key),
       wantsHit: () => t.wantsHit(),
       rightClick: () => t.rightClick(),
@@ -178,6 +179,8 @@ export class ViewportBridge {
 
   /** Set by the toolbar: focuses the command line and starts it with the typed key. */
   onTyped: ((key: string) => void) | null = null;
+  /** Set by the toolbar: Tab in the viewport puts the cursor in the command line; `false` when there is none to go to. */
+  onFocusEntry: (() => boolean) | null = null;
 
   /** Where viewports get exact shapes: the project's catalog, and one worker for parts with cuts (started the first time it is needed). */
   readonly geometry: GeometrySource = {
@@ -307,6 +310,7 @@ export function ViewportPanel({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<{ label: string; x: number; y: number } | null>(null);
+  const [dim, setDim] = useState<{ text: string; x: number; y: number } | null>(null);
   const [realistic, setRealistic] = useState(bridge.realistic);
   useEffect(() => {
     const el = host.current;
@@ -322,6 +326,7 @@ export function ViewportPanel({
       onHover: mode === 'render' ? () => undefined : bridge.onHover,
       onDrill: bridge.onDrill,
       onSnap: setTip,
+      onGhostLabel: setDim,
       ...(mode === 'render' ? {} : { onGizmoMove: bridge.onGizmoMove }),
       ...(initial ? { initial } : {}),
     });
@@ -360,6 +365,11 @@ export function ViewportPanel({
           {realistic ? 'Realistic' : 'Shaded'}
         </button>
       )}
+      {dim ? (
+        <div className="dim-label" data-testid="dim-label" style={{ left: dim.x, top: dim.y }}>
+          {dim.text}
+        </div>
+      ) : null}
       {tip ? (
         <div
           className="snap-tip"

@@ -9,6 +9,7 @@ import {
   type Tool,
   type ToolEnv,
   type ToolStep,
+  lengthLabel,
 } from './tool';
 
 export type DraftMode = 'draft-line' | 'draft-region' | 'draft-text';
@@ -135,6 +136,8 @@ export class DraftTool implements Tool {
     const lines: Array<readonly [Vec3, Vec3]> = [];
     for (let i = 0; i + 1 < pts.length; i++) lines.push([pts[i]!, pts[i + 1]!]);
     if (this.id === 'draft-region' && pts.length >= 3) lines.push([pts.at(-1)!, pts[0]!]);
-    return { boxes: [], lines, markers: this.points };
+    const last =
+      pts.length >= 2 ? lengthLabel(pts.at(-2)!, pts.at(-1)!, this.env.units) : undefined;
+    return { boxes: [], lines, markers: this.points, ...(last ? { label: last } : {}) };
   }
 }
