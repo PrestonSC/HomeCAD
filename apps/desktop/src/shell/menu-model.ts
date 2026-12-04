@@ -44,7 +44,12 @@ export function buildMenuModel(
           id: a.id,
           label: a.title(ctx),
           shortcut: first ? formatShortcut(first, isMac) : undefined,
-          accelerator: first ? (nativeAccelerator(first) ?? undefined) : undefined,
+          // Copy and Paste belong to the platform's own Edit items (text fields need them); the model's are reached by the same keys
+          // through the clipboard events
+          accelerator:
+            first && a.id !== 'edit.copy' && a.id !== 'edit.paste'
+              ? (nativeAccelerator(first) ?? undefined)
+              : undefined,
           enabled: isEnabled(a, ctx),
         });
       }

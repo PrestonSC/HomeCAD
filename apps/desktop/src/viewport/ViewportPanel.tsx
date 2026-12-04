@@ -215,6 +215,8 @@ export class ViewportBridge {
   get viewport(): Viewport3D | null {
     return this.current;
   }
+  groundPoint = (z: number): { x: number; y: number } | null =>
+    this.current?.groundPointUnderPointer(z) ?? null;
   goTo = (view: StandardView): void => this.current?.goTo(view);
   frame = (): void => this.current?.fit();
   toggleProjection = (): void => this.current?.toggleProjection();

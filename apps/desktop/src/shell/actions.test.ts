@@ -89,6 +89,9 @@ function fakeDeps() {
     tools: {
       activate: (id) => void calls.push(`tool:${id}`),
       resetPlane: () => void calls.push('plane-reset'),
+      copySelection: () => void calls.push('copy'),
+      paste: () => void calls.push('paste'),
+      duplicate: () => void calls.push('duplicate'),
     },
     viewport: {
       goTo: (v) => void calls.push(`go:${v}`),
