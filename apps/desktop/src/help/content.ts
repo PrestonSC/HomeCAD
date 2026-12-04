@@ -124,7 +124,7 @@ export const TOPICS: readonly Topic[] = [
       {
         list: [
           'Pan: with no tool active, drag with the left mouse button (a plain click still selects). Shift and middle-drag pans too. With a tool on (placing something, say), drag with the right mouse button to pan, or Shift and right-drag to orbit; a right-click that does not move still stops the tool.',
-          'Lengths while drawing: the length of the line you are drawing is shown on it as you move. Press Tab to jump to the entry box and type the exact length (like 12\' 6"), then Enter; Enter on an empty box finishes.',
+          'Snapping: the grid gets finer as you zoom in (down to hundredths of an inch), and snapping follows it. A line close to square with the last point snaps to the right angle on its own, even with the grid off; hold Ctrl to switch all snapping off. Lengths while drawing: the length of the line you are drawing is shown on it as you move. Press Tab to jump to the entry box and type the exact length (like 12\' 6"), then Enter; Enter on an empty box finishes.',
           'Orbit: drag with the middle mouse button, or Alt and left-drag.',
           'Zoom: the mouse wheel, toward the cursor.',
           'Standard views: keys 1 to 6 for top, front, right, back, left and bottom, 0 for the isometric view; click a face of the view cube in the corner for the same.',
@@ -247,6 +247,7 @@ export const TOPICS: readonly Topic[] = [
         list: [
           'Move (M, or right-click and choose Move): press on a thing and drag it, then let go where it goes. Or click a base point, then click where it goes, or type a distance or @x,y. With Snap to floor on, it stays on the floor.',
           'Copy (C): like Move, but leaves the original. Keep clicking to make more copies.',
+          'Copy and paste: select something and press Ctrl+C, then Ctrl+V. The copy goes down with its middle under the pointer and at the same height as the original (only left-right and front-back change); with the pointer off the view it steps aside instead. Ctrl+D makes a copy a step aside from the original. It works across levels and projects, and Ctrl+Z takes it back.',
           'Rotate (R): click the centre, click a reference direction, then click the new direction or type an angle.',
           'Mirror: click the first and second point of the mirror line. Hold Shift to replace the original.',
         ],

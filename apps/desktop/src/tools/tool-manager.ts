@@ -13,6 +13,7 @@ import type { AppController } from '../app/app-controller';
 import { appIds } from '../app/project-session';
 import { inOption } from '../app/options';
 import { FastenerTool } from './fastener-tool';
+import { getClip, pasteStep, setClip, takeClip } from './clipboard';
 import { parseEntry, type Expected } from './numeric-entry';
 import { PlaceTool } from './place-tool';
 import {
@@ -577,6 +578,44 @@ export class ToolManager {
       if (step?.commands?.length && !this.error) this.rebuild();
     }
     this.publish();
+  }
+
+  /** Set by the viewport: where the pointer is on the horizontal plane at height `z`, or `null` when it is not over the view. */
+  groundPoint: ((z: number) => { x: number; y: number } | null) | null = null;
+
+  /** Ctrl+C: keeps the selection to paste. */
+  copySelection(): void {
+    const clip = takeClip(this.env());
+    this.error = null;
+    if (!clip) this.message = 'Select something to copy first';
+    else {
+      setClip(clip);
+      const n = clip.parts.length + clip.assemblies.length;
+      this.message = `Copied ${n === 1 ? 'one thing' : `${n} things`} · Ctrl+V pastes at the pointer`;
+    }
+    this.publish();
+  }
+
+  /** Ctrl+V: puts the copy down at the same height, with its middle under the pointer (or a step aside when the pointer is elsewhere). */
+  paste(): void {
+    const clip = getClip();
+    this.error = null;
+    if (!clip) {
+      this.message = 'Nothing copied yet: select something and press Ctrl+C';
+      return this.publish();
+    }
+    const step = pasteStep(this.env(), clip, this.groundPoint?.(clip.centre.z) ?? null);
+    if (step.error) this.message = step.error;
+    this.finish(step.error ? undefined : step);
+  }
+
+  /** Ctrl+D: a copy a step aside from the original. */
+  duplicate(): void {
+    this.copySelection();
+    const clip = getClip();
+    if (!clip || this.message?.startsWith('Select')) return;
+    const step = pasteStep(this.env(), clip, null);
+    this.finish(step.error ? undefined : step);
   }
 
   /** Move or Copy is active and nothing is picked up yet: a press on a thing can start the move. */

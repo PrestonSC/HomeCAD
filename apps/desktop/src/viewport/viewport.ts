@@ -200,6 +200,8 @@ export class Viewport3D {
   private downAt: { x: number; y: number } | null = null;
   /** The right button is down with a tool on: whether it was a click or a drag is known only on release. */
   private rightDown = false;
+  /** Where the pointer last was over the view (canvas pixels), or `null` once it leaves. */
+  private pointerAt: { x: number; y: number } | null = null;
   private rightPending = false;
   private dragged = false;
   private selectedIds: ReadonlySet<string> = new Set();
@@ -600,6 +602,7 @@ export class Viewport3D {
           points: t.snapPoints(),
           anchor: t.anchor() ?? undefined,
           axisLock: e.shiftKey || t.ortho(),
+          rightAngle: 4,
           nameOf: (p) => t.nameOf(p),
         })
       : null;
@@ -642,6 +645,15 @@ export class Viewport3D {
   /** The part under a point of the canvas (CSS pixels from its top-left), found on the GPU. */
   private moveFromDown(e: { clientX: number; clientY: number }): number {
     return this.downAt ? Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) : 0;
+  }
+
+  /** Where the pointer is on the horizontal plane at height `z` (mm), or `null` when it is not over the view or looks along it. */
+  groundPointUnderPointer(z: number): { x: number; y: number } | null {
+    const p = this.pointerAt;
+    if (!p) return null;
+    const ray = this.rayAt(p.x, p.y);
+    const hit = rayPlane(ray, { x: 0, y: 0, z }, { x: 0, y: 0, z: 1 });
+    return hit ? { x: hit.point.x, y: hit.point.y } : null;
   }
 
   /** A right-click that did not drag: Escape for a tool that is on, else the quick-actions menu. */
@@ -1227,6 +1239,7 @@ export class Viewport3D {
     });
 
     this.on(el, 'pointermove', (e) => {
+      this.pointerAt = this.local(e);
       const grab = this.toolGrab;
       if (grab && e.pointerId === grab.id && this.tools?.active()) {
         if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 4) grab.moved = true;
@@ -1332,6 +1345,7 @@ export class Viewport3D {
     this.on(el, 'pointercancel', end);
 
     this.on(el, 'pointerleave', () => {
+      this.pointerAt = null;
       this.hoverAt = null;
       this.setHover(null);
       this.callbacks.onSnap?.(null);

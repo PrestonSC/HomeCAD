@@ -245,6 +245,15 @@ export const ACTIONS: readonly ActionDef[] = [
     shortcuts: ['Mod+Shift+Z', 'Mod+Y'],
     enabled: (c) => c.app.canRedo,
   },
+  { id: 'edit.copy', title: t('Copy objects'), menu: 'Edit', group: 2, shortcuts: ['Mod+C'] },
+  { id: 'edit.paste', title: t('Paste objects'), menu: 'Edit', group: 2, shortcuts: ['Mod+V'] },
+  {
+    id: 'edit.duplicate',
+    title: t('Duplicate'),
+    menu: 'Edit',
+    group: 2,
+    shortcuts: ['Mod+D'],
+  },
   {
     id: 'edit.delete',
     title: t('Delete'),
@@ -371,7 +380,13 @@ export interface ActionDeps {
     toggleProjection(): void;
   };
   /** Activates a tool (`null`: back to selecting) or resets the working plane. */
-  readonly tools: { activate(id: ToolId | null): void; resetPlane(): void };
+  readonly tools: {
+    activate(id: ToolId | null): void;
+    resetPlane(): void;
+    copySelection(): void;
+    paste(): void;
+    duplicate(): void;
+  };
   /** Opens one of the app's dialogs. */
   readonly showDialog: (
     name:
@@ -427,6 +442,12 @@ export function runAction(id: string, deps: ActionDeps): boolean {
       return (deps.app.undo(), true);
     case 'edit.redo':
       return (deps.app.redo(), true);
+    case 'edit.copy':
+      return (deps.tools.copySelection(), true);
+    case 'edit.paste':
+      return (deps.tools.paste(), true);
+    case 'edit.duplicate':
+      return (deps.tools.duplicate(), true);
     case 'edit.delete':
       return (deps.app.deleteSelection(), true);
     case 'edit.group':

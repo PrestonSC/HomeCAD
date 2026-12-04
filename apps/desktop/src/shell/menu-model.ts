@@ -1,6 +1,9 @@
 import { ACTIONS, isEnabled, type ActionContext, type ActionDef, type MenuName } from './actions';
 import { formatShortcut, nativeAccelerator, type Keymap } from './shortcuts';
 
+/** Copy and paste of objects: the platform's own Copy and Paste items hold those keys in a native menu, and send them as clipboard events. */
+export const PLATFORM_CLIPBOARD_ACTIONS: ReadonlySet<string> = new Set(['edit.copy', 'edit.paste']);
+
 export type MenuEntry =
   | { readonly type: 'separator' }
   | {
@@ -44,7 +47,12 @@ export function buildMenuModel(
           id: a.id,
           label: a.title(ctx),
           shortcut: first ? formatShortcut(first, isMac) : undefined,
-          accelerator: first ? (nativeAccelerator(first) ?? undefined) : undefined,
+          // Copy and Paste belong to the platform's own Edit items (text fields need them); the model's are reached by the same keys
+          // through the clipboard events
+          accelerator:
+            first && !PLATFORM_CLIPBOARD_ACTIONS.has(a.id)
+              ? (nativeAccelerator(first) ?? undefined)
+              : undefined,
           enabled: isEnabled(a, ctx),
         });
       }

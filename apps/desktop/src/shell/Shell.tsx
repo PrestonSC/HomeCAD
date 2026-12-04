@@ -68,7 +68,11 @@ export function Shell() {
   const tools = useMemo(() => new ToolManager(controller, bridge.partsById), [controller, bridge]);
   useEffect(() => {
     bridge.setTools(tools);
-    return () => bridge.dispose();
+    tools.groundPoint = (z) => bridge.groundPoint(z);
+    return () => {
+      tools.groundPoint = null;
+      bridge.dispose();
+    };
   }, [bridge, tools]);
   const commandLine = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
@@ -335,11 +339,18 @@ export function Shell() {
       }
       const hit = keymap.bindingFor(e, IS_MAC);
       if (!hit) return;
+      // text that is selected on the page (help, a list) is copied as text
+      if (hit.action === 'edit.copy' && (window.getSelection()?.toString() ?? '') !== '') return;
       const typing = isTypingTarget(e.target as Element | null);
       // While typing, plain keys belong to the text field, and undo/redo to its own text history.
       if (
         typing &&
-        (!(e.ctrlKey || e.metaKey) || hit.action === 'edit.undo' || hit.action === 'edit.redo')
+        (!(e.ctrlKey || e.metaKey) ||
+          hit.action === 'edit.undo' ||
+          hit.action === 'edit.redo' ||
+          hit.action === 'edit.copy' ||
+          hit.action === 'edit.paste' ||
+          hit.action === 'edit.duplicate')
       )
         return;
       e.preventDefault();
@@ -350,6 +361,22 @@ export function Shell() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [keymap, runFrom, tools]);
+
+  // ── copy and paste of objects, when they arrive as clipboard events (the desktop menu's Copy and Paste) ──
+  useEffect(() => {
+    const onClip = (e: ClipboardEvent): void => {
+      if (e.defaultPrevented || isTypingTarget(e.target as Element | null)) return;
+      if (e.type === 'copy' && (window.getSelection()?.toString() ?? '') !== '') return;
+      e.preventDefault();
+      runFrom(e.type === 'copy' ? 'edit.copy' : 'edit.paste', 'menu');
+    };
+    document.addEventListener('copy', onClip);
+    document.addEventListener('paste', onClip);
+    return () => {
+      document.removeEventListener('copy', onClip);
+      document.removeEventListener('paste', onClip);
+    };
+  }, [runFrom]);
 
   // ── warn before closing the tab with unsaved work (the desktop app asks in its own dialog, P2-08) ──
   useEffect(() => {

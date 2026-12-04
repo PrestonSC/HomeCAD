@@ -91,3 +91,30 @@ test('right-drag pans the view while placing, and the tool stays on', async ({ p
   // a drag is not a right-click: placing carries on
   await expect(page.getByTestId('tool-prompt')).toBeVisible();
 });
+
+test('Ctrl+C and Ctrl+V paste a copy under the pointer, at the same height', async ({ page }) => {
+  await open(page, '/?testhooks');
+  await loadGrid(page, 9, 3);
+  await lookAt(page, 5, 3);
+  const from = await pointOf(page, 5, 3);
+  await page.mouse.click(from.x, from.y);
+  expect(await selection(page)).toEqual([{ kind: 'part', id: ULID(5) }]);
+  await page.keyboard.press('Control+c');
+  // aim a little to the right of the first brick
+  const to = await pointOf(page, 6, 3);
+  await page.mouse.move(to.x, to.y + 40);
+  await page.keyboard.press('Control+v');
+  const doc = await page.evaluate(() =>
+    Object.values((window as any).__homecad.store.getDoc().parts).map((p: any) => ({
+      id: p.id,
+      p: p.transform.position,
+    })),
+  );
+  expect(doc).toHaveLength(10);
+  const orig = doc.find((d: any) => d.id === ULID(5))!;
+  const copy = doc.find((d: any) => !/^0{20}/.test(d.id) || d.id > ULID(9))!;
+  expect(copy.p.z).toBeCloseTo(orig.p.z, 3);
+  expect(copy.p.x).toBeGreaterThan(orig.p.x + 100);
+  // and the copy is what is selected now
+  expect(((await selection(page)) as Array<{ id: string }>)[0]!.id).toBe(copy.id);
+});
