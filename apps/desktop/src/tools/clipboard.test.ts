@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASTE_STEP, pasteStep, setClip, takeClip } from './clipboard';
+import { PASTE_STEP, pasteStep, takeClip } from './clipboard';
 import { PlaceTool } from './place-tool';
 import { harness, seedItem } from './test-env';
 
