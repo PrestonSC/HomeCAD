@@ -10,8 +10,8 @@ import {
   type ActionDeps,
 } from './actions';
 import { DEFAULT_LAYOUT, togglePanel } from './layout';
-import { buildMenuModel } from './menu-model';
-import { buildKeymap } from './shortcuts';
+import { buildMenuModel, PLATFORM_CLIPBOARD_ACTIONS } from './menu-model';
+import { buildKeymap, nativeAccelerator } from './shortcuts';
 
 const snapshot = (over: Partial<AppSnapshot> = {}): AppSnapshot => ({
   doc: newProject(),
@@ -272,6 +272,15 @@ describe('menu model', () => {
       label: 'Redo',
       enabled: false,
     });
+  });
+  it('a native accelerator is there exactly for the keys a native menu may own (what the desktop self-test checks)', () => {
+    for (const e of buildMenuModel(ctx(), keymap, false).flatMap((m) => m.entries)) {
+      if (e.type !== 'action') continue;
+      expect(e.accelerator !== undefined, e.id).toBe(
+        !PLATFORM_CLIPBOARD_ACTIONS.has(e.id) &&
+          nativeAccelerator(DEFAULT_SHORTCUTS[e.id]![0] ?? '') !== null,
+      );
+    }
   });
   it('omits a menu with no items', () => {
     expect(

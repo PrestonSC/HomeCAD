@@ -3,7 +3,7 @@ import { AppController } from '../app/app-controller';
 import { encodeProject, newProject } from '../app/project-session';
 import { DEFAULT_SHORTCUTS } from '../shell/actions';
 import { DEFAULT_LAYOUT } from '../shell/layout';
-import { buildMenuModel } from '../shell/menu-model';
+import { buildMenuModel, PLATFORM_CLIPBOARD_ACTIONS } from '../shell/menu-model';
 import { buildKeymap, nativeAccelerator } from '../shell/shortcuts';
 import { installNativeMenu } from './native-menu';
 import { createTauriAdapter, type TauriDeps } from './tauri';
@@ -204,7 +204,8 @@ export async function runPlatformSelfTest(
           e.type === 'action' &&
           // bare keys (1, F, O) stay with the page on purpose: a native accelerator would swallow them while typing
           (e.accelerator !== undefined) ===
-            (nativeAccelerator(DEFAULT_SHORTCUTS[e.id]![0] ?? '') !== null),
+            (!PLATFORM_CLIPBOARD_ACTIONS.has(e.id) &&
+              nativeAccelerator(DEFAULT_SHORTCUTS[e.id]![0] ?? '') !== null),
       ),
       'a bound action has no native accelerator, or a plain-key shortcut has one',
     );
