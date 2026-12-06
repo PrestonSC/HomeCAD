@@ -164,7 +164,7 @@ jobs:
           else
             echo "Supabase address is set (${#URL} and ${#KEY} characters)."
           fi
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # baked into the app at build time (Send to phone); the anon key is public by design. Set both under Settings > Secrets and variables > Actions > Variables
