@@ -26,7 +26,15 @@ export interface ViewState {
 export const DEFAULT_FOV_DEG = 40;
 /** Closest the camera may come to what it looks at, mm: close enough to see a screw head or the grain of a board. */
 export const MIN_DISTANCE = 10;
+/**
+ * A flat view (the Plan tab, a top view) has no perspective, so how close it zooms is only a scale: it may go in until the grid is in
+ * ten-thousandths of an inch, which is where the grid ladder ends.
+ */
+export const ORTHO_MIN_DISTANCE = 0.05;
 export const MAX_DISTANCE = 20_000_000;
+/** Closest the camera may come, by the kind of view. */
+export const minDistanceOf = (projection: Projection): number =>
+  projection === 'orthographic' ? ORTHO_MIN_DISTANCE : MIN_DISTANCE;
 const DEG = Math.PI / 180;
 const HALF_PI = Math.PI / 2;
 
@@ -176,7 +184,7 @@ export function worldPointUnderCursor(s: ViewState, ndc: Ndc, aspect: number): V
 
 /** Zooms by `factor` (>1 zooms out) about the point under the cursor, which stays exactly where it is on screen. */
 export function zoomAt(s: ViewState, factor: number, ndc: Ndc, aspect: number): ViewState {
-  const distance = clamp(s.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
+  const distance = clamp(s.distance * factor, minDistanceOf(s.projection), MAX_DISTANCE);
   const k = distance / s.distance;
   if (k === 1) return s;
   const anchor = worldPointUnderCursor(s, ndc, aspect);
@@ -221,7 +229,7 @@ export function frameBounds(s: ViewState, b: Bounds, margin = 1.15): ViewState {
   );
   const distance = clamp(
     (radius * margin) / Math.tan((s.fovDeg * DEG) / 2),
-    MIN_DISTANCE,
+    minDistanceOf(s.projection),
     MAX_DISTANCE,
   );
   return { ...s, target, distance };

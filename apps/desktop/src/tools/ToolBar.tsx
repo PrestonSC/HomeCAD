@@ -302,13 +302,23 @@ function ToolMenu({
   );
 }
 
-const HINT: Record<string, string> = {
-  length: 'Length, like 3\' 6" or 2.4m',
-  angle: 'Angle in degrees',
-  point: "Point x,y, like 3',4' or @3',4'",
-  size: "Width,height, like 4',8'",
-  count: 'How many',
-  spacing: 'Spacing, like 16"',
+const HINT: Record<'imperial' | 'metric', Record<string, string>> = {
+  imperial: {
+    length: 'Length in inches, like 42 or 3.5 (3\' 6" works too)',
+    angle: 'Angle in degrees',
+    point: 'Point x,y in inches, like 36,48 or @36,48',
+    size: 'Width,height in inches, like 48,96',
+    count: 'How many',
+    spacing: 'Spacing in inches, like 16',
+  },
+  metric: {
+    length: 'Length in mm, like 900 (2.4m works too)',
+    angle: 'Angle in degrees',
+    point: 'Point x,y in mm, like 900,1200 or @900,1200',
+    size: 'Width,height in mm, like 1200,2400',
+    count: 'How many',
+    spacing: 'Spacing in mm, like 400',
+  },
 };
 
 const SNAP_LABELS: Readonly<Record<SnapKind, string>> = {
@@ -511,7 +521,7 @@ export function ToolBar({
               className="command-line"
               data-testid="command-line"
               aria-label="Command line"
-              placeholder={HINT[s.expects]}
+              placeholder={HINT[doc.settings.unitSystem][s.expects]}
               autoComplete="off"
               spellCheck={false}
               onKeyDown={(e) => {

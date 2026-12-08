@@ -22,7 +22,14 @@ import {
   WebGLRenderer,
 } from 'three';
 import { sunVector, type RenderLook } from './render-look';
-import { GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm, type GridSystem } from './grid';
+import {
+  GRID_FRAGMENT,
+  GRID_VERTEX,
+  gridSpacing,
+  phaseOf,
+  pixelsPerMm,
+  type GridSystem,
+} from './grid';
 import { startsNumericEntry } from '../tools/numeric-entry';
 import { dragMode, navKey, type DragMode } from './input';
 import {
@@ -280,6 +287,9 @@ export class Viewport3D {
       depthWrite: false,
       uniforms: {
         uCenter: { value: new Vector2() },
+        uPhaseMinor: { value: new Vector2() },
+        uPhaseMajor: { value: new Vector2() },
+        uScale: { value: 1 },
         uMinor: { value: 1000 },
         uMajor: { value: 10000 },
         uFade: { value: 100000 },
@@ -1083,7 +1093,21 @@ export class Viewport3D {
     u['uMajor']!.value = spacing.major;
     u['uFade']!.value = Math.max(s.distance * 6, 20_000);
     (u['uCenter']!.value as Vector2).set(s.target.x, s.target.y);
-    const extent = Math.max(s.distance * 80, 400_000);
+    (u['uPhaseMinor']!.value as Vector2).set(
+      phaseOf(s.target.x, spacing.minor),
+      phaseOf(s.target.y, spacing.minor),
+    );
+    (u['uPhaseMajor']!.value as Vector2).set(
+      phaseOf(s.target.x, spacing.major),
+      phaseOf(s.target.y, spacing.major),
+    );
+    // a flat view only needs the grid as big as what it shows (a huge sheet would lose the small numbers when zoomed right in)
+    const aspect = this.size.width / Math.max(1, this.size.height);
+    const extent =
+      s.projection === 'orthographic'
+        ? Math.max(halfHeightAtTarget(s) * 2 * Math.max(aspect, 1) * 8, 1e-3)
+        : Math.max(s.distance * 80, 400_000);
+    u['uScale']!.value = extent;
     this.grid.scale.set(extent, extent, 1);
     this.grid.position.set(s.target.x, s.target.y, this.gridZ);
 

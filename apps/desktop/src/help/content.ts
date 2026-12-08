@@ -124,7 +124,7 @@ export const TOPICS: readonly Topic[] = [
       {
         list: [
           'Pan: with no tool active, drag with the left mouse button (a plain click still selects). Shift and middle-drag pans too. With a tool on (placing something, say), drag with the right mouse button to pan, or Shift and right-drag to orbit; a right-click that does not move still stops the tool.',
-          'Snapping: the grid gets finer as you zoom in (down to hundredths of an inch), and snapping follows it. A line close to square with the last point snaps to the right angle on its own, even with the grid off; hold Ctrl to switch all snapping off. Lengths while drawing: the length of the line you are drawing is shown on it as you move. Press Tab to jump to the entry box and type the exact length (like 12\' 6"), then Enter; Enter on an empty box finishes.',
+          'Snapping: the grid gets finer as you zoom in (down to ten-thousandths of an inch in the Plan view, which zooms in without stopping), and snapping follows it. A line close to square with the last point snaps to the right angle on its own, even with the grid off; hold Ctrl to switch all snapping off. Lengths while drawing: the length of the line you are drawing is shown on it as you move. Press Tab to jump to the entry box and type the exact length in inches (like 150, or 12\' 6" if you prefer), then Enter; Enter on an empty box finishes.',
           'Orbit: drag with the middle mouse button, or Alt and left-drag.',
           'Zoom: the mouse wheel, toward the cursor.',
           'Standard views: keys 1 to 6 for top, front, right, back, left and bottom, 0 for the isometric view; click a face of the view cube in the corner for the same.',
