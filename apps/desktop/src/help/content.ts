@@ -927,6 +927,7 @@ export const TOPICS: readonly Topic[] = [
       {
         steps: [
           "Choose Sketch → Sketch a rectangle: click two corners, or click one and type @width,height (for example @30',20'). Or Sketch lines: click the corners one after another, type a length to go that far the way the cursor points, and press Enter to end (or click the first point to close the shape).",
+          'Or open the Sketch tab next to Plan: it starts the sketch tool for you, with the floor plan under it to trace over. Sketches show in the 3D and Plan views too. Press Hide next to a sketch (or untick Show in the views in its Properties) to take it out of every view without deleting it.',
           'Select the sketch (click its name under Sketches in the Project tab). Properties show each piece with its length and the area.',
           'Under "Build along it" choose Walls, Interior walls, a Block or brick wall (for a basement), Foundation, Floor, Slab or pad, Patio, Deck, Pool, Fence or Walkway. Walls and block walls follow the lines; the rest fill a closed shape. The sketch stays, so you can build the foundation from it and the walls from it.',
         ],
