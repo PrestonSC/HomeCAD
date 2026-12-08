@@ -43,6 +43,7 @@ import { RecentDialog } from '../dialogs/RecentDialog';
 import { RecoveryDialog } from '../dialogs/RecoveryDialog';
 import { useDiagnostics } from '../panels/use-diagnostics';
 import { PlanPanel } from '../panels/PlanPanel';
+import { SketchPanel } from '../panels/SketchPanel';
 import { RenderPanel } from '../panels/RenderPanel';
 import { ToolBar } from '../tools/ToolBar';
 import { ToolManager } from '../tools/tool-manager';
@@ -525,6 +526,8 @@ export function Shell() {
                 </>
               ) : layout.centerTab === 'render' ? (
                 <RenderPanel bridge={bridge} />
+              ) : layout.centerTab === 'sketch' ? (
+                <SketchPanel bridge={bridge} tools={tools} />
               ) : (
                 <PlanPanel bridge={bridge} />
               )}

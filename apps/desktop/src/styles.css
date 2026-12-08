@@ -390,6 +390,7 @@ button {
 /* 3D viewport */
 .center-content:has(> .viewport),
 .center-content:has(> .plan-panel),
+.center-content:has(> .sketch-panel),
 .center-content:has(> .render-panel) {
   display: block;
   overflow: hidden;
@@ -590,18 +591,21 @@ button {
   flex: 1;
 }
 
-.plan-panel {
+.plan-panel,
+.sketch-panel {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 0;
 }
-.plan-panel .viewport {
+.plan-panel .viewport,
+.sketch-panel .viewport {
   flex: 1;
   height: auto;
 }
-.plan-toolbar {
+.plan-toolbar,
+.sketch-toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2470,4 +2474,30 @@ body:has(.drag-ghost) {
 .tool-stop {
   margin-left: 8px;
   padding: 2px 10px;
+}
+
+.sketch-toolbar {
+  flex-wrap: wrap;
+}
+.sketch-toolbar button[aria-pressed='true'] {
+  background: var(--accent, #1d6fd8);
+  color: #fff;
+}
+.sketch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.sketch-chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 1px 4px 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sketch-chip[data-hidden='true'] {
+  opacity: 0.55;
+  text-decoration: line-through;
 }

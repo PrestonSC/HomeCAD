@@ -112,6 +112,11 @@ export const err = (error: string): ToolStep => ({ error });
 
 /** The length of the segment being drawn, as the project writes lengths (feet and inches, or metric), for the label beside it. */
 export function lengthText(mm: number, units: EntryUnits): string {
+  // inches, as typed: 150.25", so what is read off the line can be typed back in as it is
+  if (units.unitSystem === 'imperial') {
+    const inches = (Math.round((mm / 25.4) * 1000) / 1000).toString();
+    return `${inches}"`;
+  }
   return formatLength(mm, { system: units.unitSystem });
 }
 

@@ -5,6 +5,8 @@ import {
   DEFAULT_FOV_DEG,
   MAX_DISTANCE,
   MIN_DISTANCE,
+  minDistanceOf,
+  ORTHO_MIN_DISTANCE,
   dollyAt,
   STANDARD_VIEWS,
   cameraPose,
@@ -407,6 +409,19 @@ describe('zooming right in', () => {
   });
 });
 
+describe('a flat view keeps zooming in', () => {
+  it('goes in far past where a perspective view stops, down to ten-thousandths of an inch on the grid', () => {
+    let s = view({ projection: 'orthographic', distance: 3000 });
+    for (let i = 0; i < 80; i++) s = zoomAt(s, 0.7, { x: 0.2, y: -0.1 }, 1.5);
+    expect(s.distance).toBe(ORTHO_MIN_DISTANCE);
+    expect(ORTHO_MIN_DISTANCE).toBeLessThan(MIN_DISTANCE / 100);
+    // a perspective view still stops where it did
+    let p = view({ distance: 3000 });
+    for (let i = 0; i < 80; i++) p = zoomAt(p, 0.7, { x: 0, y: 0 }, 1.5);
+    expect(p.distance).toBe(MIN_DISTANCE);
+  });
+});
+
 describe('zooming all the way in', () => {
   it('an orthographic camera stands back, so zooming in does not clip what is in front of the target', () => {
     const near = view({ projection: 'orthographic', distance: MIN_DISTANCE });
@@ -454,9 +469,10 @@ describe('zooming all the way in', () => {
           for (const [f, ndc] of steps) {
             const anchor = worldPointUnderCursor(s, ndc, 1.5);
             s = zoomAt(s, f, ndc, 1.5);
-            expect(s.distance).toBeGreaterThanOrEqual(MIN_DISTANCE);
+            const least = minDistanceOf(s.projection);
+            expect(s.distance).toBeGreaterThanOrEqual(least);
             expect(s.distance).toBeLessThanOrEqual(MAX_DISTANCE);
-            if (s.distance > MIN_DISTANCE && s.distance < MAX_DISTANCE)
+            if (s.distance > least && s.distance < MAX_DISTANCE)
               close(
                 anchor,
                 worldPointUnderCursor(s, ndc, 1.5),

@@ -6,6 +6,8 @@ export interface Sketch {
   readonly points: readonly Vec3[];
   readonly closed: boolean;
   readonly levelId: string | null;
+  /** Hidden sketches are kept but not drawn in any view and not snapped to. */
+  readonly hidden: boolean;
 }
 
 /** The sketches in a project (quick 2D layouts to build from), in the order they were made. */
@@ -18,6 +20,7 @@ export function sketchesOf(doc: Pick<ProjectDocument, 'annotations'>): Sketch[] 
       points: a.points,
       closed: Boolean(a.closed),
       levelId: a.levelId ?? null,
+      hidden: Boolean(a.hidden),
     }));
 }
 
@@ -39,7 +42,7 @@ const edge = (a: Vec3, b: Vec3) => ({ a, b, length: Math.hypot(b.x - a.x, b.y - 
 /** Every sketch as line segments (x1 y1 z1 x2 y2 z2 …) for drawing, raised a hair so they do not sink into the floor. */
 export function sketchSegments(doc: Pick<ProjectDocument, 'annotations'>, lift = 4): number[] {
   const out: number[] = [];
-  for (const s of sketchesOf(doc))
+  for (const s of sketchesOf(doc).filter((x) => !x.hidden))
     for (const e of sketchEdges(s))
       out.push(e.a.x, e.a.y, e.a.z + lift, e.b.x, e.b.y, e.b.z + lift);
   return out;
@@ -50,7 +53,7 @@ export function sketchSnapPoints(
   doc: Pick<ProjectDocument, 'annotations'>,
 ): Array<{ p: Vec3; kind: 'endpoint' | 'midpoint'; name: string }> {
   const out: Array<{ p: Vec3; kind: 'endpoint' | 'midpoint'; name: string }> = [];
-  for (const s of sketchesOf(doc)) {
+  for (const s of sketchesOf(doc).filter((x) => !x.hidden)) {
     for (const p of s.points) out.push({ p, kind: 'endpoint', name: s.label });
     for (const e of sketchEdges(s))
       out.push({

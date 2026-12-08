@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { GRID_LEVELS, GRID_FRAGMENT, GRID_VERTEX, gridSpacing, pixelsPerMm } from './grid';
+import { GRID_LEVELS, GRID_FRAGMENT, GRID_VERTEX, gridSpacing, phaseOf, pixelsPerMm } from './grid';
+
+describe('phaseOf', () => {
+  it('is where the view sits inside one cell, never negative', () => {
+    expect(phaseOf(250, 100)).toBeCloseTo(50, 9);
+    expect(phaseOf(-30, 100)).toBeCloseTo(70, 9);
+    expect(phaseOf(123456.789, 0.00254)).toBeGreaterThanOrEqual(0);
+    expect(phaseOf(123456.789, 0.00254)).toBeLessThan(0.00254);
+  });
+});
 
 describe('gridSpacing', () => {
   it('picks the finest level that is still readable', () => {
     // 0.1 px per mm: 100 mm = 10 px (too tight), 1 m = 100 px (fine)
     expect(gridSpacing(0.1, 'metric', 14)).toEqual({ minor: 1_000, major: 10_000 });
-    expect(gridSpacing(1, 'metric')).toEqual({ minor: 100, major: 1_000 }); // 10 mm = 10 px < 14; 100 mm = 100 px
+    expect(gridSpacing(1, 'metric')).toEqual({ minor: 10, major: 100 }); // 10 mm = 10 px, readable at the default 9
+    expect(gridSpacing(1, 'metric', 14)).toEqual({ minor: 100, major: 1_000 }); // but not at 14
   });
   it('zooming in gives finer lines, zooming out gives coarser ones', () => {
     const levels = [0.01, 0.1, 1, 10].map((p) => gridSpacing(p, 'metric').minor);
@@ -19,9 +29,11 @@ describe('gridSpacing', () => {
     // far in: tenths and hundredths of an inch, so small numbers can be worked with
     expect(gridSpacing(20, 'imperial', 14).minor).toBeCloseTo(2.54, 9);
     expect(gridSpacing(200, 'imperial', 14).minor).toBeCloseTo(0.254, 9);
+    expect(gridSpacing(20_000, 'imperial', 14).minor).toBeCloseTo(0.00254, 9); // ten-thousandths of an inch
   });
   it('metric reaches fractions of a millimetre', () => {
     expect(gridSpacing(200, 'metric', 14).minor).toBe(0.1);
+    expect(gridSpacing(20_000, 'metric', 14).minor).toBe(0.001);
   });
   it('the minor spacing is never closer than the minimum, whenever a level can satisfy it', () => {
     for (const system of ['metric', 'imperial'] as const) {
@@ -54,7 +66,7 @@ describe('gridSpacing', () => {
   it('the shader sources are non-empty and agree on their uniforms', () => {
     for (const u of ['uCenter', 'uMinor', 'uMajor', 'uFade', 'uColor', 'uAxisX', 'uAxisY'])
       expect(GRID_FRAGMENT).toContain(u);
-    expect(GRID_VERTEX).toContain('vPos');
+    expect(GRID_VERTEX).toContain('vRel');
     expect(GRID_FRAGMENT).toContain('fwidth'); // anti-aliasing comes from screen-space derivatives
   });
 });

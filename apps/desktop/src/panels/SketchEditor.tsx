@@ -22,6 +22,7 @@ export function SketchEditor({
     points: annotation.points ?? [],
     closed: Boolean(annotation.closed),
     levelId: annotation.levelId ?? null,
+    hidden: Boolean(annotation.hidden),
   };
   const edges = sketchEdges(sketch);
   const units = doc.settings;
@@ -42,6 +43,20 @@ export function SketchEditor({
           return r.ok ? null : r.error.message;
         }}
       />
+      <label className="check">
+        <input
+          type="checkbox"
+          data-testid="sketch-visible"
+          checked={!sketch.hidden}
+          onChange={(e) =>
+            void app.bus.dispatch({
+              type: 'annotation.update',
+              payload: { annotation: { ...annotation, hidden: !e.target.checked } },
+            })
+          }
+        />{' '}
+        Show in the views
+      </label>
       <dl className="facts">
         <dt>Level</dt>
         <dd>{level?.name || 'Site'}</dd>
