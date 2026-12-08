@@ -1106,8 +1106,10 @@ export class Viewport3D {
     const extent =
       s.projection === 'orthographic'
         ? Math.max(halfHeightAtTarget(s) * 2 * Math.max(aspect, 1) * 8, 1e-3)
-        : Math.max(s.distance * 80, 400_000);
+        : Math.max(s.distance * 80, Math.min(400_000, s.distance * 2000));
     u['uScale']!.value = extent;
+    // the grid fades out before it reaches the edge of its sheet
+    u['uFade']!.value = Math.min(u['uFade']!.value as number, extent * 0.5);
     this.grid.scale.set(extent, extent, 1);
     this.grid.position.set(s.target.x, s.target.y, this.gridZ);
 

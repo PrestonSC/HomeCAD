@@ -23,3 +23,30 @@ test('the Plan view keeps zooming in, and the grid keeps getting finer', async (
   for (let i = 0; i < 80; i++) await page.mouse.wheel(0, 300);
   await expect.poll(distance).toBeGreaterThan(start);
 });
+
+test('the 3D view keeps going when you zoom in, even with nothing in front of it', async ({
+  page,
+}) => {
+  await open(page, '/?testhooks');
+  const view = page.getByTestId('viewport-3d');
+  await expect(view).toBeVisible();
+  const box = (await view.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const target = () =>
+    page.evaluate(() => {
+      const s = (
+        window as unknown as {
+          __homecadView: { viewport: { state: { target: { x: number; y: number; z: number } } } };
+        }
+      ).__homecadView.viewport.state;
+      return s.target;
+    });
+  const start = await target();
+  for (let i = 0; i < 80; i++) await page.mouse.wheel(0, -300);
+  await expect
+    .poll(async () => {
+      const t = await target();
+      return Math.hypot(t.x - start.x, t.y - start.y, t.z - start.z);
+    })
+    .toBeGreaterThan(1000);
+});

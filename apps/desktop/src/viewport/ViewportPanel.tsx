@@ -2,6 +2,8 @@ import { loadLook, saveLook, type RenderLook } from './render-look';
 import { selectionKey, type SelectionItem } from '@homecad/core';
 import type { ResolvedPart } from '@homecad/geometry';
 import { contextMenu } from '../app/context-menu';
+import { sketchEdges, sketchesOf, type Sketch } from '../app/sketch';
+import { sketchWallRows } from '../app/sketch-build';
 import { useEffect, useRef, useState } from 'react';
 import type { AppController } from '../app/app-controller';
 import type { ToolManager } from '../tools/tool-manager';
@@ -240,6 +242,7 @@ export class ViewportBridge {
   /** A right click in the view: select what is under the pointer (unless it is already part of the selection) and open the quick actions for the selection. */
   readonly onContextMenu = (partId: string | null, x: number, y: number): void => {
     const sel = this.app.selection;
+    if (partId === null && this.sketchMenuAt(x, y)) return;
     if (partId !== null) {
       const item = clickItem(partId, this.app.store.getDoc());
       const there = sel.selection.items.some((i) => selectionKey(i) === selectionKey(item));
@@ -247,6 +250,34 @@ export class ViewportBridge {
     } else if (sel.selection.items.length === 0) return;
     contextMenu.open({ x, y, items: sel.selection.items, source: 'viewport' });
   };
+
+  /** A right click on a sketch line (and not on a part): offers the walls that can be built on it. True when it did. */
+  private sketchMenuAt(x: number, y: number): boolean {
+    const vp = this.current;
+    if (!vp) return false;
+    const doc = this.app.store.getDoc();
+    let best: { sketch: Sketch; index: number; d: number } | null = null;
+    for (const sk of sketchesOf(doc).filter((s) => !s.hidden)) {
+      sketchEdges(sk).forEach((e, index) => {
+        const a = vp.screenPointOf(e.a);
+        const b = vp.screenPointOf(e.b);
+        if (!a || !b) return;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len2 = dx * dx + dy * dy;
+        const t =
+          len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
+        const d = Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy));
+        if (d <= 8 && (!best || d < best.d)) best = { sketch: sk, index, d };
+      });
+    }
+    const hit = best as { sketch: Sketch; index: number; d: number } | null;
+    if (!hit) return false;
+    const rows = sketchWallRows(this.app, doc, hit.sketch.id, hit.index);
+    this.app.selection.clear();
+    contextMenu.open({ x, y, items: [], source: 'viewport', rows });
+    return true;
+  }
 
   /** Brings the camera to what these items are made of. */
   zoomToItems = (items: readonly SelectionItem[]): void => {

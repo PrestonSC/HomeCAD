@@ -314,6 +314,9 @@ export class AssemblyTool implements Tool {
   private hoverInput: PointerInput | null = null;
   private readonly def: AssemblyDefinition | undefined;
 
+  /** Settings that replace the defaults of what is built (a deeper stud, another block), set by whoever asked for it. */
+  overrides: Record<string, unknown> = {};
+
   constructor(
     private readonly env: ToolEnv,
     readonly kind: AssemblyKind,
@@ -1274,6 +1277,7 @@ export class AssemblyTool implements Tool {
     >;
     // an interior wall is clad with drywall on both faces and has no sheathing
     if (this.kind === 'interiorWall') base['layers'] = wallPreset('interior');
+    Object.assign(base, this.overrides);
     const stretches = pts.slice(0, -1).map((a, i) => [a, pts[i + 1]!] as const);
     if (closed) stretches.push([pts[pts.length - 1]!, pts[0]!]);
     const lines: WallLine[] = [];
@@ -2005,6 +2009,7 @@ export class AssemblyTool implements Tool {
       ...(this.kind === 'masonryWall' ? STANDARD_BLOCK_WALL : {}),
       ...patch,
       ...more,
+      ...this.overrides,
     };
     const type = typeOf(this.kind);
     const n = Object.values(env.doc.assemblies).filter((a) => a.type === type).length;

@@ -25,12 +25,9 @@ export interface ViewState {
 
 export const DEFAULT_FOV_DEG = 40;
 /** Closest the camera may come to what it looks at, mm: close enough to see a screw head or the grain of a board. */
-export const MIN_DISTANCE = 10;
-/**
- * A flat view (the Plan tab, a top view) has no perspective, so how close it zooms is only a scale: it may go in until the grid is in
- * ten-thousandths of an inch, which is where the grid ladder ends.
- */
-export const ORTHO_MIN_DISTANCE = 0.05;
+export const MIN_DISTANCE = 0.05;
+/** The same limit for a flat view (Plan, top): zooming in goes on until the grid is in ten-thousandths of an inch, where its ladder ends. */
+export const ORTHO_MIN_DISTANCE = MIN_DISTANCE;
 export const MAX_DISTANCE = 20_000_000;
 /** Closest the camera may come, by the kind of view. */
 export const minDistanceOf = (projection: Projection): number =>
@@ -126,7 +123,11 @@ export const standoffOf = (s: ViewState): number =>
 /** Near and far clip distances that follow the zoom, so close-ups and whole-lot views both keep depth precision. */
 export function clipPlanes(s: ViewState): { near: number; far: number } {
   if (s.projection === 'orthographic') return { near: 0.5, far: standoffOf(s) + ORTHO_DEPTH };
-  return { near: clamp(s.distance * 0.004, 0.5, 2000), far: Math.max(s.distance * 200, 200_000) };
+  // near and far follow the zoom both ways, so right up close the depth range is not stretched over a whole lot
+  return {
+    near: clamp(s.distance * 0.004, 1e-4, 2000),
+    far: Math.max(s.distance * 200, Math.min(200_000, s.distance * 20_000)),
+  };
 }
 
 /**

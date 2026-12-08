@@ -19,13 +19,15 @@ export function ContextMenuHost({
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [focus, setFocus] = useState(0);
-  const rows = state
-    ? contextRows(app, doc, state.items, {
-        zoomTo,
-        ...(move ? { move } : {}),
-        rename: (id) => contextMenu.renameRequested?.(id),
-      })
-    : [];
+  const rows = state?.rows
+    ? [...state.rows]
+    : state
+      ? contextRows(app, doc, state.items, {
+          zoomTo,
+          ...(move ? { move } : {}),
+          rename: (id) => contextMenu.renameRequested?.(id),
+        })
+      : [];
   const entries = rows.filter((r): r is MenuEntry => r !== 'separator');
 
   // keep it on screen

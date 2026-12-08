@@ -311,10 +311,10 @@ describe('frame, projection, standard views', () => {
   it('clip planes follow the zoom and keep a usable ratio', () => {
     for (const d of [MIN_DISTANCE, 500, 40_000, 3_000_000]) {
       const { near, far } = clipPlanes(view({ distance: d }));
-      expect(near).toBeGreaterThanOrEqual(0.5);
+      expect(near).toBeGreaterThanOrEqual(1e-4);
       expect(far).toBeGreaterThan(d); // the target is always inside the frustum
       expect(near).toBeLessThan(d);
-      expect(far / near).toBeLessThan(2e6);
+      expect(far / near).toBeLessThan(1e7);
     }
   });
   it('has a sensible default', () => {
@@ -405,17 +405,16 @@ describe('zooming right in', () => {
     let s = view({ distance: 3000 });
     for (let i = 0; i < 40; i++) s = zoomAt(s, 0.7, { x: 0.2, y: -0.1 }, 1.5);
     expect(s.distance).toBe(MIN_DISTANCE);
-    expect(MIN_DISTANCE).toBeLessThanOrEqual(25);
+    expect(MIN_DISTANCE).toBeLessThanOrEqual(1);
   });
 });
 
 describe('a flat view keeps zooming in', () => {
-  it('goes in far past where a perspective view stops, down to ten-thousandths of an inch on the grid', () => {
+  it('goes in down to ten-thousandths of an inch on the grid', () => {
     let s = view({ projection: 'orthographic', distance: 3000 });
     for (let i = 0; i < 80; i++) s = zoomAt(s, 0.7, { x: 0.2, y: -0.1 }, 1.5);
     expect(s.distance).toBe(ORTHO_MIN_DISTANCE);
-    expect(ORTHO_MIN_DISTANCE).toBeLessThan(MIN_DISTANCE / 100);
-    // a perspective view still stops where it did
+    // a perspective view goes just as far in
     let p = view({ distance: 3000 });
     for (let i = 0; i < 80; i++) p = zoomAt(p, 0.7, { x: 0, y: 0 }, 1.5);
     expect(p.distance).toBe(MIN_DISTANCE);

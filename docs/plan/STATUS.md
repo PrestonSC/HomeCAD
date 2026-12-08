@@ -324,3 +324,6 @@ Record questions here with the default you chose, so work never blocks.
 | Q3  | Optional cloud backup of `.hcad` files to Supabase Storage?                                               | No (local files only, ADR-0002)                              | open   |
 | Q4  | Mobile: also show a read-only GLB 3D preview of the scope?                                                | Deferred (FR-MO7, C)                                         | open   |
 | Q5  | Which code edition and frost depth to default to (IRC 2021, local frost depth)?                           | IRC 2021, 36" frost depth, user-editable in project settings | open   |
+
+- [x] Perpetual zoom in the 3D and Render views, like the flat ones: the perspective minimum distance is now 0.05 mm (was 10 mm), the near and far clip planes follow the zoom both ways (near down to 0.1 µm) so nothing clips or z-fights up close, and the grid sheet and its fade scale with the distance so the grid keeps refining. `MIN_DISTANCE`, `clipPlanes` in `viewport/view-state.ts`; e2e `zoom-grid.spec.ts`
+- [x] Right-click a sketch line (in any view, with no part under the pointer) to build a wall on it: 2×4 or 2×6 wood (outside or inside), 4, 6, 8, 10 or 12 inch concrete block, or brick. `SKETCH_WALL_TYPES`, `sketchWallRows` in `app/sketch-build.ts`, `AssemblyTool.overrides`; e2e `sketch-wall-menu.spec.ts`

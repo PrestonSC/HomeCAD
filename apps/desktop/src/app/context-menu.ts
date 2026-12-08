@@ -1,4 +1,5 @@
 import type { SelectionItem } from '@homecad/core';
+import type { MenuRow } from './context-actions';
 
 export interface ContextMenuState {
   /** Where the pointer was, in page pixels. */
@@ -8,6 +9,8 @@ export interface ContextMenuState {
   readonly items: readonly SelectionItem[];
   /** A group row asked to be renamed in place. */
   readonly source: 'tree' | 'viewport';
+  /** Rows of its own, instead of the quick actions for the selection (a sketch line has no selection). */
+  readonly rows?: readonly MenuRow[];
 }
 
 type Listener = () => void;
