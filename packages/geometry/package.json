@@ -17,7 +17,7 @@
     "@homecad/core": "workspace:*",
     "@homecad/units": "workspace:*",
     "clipper2-js": "1.2.4",
-    "earcut": "3.2.4"
+    "earcut": "3.2.5"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*",
