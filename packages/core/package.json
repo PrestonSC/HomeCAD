@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@homecad/units": "workspace:*",
-    "immer": "11.2.13",
+    "immer": "11.2.26",
     "zod": "4.6.7",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*",

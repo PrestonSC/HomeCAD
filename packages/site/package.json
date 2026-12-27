@@ -16,10 +16,10 @@
     "@homecad/core": "workspace:*",
     "@homecad/geometry": "workspace:*",
     "@homecad/units": "workspace:*",
-    "delaunator": "5.0.1"
+    "delaunator": "5.1.0"
   },
   "devDependencies": {
     "@homecad/tsconfig": "workspace:*",
-    "@types/delaunator": "5.0.3"
+    "@types/delaunator": "5.1.0"
   }
 }
